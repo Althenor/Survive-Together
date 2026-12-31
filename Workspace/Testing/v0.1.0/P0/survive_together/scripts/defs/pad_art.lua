@@ -7,17 +7,17 @@ local ART = {
     citadel = { bank = "winona_battery_placement", build = "winona_battery_placement", anim = "idle_small", scale = 2.6, ground = true },
     economy = { bank = "chest", build = "treasure_chest", anim = "closed", scale = 1.2 },
     -- Three pieces wide (scale 1.33 makes that 4 units): anim is the middle piece, side the outer two.
-    -- Material shows the tier. A gate is a wall with a low middle.
+    -- Hay, wood and stone are levels 1, 2 and 3. A gate is a wall with a low middle.
     ruin = { bank = "wall", build = "wall_stone", anim = "broken", side = "broken", broken = "broken", scale = 1.33 },
     wall = {
+        { bank = "wall", build = "wall_hay",   anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
         { bank = "wall", build = "wall_wood",  anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
         { bank = "wall", build = "wall_stone", anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
-        { bank = "wall", build = "wall_ruins", anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
     },
     gate = {
+        { bank = "wall", build = "wall_hay",   anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
         { bank = "wall", build = "wall_wood",  anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
         { bank = "wall", build = "wall_stone", anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
-        { bank = "wall", build = "wall_ruins", anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
     },
     tower = {
         ballista = { bank = "winona_catapult",   build = "winona_catapult",   anim = "idle_nodir", scale = 1.0 },
@@ -48,7 +48,7 @@ end
 
 -- Anim files the pad prefabs must load (the wall bank lives in its own file).
 M.ANIM_FILES = {
-    "gridplacer", "winona_battery_placement", "treasure_chest", "wall", "wall_wood", "wall_stone", "wall_ruins",
+    "gridplacer", "winona_battery_placement", "treasure_chest", "wall", "wall_hay", "wall_wood", "wall_stone",
     "winona_catapult", "firefighter", "lightning_rod", "sculpting_station",
 }
 

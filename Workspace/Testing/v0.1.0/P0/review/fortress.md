@@ -2,9 +2,55 @@
 
 <!-- GENERATED from manifests/fortress.json. Only the "Change to" column is yours to edit. -->
 
-Walls, gates, towers, treasure chests and the Citadel. The layout is in scripts/defs/pads.lua.
+Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+
+## Every element at a glance
+
+Worked out from the settings further down; change the numbers there.
+
+| Element | In a new fortress | Health at level 1, 2, 3 | Materials, level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|---|
+| Wall | 8, level 1 | 450 / 900 / 1350 | Hay wall: 4 cutgrass | Wooden wall: 4 log | Stone wall: 8 rocks, 2 gold |
+| Gate | 4, level 1 | 450 / 900 / 1350 | Hay gate: 6 cutgrass | Wooden gate: 6 log | Stone gate: 10 rocks, 3 gold |
+| Ballista Spire | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Bombard Cannon | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Arcane Moon Pylon | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Blade-Whirl Bastion | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Treasure chest | 4, not built yet | 300 / 600 / 900 | 3 gold | 5 gold | 8 gold |
+| Citadel | 1, level 1 | 1500 / 2250 / 3000 | Already built | 10 gold | 18 gold |
+| Storage box | 1 | Cannot be damaged | Already built |  |  |
+
+| Element | Active effect | Passive effect |
+|---|---|---|
+| Wall | None | Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
+| Gate | None | Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
+| Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. | Enemies cannot pass until it breaks. |
+| Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies cannot pass until it breaks. |
+| Arcane Moon Pylon | Hits the nearest enemy within 12 units: 28 damage every 1.4s at level 1. | Enemies cannot pass until it breaks. |
+| Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies cannot pass until it breaks. |
+| Treasure chest | None | Pays 2, 4, 7 gold at dawn (level 1, 2, 3) if it survived the night. Besiegers who come within 6 units turn aside to rob it. |
+| Citadel | None | Lights the fort, and dead players return here. By day, enemies leave players within 14 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. |
+| Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take them from here. |
+
+### Tower damage
+
+| Tower | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Ballista Spire | 55 every 1.60s (34 per second) | 74 every 1.28s (58 per second) | 94 every 1.07s (88 per second) |
+| Bombard Cannon | 42 every 2.00s (21 per second) | 57 every 1.60s (35 per second) | 71 every 1.33s (54 per second) |
+| Arcane Moon Pylon | 28 every 1.40s (20 per second) | 38 every 1.12s (34 per second) | 48 every 0.93s (51 per second) |
+| Blade-Whirl Bastion | 30 every 0.90s (33 per second) | 40 every 0.72s (56 per second) | 51 every 0.60s (85 per second) |
+
+### Rules for every element
+
+- Nothing can be built or upgraded at night.
+- A destroyed element comes back at dawn for free, at the level it had.
+- **Damage stays.** An element that survives the night keeps its damage until it is upgraded, or destroyed and rebuilt.
+- Two powerups help: each Illegal Gate Spikes adds 30 damage to enemies that bite a gate or wall, at any level, and each Unionized Wrench makes towers fire 15% faster.
+
+# Settings
 
 ### All structures
 
@@ -16,6 +62,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | Tower attack speed per level `tower_speed_per_level` | 25% |  | Added for each level after the first |
 | Damage to attackers `thorns` | 15 |  | Per bite on a gate or wall, without any powerup |
 | From level `thorns_from_level` | 2 |  | Gates and walls below this level do not hurt attackers |
+| Safe distance by day `safe_radius` | 14 units |  | Enemies ignore players this close to the Citadel until night |
+| Chest robbing range `chest_rob_range` | 6 units |  | Besiegers this close to a treasure chest go for it first |
 
 ## Structures
 
@@ -23,29 +71,37 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 `structures.WALL`
 
+See [the list](#every-element-at-a-glance) for its effects.
+
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Health at level 1 `hp` | 450 |  |  |
 | Health per further level `hp_per_level` | 450 |  |  |
-| Price, level 1 `costs.1` | 2 log |  |  |
-| Price, level 2 `costs.2` | 4 rocks |  |  |
+| Price, level 1 `costs.1` | 4 cutgrass |  |  |
+| Price, level 2 `costs.2` | 4 log |  |  |
 | Price, level 3 `costs.3` | 8 rocks, 2 gold |  |  |
 
 ### Gate
 
 `structures.GATE`
 
+See [the list](#every-element-at-a-glance) for its effects.
+
+**Not working as designed:** It does exactly what a wall does, but costs more. Players walk through both.
+
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Health at level 1 `hp` | 450 |  |  |
 | Health per further level `hp_per_level` | 450 |  |  |
-| Price, level 1 `costs.1` | 3 log |  |  |
-| Price, level 2 `costs.2` | 6 rocks |  |  |
+| Price, level 1 `costs.1` | 6 cutgrass |  |  |
+| Price, level 2 `costs.2` | 6 log |  |  |
 | Price, level 3 `costs.3` | 10 rocks, 3 gold |  |  |
 
 ### Tower
 
 `structures.TOWER`
+
+See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -58,6 +114,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 ### Treasure chest
 
 `structures.ECONOMY`
+
+See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -74,6 +132,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 `structures.CITADEL`
 
+See [the list](#every-element-at-a-glance) for its effects.
+
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Health at level 1 `hp` | 1500 |  |  |
@@ -88,7 +148,7 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 `towers.ballista`
 
-Hits the nearest enemy.
+See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -100,7 +160,7 @@ Hits the nearest enemy.
 
 `towers.bombard`
 
-Hits everything near its target.
+See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -113,7 +173,7 @@ Hits everything near its target.
 
 `towers.pylon`
 
-Hits the nearest enemy.
+See [the list](#every-element-at-a-glance) for its effects.
 
 **Not working as designed:** It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.
 
@@ -127,7 +187,7 @@ Hits the nearest enemy.
 
 `towers.sawkeep`
 
-Hits everything near its target, at short range.
+See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -135,3 +195,11 @@ Hits everything near its target, at short range.
 | Time between attacks `base_cd` | 0.9s |  | Before attack speed bonuses |
 | Range `range` | 6 units |  | One ground tile is 4 units |
 | Blast radius `aoe` | 5.5 units |  | Around the target |
+
+### Storage box
+
+`other.storage_box`
+
+See [the list](#every-element-at-a-glance) for its effects.
+
+It has no settings of its own.

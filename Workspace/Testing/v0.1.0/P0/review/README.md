@@ -8,7 +8,8 @@ Every skill, effect and multiplier in the mod, one page per manifest:
 - [Powerups](powerups.md): Picked from level-up cards. Copies stack without a limit.
 - [Forge](forge.md): Made with gathered materials, key C.
 - [Characters](characters.md): Passives and starting weapons. The other characters keep DST's abilities until these three are balanced (TODO-11).
-- [Fortress](fortress.md): Walls, gates, towers, treasure chests and the Citadel. The layout is in scripts/defs/pads.lua.
+- [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
+- [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.
 - [Enemies](enemies.md): One enemy type so far. At night half of them are besiegers, who head for the Citadel.
 - [Player rules](player.md): These apply to every character.
 
@@ -56,4 +57,5 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 
 ## Not working as designed
 
+- [gate](fortress.md): It does exactly what a wall does, but costs more. Players walk through both.
 - [Arcane Moon Pylon](fortress.md): It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.

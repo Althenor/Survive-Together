@@ -56,6 +56,7 @@ end
 function GivePack(player, stored)
     player.components.inventory = player.components.inventory or NewInventory({})
     player.components.health = player.components.health or NewHealth()
+    player.components.locomotor = player.components.locomotor or { SetExternalSpeedMultiplier = function(self, _, key, mult) self[key] = mult end }
     player.components.bastion_backpack = require("components/bastion_backpack")(player)
     TheWorld.components.bastion_storage = require("components/bastion_storage")(TheWorld)
     for item, n in pairs(stored or {}) do TheWorld.components.bastion_storage:Add(item, n) end

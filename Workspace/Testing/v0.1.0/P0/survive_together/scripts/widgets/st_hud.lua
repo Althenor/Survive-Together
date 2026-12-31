@@ -120,17 +120,19 @@ function HUD:ShowBackpack()
     table.sort(kinds, function(a, b) return counts[a] == counts[b] and a < b or counts[a] > counts[b] end)
 
     self.backpack_full = total >= BACKPACK_SIZE
-    Card.Box(self.backpack_rows, 84, 40, BACK, 0, 0)
+    Card.Box(self.backpack_rows, 84, 58, BACK, 0, -9)
     Card.Label(self.backpack_rows, CHATFONT, 16, "Backpack", Card.CREAM, 0, 10, 84, 18)
     Card.Label(self.backpack_rows, HEADERFONT, 20, string.format("%d / %d", total, BACKPACK_SIZE), self.backpack_full and Card.RED or Card.GOLD, 0, -8, 84, 20)
+    local slower = math.floor(Materials.Slowdown(counts) * 100 + 0.5)
+    self.backpack_slower = Card.Label(self.backpack_rows, CHATFONT, 16, slower > 0 and string.format("%d%% slower", slower) or "", Card.RED, 0, -26, 84, 18)
     for i = 1, math.min(#kinds, BACKPACK_ROWS) do
-        local y = -2 - i * 40
+        local y = -20 - i * 40
         Card.Box(self.backpack_rows, 84, 36, BACK, 0, y)
         if GetInventoryItemAtlas(kinds[i] .. ".tex", true) then Card.Icon(self.backpack_rows, kinds[i], 32, -20, y) end
         Card.Label(self.backpack_rows, HEADERFONT, 22, tostring(counts[kinds[i]]), Card.CREAM, 20, y, 40, 24)
     end
     if #kinds > BACKPACK_ROWS then
-        Card.Label(self.backpack_rows, CHATFONT, 16, string.format("and %d more", #kinds - BACKPACK_ROWS), Card.CREAM, 0, -28 - BACKPACK_ROWS * 40, 90, 18)
+        Card.Label(self.backpack_rows, CHATFONT, 16, string.format("and %d more", #kinds - BACKPACK_ROWS), Card.CREAM, 0, -46 - BACKPACK_ROWS * 40, 90, 18)
     end
 end
 

@@ -70,26 +70,28 @@ function steps.gather()
     local x, _, z = bot.Transform:GetWorldPosition()
     local tree = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })[1]
     if tree == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
+    local kind = tree.prefab
     local felled = wait_until(function()
         if not tree:IsValid() or tree:HasTag("stump") then return true end
         if bot.bufferedaction == nil and bot.sg:HasStateTag("idle") then
             bot.components.locomotor:PushAction(BufferedAction(bot, tree, ACTIONS.CHOP, axe), true)
         end
     end, 30)
-    check("chop a tree", felled)
+    check("chop a tree", felled, kind)
     Sleep(1.5)
     wait_until(function()
         if bot.bufferedaction ~= nil or not bot.sg:HasStateTag("idle") then return end
         x, _, z = bot.Transform:GetWorldPosition()
         for _, e in ipairs(TheSim:FindEntities(x, 0, z, 10, { "_inventoryitem" }, { "INLIMBO" })) do
-            if e.prefab == "log" then
+            if e.prefab == "log" or e.prefab == "twigs" then -- a small twiggy tree drops no logs
                 bot.components.locomotor:PushAction(BufferedAction(bot, e, ACTIONS.PICKUP), true)
                 return
             end
         end
         return true
     end, 10)
-    check("picked up logs go to the backpack", in_pack("log") > 0 and carried("log") == 0, in_pack("log") .. " logs")
+    local wood = in_pack("log") + in_pack("twigs")
+    check("picked up wood goes to the backpack", wood > 0 and carried("log") + carried("twigs") == 0, wood .. " logs and twigs")
     equip(weapon.prefab)
     check("the weapon is back in hand", bot.components.auto_attacker:GetEquippedId() == weapon.st_weapon_id)
     bot.components.inventory:DropItem(weapon)
@@ -101,7 +103,10 @@ end
 function steps.backpack()
     local pack, storage = bot.components.bastion_backpack, world.components.bastion_storage
     bot.Transform:SetPosition(ax + 25, 0, az)
+    local free = bot.components.locomotor:GetRunSpeed() / bot.components.locomotor:GetExternalSpeedMultiplier() -- without a load
     give("rocks", 40)
+    local loaded = bot.components.locomotor:GetRunSpeed()
+    check("a backpack full of rocks slows the player", loaded < free * 0.65 and loaded > free * 0.59, string.format("speed %.1f to %.1f", free, loaded))
     local x, _, z = bot.Transform:GetWorldPosition()
     local left = 0
     for _, e in ipairs(TheSim:FindEntities(x, 0, z, 6, { "_inventoryitem" }, { "INLIMBO" })) do
@@ -116,6 +121,7 @@ function steps.backpack()
     bot.Transform:SetPosition(bx + 2, 0, bz)
     Sleep(1)
     check("the storage box takes it all", pack:GetTotal() == 0 and (storage.counts.rocks or 0) >= rocks, (storage.counts.rocks or 0) .. " rocks stored")
+    check("and gives the speed back", bot.components.locomotor:GetRunSpeed() > free * 0.99)
 end
 
 -- A pickaxe has no trees or rocks to distract it, so it shows that tools fight too
@@ -388,6 +394,7 @@ function steps.interface()
         me._bastion_backpack = { log = 30 }
         me:PushEvent("bastion_backpack_updated")
         assert(hint():find("Backpack full"), "no warning about a full backpack")
+        assert(hud.backpack_slower:GetString() == "20% slower", "wrong slowdown: " .. hud.backpack_slower:GetString())
         me._bastion_respawn = 42
         assert(hint():find("42 seconds"), "no respawn countdown")
         me._bastion_respawn = nil

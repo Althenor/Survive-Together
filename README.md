@@ -20,7 +20,7 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 |---|---|
 | 4 weapons to equip and swap, and 12 powerups, chosen from level-up cards | Choosing which tower goes where |
 | A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone | |
-| A 30-item backpack for materials, emptied into the team's storage box in the fort | |
+| A 30-item backpack that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
 | A skill plan at character selection that puts a star on the cards you want, and a minimap that points to the fort | |
 | A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
 | Passives for Wilson, Willow and Wolfgang | Passives for the other characters |

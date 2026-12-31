@@ -1,6 +1,6 @@
 -- scripts/components/bastion_backpack.lua
 -- Carries a limited number of materials. Whatever the player picks up goes here instead of into an inventory slot,
--- unless they can equip it, eat it or use it. Standing at the storage box empties it.
+-- unless they can equip it, eat it or use it. Standing at the storage box empties it. Its weight slows the player down.
 
 local Materials = require("materials")
 local GATHERING = require("defs/player").GATHERING
@@ -58,7 +58,12 @@ end
 
 function BastionBackpack:Add(name, n)
     self.counts[name] = math.max(0, (self.counts[name] or 0) + n)
+    self:Changed()
+end
+
+function BastionBackpack:Changed()
     self.dirty = true
+    self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_backpack", 1 - Materials.Slowdown(self.counts))
 end
 
 -- Empties the backpack into the storage box when the player stands next to it. Returns how many items moved.
@@ -70,7 +75,7 @@ function BastionBackpack:TryDropOff()
     if (x - px) ^ 2 + (z - pz) ^ 2 > GATHERING.drop_off_range ^ 2 then return 0 end
     for name, n in pairs(self.counts) do TheWorld.components.bastion_storage:Add(name, n) end
     self.counts = {}
-    self.dirty = true
+    self:Changed()
     return total
 end
 

@@ -8,7 +8,17 @@ local NAMES = {
     berries = { "berry", "berries" }, carrot = { "carrot", "carrots" }, petals = { "petal", "petals" },
 }
 
+local WEIGHT = require("defs/materials")
+local BACKPACK_SIZE = require("defs/player").GATHERING.backpack_size
+
 local M = { ORDER = ORDER }
+
+-- The share of speed lost by carrying these materials: 0 to WEIGHT.max_slowdown
+function M.Slowdown(counts)
+    local load = 0
+    for item, n in pairs(counts) do load = load + n * (WEIGHT.WEIGHTS[item] or WEIGHT.other_weight) end
+    return math.min(1, load / (BACKPACK_SIZE * WEIGHT.HEAVIEST)) * WEIGHT.max_slowdown
+end
 
 local function Amount(item, n)
     return string.format("%d %s", n, NAMES[item][n == 1 and 1 or 2])

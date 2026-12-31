@@ -1,0 +1,44 @@
+{
+  "title": "Materials",
+  "about": "What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.",
+  "rules": {
+    "rules": {
+      "name": "Weight",
+      "max_slowdown": 0.4,
+      "other_weight": 3
+    }
+  },
+  "materials": {
+    "rocks": { "name": "Rocks", "weight": 10 },
+    "marble": { "name": "Marble", "weight": 10 },
+    "cutstone": { "name": "Cut Stone", "weight": 10 },
+    "moonrocknugget": { "name": "Moon Rock", "weight": 9 },
+    "goldnugget": { "name": "Gold Nugget", "weight": 8 },
+    "nitre": { "name": "Nitre", "weight": 7 },
+    "gears": { "name": "Gears", "weight": 7 },
+    "flint": { "name": "Flint", "weight": 6 },
+    "boards": { "name": "Boards", "weight": 6 },
+    "log": { "name": "Log", "weight": 5 },
+    "livinglog": { "name": "Living Log", "weight": 5 },
+    "driftwood_log": { "name": "Driftwood Piece", "weight": 4 },
+    "charcoal": { "name": "Charcoal", "weight": 3 },
+    "pigskin": { "name": "Pig Skin", "weight": 3 },
+    "boneshard": { "name": "Bone Shards", "weight": 3 },
+    "steelwool": { "name": "Steel Wool", "weight": 3 },
+    "transistor": { "name": "Electrical Doodad", "weight": 3 },
+    "poop": { "name": "Manure", "weight": 3 },
+    "twigs": { "name": "Twigs", "weight": 2 },
+    "rope": { "name": "Rope", "weight": 2 },
+    "houndstooth": { "name": "Hound's Tooth", "weight": 2 },
+    "tentaclespots": { "name": "Tentacle Spots", "weight": 2 },
+    "pinecone": { "name": "Pine Cone", "weight": 2 },
+    "cutgrass": { "name": "Cut Grass", "weight": 1 },
+    "cutreeds": { "name": "Cut Reeds", "weight": 1 },
+    "papyrus": { "name": "Papyrus", "weight": 1 },
+    "silk": { "name": "Silk", "weight": 1 },
+    "beefalowool": { "name": "Beefalo Wool", "weight": 1 },
+    "beardhair": { "name": "Beard Hair", "weight": 1 },
+    "stinger": { "name": "Stinger", "weight": 1 },
+    "ash": { "name": "Ashes", "weight": 1 }
+  }
+}

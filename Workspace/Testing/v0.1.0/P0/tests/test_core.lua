@@ -51,19 +51,19 @@ end)
 test("build: takes the materials, and is refused at night or when too poor", function()
     local bp = pad("GATE", 0)
     local player = NewEntity(0, 0)
-    GivePack(player, { log = 4 })
+    GivePack(player, { cutgrass = 7 })
     local stored = TheWorld.components.bastion_storage.counts
     eq(bp:TryBuildOrUpgrade(player), true)
     eq(bp.tier, 1)
-    eq(stored.log, 1)
+    eq(stored.cutgrass, 1)
     local ok, msg = bp:TryBuildOrUpgrade(player)
     eq(ok, false)
-    eq(msg, "We still need 6 rocks in storage.")
-    stored.rocks = 50
+    eq(msg, "We still need 6 logs in storage.")
+    stored.log = 50
     TheWorld.state.isnight = true
     eq((bp:TryBuildOrUpgrade(player)), false)
     eq(bp.tier, 1)
-    eq(stored.rocks, 50)
+    eq(stored.log, 50)
 end)
 
 test("dawn: surviving economy pays, destroyed economy rebuilds without paying", function()

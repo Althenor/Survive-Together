@@ -14,3 +14,5 @@ Open items only, in working order. Closed items move to the [version tracker](ve
 | TODO-07 | Choose which tower goes in a corner | Any tower type can be built in any corner | R7 |
 | TODO-08 | Arcane Moon Pylon was designed to hit 3 enemies but hits 1 | It hits 3 (test), or its design is changed | Balance review |
 | TODO-09 | Take `prestige.lua` out of the build until after v1.0 | No skin changes any stat | R10 |
+| TODO-13 | A gate works exactly like a wall but costs more | The owner decides what a gate should do, and it is tested | Fortress list |
+| TODO-14 | An element that survives the night keeps its damage; only destroyed ones are rebuilt at dawn | The owner decides (repair at dawn, or pay to repair), and it is tested | Fortress list |

@@ -17,11 +17,12 @@ from pathlib import Path
 
 from bench_lua import active_sandbox, lua51
 
-NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "enemies", "player"]
-DOC_ONLY = {"about", "issue"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component"}
+NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "enemies", "player"]
+DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
+HEAVIEST = 10  # top of the weight scale
 
 
 # ---------------------------------------------------------------- manifests
@@ -36,7 +37,7 @@ def dump(obj):
     text = json.dumps(obj, indent=2, ensure_ascii=False)
     def flat(m):
         one = re.sub(r"\s*\n\s*", " ", m.group())
-        return one if len(one) < 90 and '"name"' not in one else m.group()
+        return one if len(one) < 90 and ('"name"' not in one or '"weight"' in one) else m.group()
     text = re.sub(r"[\[{][^\[\]{}]*[\]}]", flat, text)
     return re.sub(r"\[\s*\n\s*(\{[^\n]*\}(?:,\s*\n\s*\{[^\n]*\})*)\s*\n\s*\]", lambda m: "[" + re.sub(r"\s*\n\s*", " ", m.group(1)) + "]", text) + "\n"
 
@@ -134,6 +135,7 @@ def lua_modules(d):
         "gear": {"GEAR": gear, "ORDER": list(gear)},
         "characters": clean(d["characters"]["passives"], False),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
+        "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "enemies": {"SWARMER": rules(enemies["enemies"]["swarmer"]), "SPAWNING": rules(enemies["rules"]["spawning"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
     }
@@ -196,29 +198,105 @@ def card_texts(box, files):
     def body(kind, id_):
         card = describe(kind, id_, 0)
         return card and card.body
-    return body
+    pads = rt.eval("require('defs/pads')").FORTRESS
+    counts = {}
+    for pad in pads.pads.values():
+        for kind in (pad.type, pad.branch):
+            counts[kind] = counts.get(kind, 0) + 1
+    return body, counts, pads.start_tier
+
+
+def table(head, rows):
+    return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(r) + " |" for r in rows] + [""]
+
+
+def cap(text):
+    return text[0].upper() + text[1:]
+
+
+def effect(d, item, key):
+    """Fills the {numbers} in an active or passive effect, so the text cannot drift from the settings."""
+    p = d["player"]["rules"]
+    fallen = p["fallen"]
+    return item[key].format(**d["fortress"]["rules"]["rules"], **{k: v for k, v in item.items() if isinstance(v, (int, float))},
+                            drop_off_range=p["gathering"]["drop_off_range"], gold=", ".join(map(str, item.get("gold_per_dawn", []))),
+                            less_damage=f"{(1 - fallen['damage']) * 100:.0f}%", slower=f"{(1 - fallen['speed']) * 100:.0f}%", hungrier=f"{(fallen['hunger'] - 1) * 100:.0f}%")
+
+
+def fortress_list(d, counts, start):
+    f, pw = d["fortress"], d["powerups"]["powerups"]
+    s, r = f["structures"], f["rules"]["rules"]
+    parts = [(s["WALL"], s["WALL"], counts["WALL"], start), (s["GATE"], s["GATE"], counts["GATE"], start)]
+    parts += [(t, s["TOWER"], counts.get(id_, 0), start) for id_, t in f["towers"].items()]
+    parts += [(s["ECONOMY"], s["ECONOMY"], counts["ECONOMY"], 0), (s["CITADEL"], s["CITADEL"], 1, 1)]
+    box = f["other"]["storage_box"]
+    cost = {"kind": "cost"}
+    out = ["## Every element at a glance", "", "Worked out from the settings further down; change the numbers there.", ""]
+    out += table(["Element", "In a new fortress", "Health at level 1, 2, 3", "Materials, level 1", "Level 2", "Level 3"],
+                 [[cap(x["name"]), f"{n}, " + (f"level {lvl}" if lvl else "not built yet"), " / ".join(str(b["hp"] + b["hp_per_level"] * i) for i in range(3)),
+                   *[(f"{cap(b['level_names'][i])}: " if "level_names" in b else "") + (show(cost, c) if c else "Already built") for i, c in enumerate(b["costs"])]] for x, b, n, lvl in parts]
+                 + [[cap(box["name"]), "1", "Cannot be damaged", "Already built", "", ""]])
+    out += table(["Element", "Active effect", "Passive effect"], [[cap(x["name"]), effect(d, x, "active"), effect(d, x, "passive")] for x in [p[0] for p in parts] + [box]])
+    rows = []
+    for t in f["towers"].values():
+        cells = [t["name"]]
+        for i in range(3):
+            dmg, cd = t["base_damage"] * (1 + r["tower_damage_per_level"] * i), t["base_cd"] / (1 + r["tower_speed_per_level"] * i)
+            cells.append(f"{dmg:.0f} every {cd:.2f}s ({dmg / cd:.0f} per second)")
+        rows.append(cells)
+    out += ["### Tower damage", ""] + table(["Tower", "Level 1", "Level 2", "Level 3"], rows)
+    return out + ["### Rules for every element", "",
+                  "- Nothing can be built or upgraded at night.",
+                  "- A destroyed element comes back at dawn for free, at the level it had.",
+                  "- **Damage stays.** An element that survives the night keeps its damage until it is upgraded, or destroyed and rebuilt.",
+                  f"- Two powerups help: each Illegal Gate Spikes adds {pw['illegal_gate_spikes']['gate_thorns_per_stack']} damage to enemies that bite a gate or wall, "
+                  f"at any level, and each Unionized Wrench makes towers fire {pw['unionized_wrench']['turret_rof_per_stack'] * 100:.0f}% faster.", "", "# Settings", ""]
+
+
+def material_list(d):
+    m, size = d["materials"], d["player"]["rules"]["gathering"]["backpack_size"]
+    top = m["rules"]["rules"]["max_slowdown"]
+    priced = [(cap(x["name"]), c) for g in (d["fortress"]["structures"], d["forge"]["gear"]) for x in g.values() for c in x["costs"]]
+    priced += [(f"unlocking {x['name']}", x["unlock"]) for x in d["powerups"]["powerups"].values() if "unlock" in x]
+    rows = []
+    for id_, x in sorted(m["materials"].items(), key=lambda kv: -kv[1]["weight"]):
+        uses = list(dict.fromkeys(n for n, c in priced if id_ in c))
+        rows.append([f"{x['name']} `materials.{id_}.weight`", str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join(uses) or "Nothing yet"])
+    return ["## How weight works", "",
+            f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is a full backpack of {size} items at weight {HEAVIEST}.", "",
+            f"It grows with every item, so half a backpack of rocks slows you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "
+            "Food, weapons, tools and the team's gold weigh nothing.", "",
+            "## Materials", ""] + table(["Material", "Weight", f"Slowdown with {size} of them", "Change to", "Used for"], rows)
 
 
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}
 GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons"}
 
 
-def page(name, manifest, fields, body):
+def page(name, manifest, fields, body, lists):
     out = [f"# {manifest['title']}", "", f"<!-- GENERATED from manifests/{name}.json. Only the \"Change to\" column is yours to edit. -->", "",
            manifest["about"], "", 'To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.', ""]
+    if name == "fortress":
+        out += lists[name]
     for group, items in groups(manifest).items():
+        if group in lists:  # one table for the whole group
+            out += lists[group]
+            continue
         if group in GROUP_TITLE and len(groups(manifest)) > 1:
             out += [f"## {GROUP_TITLE[group]}", ""]
         for id_, item in items.items():
             title = item["name"][0].upper() + item["name"][1:]
             extras = [str(item[k]) for k in ("rarity", "school", "group") if k in item]
             out += [f"### {title}", "", f"`{group}.{id_}`" + (f" ({', '.join(extras)})" if extras else ""), ""]
-            text = item.get("about") or (body(CARD_KIND[group], id_) if group in CARD_KIND else None)
+            text = item.get("about") or (f"See [the list](#every-element-at-a-glance) for its effects." if "active" in item else None) or (body(CARD_KIND[group], id_) if group in CARD_KIND else None)
             if text:
                 out += [text, ""]
             if "issue" in item:
                 out += [f"**Not working as designed:** {item['issue']}", ""]
             rows = list(settings(item, fields, group == "starters"))
+            if not rows:
+                out += ["It has no settings of its own.", ""]
+                continue
             stacks = any(f.get("stacks") for _, f, _ in rows)
             word = "level" if group in ("gear", "passives") else "copies"
             head = ["Setting", "Value"] + ([f"At {word} 2", f"At {word} 3"] if stacks and word == "level" else ["2 copies", "3 copies"] if stacks else []) + ["Change to", "What it does"]
@@ -268,10 +346,11 @@ def overview(d, body):
 
 def outputs(box, data, fields):
     files = lua_files(data)
-    body = card_texts(box, files)
+    body, counts, start = card_texts(box, files)
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data)}
     files["review/README.md"] = overview(data, body)
     for name, manifest in data.items():
-        files[f"review/{name}.md"] = page(name, manifest, fields, body)
+        files[f"review/{name}.md"] = page(name, manifest, fields, body, lists)
     return files
 
 
@@ -285,13 +364,15 @@ def pending(box, data, fields):
             header = re.match(r"`(\w+)\.(\w+)`", line)
             if header:
                 where = header.groups()
-            elif line.startswith("| Setting |"):
+            elif line.startswith("| ") and "| Change to |" in line:
                 col = [c.strip() for c in line.strip("| ").split("|")].index("Change to")
-            elif line.startswith("| ") and where and col:
+            elif line.startswith("| ") and col:
                 cells = [c.strip() for c in line.strip()[1:-1].split("|")]
                 path = re.search(r"`([\w.]+)`$", cells[0])
                 if path and cells[col]:
-                    group, id_ = where
+                    whole = re.fullmatch(r"(\w+)\.(\w+)\.(\w+)", path[1])  # group.id.setting, in a table for a whole group
+                    group, id_ = whole.groups()[:2] if whole else where
+                    path = [None, whole[3]] if whole else path
                     row = {p: f for p, f, _ in settings(data[name][group][id_], fields, group == "starters")}
                     if path[1] in row:
                         found.append((name, group, id_, path[1], row[path[1]], cells[col]))

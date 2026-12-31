@@ -6,11 +6,11 @@
 -- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way.
 
 local NEXT_UNIT_ID = 0
-local SANCTUARY_RADIUS = 14.0
+local RULES = require("defs/fortress").RULES
 local STATS = require("defs/enemies").SWARMER
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
-local CHEST_AGGRO = 6     -- besiegers turn aside for a treasure chest this close
+local CHEST_AGGRO = RULES.chest_rob_range
 local BLOCKS = { GATE = true, WALL = true, TOWER = true }
 
 local HordeUnit = Class(function(self, inst)
@@ -130,7 +130,7 @@ function HordeUnit:PickTarget()
         if p:IsValid() and p.components.health and not p.components.health:IsDead() then
             local px, _, pz = p.Transform:GetWorldPosition()
             local dist_to_keep = math.sqrt((px - cx) ^ 2 + (pz - cz) ^ 2)
-            if is_night or dist_to_keep >= SANCTUARY_RADIUS then
+            if is_night or dist_to_keep >= RULES.safe_radius then
                 local dx, dz = px - ux, pz - uz
                 local d2 = dx * dx + dz * dz
                 if d2 < best_d2 then
@@ -228,7 +228,7 @@ function HordeUnit:OnUpdate(dt)
                 self.inst:FacePoint(tx, 0, tz)
             end
 
-            if not is_night and d_keep < SANCTUARY_RADIUS then
+            if not is_night and d_keep < RULES.safe_radius then
                 self.inst:FacePoint(ux + (ux - cx), 0, uz + (uz - cz))
                 self.moving_forward = true
                 self.current_speed = self.move_speed * 0.75

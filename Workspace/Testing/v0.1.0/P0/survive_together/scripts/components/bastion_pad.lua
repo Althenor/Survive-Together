@@ -100,8 +100,11 @@ function BastionPad:GetUpgradeCost()
     return STRUCTURES[pad_type].costs[tier + 1]
 end
 
-function BastionPad:GetName()
-    local _, _, pad_type, branch = self:GetState()
+-- level: by default the present one. Walls and gates are named after their material: hay, wood, stone.
+function BastionPad:GetName(level)
+    local tier, _, pad_type, branch = self:GetState()
+    local names = STRUCTURES[pad_type].level_names
+    if names then return names[math.max(1, level or tier)] end
     return pad_type == "TOWER" and TOWER_BRANCHES[branch] and TOWER_BRANCHES[branch].name or STRUCTURES[pad_type].name
 end
 
@@ -112,6 +115,8 @@ function BastionPad:GetHint(player, gold)
     if destroyed then return name .. " was destroyed. It is rebuilt at dawn." end
     if cost == nil then return name .. " is fully upgraded." end
     if TheWorld.state.isnight then return "No building during the night siege." end
+    local names = STRUCTURES[pad_type].level_names
+    if names and tier > 0 then name = "to " .. names[tier + 1] end
     local verb = tier > 0 and "Upgrade" or ((pad_type == "WALL" or pad_type == "GATE") and "Repair" or "Build")
     local missing = Materials.Missing(cost, player, gold)
     return string.format("[E] %s %s: %s%s", verb, name, Materials.Text(cost), missing and (" (missing " .. missing .. ")") or "")

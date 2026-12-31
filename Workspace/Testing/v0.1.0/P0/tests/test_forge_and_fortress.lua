@@ -5,6 +5,7 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local WeaponPose = require("weapon_pose")
 local WEAPONS = require("defs/weapons").WEAPONS
+local TOOLS = require("defs/weapons").TOOLS
 local AutoAttacker = require("components/auto_attacker")
 local BastionBeard = require("components/bastion_beard")
 local BastionBerserk = require("components/bastion_berserk")
@@ -17,7 +18,7 @@ local Pad = require("components/bastion_pad")
 
 local function crafter(items)
     local p = NewEntity(0, 0)
-    GiveStash(p, items)
+    GivePack(p, items)
     p.components.proc_engine = ProcEngine(p)
     p.components.health = {
         maxhealth = 150, currenthealth = 100, IsDead = function() return false end,
@@ -59,10 +60,10 @@ test("forge: crafting takes materials, and refuses without them", function()
     local _, gear = crafter({ log = 5, cutgrass = 4 })
     eq(gear:Craft("log_suit"), true)
     eq(gear:GetLevel("log_suit"), 1)
-    eq(gear.inst.components.inventory.items.log, 1)
+    eq(TheWorld.components.bastion_storage.counts.log, 1)
     local ok, msg = gear:Craft("log_suit")
     eq(ok, false)
-    eq(msg, "I still need 7 logs, 6 rocks.")
+    eq(msg, "We still need 7 logs, 6 rocks in storage.")
     eq(gear:GetLevel("log_suit"), 1)
     eq((gear:Craft("no_such_thing")), false)
 end)
@@ -123,16 +124,17 @@ end)
 test("pad hint: says what [E] does, the price, and what is missing", function()
     local bp = Pad(NewEntity(0, 0))
     bp:Setup(1, "WALL", nil, 0)
-    eq(bp:GetHint(GiveStash(NewEntity(0, 0), { log = 1 }), 0), "[E] Repair wall: 2 logs (missing 1 log)")
-    eq(bp:GetHint(GiveStash(NewEntity(0, 0), { log = 1 }, { log = 1 }), 0), "[E] Repair wall: 2 logs")
+    eq(bp:GetHint(GivePack(NewEntity(0, 0), { log = 1 }), 0), "[E] Repair wall: 2 logs (missing 1 log)")
+    eq(bp:GetHint(GivePack(NewEntity(0, 0), { log = 2 }), 0), "[E] Repair wall: 2 logs")
     bp:Setup(1, "TOWER", "bombard", 0)
-    eq(bp:GetHint(GiveStash(NewEntity(0, 0), {}, plenty()), 0), "[E] Build Bombard Cannon: 4 logs, 4 rocks")
+    eq(bp:GetHint(GivePack(NewEntity(0, 0), plenty()), 0), "[E] Build Bombard Cannon: 4 logs, 4 rocks")
     bp:Setup(1, "WALL", nil, 3)
-    eq(bp:GetHint(GiveStash(NewEntity(0, 0)), 0), "wall is fully upgraded.")
+    eq(bp:GetHint(GivePack(NewEntity(0, 0)), 0), "wall is fully upgraded.")
 end)
 
 test("pose: standing still plays the weapon's attack; walking, or an attack in progress, does not", function()
     for id in pairs(WEAPONS) do eq(WeaponPose.POSES[id] ~= nil, true) end
+    for id in pairs(TOOLS) do eq(WeaponPose.POSES[id] ~= nil, true) end
     local p = NewEntity(0, 0)
     local moving, attacking, state, anims = false, false, nil, nil
     p.components.locomotor = { WantsToMoveForward = function() return moving end }
@@ -151,7 +153,7 @@ test("pose: standing still plays the weapon's attack; walking, or an attack in p
 end)
 
 test("weapons: the starter is equipped, later ones wait in the inventory, and only the one in hand attacks", function()
-    local p, fired = GiveStash(NewEntity(0, 0)), {}
+    local p, fired = GivePack(NewEntity(0, 0)), {}
     local inv, attacker = p.components.inventory, AutoAttacker(p)
     attacker.FireWeapon = function(_, slot) fired[#fired + 1] = slot.id; return true end
     attacker:AddWeapon("iron_broadsword"); attacker:AddWeapon("ember_staff")
@@ -160,40 +162,57 @@ test("weapons: the starter is equipped, later ones wait in the inventory, and on
     attacker:OnUpdate(1)
     eq(#fired, 1); eq(fired[1], "iron_broadsword")
     inv.hands = SpawnPrefab("axe")
+    attacker:OnUpdate(0.1)
+    attacker:OnUpdate(0.3)
+    eq(fired[2], "axe")
+    inv.hands = SpawnPrefab("torch")
     attacker:OnUpdate(10)
-    eq(#fired, 1)
+    eq(#fired, 2)
     inv.hands = inv.given[1]
     attacker:OnUpdate(0.1)
-    eq(fired[2], "ember_staff")
+    eq(fired[3], "ember_staff")
 end)
 
-test("storage: materials go to storage; food, tools and healing items go to the inventory", function()
-    local p = GiveStash(NewEntity(0, 0))
+test("backpack: takes materials up to its size and leaves the rest; food, tools and healing items go to the inventory", function()
+    local p = GivePack(NewEntity(0, 0))
     p.components.eater = { CanEat = function(_, item) return item.prefab == "berries" end }
     local function give(name, stack, extra)
         local e = SpawnPrefab(name)
-        if stack then e.components.stackable = { StackSize = function() return stack end } end
+        if stack then e.components.stackable = { StackSize = function() return stack end, SetStackSize = function(_, n) stack = n end } end
         if extra then e.components[extra] = {} end
-        p.components.inventory:GiveItem(e)
+        e.fitted = p.components.inventory:GiveItem(e)
         return e
     end
-    eq(give("log", 30).removed, true); give("log", 40); give("silk", 3)
+    eq(give("log", 20).removed, true); give("silk", 3)
     give("berries", 4); give("axe", nil, "equippable"); give("healingsalve", 2, "healer")
-    local counts = p.components.bastion_stash.counts
-    eq(counts.log, 70); eq(counts.silk, 3); eq(counts.berries, nil)
+    local pack = p.components.bastion_backpack
+    eq(pack.counts.log, 20); eq(pack.counts.silk, 3); eq(pack.counts.berries, nil)
     eq(#p.components.inventory.given, 3)
-    local copy = GiveStash(NewEntity(0, 0))
-    copy.components.bastion_stash:OnLoad(p.components.bastion_stash:OnSave())
-    eq(Materials.Count(copy, "log"), 70)
+    local rocks = give("rocks", 10)
+    eq(rocks.fitted, false); eq(rocks.removed, nil)
+    eq(pack:GetTotal(), 30); eq(rocks.components.stackable:StackSize(), 3)
+    eq(p.components.inventory.dropped, rocks)
+    local copy = GivePack(NewEntity(0, 0))
+    copy.components.bastion_backpack:OnLoad(pack:OnSave())
+    eq(copy.components.bastion_backpack:GetTotal(), 30)
 end)
 
-test("storage: paying uses storage first, then what is carried", function()
+test("storage: a backpack empties only next to the box, and only stored materials pay for things", function()
     TheWorld.bastion_gold = 0
-    local p = GiveStash(NewEntity(0, 0), { log = 5 }, { log = 3 })
-    eq(Materials.Pay({ log = 4 }, p), true)
-    eq(p.components.bastion_stash.counts.log, 0); eq(p.components.inventory.items.log, 4)
-    local ok, msg = Materials.Pay({ log = 5 }, p)
-    eq(ok, false); eq(msg, "I still need 1 log.")
+    local p, x = NewEntity(0, 0), 20
+    p.Transform.GetWorldPosition = function() return x, 0, 0 end
+    GivePack(p, { log = 3 })
+    TheWorld.bastion_box = NewEntity(0, 0)
+    local pack, storage = p.components.bastion_backpack, TheWorld.components.bastion_storage
+    pack:Add("log", 5)
+    eq(pack:TryDropOff(), 0)
+    local ok, msg = Materials.Pay({ log = 4 }, p)
+    eq(ok, false); eq(msg, "We still need 1 log in storage.")
+    eq(Materials.Owned(p, "log"), 8)
+    x = 2
+    eq(pack:TryDropOff(), 5); eq(pack:GetTotal(), 0); eq(storage.counts.log, 8)
+    eq(Materials.Pay({ log = 4 }, p), true); eq(storage.counts.log, 4)
+    storage:OnLoad({ counts = { rocks = 7 } }); eq(storage.counts.rocks, 7)
 end)
 
 test("respawn: a dead player returns at the Citadel after 60 seconds, not before, and not starving", function()

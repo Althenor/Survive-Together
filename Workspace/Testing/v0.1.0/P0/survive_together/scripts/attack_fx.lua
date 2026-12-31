@@ -17,7 +17,10 @@ local FX = {
     hunters_longbow    = DART,
     ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
     willow_blast       = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.6 },
-    iron_broadsword    = { slash = true, sweep = true, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
+    -- sweep: the hand-held art to swing. The shadow sword is nearly black; "add" makes it steel
+    iron_broadsword    = { slash = true, sweep = "swap_nightmaresword", add = { 0.45, 0.48, 0.55 }, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
+    axe                = { slash = true, sweep = "swap_axe", scale = 1.2, colour = { 0.75, 0.75, 0.70 } },
+    pickaxe            = { slash = true, sweep = "swap_pickaxe", scale = 1.2, colour = { 0.75, 0.75, 0.70 } },
 
     ballista = With(DART, { scale = 1.8 }),
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
@@ -29,7 +32,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "swap_nightmaresword" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "swap_nightmaresword", "swap_axe", "swap_pickaxe" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -57,16 +60,16 @@ local function PlayHit(spec, x, z)
     fx:DoTaskInTime(0.6, fx.Remove)
 end
 
--- A sword that sweeps from one side of the attacker to the other, alternating direction.
+-- A blade that sweeps from one side of the attacker to the other, alternating direction.
 -- It uses the hand-held art, whose anchor is the grip and whose blade points to image-up, so the blade faces outward.
 local SWEEP_ARC, SWEEP_TIME, SWEEP_RADIUS = math.rad(140), 0.24, 0.7
 local sweep_side = 1
 
-local function PlaySweep(sx, sz, tx, tz)
+local function PlaySweep(spec, sx, sz, tx, tz)
     local fx = NewFX("nightmaresword", "nightmaresword", "idle", false, 1.6)
-    fx.AnimState:OverrideSymbol("nightmaresword01", "swap_nightmaresword", "swap_nightmaresword")
+    fx.AnimState:OverrideSymbol("nightmaresword01", spec.sweep, spec.sweep)
     fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
-    fx.AnimState:SetAddColour(0.45, 0.48, 0.55, 0) -- the shadow sword is nearly black; this makes it steel
+    if spec.add then fx.AnimState:SetAddColour(spec.add[1], spec.add[2], spec.add[3], 0) end
     local aim, side, elapsed = math.atan2(tz - sz, tx - sx), sweep_side, 0
     sweep_side = -sweep_side
     local function Place()
@@ -85,7 +88,7 @@ function M.Play(id, sx, sz, tx, tz)
     local spec = FX[id]
     if spec == nil then return end
 
-    if spec.sweep then PlaySweep(sx, sz, tx, tz) end
+    if spec.sweep then PlaySweep(spec, sx, sz, tx, tz) end
     if spec.slash then
         local fx = NewFX("lavaarena_shadow_lunge_fx", "lavaarena_shadow_lunge_fx", "curve", false, spec.scale, spec.colour)
         fx.Transform:SetEightFaced()

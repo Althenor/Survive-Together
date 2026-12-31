@@ -17,6 +17,7 @@ local function netvar()
 end
 net_tinybyte, net_bool, net_string = netvar, netvar, netvar
 
+function GetTime() return 0 end
 AllPlayers = {}
 TheNet = { Announce = noop }
 
@@ -47,14 +48,17 @@ function NewInventory(items)
         GiveItem = function(self, item) self.given[#self.given + 1] = item end,
         GetEquippedItem = function(self) return self.hands end,
         Equip = function(self, item) self.hands = item end,
+        DropItem = function(self, item) self.dropped = item end,
     }
 end
 
--- The real storage component around a stub inventory. stored: { log = 3 }
-function GiveStash(player, carried, stored)
-    player.components.inventory = player.components.inventory or NewInventory(carried or {})
-    player.components.bastion_stash = require("components/bastion_stash")(player)
-    for item, n in pairs(stored or {}) do player.components.bastion_stash:Add(item, n) end
+-- A player with a real backpack, next to the team's real storage. stored: { log = 3 }
+function GivePack(player, stored)
+    player.components.inventory = player.components.inventory or NewInventory({})
+    player.components.health = player.components.health or NewHealth()
+    player.components.bastion_backpack = require("components/bastion_backpack")(player)
+    TheWorld.components.bastion_storage = require("components/bastion_storage")(TheWorld)
+    for item, n in pairs(stored or {}) do TheWorld.components.bastion_storage:Add(item, n) end
     return player
 end
 

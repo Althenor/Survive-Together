@@ -1,0 +1,57 @@
+{
+  "title": "Forge",
+  "about": "Made with gathered materials, key C.",
+  "gear": {
+    "log_suit": {
+      "name": "Log Suit",
+      "icon": "armorwood",
+      "group": "Armour",
+      "armor_per_level": 25,
+      "costs": [{ "cutgrass": 4, "log": 4 }, { "rocks": 6, "log": 8 }, { "rocks": 14, "log": 10 }]
+    },
+    "stone_helmet": {
+      "name": "Stone Helmet",
+      "icon": "cookiecutterhat",
+      "group": "Armour",
+      "max_health_per_level": 25,
+      "costs": [{ "twigs": 2, "rocks": 4 }, { "twigs": 4, "rocks": 8 }, { "flint": 4, "rocks": 14 }]
+    },
+    "honed_edge": {
+      "name": "Honed Edge",
+      "icon": "spear",
+      "group": "Weapon upgrade",
+      "might_per_level": 0.1,
+      "costs": [{ "rocks": 2, "flint": 2 }, { "rocks": 5, "flint": 5 }, { "rocks": 10, "flint": 8 }]
+    },
+    "quickdraw_rig": {
+      "name": "Quickdraw Rig",
+      "icon": "rope",
+      "group": "Weapon upgrade",
+      "attack_speed_per_level": 0.1,
+      "costs": [{ "twigs": 4, "cutgrass": 4 }, { "twigs": 8, "cutgrass": 8 }, { "twigs": 12, "cutgrass": 12 }]
+    },
+    "healing_salve": {
+      "name": "Healing Salve",
+      "icon": "healingsalve",
+      "group": "Supply",
+      "heal": 40,
+      "costs": [{ "cutgrass": 3 }]
+    },
+    "axe": {
+      "name": "Axe",
+      "icon": "axe",
+      "group": "Tool",
+      "gathers": "Chops trees for logs.",
+      "gives": "axe",
+      "costs": [{ "twigs": 1, "flint": 1 }]
+    },
+    "pickaxe": {
+      "name": "Pickaxe",
+      "icon": "pickaxe",
+      "group": "Tool",
+      "gathers": "Mines boulders for rocks and flint.",
+      "gives": "pickaxe",
+      "costs": [{ "twigs": 2, "flint": 2 }]
+    }
+  }
+}

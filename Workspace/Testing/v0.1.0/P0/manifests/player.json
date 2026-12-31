@@ -1,0 +1,35 @@
+{
+  "title": "Player rules",
+  "about": "These apply to every character.",
+  "rules": {
+    "combat": {
+      "name": "Critical hits",
+      "crit_chance": 0.1,
+      "crit_damage": 1
+    },
+    "gathering": {
+      "name": "Gathering",
+      "backpack_size": 30,
+      "drop_off_range": 4
+    },
+    "survival": {
+      "name": "Food and death",
+      "heal_per_hunger": 0.5,
+      "respawn_seconds": 60,
+      "respawn_hunger": 0.5
+    },
+    "fallen": {
+      "name": "While the Citadel is destroyed",
+      "speed": 0.85,
+      "hunger": 1.5,
+      "damage": 0.75
+    },
+    "levelling": {
+      "name": "Team levels",
+      "xp_base": 25,
+      "xp_per_level": 15,
+      "xp_curve": 3.2,
+      "xp_power": 1.65
+    }
+  }
+}

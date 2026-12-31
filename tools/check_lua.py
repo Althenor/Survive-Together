@@ -1,4 +1,5 @@
-"""G0: every Lua file compiles, uses only names DST provides, and the entry files load.
+"""G0: every Lua file compiles, uses only names DST provides, and the entry files load. The balance numbers
+in manifests/, scripts/defs/ and review/ agree.
 
 Usage: python tools/check_lua.py [--target <sandbox>]
 Entry files are loaded with stubbed engine calls, so this does not replace a real game boot.
@@ -8,6 +9,7 @@ import json
 import sys
 from pathlib import Path
 
+import build_defs
 from bench_lua import ENV_FILE, Scanner, active_sandbox, lua51
 
 ap = argparse.ArgumentParser()
@@ -67,6 +69,9 @@ for entry in ("modmain.lua", "modworldgenmain.lua"):
     err = load((mod / entry).read_text(encoding="utf-8"), entry, (mod / "scripts").as_posix(), " ".join(mod_env))
     if err:
         errors.append(f"load: {err}")
+
+if (mod.parent / "manifests").is_dir():
+    errors += build_defs.run(mod.parent, "check")
 
 for e in errors:
     print("FAIL", e)

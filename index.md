@@ -10,6 +10,7 @@
 | [Workspace/conflict-tracker.md](Workspace/conflict-tracker.md) | Contradictions waiting for the owner |
 | [Workspace/version-tracker.md](Workspace/version-tracker.md) | Versions and what each contains |
 | [Workspace/Testing/](Workspace/Testing/) | Sandboxes: mod code and its tests |
+| [Balance review](Workspace/Testing/v0.1.0/P0/review/README.md) | Every skill, effect and multiplier, and how to change one |
 | [Workspace/Production/](Workspace/Production/README.md) | The last approved build (none yet) |
 | [Workspace/Design/](Workspace/Design/README.md) | Active design docs 01, 02, 04, 05, 07 |
 | [Workspace/Backlog/](Workspace/Backlog/README.md) | Frozen docs 03, 06, 08 |

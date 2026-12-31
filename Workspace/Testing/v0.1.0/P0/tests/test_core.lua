@@ -37,18 +37,19 @@ end)
 test("build: takes the materials, and is refused at night or when too poor", function()
     local bp = pad("GATE", 0)
     local player = NewEntity(0, 0)
-    GiveStash(player, { log = 4 })
+    GivePack(player, { log = 4 })
+    local stored = TheWorld.components.bastion_storage.counts
     eq(bp:TryBuildOrUpgrade(player), true)
     eq(bp.tier, 1)
-    eq(player.components.inventory.items.log, 1)
+    eq(stored.log, 1)
     local ok, msg = bp:TryBuildOrUpgrade(player)
     eq(ok, false)
-    eq(msg, "I still need 6 rocks.")
-    player.components.inventory.items.rocks = 50
+    eq(msg, "We still need 6 rocks in storage.")
+    stored.rocks = 50
     TheWorld.state.isnight = true
     eq((bp:TryBuildOrUpgrade(player)), false)
     eq(bp.tier, 1)
-    eq(player.components.inventory.items.rocks, 50)
+    eq(stored.rocks, 50)
 end)
 
 test("dawn: surviving economy pays, destroyed economy rebuilds without paying", function()
@@ -128,14 +129,34 @@ test("walls: besiegers head for the Citadel, are stopped by an intact gate, and 
     step(near); eq(near.moving_forward, true)
 end)
 
-known_bug("TODO-08", "a mob hit tells the player they were attacked (Mandrake)", function()
+test("mandrake: a bite sets it off, and stuns the enemies around you", function()
     TheWorld.state.isnight = true
-    local player = NewEntity(1, 0)
+    local player, stunned = NewEntity(1, 0), 0
     player.components.health = NewHealth()
+    player.components.proc_engine = ProcEngine(player)
+    player.components.proc_engine:AddPowerup("screaming_mandrake")
+    player.PushEvent = function(_, name) if name == "bastion_hurt" then player.components.proc_engine:TryMandrakeShriek() end end
     AllPlayers = { player }
     local mob = HordeUnit(NewEntity(0, 0))
-    mob.bucket, mob.tick_counter = 1, 0
+    mob.inst.components.horde_unit = mob
+    TheWorld.components.spatial_grid = { QueryRadius = function() return { mob.inst } end }
+    mob.bucket = 1
     mob:OnUpdate(0.033)
     eq(player.components.health.lost > 0, true)
-    eq(player.pushed.attacked, true)
+    eq(mob.stun_timer > 0, true)
+end)
+
+test("wet goop: extra damage wears off", function()
+    local now, real = 0, GetTime
+    GetTime = function() return now end
+    local pe, mob = ProcEngine(NewEntity(0, 0)), NewEntity(1, 0)
+    pe.crit_chance = 0
+    pe:AddPowerup("weaponized_wet_goop")
+    mob.components.health = NewHealth()
+    with_random(0, function() pe:DealDamage(mob, { base_damage = 100 }) end)
+    pe.powerups = {}
+    eq((pe:DealDamage(mob, { base_damage = 100 })), 125)
+    now = 10
+    eq((pe:DealDamage(mob, { base_damage = 100 })), 100)
+    GetTime = real
 end)

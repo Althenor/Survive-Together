@@ -1,0 +1,30 @@
+{
+  "title": "Enemies",
+  "about": "One enemy type so far. At night half of them are besiegers, who head for the Citadel.",
+  "enemies": {
+    "swarmer": {
+      "name": "Spider",
+      "health": 45,
+      "move_speed": 4.2,
+      "day_speed": 0.68,
+      "attack_damage": 8,
+      "attack_cd": 1,
+      "attack_range": 1.9,
+      "siege_damage": 2,
+      "xp": 3,
+      "gold_chance": 0.1
+    }
+  },
+  "rules": {
+    "spawning": {
+      "name": "Spawning",
+      "interval": 1.8,
+      "day_cap": 14,
+      "dusk_cap": 28,
+      "night_group": 4,
+      "night_group_per_wave": 1,
+      "min_distance": 22,
+      "max_distance": 34
+    }
+  }
+}

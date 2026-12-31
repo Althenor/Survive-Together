@@ -8,7 +8,8 @@ local seen, kills, damage_taken = {}, 0, 0
 local function say(kind, name, detail) print(string.format("BOT %s %s: %s", kind, name, tostring(detail or ""))) end
 local function check(name, ok, detail) say(ok and "PASS" or "FAIL", name, detail) end
 local function rpc(name, ...) return GetModRPCHandler("SurviveTogether", name)(bot, ...) end
-local function count(item) return require("materials").Count(bot, item) end
+local function in_pack(item) return bot.components.bastion_backpack.counts[item] or 0 end
+local function stock(item, n) world.components.bastion_storage:Add(item, n) end
 local function carried(item) return select(2, bot.components.inventory:Has(item, 1)) end
 local function equip(prefab)
     local item = bot.components.inventory:FindItem(function(i) return i.prefab == prefab end)
@@ -58,14 +59,14 @@ function steps.fortress()
 end
 
 function steps.gather()
-    give("twigs", 1); give("flint", 1)
+    stock("twigs", 1); stock("flint", 1)
     rpc("CraftGear", "axe")
     local weapon = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
     check("starting weapon is in hand", weapon ~= nil and weapon.st_weapon_id ~= nil, weapon)
     local axe = equip("axe")
     check("forge makes an axe", axe ~= nil and axe.prefab == "axe")
     if axe == nil or axe.prefab ~= "axe" or weapon == nil then return end
-    check("the weapon waits in the inventory while the axe is out", bot.components.auto_attacker:GetEquippedId() == nil and carried(weapon.prefab) == 1)
+    check("the weapon waits in the inventory while the axe is out", carried(weapon.prefab) == 1)
     local x, _, z = bot.Transform:GetWorldPosition()
     local tree = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })[1]
     if tree == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
@@ -88,12 +89,50 @@ function steps.gather()
         end
         return true
     end, 10)
-    check("picked up logs go to storage", count("log") > 0 and carried("log") == 0, count("log") .. " logs")
+    check("picked up logs go to the backpack", in_pack("log") > 0 and carried("log") == 0, in_pack("log") .. " logs")
     equip(weapon.prefab)
     check("the weapon is back in hand", bot.components.auto_attacker:GetEquippedId() == weapon.st_weapon_id)
     bot.components.inventory:DropItem(weapon)
     Sleep(0.3)
     check("a dropped weapon comes back", carried(weapon.prefab) == 1)
+    equip(weapon.prefab)
+end
+
+function steps.backpack()
+    local pack, storage = bot.components.bastion_backpack, world.components.bastion_storage
+    bot.Transform:SetPosition(ax + 25, 0, az)
+    give("rocks", 40)
+    local x, _, z = bot.Transform:GetWorldPosition()
+    local left = 0
+    for _, e in ipairs(TheSim:FindEntities(x, 0, z, 6, { "_inventoryitem" }, { "INLIMBO" })) do
+        if e.prefab == "rocks" then left = left + e.components.stackable:StackSize() end
+    end
+    check("the backpack holds 30 and leaves the rest on the ground", pack:GetTotal() == 30 and left == 40 - in_pack("rocks"),
+        string.format("%d carried, %d rocks on the ground", pack:GetTotal(), left))
+    local rocks = in_pack("rocks")
+    Sleep(1)
+    check("nothing is stored from far away", pack:GetTotal() == 30)
+    local bx, _, bz = world.bastion_box.Transform:GetWorldPosition()
+    bot.Transform:SetPosition(bx + 2, 0, bz)
+    Sleep(1)
+    check("the storage box takes it all", pack:GetTotal() == 0 and (storage.counts.rocks or 0) >= rocks, (storage.counts.rocks or 0) .. " rocks stored")
+end
+
+-- A pickaxe has no trees or rocks to distract it, so it shows that tools fight too
+function steps.tool_fight()
+    local weapon = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    stock("twigs", 2); stock("flint", 2)
+    rpc("CraftGear", "pickaxe")
+    equip("pickaxe")
+    local x, _, z = bot.Transform:GetWorldPosition()
+    local mob = SpawnPrefab("horde_swarmer")
+    mob.components.health:SetMaxHealth(5000)
+    mob.components.horde_unit:ApplyStun(30)
+    mob.Transform:SetPosition(x + 2, 0, z)
+    seen.atk = nil
+    local hit = wait_until(function() return mob.components.health.currenthealth < 5000 and seen.atk end, 6)
+    check("a pickaxe fights, with a swing", hit, string.format("%d damage dealt", 5000 - mob.components.health.currenthealth))
+    mob:Remove()
     equip(weapon.prefab)
 end
 
@@ -114,7 +153,7 @@ function steps.eat()
 end
 
 function steps.craft()
-    for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do give(item, 40) end
+    for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do stock(item, 40) end
     give("berries", 4)
     for _, id in ipairs({ "log_suit", "stone_helmet", "honed_edge", "quickdraw_rig" }) do
         rpc("CraftGear", id)
@@ -125,7 +164,7 @@ function steps.craft()
 end
 
 function steps.upgrade()
-    give("log", 80); give("rocks", 80)
+    stock("log", 80); stock("rocks", 80)
     local left, start = 0, require("defs/pads").FORTRESS.start_tier
     for _, p in ipairs(world.bastion_pads) do
         local bp = p.components.bastion_pad
@@ -193,7 +232,22 @@ function steps.fight()
         Sleep(0.2)
     end
     counter:Cancel()
+    -- Where the fight goes is luck, so fetch the gems and take a bite on purpose
+    wait_until(function()
+        local gem = world.components.xp_manager.gems[1]
+        if gem and gem:IsValid() then bot.components.locomotor:GoToPoint(gem:GetPosition(), nil, true) end
+        if bot._bastion_draft then rpc("PickDraftChoice", 1); picks = picks + 1 end
+        return picks > 0
+    end, 15)
     bot.components.locomotor:Stop()
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    local biter = SpawnPrefab("horde_swarmer")
+    biter.components.health:SetMaxHealth(5000)
+    local x, _, z = bot.Transform:GetWorldPosition()
+    biter.Transform:SetPosition(x + 1, 0, z)
+    wait_until(function() return damage_taken > 0 end, 8)
+    biter:Remove()
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
     check("level up and pick cards", world.bastion_level > start_level and picks > 0,
@@ -275,30 +329,79 @@ function steps.interface()
     try("HUD", function()
         local Widget = require("widgets/widget")
         local hud = require("widgets/st_hud")(me, Widget("left"), Widget("right"), Widget("bottom"), function() end)
-        me._bastion_stash = { log = 1234, silk = 2, boards = 1, nitre = 5, cutstone = 3, not_a_real_item = 1 }
-        for _, event in ipairs({ "stash", "unlocks", "build" }) do me:PushEvent("bastion_" .. event .. "_updated") end
+        me._bastion_backpack = { log = 12, silk = 2, boards = 1, nitre = 5, cutstone = 3, flint = 1, rocks = 1, not_a_real_item = 1 }
+        stock("silk", 2); stock("not_a_real_item", 1)
+        for _, event in ipairs({ "backpack", "storage", "unlocks", "build" }) do me:PushEvent("bastion_" .. event .. "_updated") end
         for slot in pairs(hud.slots.children) do slot.button.ongainfocusfn(); slot.button.onlosefocusfn() end
         local function hint() hud.wait = 0; hud:OnUpdate(1); return hud.hint:GetString() end
         assert(hint():find("not attacking"), "no warning without a weapon")
         held = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
         assert(hint() == "", "a warning with a weapon in hand: " .. hint())
+        me._bastion_backpack = { log = 30 }
+        me:PushEvent("bastion_backpack_updated")
+        assert(hint():find("Backpack full"), "no warning about a full backpack")
         me._bastion_respawn = 42
         assert(hint():find("42 seconds"), "no respawn countdown")
         me._bastion_respawn = nil
         return hud.title:GetString()
+    end)
+    try("minimap", function()
+        -- A dedicated server has no map to draw, so this only runs the widget's own logic
+        local real, zoom, visible = world.minimap, 5, false
+        world.minimap = { MiniMap = {
+            IsVisible = function() return visible end, ToggleVisibility = function() visible = not visible end, ResetOffset = function() end,
+            GetZoom = function() return zoom end, Zoom = function(_, d) zoom = zoom + d end, GetTextureHandle = function() return 0 end,
+            WorldPosToMapPos = function() return 3, 0.5 end,
+        } }
+        local map = require("widgets/st_minimap")(me)
+        map:OnUpdate(1)
+        world.minimap = real
+        local at = map.fort:GetPosition()
+        assert(math.abs(at.x) <= 120 and math.abs(at.y) <= 68, "the fort marker left the frame")
+        return map.distance:GetString()
     end)
     try("Forge", function()
         local forge = require("widgets/st_forge")(me, function() end)
         forge:Toggle(); forge:OnUpdate(1); forge:Toggle()
     end)
     try("cards", function()
+        local plan = require("skill_plan")
+        me.prefab = "st_bot_plan"
+        if not plan.Get(me.prefab).ember_staff then plan.Toggle(me.prefab, "ember_staff") end
         local cards = require("widgets/draft_cards")(me, function() end)
         me:PushEvent("bastion_draft_updated", { is_open = true, timeout = 15, choices = {
             { kind = "weapon", id = "ember_staff", owned = 0 }, { kind = "powerup", id = "weaponized_wet_goop", owned = 1 } } })
         cards:OnUpdate(1)
         local header = cards.header:GetString()
+        assert(cards.starred == 1, "the planned card has no star")
         me:PushEvent("bastion_draft_updated", { is_open = false })
         return header
+    end)
+    try("skill plan", function()
+        -- The real lobby needs a client, so this uses a stand-in for its loadout panel
+        local Widget = require("widgets/widget")
+        local Plan = require("widgets/st_plan")
+        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wendy" }) do
+            local loadout = Widget("loadout")
+            loadout.is_screen = true
+            loadout.currentcharacter = character
+            loadout.loadout_root = loadout:AddChild(Widget("root"))
+            loadout.loadout_root.wardrobe_root = loadout.loadout_root:AddChild(Widget("wardrobe"))
+            loadout.switch_context_button = loadout:AddChild(require("widgets/redux/templates").StandardButton(function() end, "", { 200, 50 }))
+            Plan.Attach(loadout)
+            loadout:SwitchContext()
+            local screen = loadout.st_plan
+            for _, tile in ipairs(screen.tiles) do
+                tile.root.button.ongainfocusfn()
+                local before = tile.star.shown
+                tile.root.button.onclick()
+                assert(tile.star.shown ~= before, "no star change on " .. tile.id)
+                tile.root.button.onclick()
+            end
+            loadout:SwitchContext()
+            assert(loadout.st_plan == nil and loadout.loadout_root.wardrobe_root.shown, "the skins did not come back")
+            loadout:Kill()
+        end
     end)
     try("attack effects", function()
         local fx = require("attack_fx")
@@ -338,7 +441,7 @@ world:StartThread(function()
         if e and (e.prefab == "horde_swarmer" or e.prefab == "xp_gem") then e.entity:SetCanSleep(false) end
     end)
     Sleep(1.5)
-    for _, name in ipairs({ "fortress", "gather", "eat", "craft", "upgrade", "fight", "siege", "dawn", "cards", "firestarter", "berserk", "interface", "respawn" }) do
+    for _, name in ipairs({ "fortress", "gather", "backpack", "tool_fight", "eat", "craft", "upgrade", "fight", "siege", "dawn", "cards", "firestarter", "berserk", "interface", "respawn" }) do
         steps[name]()
     end
     print("BOT DONE")

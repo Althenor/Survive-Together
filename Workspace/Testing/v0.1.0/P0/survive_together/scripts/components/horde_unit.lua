@@ -7,6 +7,7 @@
 
 local NEXT_UNIT_ID = 0
 local SANCTUARY_RADIUS = 14.0
+local STATS = require("defs/enemies").SWARMER
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
 local CHEST_AGGRO = 6     -- besiegers turn aside for a treasure chest this close
@@ -19,13 +20,13 @@ local HordeUnit = Class(function(self, inst)
     self.tick_counter = 0
 
     self.role = "HUNTER" -- "HUNTER" | "SIEGER"
-    self.move_speed = 4.2
-    self.attack_damage = 8
-    self.attack_range = 1.9
-    self.attack_cd = 1.0
+    self.move_speed = STATS.move_speed
+    self.attack_damage = STATS.attack_damage
+    self.attack_range = STATS.attack_range
+    self.attack_cd = STATS.attack_cd
     self.attack_timer = 0
-    self.xp_value = 3
-    self.gold_chance = 0.10
+    self.xp_value = STATS.xp
+    self.gold_chance = STATS.gold_chance
 
     self.knockback_timer = 0
     self.kb_vx = 0
@@ -207,7 +208,7 @@ function HordeUnit:OnUpdate(dt)
     self.tick_counter = (self.tick_counter + 1) % 4
 
     local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
-    local speed_scale = (is_night and 1.0 or 0.68) * self.slow_mult
+    local speed_scale = (is_night and 1.0 or STATS.day_speed) * self.slow_mult
 
     if self.tick_counter == self.bucket then
         local target, dist = self:PickTarget()
@@ -238,12 +239,13 @@ function HordeUnit:OnUpdate(dt)
                     self.attack_timer = self.attack_cd
                     self:PlayBite()
                     if target.components.bastion_pad then
-                        local mult = (self.role == "SIEGER") and 2.0 or 1.0
+                        local mult = (self.role == "SIEGER") and STATS.siege_damage or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
                     elseif target.components.health then
                         local procs = target.components.proc_engine
                         local damage = procs and procs:DamageTaken(self.attack_damage) or self.attack_damage
                         target.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst, true)
+                        target:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
                     end
                 end
             else

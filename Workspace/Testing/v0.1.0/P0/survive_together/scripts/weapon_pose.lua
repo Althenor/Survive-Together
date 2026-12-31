@@ -11,6 +11,9 @@ local POSES = {
     ember_staff        = { build = "swap_staffs", symbol = "swap_redstaff", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" },
     hunters_longbow    = { build = "swap_blowdart_pipe", symbol = "swap_blowdart_pipe", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" },
     flintlock_repeater = { build = "swap_houndstooth_blowpipe", symbol = "swap_blowdart_pipe", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" },
+    -- DST's own items, which already show themselves in the hand
+    axe     = { anims = SWING, sound = "dontstarve/wilson/attack_whoosh" },
+    pickaxe = { anims = SWING, sound = "dontstarve/wilson/attack_whoosh" },
 }
 
 local M = {

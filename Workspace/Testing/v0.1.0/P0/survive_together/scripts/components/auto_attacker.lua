@@ -4,6 +4,7 @@
 
 local WEAPON_DATA = require("defs/weapons")
 local WEAPON_DEFS = WEAPON_DATA.WEAPONS
+local TOOL_DEFS = WEAPON_DATA.TOOLS -- keyed by DST prefab; weaker than any weapon, and they never gain levels
 local ScaledWeaponDamage = require("draft_card_text").WeaponDamage
 local WeaponPose = require("weapon_pose")
 
@@ -11,6 +12,7 @@ local AutoAttacker = Class(function(self, inst)
     self.inst = inst
     self.max_slots = WEAPON_DATA.MAX_SLOTS
     self.slots = {} -- array of { id, level, cooldown }
+    self.tool_slots = {} -- the same for tools, by id; they take no weapon slot
     self.inst:StartUpdatingComponent(self)
 end)
 
@@ -50,11 +52,22 @@ function AutoAttacker:GiveWeaponItem(weapon_id)
     end
 end
 
--- Only the weapon in the player's hands attacks
+-- Only the weapon or tool in the player's hands attacks
 function AutoAttacker:GetEquippedId()
     local inventory = self.inst.components.inventory
     local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    return item and item.st_weapon_id
+    return item and (item.st_weapon_id or (TOOL_DEFS[item.prefab] and item.prefab)) or nil
+end
+
+function AutoAttacker:GetActiveSlot()
+    local id = self:GetEquippedId()
+    if TOOL_DEFS[id] then
+        self.tool_slots[id] = self.tool_slots[id] or { id = id, level = 1, cooldown = 0.25 }
+        return self.tool_slots[id]
+    end
+    for _, slot in ipairs(self.slots) do
+        if slot.id == id then return slot end
+    end
 end
 
 function AutoAttacker:GetLevel(weapon_id)
@@ -76,7 +89,7 @@ local function QueueAttack(player, id, sx, sz, tx, tz)
 end
 
 function AutoAttacker:FireWeapon(slot)
-    local def = WEAPON_DEFS[slot.id]
+    local def = WEAPON_DEFS[slot.id] or TOOL_DEFS[slot.id]
     local grid = TheWorld and TheWorld.components.spatial_grid
     local proc = self.inst.components.proc_engine
     if def == nil or grid == nil or proc == nil then return false end
@@ -173,20 +186,16 @@ function AutoAttacker:OnUpdate(dt)
     end
     local atk_spd = self.inst.components.proc_engine and self.inst.components.proc_engine.attack_speed_bonus or 0
 
-    local equipped = self:GetEquippedId()
-    for i = 1, #self.slots do
-        local slot = self.slots[i]
-        slot.cooldown = math.max(0, slot.cooldown - dt)
-        if slot.cooldown <= 0 and slot.id == equipped then
-            local fired = self:FireWeapon(slot)
-            if fired then
-                local def = WEAPON_DEFS[slot.id]
-                local cd = math.max(def.min_cd, def.base_cd / math.max(0.25, 1.0 + atk_spd))
-                slot.cooldown = cd
-            else
-                slot.cooldown = 0.15
-            end
-        end
+    for _, slot in ipairs(self.slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
+    for _, slot in pairs(self.tool_slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
+
+    local slot = self:GetActiveSlot()
+    if slot == nil or slot.cooldown > 0 then return end
+    if self:FireWeapon(slot) then
+        local def = WEAPON_DEFS[slot.id] or TOOL_DEFS[slot.id]
+        slot.cooldown = math.max(def.min_cd, def.base_cd / math.max(0.25, 1.0 + atk_spd))
+    else
+        slot.cooldown = 0.15 -- nothing in range, look again soon
     end
 end
 

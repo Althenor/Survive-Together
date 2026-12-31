@@ -1,7 +1,7 @@
 -- scripts/components/bastion_respawn.lua
 -- Brings a dead player back at the Citadel after a fixed time. A teammate can still revive them sooner.
 
-local PLAYER_DEFS = require("defs/player")
+local SURVIVAL = require("defs/player").SURVIVAL
 
 local BastionRespawn = Class(function(self, inst)
     self.inst = inst
@@ -17,7 +17,7 @@ function BastionRespawn:Tick()
         return was_dead
     end
     if self.left == nil then
-        self.left = PLAYER_DEFS.RESPAWN_SECONDS
+        self.left = SURVIVAL.respawn_seconds
     elseif self.left > 0 then
         self.left = self.left - 1
         if self.left == 0 then self:Return() end
@@ -27,8 +27,8 @@ end
 
 function BastionRespawn:Refill()
     local hunger = self.inst.components.hunger
-    if hunger and hunger:GetPercent() < PLAYER_DEFS.RESPAWN_HUNGER then
-        hunger:SetPercent(PLAYER_DEFS.RESPAWN_HUNGER)
+    if hunger and hunger:GetPercent() < SURVIVAL.respawn_hunger then
+        hunger:SetPercent(SURVIVAL.respawn_hunger)
     end
 end
 

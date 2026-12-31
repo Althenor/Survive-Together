@@ -7,12 +7,15 @@ local Card = require("widgets/st_card")
 local CardText = require("draft_card_text")
 local Materials = require("materials")
 local POWERUPS = require("defs/powerups")
+local TOOLS = require("defs/weapons").TOOLS
 
 local BAR_W = 380
 local SLOT, STEP = 44, 54
 local XP_COLOUR, CITADEL_COLOUR = { 0.35, 0.62, 0.95, 1 }, { 0.85, 0.33, 0.27, 1 }
 local BACK = { 0.05, 0.04, 0.03, 0.8 }
 local MATERIAL_COLUMNS = 9
+local BACKPACK_SIZE = require("defs/player").GATHERING.backpack_size
+local BACKPACK_ROWS = 6
 
 local function Bar(parent, y, h, colour)
     Card.Box(parent, BAR_W + 4, h + 4, BACK, 0, y)
@@ -36,11 +39,11 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
 
     self.materials = self:AddChild(Widget("st_materials"))
     self.materials:SetPosition(0, -98)
-    self.inst:ListenForEvent("bastion_stash_updated", function() self:ShowMaterials() end, owner)
+    self.inst:ListenForEvent("bastion_storage_updated", function() self:ShowMaterials() end, owner)
     self:ShowMaterials()
 
     self.build = left_root:AddChild(Widget("st_build"))
-    self.build:SetPosition(34, 170)
+    self.build:SetPosition(34, 100) -- below the minimap
     local forge = Card.Button(self.build, 92, 34, Card.GREY, on_forge)
     forge:SetPosition(24, 58)
     Card.Label(forge.button, HEADERFONT, 20, "Forge (C)", Card.CREAM, 0, 0, 92, 30)
@@ -48,7 +51,11 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self.hint = Card.Label(bottom_root, HEADERFONT, 24, "", Card.CREAM, 0, 92, 900, 30)
 
     self.locked = right_root:AddChild(Widget("st_locked"))
-    self.locked:SetPosition(-130, 110)
+    self.locked:SetPosition(-215, 110) -- left of the backpack
+    self.backpack = right_root:AddChild(Widget("st_backpack"))
+    self.backpack:SetPosition(-46, 100)
+    self.inst:ListenForEvent("bastion_backpack_updated", function() self:ShowBackpack() end, owner)
+    self:ShowBackpack()
     self.inst:ListenForEvent("bastion_unlocks_updated", function() self:ShowLocked() end, owner)
     self:ShowLocked()
 
@@ -65,7 +72,7 @@ function HUD:ShowBuild()
         local info = CardText.Describe(entry.kind, entry.id, entry.owned, false, true)
         if info then
             local slot = Card.Button(self.slots, SLOT, SLOT, info.colour)
-            slot:SetPosition(((i - 1) % 2) * STEP, -math.floor((i - 1) / 2) * STEP)
+            slot:SetPosition(((i - 1) % 3) * STEP, -math.floor((i - 1) / 3) * STEP)
             Card.Icon(slot.button, info.icon, SLOT - 4)
             Card.Label(slot.button, HEADERFONT, 20, tostring(entry.owned), Card.GOLD, 0, -13, SLOT - 6, 20, ANCHOR_RIGHT)
             local light, dim = slot.button.ongainfocusfn, slot.button.onlosefocusfn
@@ -75,11 +82,11 @@ function HUD:ShowBuild()
     end
 end
 
--- Everything in storage: the basic materials always, other finds once the player has some
+-- Everything in the team's storage box: the basic materials always, other finds once the player has some
 function HUD:ShowMaterials()
     if self.material_row then self.material_row:Kill() end
     self.material_row = self.materials:AddChild(Widget("st_material_row"))
-    local stash, shown, extra = self.owner._bastion_stash or {}, {}, {}
+    local stash, shown, extra = Materials.GetStorage(self.owner), {}, {}
     for _, item in ipairs(Materials.ORDER) do
         if Materials.STASHED[item] then shown[#shown + 1] = item end
     end
@@ -96,6 +103,34 @@ function HUD:ShowMaterials()
         Card.Box(self.material_row, 58, 34, BACK, x, y)
         Card.Icon(self.material_row, item, 30, x - 13, y)
         Card.Label(self.material_row, HEADERFONT, 18, tostring(stash[item] or 0), Card.CREAM, x + 14, y, 28, 22)
+    end
+end
+
+-- What this player carries, one row for each kind, down the right side of the screen
+function HUD:ShowBackpack()
+    if self.backpack_rows then self.backpack_rows:Kill() end
+    self.backpack_rows = self.backpack:AddChild(Widget("st_backpack_rows"))
+    local counts, kinds, total = Materials.GetBackpack(self.owner), {}, 0
+    for item, n in pairs(counts) do
+        if n > 0 then
+            kinds[#kinds + 1] = item
+            total = total + n
+        end
+    end
+    table.sort(kinds, function(a, b) return counts[a] == counts[b] and a < b or counts[a] > counts[b] end)
+
+    self.backpack_full = total >= BACKPACK_SIZE
+    Card.Box(self.backpack_rows, 84, 40, BACK, 0, 0)
+    Card.Label(self.backpack_rows, CHATFONT, 16, "Backpack", Card.CREAM, 0, 10, 84, 18)
+    Card.Label(self.backpack_rows, HEADERFONT, 20, string.format("%d / %d", total, BACKPACK_SIZE), self.backpack_full and Card.RED or Card.GOLD, 0, -8, 84, 20)
+    for i = 1, math.min(#kinds, BACKPACK_ROWS) do
+        local y = -2 - i * 40
+        Card.Box(self.backpack_rows, 84, 36, BACK, 0, y)
+        if GetInventoryItemAtlas(kinds[i] .. ".tex", true) then Card.Icon(self.backpack_rows, kinds[i], 32, -20, y) end
+        Card.Label(self.backpack_rows, HEADERFONT, 22, tostring(counts[kinds[i]]), Card.CREAM, 20, y, 40, 24)
+    end
+    if #kinds > BACKPACK_ROWS then
+        Card.Label(self.backpack_rows, CHATFONT, 16, string.format("and %d more", #kinds - BACKPACK_ROWS), Card.CREAM, 0, -28 - BACKPACK_ROWS * 40, 90, 18)
     end
 end
 
@@ -126,7 +161,7 @@ function HUD:ShowDetails(info)
     end
     if info then
         self.details = Card.Card(self.slots, info)
-        self.details:SetPosition(2 * STEP + Card.W / 2 + 6, -40)
+        self.details:SetPosition(3 * STEP + Card.W / 2 + 6, -40)
         self.details:SetClickable(false)
     end
 end
@@ -164,7 +199,9 @@ function HUD:GetHint(gold)
     end
     local pad = self:NearestPad()
     if pad then return pad:GetHint(owner, gold) end
+    if self.backpack_full then return "Backpack full. Empty it at the storage box in the fort." end
     local held = owner.replica.inventory and owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    if held and TOOLS[held.prefab] then return "Fighting with a tool: weaker than your weapon." end
     return not (held and held:HasTag("st_weapon")) and "No weapon in hand, so you are not attacking." or ""
 end
 

@@ -3,6 +3,7 @@
 -- anti-loop proc cascades (MAX_PROC_DEPTH = 2), and all 12 Batch-1 funny powerups.
 
 local POWERUPS = require("defs/powerups")
+local COMBAT = require("defs/player").COMBAT
 local MAX_PROC_DEPTH = 2
 
 local ProcEngine = Class(function(self, inst)
@@ -14,8 +15,8 @@ local ProcEngine = Class(function(self, inst)
     self.fallen_mult = 1.0 -- below 1 while the fortress has fallen
     self.rage_bonus = 0.0 -- Wolfgang; its own multiplier, so it also lifts every other bonus
     self.school_bonus = { Sword = 0, Bow = 0, Gun = 0, Magic = 0 }
-    self.crit_chance = 0.10
-    self.crit_damage_bonus = 1.0 -- +1.0 = 2.0x on Tier 1 crit
+    self.crit_chance = COMBAT.crit_chance
+    self.crit_damage_bonus = COMBAT.crit_damage -- +1.0 = 2.0x on Tier 1 crit
     self.attack_speed_bonus = 0.0
     self.knockback_bonus = 0.0
     self.luck_bonus = 0.0
@@ -24,7 +25,7 @@ local ProcEngine = Class(function(self, inst)
     self.mandrake_cd = 0
 
     -- Screaming Mandrake Pocket triggers on taking damage (with cooldown)
-    self.inst:ListenForEvent("attacked", function()
+    self.inst:ListenForEvent("bastion_hurt", function()
         self:TryMandrakeShriek()
     end)
     self.inst:StartUpdatingComponent(self)
@@ -107,7 +108,8 @@ function ProcEngine:TryMandrakeShriek()
     local grid = TheWorld and TheWorld.components.spatial_grid
     if grid == nil then return end
 
-    self.mandrake_cd = math.max(5.0, POWERUPS.screaming_mandrake.cooldown - 2.0 * (stacks - 1))
+    local def = POWERUPS.screaming_mandrake
+    self.mandrake_cd = math.max(def.min_cooldown, def.cooldown - def.cooldown_less_per_stack * (stacks - 1))
     local px, _, pz = self.inst.Transform:GetWorldPosition()
     local targets = grid:QueryRadius(px, pz, POWERUPS.screaming_mandrake.shriek_radius)
     for i = 1, #targets do
@@ -118,6 +120,11 @@ function ProcEngine:TryMandrakeShriek()
     if self.inst.components.talker then
         self.inst.components.talker:Say("MEEP! MEEP! MEEP!")
     end
+end
+
+-- Extra damage an enemy takes from Weaponized Wet Goop, until it wears off
+function ProcEngine:GetVulnerability(target)
+    return (target.bastion_vuln_until or 0) > GetTime() and target.bastion_vuln or 0
 end
 
 function ProcEngine:DealDamage(target, opts)
@@ -137,7 +144,7 @@ function ProcEngine:DealDamage(target, opts)
     local m_school = math.max(0.25, 1.0 + (school and self.school_bonus[school] or 0))
     local m_elem = 1.0 + (opts.elem_bonus or 0)
     local crit_tier, m_crit = self:RollOvercrit(self:GetTotalCritChance(opts.bonus_crit_chance))
-    local m_vuln = 1.0 + (target.bastion_vuln or 0)
+    local m_vuln = 1.0 + self:GetVulnerability(target)
 
     local armor = target.bastion_armor or 0
     local m_armor = 100 / (100 + math.max(0, armor - (opts.armor_pierce or 0)))
@@ -193,7 +200,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
         local p = math.min(1.0, POWERUPS.volt_goat_socks.base_proc_chance * sock_stacks * proc_coeff * luck_mult)
         if math.random() < p and TheWorld and TheWorld.components.spatial_grid then
             local tx, _, tz = target.Transform:GetWorldPosition()
-            local nearby = TheWorld.components.spatial_grid:QueryRadius(tx, tz, 6.5)
+            local nearby = TheWorld.components.spatial_grid:QueryRadius(tx, tz, POWERUPS.volt_goat_socks.chain_range)
             local hits = 0
             for i = 1, #nearby do
                 local enemy = nearby[i]
@@ -225,7 +232,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
                     school = "Magic",
                     proc_coeff = child_coeff,
                     proc_depth = child_depth,
-                    knockback = 4.0,
+                    knockback = POWERUPS.spontaneous_muffin.blast_knockback,
                     origin_ent = target,
                     weapon_id = "spontaneous_muffin",
                 })
@@ -245,7 +252,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
                 weapon_id = "angry_bee_jar",
             })
             if target:IsValid() and target.components.horde_unit then
-                target.components.horde_unit:ApplySlow(POWERUPS.angry_bee_jar.slow_mult, 2.5)
+                target.components.horde_unit:ApplySlow(POWERUPS.angry_bee_jar.slow_mult, POWERUPS.angry_bee_jar.slow_duration)
             end
         end
     end
@@ -255,7 +262,9 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     if goop_stacks > 0 and target:IsValid() then
         local p = math.min(1.0, POWERUPS.weaponized_wet_goop.base_proc_chance * goop_stacks * proc_coeff * luck_mult)
         if math.random() < p then
-            target.bastion_vuln = math.min(1.0, (target.bastion_vuln or 0) + POWERUPS.weaponized_wet_goop.vuln_bonus)
+            local goop = POWERUPS.weaponized_wet_goop
+            target.bastion_vuln = math.min(goop.vuln_max, self:GetVulnerability(target) + goop.vuln_bonus)
+            target.bastion_vuln_until = GetTime() + goop.duration
             if target.components.horde_unit then
                 target.components.horde_unit:ApplySlow(POWERUPS.weaponized_wet_goop.slow_mult, POWERUPS.weaponized_wet_goop.duration)
             end

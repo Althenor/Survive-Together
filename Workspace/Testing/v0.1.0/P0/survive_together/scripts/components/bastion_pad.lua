@@ -5,15 +5,10 @@
 
 local POWERUPS = require("defs/powerups")
 local PadArt = require("defs/pad_art")
-local PAD_DATA = require("defs/pads")
 local Materials = require("materials")
 
-local TOWER_BRANCHES = {
-    ballista = { name = "Ballista Spire",      school = "Bow",   range = 18, base_cd = 1.6, base_damage = 55, knockback = 4, color = { 0.45, 0.95, 0.55 } },
-    bombard  = { name = "Bombard Cannon",      school = "Gun",   range = 13, base_cd = 2.0, base_damage = 42, aoe = 3.2, knockback = 9, color = { 1.0, 0.70, 0.25 } },
-    pylon    = { name = "Arcane Moon Pylon",   school = "Magic", range = 12, base_cd = 1.4, base_damage = 28, chains = 3, knockback = 1, color = { 0.55, 0.75, 1.0 } },
-    sawkeep  = { name = "Blade-Whirl Bastion", school = "Sword", range = 6,  base_cd = 0.9, base_damage = 30, aoe = 5.5, knockback = 7, color = { 0.90, 0.90, 0.95 } },
-}
+local FORT = require("defs/fortress")
+local TOWER_BRANCHES, STRUCTURES, RULES = FORT.TOWERS, FORT.STRUCTURES, FORT.RULES
 
 local function OnTierDirty(inst)
     local bp = inst.components.bastion_pad
@@ -61,13 +56,8 @@ end)
 
 function BastionPad:ComputeMaxHP(tier)
     if tier <= 0 then return 0 end
-    if self.pad_type == "CITADEL" then
-        return 1500 + (tier - 1) * 750
-    elseif self.pad_type == "GATE" or self.pad_type == "WALL" then
-        return 450 * tier
-    else
-        return 300 * tier
-    end
+    local def = STRUCTURES[self.pad_type]
+    return def.hp + def.hp_per_level * (tier - 1)
 end
 
 function BastionPad:Setup(pad_id, pad_type, default_branch, start_tier)
@@ -107,12 +97,12 @@ end
 
 function BastionPad:GetUpgradeCost()
     local tier, _, pad_type = self:GetState()
-    return PAD_DATA.COSTS[pad_type][tier + 1]
+    return STRUCTURES[pad_type].costs[tier + 1]
 end
 
 function BastionPad:GetName()
     local _, _, pad_type, branch = self:GetState()
-    return pad_type == "TOWER" and TOWER_BRANCHES[branch] and TOWER_BRANCHES[branch].name or PAD_DATA.NAMES[pad_type]
+    return pad_type == "TOWER" and TOWER_BRANCHES[branch] and TOWER_BRANCHES[branch].name or STRUCTURES[pad_type].name
 end
 
 -- One line for the HUD, e.g. "[E] Repair wall: 2 logs"
@@ -158,7 +148,7 @@ function BastionPad:TakeDamage(dmg, attacker)
     if attacker ~= nil and attacker:IsValid() and attacker.components.health and not attacker.components.health:IsDead() then
         if self.pad_type == "GATE" or self.pad_type == "WALL" then
             local spike_stacks = GetTeamPowerupStacks("illegal_gate_spikes")
-            local thorns = (self.tier >= 2 and 15 or 0) + spike_stacks * POWERUPS.illegal_gate_spikes.gate_thorns_per_stack
+            local thorns = (self.tier >= RULES.thorns_from_level and RULES.thorns or 0) + spike_stacks * POWERUPS.illegal_gate_spikes.gate_thorns_per_stack
             if thorns > 0 then
                 attacker.components.health:DoDelta(-thorns, nil, "gate_thorns", false, self.inst, true)
             end
@@ -186,7 +176,7 @@ function BastionPad:OnDawn()
         self:SyncNetVars()
         self:RefreshVisuals()
     elseif self.pad_type == "ECONOMY" then
-        local yield = ({ 2, 4, 7 })[self.tier] or 2
+        local yield = STRUCTURES.ECONOMY.gold_per_dawn[self.tier]
         if TheWorld.AddBastionGold then
             TheWorld:AddBastionGold(yield)
         end
@@ -205,9 +195,9 @@ function BastionPad:OnUpdate(dt)
         local target = grid:FindNearest(px, pz, spec.range)
         if target ~= nil then
             local wrench_stacks = GetTeamPowerupStacks("unionized_wrench")
-            local rof_mult = 1.0 + 0.25 * (self.tier - 1) + wrench_stacks * POWERUPS.unionized_wrench.turret_rof_per_stack
+            local rof_mult = 1.0 + RULES.tower_speed_per_level * (self.tier - 1) + wrench_stacks * POWERUPS.unionized_wrench.turret_rof_per_stack
             self.attack_timer = spec.base_cd / rof_mult
-            local dmg = spec.base_damage * (1.0 + 0.35 * (self.tier - 1))
+            local dmg = spec.base_damage * (1.0 + RULES.tower_damage_per_level * (self.tier - 1))
 
             local tx, _, tz = target.Transform:GetWorldPosition()
             if spec.aoe then

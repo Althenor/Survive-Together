@@ -2,7 +2,7 @@
 
 A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Citadel, and your weapons fire on their own while you focus on moving and choosing upgrades.
 
-> **Status: early prototype (v0.1.0).** The core loop runs in the game, but walls do not block enemies yet, nothing is saved, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
+> **Status: early prototype (v0.1.0).** The core loop runs in the game, but the fortress and your upgrades are not saved, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
 
 ## The idea
 
@@ -20,7 +20,9 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 |---|---|
 | 4 weapons to equip and swap, and 12 powerups, chosen from level-up cards | Choosing which tower goes where |
 | A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone | |
-| A Forge for armour, weapon upgrades, tools and healing, with unlimited material storage | Saving what you built |
+| A 30-item backpack for materials, emptied into the team's storage box in the fort | |
+| A skill plan at character selection that puts a star on the cards you want, and a minimap that points to the fort | |
+| A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
 | Passives for Wilson, Willow and Wolfgang | Passives for the other characters |
 | 1 basic enemy type, spawned on a timer | A wave director, more enemies and bosses |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
@@ -34,12 +36,15 @@ You need Python 3. The checks run without the game:
 
 ```sh
 pip install -r tools/requirements.txt
+python tools/build_defs.py   # balance numbers: manifests/*.json to Lua and review pages
 python tools/check_lua.py    # Lua compiles, uses only names DST provides, entry files load
 python tools/run_tests.py    # gameplay logic tests
 python tools/playtest_bot.py # a simulated player on a private server (needs the game and the linked mod)
 ```
 
-Tests marked `KNOWN-BUG` are expected to fail for now.
+Tests marked `KNOWN-BUG` are expected to fail.
+
+Every skill, effect and multiplier is listed in the [balance review](Workspace/Testing/v0.1.0/P0/review/README.md), which also explains how to change one.
 
 To try the mod in your own copy of the game, link it into the `mods` folder. On Windows this needs Developer Mode or an administrator terminal. Without `--apply` the command only shows what it would do:
 

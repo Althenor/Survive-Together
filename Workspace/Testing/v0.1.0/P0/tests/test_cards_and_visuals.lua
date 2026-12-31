@@ -71,9 +71,10 @@ test("attack fx: every weapon and tower has a visual, and its anim file is loade
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
     local ids = { "willow_blast", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
+    for id in pairs(WEAPON_DATA.TOOLS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]
-        eq(spec ~= nil and (spec.slash or files[spec.build]), true)
+        eq(spec ~= nil and (files[spec.sweep or spec.build] or (spec.slash and not spec.sweep)), true)
     end
 end)
 
@@ -113,4 +114,29 @@ test("spiders: walk while moving, bite when in range, then go back to idle", fun
     eq(e.AnimState.now.PlayAnimation, "atk")
     for _ = 1, 27 do mob:OnUpdate(0.033) end
     eq(e.AnimState.now.PlayAnimation, "idle")
+end)
+
+test("skill plan: stars are kept per character and survive a restart", function()
+    local files, OldSim = {}, TheSim
+    TheSim = {
+        SetPersistentString = function(_, name, data) files[name] = data end,
+        GetPersistentString = function(_, name, fn) fn(files[name] ~= nil, files[name]) end,
+    }
+    local function fresh()
+        package.loaded["skill_plan"] = nil
+        return require("skill_plan")
+    end
+    local plan = fresh()
+    eq(plan.Toggle("wilson", "ember_staff"), true)
+    eq(plan.Toggle("wilson", "angry_bee_jar"), true)
+    eq(plan.Toggle("wilson", "ember_staff"), false)
+    eq(next(plan.Get("willow")), nil)
+    plan = fresh()
+    eq(plan.Get("wilson").angry_bee_jar, true); eq(plan.Get("wilson").ember_staff, nil)
+    package.loaded["skill_plan"] = nil
+    TheSim = OldSim
+end)
+
+test("skill plan: weapon and powerup ids never clash, as a plan stores only the id", function()
+    for id in pairs(WEAPON_DATA.WEAPONS) do eq(POWERUPS[id], nil) end
 end)

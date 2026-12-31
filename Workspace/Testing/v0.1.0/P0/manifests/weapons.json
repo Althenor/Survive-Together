@@ -1,0 +1,103 @@
+{
+  "title": "Weapons and tools",
+  "about": "Only the item in the player's hand attacks. Weapons come from level-up cards and gain levels; tools come from the Forge and never do.",
+  "rules": {
+    "rules": {
+      "name": "All weapons",
+      "MAX_SLOTS": 4,
+      "LEVEL_DAMAGE_BONUS": 0.18,
+      "SLOTS_FULL_MIGHT": 0.1
+    }
+  },
+  "weapons": {
+    "iron_broadsword": {
+      "name": "Iron Broadsword",
+      "icon": "nightsword",
+      "school": "Sword",
+      "pattern": "cleave",
+      "color": [ 0.85, 0.88, 0.95, 1 ],
+      "base_damage": 28,
+      "base_cd": 1.15,
+      "min_cd": 0.25,
+      "range": 4.5,
+      "arc_deg": 140,
+      "knockback": 9,
+      "proc_coeff": 0.7
+    },
+    "hunters_longbow": {
+      "name": "Hunter's Longbow",
+      "icon": "blowdart_pipe",
+      "school": "Bow",
+      "pattern": "pierce_line",
+      "color": [ 0.45, 0.95, 0.55, 1 ],
+      "base_damage": 32,
+      "base_cd": 1.05,
+      "min_cd": 0.2,
+      "range": 15,
+      "pierce": 3,
+      "knockback": 4.5,
+      "proc_coeff": 0.85,
+      "bonus_crit_chance": 0.15
+    },
+    "flintlock_repeater": {
+      "name": "Flintlock Repeater",
+      "icon": "houndstooth_blowpipe",
+      "school": "Gun",
+      "pattern": "bullet",
+      "color": [ 1, 0.85, 0.35, 1 ],
+      "base_damage": 26,
+      "base_cd": 0.75,
+      "min_cd": 0.12,
+      "range": 13.5,
+      "pierce": 1,
+      "knockback": 5.5,
+      "proc_coeff": 1
+    },
+    "ember_staff": {
+      "name": "Ember Fire Staff",
+      "icon": "firestaff",
+      "school": "Magic",
+      "pattern": "fireburst",
+      "color": [ 1, 0.45, 0.15, 1 ],
+      "base_damage": 24,
+      "base_cd": 1.1,
+      "min_cd": 0.22,
+      "range": 12,
+      "aoe_radius": 2.6,
+      "knockback": 3.5,
+      "proc_coeff": 0.6
+    }
+  },
+  "tools": {
+    "axe": {
+      "name": "Axe",
+      "icon": "axe",
+      "school": "Tool",
+      "pattern": "cleave",
+      "color": [ 0.62, 0.66, 0.62, 1 ],
+      "about": "A short chop at everything right in front of you. Weaker than any weapon; made to survive a surprise while gathering.",
+      "base_damage": 14,
+      "base_cd": 1.3,
+      "min_cd": 0.5,
+      "range": 3.2,
+      "arc_deg": 100,
+      "knockback": 5,
+      "proc_coeff": 0.35
+    },
+    "pickaxe": {
+      "name": "Pickaxe",
+      "icon": "pickaxe",
+      "school": "Tool",
+      "pattern": "cleave",
+      "color": [ 0.62, 0.66, 0.62, 1 ],
+      "about": "Slower and weaker than the axe, but it knocks enemies back further.",
+      "base_damage": 12,
+      "base_cd": 1.45,
+      "min_cd": 0.5,
+      "range": 3.2,
+      "arc_deg": 80,
+      "knockback": 8,
+      "proc_coeff": 0.35
+    }
+  }
+}

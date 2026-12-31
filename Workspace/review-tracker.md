@@ -15,5 +15,5 @@ in a stubbed Lua 5.1 runtime, "read" means found by reading the code or Klei's s
 | R8 | A fallen Citadel is rebuilt at dawn; no victory state; nothing is saved | Harness (Citadel), read | Rebuilding at dawn is now intended (C12). The rest is open: TODO-06 |
 | R9 | The 250+ enemy assumption is untested; no pooling; enemies collide with each other | Read | Open: TODO-02 |
 | R10 | Skins grant stats and the free unlock is not coded; three descriptions misstate penalties | Read | Open: TODO-09 |
-| R11 | Mandrake never triggers from mob hits; Wet Goop never expires; enemies only play `idle`; night hunters ignore adjacent gates | Harness, read (animation) | Spiders now walk, bite and die, and attack gates in their way (tests, server run). The rest is open: TODO-08 |
+| R11 | Mandrake never triggers from mob hits; Wet Goop never expires; enemies only play `idle`; night hunters ignore adjacent gates | Harness, read (animation) | Spiders now walk, bite and die, and attack gates in their way (tests, server run). Mandrake and Wet Goop work since the balance review (tests). Closed |
 | R12 | The custom arena is never used: `Level:ChooseTasks` reads `task_set` before it runs `AddLevelPreInitAny` hooks, so the mod sets it too late | [Server boot](Validation/2026-12-31-v0.1.0-server-boot.md), Klei's `map/level.lua` | Open: TODO-03 |

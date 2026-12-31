@@ -17,6 +17,7 @@ PrefabFiles = {
     "horde_swarmer",
     "xp_gem",
     "st_weapon",
+    "bastion_box",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -31,6 +32,7 @@ local GEAR_DATA = require("defs/gear")
 local FORTRESS = require("defs/pads").FORTRESS
 local PLAYER_DEFS = require("defs/player")
 local CHARACTERS = require("defs/characters")
+local SPAWNING = require("defs/enemies").SPAWNING
 
 Assets = {}
 for _, name in ipairs(AttackFX.ANIM_FILES) do
@@ -81,10 +83,31 @@ local function SendUnlocks(player)
     GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "UnlockState"), player.userid, CardText.PackCounts(unlocks.best))
 end
 
-local function SendStash(player)
+local function SendBackpack(player)
     if not player.userid then return end
-    player.components.bastion_stash.dirty = false
-    GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "StashState"), player.userid, CardText.PackCounts(player.components.bastion_stash.counts))
+    player.components.bastion_backpack.dirty = false
+    GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "BackpackState"), player.userid, CardText.PackCounts(player.components.bastion_backpack.counts))
+end
+
+local function SendStorage(player)
+    if not player.userid then return end
+    local storage = GLOBAL.TheWorld.components.bastion_storage
+    player._bastion_storage_version = storage.version
+    GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "StorageState"), player.userid, CardText.PackCounts(storage.counts))
+end
+
+local function CheckGathering(player)
+    local moved = player.components.bastion_backpack:TryDropOff()
+    if moved > 0 then
+        local box = GLOBAL.TheWorld.bastion_box
+        box.AnimState:PlayAnimation("open")
+        box.AnimState:PushAnimation("close")
+        box.AnimState:PushAnimation("closed", false)
+        box.SoundEmitter:PlaySound("dontstarve/wilson/chest_open")
+        if player.components.talker then player.components.talker:Say(string.format("%d items stored.", moved)) end
+    end
+    if player.components.bastion_backpack.dirty then SendBackpack(player) end
+    if player._bastion_storage_version ~= GLOBAL.TheWorld.components.bastion_storage.version then SendStorage(player) end
 end
 
 local function CheckRespawn(player)
@@ -98,13 +121,13 @@ end
 local function OnEat(player, data)
     local edible = data and data.food and data.food.components.edible
     if edible and player.components.health and not player.components.health:IsDead() then
-        local heal = edible:GetHunger(player) * PLAYER_DEFS.HEAL_PER_HUNGER
+        local heal = edible:GetHunger(player) * PLAYER_DEFS.SURVIVAL.heal_per_hunger
         if heal > 0 then player.components.health:DoDelta(heal, nil, data.food.prefab) end
     end
 end
 
 local function CheckUnlocks(player)
-    if player.components.bastion_stash.dirty then SendStash(player) end
+    CheckGathering(player)
     local changed, new = player.components.bastion_unlocks:Check()
     if changed then SendUnlocks(player) end
     if #new > 0 and player.components.talker then
@@ -236,11 +259,18 @@ AddClientModRPCHandler("SurviveTogether", "BuildState", function(packed)
     p:PushEvent("bastion_build_updated")
 end)
 
-AddClientModRPCHandler("SurviveTogether", "StashState", function(packed)
+AddClientModRPCHandler("SurviveTogether", "BackpackState", function(packed)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
-    p._bastion_stash = CardText.UnpackCounts(packed)
-    p:PushEvent("bastion_stash_updated")
+    p._bastion_backpack = CardText.UnpackCounts(packed)
+    p:PushEvent("bastion_backpack_updated")
+end)
+
+AddClientModRPCHandler("SurviveTogether", "StorageState", function(packed)
+    local p = GLOBAL.ThePlayer
+    if p == nil then return end
+    p._bastion_storage = CardText.UnpackCounts(packed)
+    p:PushEvent("bastion_storage_updated")
 end)
 
 AddClientModRPCHandler("SurviveTogether", "RespawnState", function(seconds)
@@ -282,7 +312,8 @@ AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
     if player ~= nil and player:IsValid() then
         SendBuild(player)
         SendUnlocks(player)
-        SendStash(player)
+        SendBackpack(player)
+        SendStorage(player)
     end
 end)
 
@@ -341,6 +372,10 @@ local function PickDraft(index)
 end
 
 if not TheNet:IsDedicated() then
+    AddClassPostConstruct("widgets/redux/loadoutselect", function(self)
+        require("widgets/st_plan").Attach(self)
+    end)
+
     AddClassPostConstruct("widgets/controls", function(self)
         local DraftCards = require("widgets/draft_cards")
         local Forge = require("widgets/st_forge")
@@ -350,6 +385,8 @@ if not TheNet:IsDedicated() then
         end))
         self.bastion_forge = forge
         self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end))
+        local minimap = self.topleft_root:AddChild(require("widgets/st_minimap")(self.owner))
+        minimap:SetPosition(135, -82)
         self.bastion_draft_cards = self.bottom_root:AddChild(DraftCards(self.owner, PickDraft))
 
         -- Hide what this mode does not use. Ghosts and revives call Show() again, so that is disabled too.
@@ -465,6 +502,11 @@ local function DisableVanillaThreatSpawners(world)
     end
 end
 
+local function XPForLevel(level)
+    local l = PLAYER_DEFS.LEVELLING
+    return math.floor(l.xp_base + l.xp_per_level * level + l.xp_curve * level ^ l.xp_power + 0.5)
+end
+
 local function InitializeBastionArena(world)
     if not world.ismastersim then return end
 
@@ -484,7 +526,7 @@ local function InitializeBastionArena(world)
     world.bastion_gold = 12
     world.bastion_xp = 0
     world.bastion_level = 1
-    world.bastion_xp_next = 43
+    world.bastion_xp_next = XPForLevel(1)
     world.bastion_wave = 1
     world.bastion_pads = {}
     world._attack_queue = {}
@@ -508,7 +550,7 @@ local function InitializeBastionArena(world)
         while self.bastion_xp >= self.bastion_xp_next do
             self.bastion_xp = self.bastion_xp - self.bastion_xp_next
             self.bastion_level = self.bastion_level + 1
-            self.bastion_xp_next = math.floor(25 + 15 * self.bastion_level + 3.2 * (self.bastion_level ^ 1.65) + 0.5)
+            self.bastion_xp_next = XPForLevel(self.bastion_level)
             TheNet:Announce(string.format("Team level %d!", self.bastion_level))
             for _, p in ipairs(AllPlayers) do
                 if p:IsValid() then
@@ -558,6 +600,9 @@ local function InitializeBastionArena(world)
     end
 
     -- Spawn the ruined fortress
+    world.bastion_box = SpawnPrefab("bastion_box")
+    world.bastion_box.Transform:SetPosition(cx + FORTRESS.box.dx, 0, cz + FORTRESS.box.dz)
+
     for id, def in ipairs(FORTRESS.pads) do
         local px, pz = cx + def.dx, cz + def.dz
         if world.Map == nil or world.Map:IsPassableAtPoint(px, 0, pz) then
@@ -597,19 +642,19 @@ local function InitializeBastionArena(world)
 
     -- Day (calm sparse skirmishers outside Ring-0) vs Night (approaching siege waves)
     local horde_cap = GetModConfigData("horde_cap") or 250
-    world:DoPeriodicTask(1.8, function()
+    world:DoPeriodicTask(SPAWNING.interval, function()
         if #AllPlayers == 0 then return end
         local grid = world.components.spatial_grid
         local active = grid and grid:GetActiveCount() or 0
 
         local is_night = world.state.isnight
         local is_dusk = world.state.isdusk
-        local target_cap = is_night and horde_cap or (is_dusk and 28 or 14) -- Small calm count during Day!
+        local target_cap = is_night and horde_cap or (is_dusk and SPAWNING.dusk_cap or SPAWNING.day_cap) -- Small calm count during Day!
         if active >= target_cap then return end
 
-        local count = is_night and (4 + world.bastion_wave) or 1
+        local count = is_night and (SPAWNING.night_group + SPAWNING.night_group_per_wave * world.bastion_wave) or 1
         for i = 1, count do
-            local sx, sz = FindPassableSpawnNear(world, cx, cz, 22, 34)
+            local sx, sz = FindPassableSpawnNear(world, cx, cz, SPAWNING.min_distance, SPAWNING.max_distance)
             if sx and sz then
                 local mob = SpawnPrefab("horde_swarmer")
                 if mob then
@@ -627,6 +672,7 @@ AddPrefabPostInit("world", function(inst)
     if not inst.ismastersim then return end
     inst:AddComponent("spatial_grid")
     inst:AddComponent("xp_manager")
+    inst:AddComponent("bastion_storage")
     inst:DoTaskInTime(0.1, InitializeBastionArena)
 end)
 
@@ -654,7 +700,7 @@ AddPlayerPostInit(function(inst)
     inst:ListenForEvent("oneat", OnEat)
 
     inst:AddComponent("bastion_weakness")
-    inst:AddComponent("bastion_stash")
+    inst:AddComponent("bastion_backpack")
     inst:AddComponent("bastion_respawn")
     inst:DoPeriodicTask(1, CheckRespawn)
     inst:AddComponent("bastion_gear")

@@ -1,19 +1,21 @@
 # Conflict tracker
 
-The docs disagree on these. The owner decides; the value then goes into `scripts/defs/` and both docs link to it.
+The docs disagree on these. The owner decides; the value then goes into the sandbox's `manifests/` and both docs link to it.
 
 | ID | Topic | Versions | Decision |
 |---|---|---|---|
 | C1 | Day and dusk length | 90s and 60s (doc 01); 2:00 and 1:30 (doc 05) | Open |
-| C2 | Tower cost, levels 1 to 3 | 25/50/90 Scrap (doc 04); 4/7/11 Gold (doc 07) | **Owner, 2026-12-31:** wood and stone. Prices are in `scripts/defs/pads.lua`; higher levels also take some gold |
+| C2 | Tower cost, levels 1 to 3 | 25/50/90 Scrap (doc 04); 4/7/11 Gold (doc 07) | **Owner, 2026-12-31:** wood and stone. Prices are in `manifests/fortress.json`; higher levels also take some gold |
 | C3 | Time to revive a teammate | 3s (doc 02); 2.5s (doc 08) | Open |
 | C4 | Barracks | Deferred until after v1.0 (docs 01, 02); core feature (docs 05, 07) | Open |
 | C5 | Run length | 15 to 20 minutes (doc 01); fixed 20 minutes (docs 04, 05) | Open |
 | C6 | Starting keep | Pre-built (doc 02); ruined, to be repaired (owner's playtest feedback) | **Owner, 2026-12-31:** ruined, with a tower site in each corner |
-| C7 | Crafting | Stripped out (doc 02); armour and weapon upgrades from gathered materials (owner's playtest feedback) | **Owner, 2026-12-31:** a small Forge replaces DST's recipes; see `scripts/defs/gear.lua` |
+| C7 | Crafting | Stripped out (doc 02); armour and weapon upgrades from gathered materials (owner's playtest feedback) | **Owner, 2026-12-31:** a small Forge replaces DST's recipes; see `manifests/forge.json` |
 | C8 | Time to pick a level-up card | 5s (docs 01, 02); longer (owner's playtest feedback) | **Owner, 2026-12-31:** 5s is too short. 15s by default, set with the `card_seconds` option |
-| C9 | Hunger | Frozen or stripped (docs 01, 02); kept (owner's playtest feedback) | **Owner, 2026-12-31:** kept. Food also heals; see `scripts/defs/player.lua` |
+| C9 | Hunger | Frozen or stripped (docs 01, 02); kept (owner's playtest feedback) | **Owner, 2026-12-31:** kept. Food also heals; see `manifests/player.json` |
 | C10 | Which weapons attack | All four slots at once (doc 01); the one in hand (owner's playtest feedback) | **Owner, 2026-12-31:** a weapon must be equipped to work. The slots are now a choice of weapons to swap between |
 | C11 | Coming back from death | A teammate revives you (doc 02); a timer (owner) | **Owner, 2026-12-31:** back at the Citadel after 60s, as a placeholder. Teammates can still revive sooner |
-| C12 | When the Citadel falls | The run is lost (docs, first prototype); players are weakened (owner) | **Owner, 2026-12-31:** less damage, slower and hungrier until it is rebuilt at dawn; see `FALLEN` in `scripts/defs/player.lua` |
+| C12 | When the Citadel falls | The run is lost (docs, first prototype); players are weakened (owner) | **Owner, 2026-12-31:** less damage, slower and hungrier until it is rebuilt at dawn; see `fallen` in `manifests/player.json` |
 | C13 | Starting keep, for now | Ruined (C6); intact (owner, to test waves) | **Owner, 2026-12-31:** intact for now. Set `start_tier` in `scripts/defs/pads.lua` to 0 for ruins |
+| C14 | Carrying materials | Unlimited, stored at once (owner, second playtest); 30 per player, emptied at a storage box in the fort (owner) | **Owner, 2026-12-31:** the backpack. The box itself has no limit and is shared by the team. Sizes are in `manifests/player.json` |
+| C15 | Home of the balance numbers | `scripts/defs/*.lua` (old rule 4); JSON manifests with Markdown review pages (owner) | **Owner, 2026-12-31:** manifests. The Lua is generated from them |

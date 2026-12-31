@@ -26,7 +26,7 @@ function BastionUnlocks:Check()
     end
     for _, id in ipairs(was_locked) do
         for item in pairs(POWERUPS[id].unlock) do
-            local count = Materials.Count(self.inst, item)
+            local count = Materials.Owned(self.inst, item)
             if count > (self.best[item] or 0) then
                 self.best[item] = count
                 changed = true

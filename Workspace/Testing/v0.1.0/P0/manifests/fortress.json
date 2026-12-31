@@ -1,0 +1,79 @@
+{
+  "title": "Fortress",
+  "about": "Walls, gates, towers, treasure chests and the Citadel. The layout is in scripts/defs/pads.lua.",
+  "rules": {
+    "rules": {
+      "name": "All structures",
+      "tower_damage_per_level": 0.35,
+      "tower_speed_per_level": 0.25,
+      "thorns": 15,
+      "thorns_from_level": 2
+    }
+  },
+  "structures": {
+    "WALL": {
+      "name": "wall",
+      "hp": 450,
+      "hp_per_level": 450,
+      "costs": [{ "log": 2 }, { "rocks": 4 }, { "gold": 2, "rocks": 8 }]
+    },
+    "GATE": {
+      "name": "gate",
+      "hp": 450,
+      "hp_per_level": 450,
+      "costs": [{ "log": 3 }, { "rocks": 6 }, { "gold": 3, "rocks": 10 }]
+    },
+    "TOWER": {
+      "name": "tower",
+      "hp": 300,
+      "hp_per_level": 300,
+      "costs": [{ "rocks": 4, "log": 4 }, { "log": 6, "gold": 3, "rocks": 8 }, { "gold": 6, "rocks": 14 }]
+    },
+    "ECONOMY": {
+      "name": "treasure chest",
+      "hp": 300,
+      "hp_per_level": 300,
+      "gold_per_dawn": [ 2, 4, 7 ],
+      "costs": [{ "gold": 3 }, { "gold": 5 }, { "gold": 8 }]
+    },
+    "CITADEL": {
+      "name": "Citadel",
+      "hp": 1500,
+      "hp_per_level": 750,
+      "costs": [{}, { "gold": 10 }, { "gold": 18 }]
+    }
+  },
+  "towers": {
+    "ballista": {
+      "name": "Ballista Spire",
+      "about": "Hits the nearest enemy.",
+      "base_damage": 55,
+      "base_cd": 1.6,
+      "range": 18
+    },
+    "bombard": {
+      "name": "Bombard Cannon",
+      "about": "Hits everything near its target.",
+      "base_damage": 42,
+      "base_cd": 2.0,
+      "range": 13,
+      "aoe": 3.2
+    },
+    "pylon": {
+      "name": "Arcane Moon Pylon",
+      "about": "Hits the nearest enemy.",
+      "issue": "It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.",
+      "base_damage": 28,
+      "base_cd": 1.4,
+      "range": 12
+    },
+    "sawkeep": {
+      "name": "Blade-Whirl Bastion",
+      "about": "Hits everything near its target, at short range.",
+      "base_damage": 30,
+      "base_cd": 0.9,
+      "range": 6,
+      "aoe": 5.5
+    }
+  }
+}

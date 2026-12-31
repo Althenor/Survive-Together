@@ -1,5 +1,5 @@
 -- scripts/materials.lua
--- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else is an item the player carries.
+-- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else comes from the team's storage box.
 
 local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold" }
 local NAMES = {
@@ -33,24 +33,34 @@ function M.Progress(cost, have)
     return table.concat(parts, ", ")
 end
 
--- Picked up straight into storage, even by characters who could eat them
+-- Always carried in the backpack, even by characters who could eat them
 M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true }
 
--- Storage plus inventory. Works on server and client: clients get their storage through the StashState RPC.
-function M.Count(player, item)
-    local stash = player.components.bastion_stash and player.components.bastion_stash.counts or player._bastion_stash or {}
-    local inv = player.components.inventory or (player.replica and player.replica.inventory)
-    local _, carried = false, 0
-    if inv then _, carried = inv:Has(item, 1) end
-    return (stash[item] or 0) + (carried or 0)
+-- These work on server and client: clients get copies through the BackpackState and StorageState RPCs.
+function M.GetStorage(player)
+    local storage = TheWorld.components.bastion_storage
+    return storage and storage.counts or player._bastion_storage or {}
 end
 
--- nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
+function M.GetBackpack(player)
+    local backpack = player.components.bastion_backpack
+    return backpack and backpack.counts or player._bastion_backpack or {}
+end
+
+-- Everything the player can call theirs: the team's storage, their backpack and their inventory
+function M.Owned(player, item)
+    local inv = player.components.inventory
+    local _, carried = nil, 0
+    if inv then _, carried = inv:Has(item, 1) end
+    return (M.GetStorage(player)[item] or 0) + (M.GetBackpack(player)[item] or 0) + (carried or 0)
+end
+
+-- Only storage counts. nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
 function M.Missing(cost, player, gold)
-    local short = {}
+    local short, storage = {}, M.GetStorage(player)
     for _, item in ipairs(ORDER) do
         if cost[item] then
-            local have = item == "gold" and (gold or 0) or M.Count(player, item)
+            local have = item == "gold" and (gold or 0) or storage[item] or 0
             if have < cost[item] then short[item] = cost[item] - have end
         end
     end
@@ -60,15 +70,12 @@ end
 -- Server only. Takes everything or nothing; returns ok, message.
 function M.Pay(cost, player)
     local missing = M.Missing(cost, player, TheWorld.bastion_gold)
-    if missing then return false, "I still need " .. missing .. "." end
-    local stash = player.components.bastion_stash
+    if missing then return false, "We still need " .. missing .. " in storage." end
     for item, n in pairs(cost) do
         if item == "gold" then
             TheWorld:AddBastionGold(-n)
         else
-            local stored = math.min(n, stash.counts[item] or 0)
-            stash:Add(item, -stored)
-            if n > stored then player.components.inventory:ConsumeByName(item, n - stored) end
+            TheWorld.components.bastion_storage:Add(item, -n)
         end
     end
     return true

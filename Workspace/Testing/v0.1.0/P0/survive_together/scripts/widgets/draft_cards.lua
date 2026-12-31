@@ -3,7 +3,9 @@
 -- Opens and closes on the owner's "bastion_draft_updated" event; the server decides when time is up.
 
 local Widget = require("widgets/widget")
+local Image = require("widgets/image")
 local Card = require("widgets/st_card")
+local SkillPlan = require("skill_plan")
 local CardText = require("draft_card_text")
 
 local BAR_W, BAR_H = 3 * Card.W + 2 * Card.GAP, 6
@@ -12,6 +14,7 @@ local CENTRE_Y = 190
 local DraftCards = Class(Widget, function(self, owner, on_pick)
     Widget._ctor(self, "DraftCards")
     self.on_pick = on_pick
+    self.plan = SkillPlan.Get(owner.prefab or "unknown")
     self.time_left, self.time_total = 0, 1
     self:SetPosition(0, CENTRE_Y)
     self:Hide()
@@ -27,11 +30,19 @@ end)
 function DraftCards:Open(choices, timeout)
     self:Close()
     self.root = self:AddChild(Widget("draft_root"))
+    self.starred = 0
     for i, c in ipairs(choices) do
         local info = CardText.Describe(c.kind, c.id, c.owned, c.slots_full)
         if info then
             local card = Card.Card(self.root, info, tostring(i), function() self.on_pick(i) end)
             card:SetPosition((i - (#choices + 1) / 2) * (Card.W + Card.GAP), 0)
+            if self.plan[c.id] then
+                card.star = card.button:AddChild(Image("images/global_redux.xml", "star_checked.tex"))
+                card.star:SetSize(44, 44)
+                card.star:SetPosition(Card.W / 2 - 14, Card.H / 2 - 14)
+                card.star:SetClickable(false)
+                self.starred = self.starred + 1
+            end
         end
     end
     self.header = Card.Label(self.root, HEADERFONT, 28, "", Card.CREAM, 0, Card.H / 2 + 36, BAR_W, 34)

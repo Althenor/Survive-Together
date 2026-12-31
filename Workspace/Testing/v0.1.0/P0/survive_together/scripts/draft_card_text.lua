@@ -27,7 +27,7 @@ local POWERUP_TEXT = {
     spontaneous_muffin = function(d) return string.format("Hits have up to a %s chance to explode for %d damage.", Pct(d.base_proc_chance), d.blast_damage) end,
     angry_bee_jar = function(d) return string.format("Hits have up to a %s chance to sting for %d and slow the enemy.", Pct(d.base_proc_chance), d.sting_damage) end,
     screaming_mandrake = function(d) return string.format("When you are hurt, stuns nearby enemies for %.1fs. Recharges in %ds.", d.stun_duration, d.cooldown) end,
-    weaponized_wet_goop = function(d) return string.format("Hits have up to a %s chance to slow an enemy and make it take %s more damage.", Pct(d.base_proc_chance), Pct(d.vuln_bonus)) end,
+    weaponized_wet_goop = function(d) return string.format("Hits have up to a %s chance to slow an enemy and make it take %s more damage, for %ds.", Pct(d.base_proc_chance), Pct(d.vuln_bonus), d.duration) end,
     unionized_wrench = function(d) return string.format("All towers fire %s faster.", Pct(d.turret_rof_per_stack)) end,
     illegal_gate_spikes = function(d) return string.format("Gates and walls deal %d damage to enemies that hit them.", d.gate_thorns_per_stack) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
@@ -59,7 +59,8 @@ local function GearBody(d, level)
     elseif d.heal then
         return string.format("Restores %d health right away.", d.heal)
     end
-    return d.gathers
+    local tool = WEAPON_DATA.TOOLS[d.gives]
+    return string.format("%s Also a weak weapon: %s damage every %.2fs.", d.gathers, Num(tool.base_damage), tool.base_cd)
 end
 
 local PASSIVE_TEXT = {

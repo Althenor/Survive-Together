@@ -273,12 +273,13 @@ function steps.siege()
 end
 
 -- Our own art (art/README.md): in the hand, on the ground and as an icon
-local function check_drawing(holder, weapon, name, step)
-    local held_build, held_symbol = holder.AnimState:GetSymbolOverride("swap_object") -- the engine answers with hashes
+local function check_drawing(holder, weapon, name, step, worn_as, symbol)
+    symbol = symbol or name
+    local held_build, held_symbol = holder.AnimState:GetSymbolOverride(worn_as or "swap_object") -- the engine answers with hashes
     local art = {
         ["held build"] = held_build == hash(name),
-        ["held symbol"] = held_symbol == hash(name),
-        ["drawing on the ground"] = weapon ~= nil and weapon.AnimState:GetBuild() == name and weapon.AnimState:BuildHasSymbol(name),
+        ["held symbol"] = held_symbol == hash(symbol),
+        ["drawing on the ground"] = weapon ~= nil and weapon.AnimState:GetBuild() == name and weapon.AnimState:BuildHasSymbol(symbol),
         ["ground animation"] = weapon ~= nil and weapon.AnimState:IsCurrentAnimation("idle"),
         ["icon"] = GetInventoryItemAtlas(name .. ".tex") == "images/" .. name .. ".xml" and resolvefilepath_soft("images/" .. name .. ".xml") ~= nil,
     }
@@ -341,7 +342,35 @@ function steps.fight()
     say("INFO", "server speed", string.format("%.0f updates per second with up to %d enemies (30 is full speed)", ticks / math.max(0.01, os.clock() - clock), most))
 end
 
--- The strongest night: every kind of monster comes, twice as strong, and each of them walks, bites and dies
+-- How many monsters the server can move at once. They chase a player who cannot die.
+function steps.crowd()
+    bot.components.health:SetInvincible(true)
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    world.bastion_wave = 1
+    local alive = {}
+    for _, size in ipairs({ 100, 200, 300 }) do
+        while #alive < size do
+            local a = #alive * 2.4
+            local mob = SpawnPrefab(#alive % 7 == 0 and "horde_hound" or "horde_swarmer")
+            mob.entity:SetCanSleep(false)
+            mob.components.health:SetMaxHealth(100000)
+            mob.Transform:SetPosition(ax + math.cos(a) * (14 + #alive % 9), 0, az + math.sin(a) * (14 + #alive % 9))
+            alive[#alive + 1] = mob
+        end
+        Sleep(1)
+        local ticks, clock = 0, os.clock()
+        local counter = world:DoPeriodicTask(0, function() ticks = ticks + 1 end)
+        Sleep(6)
+        counter:Cancel()
+        local rate = ticks / math.max(0.01, os.clock() - clock)
+        if size == 200 then check("the server keeps up with 200 monsters", rate >= 25, string.format("%.0f updates per second (30 is full speed)", rate))
+        else say("INFO", "server speed with " .. size .. " monsters", string.format("%.0f updates per second (30 is full speed)", rate)) end
+    end
+    for _, mob in ipairs(alive) do mob:Remove() end
+    bot.components.health:SetInvincible(false)
+end
+
+-- A late night: every kind of monster comes, at full strength, and each of them walks, bites and dies
 function steps.waves()
     local ENEMIES, wave = require("defs/enemies").ENEMIES, world.bastion_wave
     bot.components.health:SetMaxHealth(50000)
@@ -376,23 +405,23 @@ function steps.waves()
     end
     world.bastion_wave = 11
     world:PushEvent("ms_setphase", "night")
-    local seen_kinds = {}
+    local seen_kinds, strongest = {}, require("waves").Strength(11)
     local function look()
         for _, mob in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do
             local id = mob.prefab:sub(7)
             if not mob.bot_checked and not mob.components.health:IsDead() then
                 mob.bot_checked = true
-                if mob.components.health.maxhealth == ENEMIES[id].health * 2 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
+                if math.abs(mob.components.health.maxhealth - ENEMIES[id].health * strongest) < 1 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
             end
         end
         for id in pairs(ENEMIES) do if not seen_kinds[id] then return false end end
         return true
     end
-    local all = wait_until(look, 20)
+    local all = wait_until(look, 40)
     local list = {}
     for id, n in pairs(seen_kinds) do list[#list + 1] = id .. " " .. n end
     table.sort(list)
-    check("wave 11 brings every monster at twice its strength", all, table.concat(list, ", "))
+    check("wave 11 brings every monster at its full strength", all, table.concat(list, ", "))
     for _, mob in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do mob:Remove() end
     world.bastion_wave = wave
 end
@@ -445,9 +474,15 @@ function steps.paladin()
     Sleep(1)
     local inv, health, procs = w.components.inventory, w.components.health, w.components.proc_engine
     local weapon, helm, chest = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
-    check("Wurt starts with the halberd, chest plate and Commander's Helm", weapon and weapon.st_weapon_id == "halberd" and helm and helm.prefab == "wathgrithr_improvedhat"
-        and chest and chest.prefab == "armor_yoth_knight", tostring(weapon) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
+    check("Wurt starts with the halberd, plate armour and bascinet", weapon and weapon.st_weapon_id == "halberd" and helm and helm.prefab == "st_bascinet"
+        and chest and chest.prefab == "st_knight_plate", tostring(weapon) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
     check_drawing(w, weapon, "st_halberd", "the halberd shows our own drawing")
+    check_drawing(w, chest, "st_knight_plate", "the plate armour shows our own drawing", "swap_body", "swap_body")
+    check_drawing(w, helm, "st_bascinet", "the bascinet shows our own drawing", "swap_hat", "swap_hat")
+    local visor = SpawnPrefab("st_houndskull")
+    inv:Unequip(EQUIPSLOTS.HEAD):Remove()
+    inv:Equip(visor)
+    check_drawing(w, visor, "st_houndskull", "the houndskull shows our own drawing", "headbase_hat", "swap_hat")
     -- The halberd fells a real tree through DST's own chop action
     local tree = SpawnPrefab("evergreen_short")
     tree.Transform:SetPosition(ax + 6, 0, az - 4)
@@ -496,6 +531,9 @@ function steps.paladin()
     -- Every piece in the equipment list exists, can be worn by Wurt, and counts only while worn
     local EQUIPMENT, wrong, pieces = require("defs/equipment"), {}, 0
     for _, slot in ipairs({ EQUIPSLOTS.HEAD, EQUIPSLOTS.BODY }) do inv:Unequip(slot):Remove() end
+    check("taking the set off shows the character again", w.AnimState:GetSymbolOverride("headbase_hat") ~= hash("st_houndskull")
+        and w.AnimState:GetSymbolOverride("swap_hat") ~= hash("st_bascinet")
+        and w.AnimState:GetSymbolOverride("swap_body") ~= hash("st_knight_plate"))
     for id, piece in pairs(EQUIPMENT.ARMOUR) do
         pieces = pieces + 1
         local item = PrefabExists(id) and SpawnPrefab(id) or nil

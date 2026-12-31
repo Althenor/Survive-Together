@@ -15,6 +15,7 @@ PrefabFiles = {
     "bastion_citadel",
     "bastion_pad",
     "horde_enemies",
+    "st_armour",
     "xp_gem",
     "st_weapon",
     "bastion_box",
@@ -40,7 +41,7 @@ Assets = {}
 for _, name in ipairs(AttackFX.ANIM_FILES) do
     Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_knight_plate", "st_bascinet", "st_houndskull" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -48,6 +49,9 @@ end
 for id, w in pairs(WEAPON_DEFS) do
     GLOBAL.STRINGS.NAMES[string.upper("st_weapon_" .. id)] = w.name
 end
+GLOBAL.STRINGS.NAMES.ST_KNIGHT_PLATE = "Knight's Plate"
+GLOBAL.STRINGS.NAMES.ST_BASCINET = "Bascinet"
+GLOBAL.STRINGS.NAMES.ST_HOUNDSKULL = "Houndskull Helmet"
 AddStategraphState("wilson", WeaponPose.MakeState())
 
 local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
@@ -679,7 +683,7 @@ local function InitializeBastionArena(world)
         local target_cap = is_night and horde_cap or (is_dusk and SPAWNING.dusk_cap or SPAWNING.day_cap) -- Small calm count during Day!
         if active >= target_cap then return end
 
-        local count = is_night and (SPAWNING.night_group + SPAWNING.night_group_per_wave * world.bastion_wave) or 1
+        local count = is_night and (Waves.Group(world.bastion_wave)) or 1
         for i = 1, count do
             local sx, sz = FindPassableSpawnNear(world, cx, cz, SPAWNING.min_distance, SPAWNING.max_distance)
             if sx and sz then

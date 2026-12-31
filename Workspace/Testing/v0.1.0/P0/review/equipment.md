@@ -12,6 +12,9 @@ DST's protection would make players nearly immortal here, so each piece has its 
 
 | Piece | Worn on | Protection in DST | Armour here | Less damage taken | Change to | Other effects in DST | In this mod |
 |---|---|---|---|---|---|---|---|
+| Knight's Plate `armour.st_knight_plate.worn_armor` | Body | Our own item | 22 | 18% |  |  | Wurt starts with it |
+| Bascinet `armour.st_bascinet.worn_armor` | Head | Our own item | 14 | 12% |  |  | Wurt starts with it |
+| Houndskull Helmet `armour.st_houndskull.worn_armor` | Head | Our own item | 14 | 12% |  | Hides the face |  |
 | Grass Suit `armour.armorgrass.worn_armor` | Body | 60% | 15 | 13% |  |  |  |
 | Log Suit `armour.armorwood.worn_armor` | Body | 80% | 20 | 17% |  |  | Sold in the Forge |
 | Night Armor `armour.armor_sanity.worn_armor` | Body | 95% | 24 | 19% |  | Drains sanity |  |
@@ -26,7 +29,7 @@ DST's protection would make players nearly immortal here, so each piece has its 
 | Brightshade Armor `armour.armor_lunarplant.worn_armor` | Body | 80% | 20 | 17% |  | Reflects damage |  |
 | Brambleshade Armor `armour.armor_lunarplant_husk.worn_armor` | Body | 80% | 20 | 17% |  | Only Wormwood can wear it. Damages enemies around when hit |  |
 | Bramble Husk `armour.armor_bramble.worn_armor` | Body | 80% | 20 | 17% |  | Damages enemies around when hit |  |
-| Gilded Knight's Chest Plate `armour.armor_yoth_knight.worn_armor` | Body | 90% | 22 | 18% |  | Luck bonus together with the Gilded Knight's Helmet | Wurt starts with it |
+| Gilded Knight's Chest Plate `armour.armor_yoth_knight.worn_armor` | Body | 90% | 22 | 18% |  | Luck bonus together with the Gilded Knight's Helmet |  |
 | Beekeeper Hat `armour.beehat.worn_armor` | Head | 0% | 0 | 0% |  | Only protects against bees |  |
 | Hardwood Hat `armour.woodcarvedhat.worn_armor` | Head | 70% | 12 | 11% |  |  |  |
 | Cookie Cutter Cap `armour.cookiecutterhat.worn_armor` | Head | 70% | 12 | 11% |  |  |  |
@@ -35,7 +38,7 @@ DST's protection would make players nearly immortal here, so each piece has its 
 | Football Helmet `armour.footballhat.worn_armor` | Head | 80% | 14 | 12% |  |  | Sold in the Forge |
 | Eye Mask `armour.eyemaskhat.worn_armor` | Head | 80% | 14 | 12% |  | Repaired by feeding it |  |
 | Battle Helm `armour.wathgrithrhat.worn_armor` | Head | 80% | 14 | 12% |  |  |  |
-| Commander's Helm `armour.wathgrithr_improvedhat.worn_armor` | Head | 80% | 14 | 12% |  | Prevents knockback, keeps out the cold | Wurt starts with it |
+| Commander's Helm `armour.wathgrithr_improvedhat.worn_armor` | Head | 80% | 14 | 12% |  | Prevents knockback, keeps out the cold |  |
 | Scrappy Chapauldron `armour.scraphat.worn_armor` | Head | 85% | 14 | 12% |  |  |  |
 | Brightshade Helm `armour.lunarplanthat.worn_armor` | Head | 80% | 14 | 12% |  |  |  |
 | Void Cowl `armour.voidclothhat.worn_armor` | Head | 80% | 14 | 12% |  |  |  |

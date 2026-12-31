@@ -17,8 +17,8 @@
     "spider_warrior": {
       "name": "Spider Warrior",
       "role": "any",
-      "appears_at": 1.5,
-      "spawn_share": 0.25,
+      "appears_wave": 3,
+      "mix": 10,
       "health": 90,
       "move_speed": 4.6,
       "day_speed": 0.68,
@@ -32,8 +32,8 @@
     "hound": {
       "name": "Hound",
       "role": "hunter",
-      "appears_at": 1.7,
-      "spawn_share": 0.2,
+      "appears_wave": 5,
+      "mix": 8,
       "health": 60,
       "move_speed": 5.6,
       "day_speed": 0.68,
@@ -47,8 +47,8 @@
     "clockwork_knight": {
       "name": "Clockwork Knight",
       "role": "besieger",
-      "appears_at": 1.9,
-      "spawn_share": 0.08,
+      "appears_wave": 7,
+      "mix": 3,
       "health": 350,
       "move_speed": 3.2,
       "day_speed": 0.68,
@@ -62,18 +62,21 @@
   },
   "rules": {
     "waves": {
-      "name": "Wave strength",
-      "about": "Strength multiplies the health and the bite damage of every monster. It counts in points of the first wave: 100%, 110%, 120% and so on.",
-      "growth_per_wave": 0.1,
-      "max_strength": 2
+      "name": "Waves",
+      "about": "Waves grow mostly in numbers (see Spawning); each monster gets only a little tougher. Strength multiplies health and bite damage. Set the growth to 0 for monsters that never change.",
+      "growth_per_wave": 0.03,
+      "max_strength": 1.3,
+      "new_share": 0.05,
+      "new_share_per_wave": 0.0125,
+      "new_share_max": 0.15
     },
     "spawning": {
       "name": "Spawning",
       "interval": 1.8,
       "day_cap": 14,
       "dusk_cap": 28,
-      "night_group": 4,
-      "night_group_per_wave": 1,
+      "night_group": 3,
+      "night_group_per_wave": 2,
       "min_distance": 22,
       "max_distance": 34
     }

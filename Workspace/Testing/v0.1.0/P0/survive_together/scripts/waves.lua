@@ -2,14 +2,14 @@
 -- How strong a wave is and which monsters it brings. The numbers are in defs/enemies.lua.
 
 local DEFS = require("defs/enemies")
-local ENEMIES, WAVES = DEFS.ENEMIES, DEFS.WAVES
+local ENEMIES, WAVES, SPAWNING = DEFS.ENEMIES, DEFS.WAVES, DEFS.SPAWNING
 
-local NEW = {} -- monsters that join later, weakest wave first
+local NEW = {} -- monsters that join later, earliest wave first
 for id, def in pairs(ENEMIES) do
-    if def.appears_at then NEW[#NEW + 1] = id end
+    if def.appears_wave then NEW[#NEW + 1] = id end
 end
 table.sort(NEW, function(a, b)
-    local x, y = ENEMIES[a].appears_at, ENEMIES[b].appears_at
+    local x, y = ENEMIES[a].appears_wave, ENEMIES[b].appears_wave
     return x == y and a < b or x < y
 end)
 
@@ -20,17 +20,32 @@ function M.Strength(wave)
     return math.min(WAVES.max_strength, 1 + WAVES.growth_per_wave * (wave - 1))
 end
 
-local function Comes(id, wave)
-    return ENEMIES[id].appears_at <= M.Strength(wave) + 1e-6
+-- How many monsters come at once at night. Most of the growth is here.
+function M.Group(wave)
+    return SPAWNING.night_group + SPAWNING.night_group_per_wave * wave
+end
+
+-- The part of a night's monsters that are not spiders
+function M.NewShare(wave)
+    local first = NEW[1] and ENEMIES[NEW[1]].appears_wave
+    if first == nil or wave < first then return 0 end
+    return math.min(WAVES.new_share_max, WAVES.new_share + WAVES.new_share_per_wave * (wave - first))
 end
 
 -- Which monster spawns next at night. roll: 0 to 1, random unless given
 function M.Pick(wave, roll)
     roll = roll or math.random()
+    local share = M.NewShare(wave)
+    if roll >= share then return "swarmer" end
+    local total = 0
     for _, id in ipairs(NEW) do
-        if Comes(id, wave) then
-            roll = roll - ENEMIES[id].spawn_share
-            if roll < 0 then return id end
+        if ENEMIES[id].appears_wave <= wave then total = total + ENEMIES[id].mix end
+    end
+    local left = roll / share * total
+    for _, id in ipairs(NEW) do
+        if ENEMIES[id].appears_wave <= wave then
+            left = left - ENEMIES[id].mix
+            if left < 0 then return id end
         end
     end
     return "swarmer"
@@ -40,7 +55,7 @@ end
 function M.NewIn(wave)
     local out = {}
     for _, id in ipairs(NEW) do
-        if Comes(id, wave) and not (wave > 1 and Comes(id, wave - 1)) then out[#out + 1] = ENEMIES[id].name end
+        if ENEMIES[id].appears_wave == wave then out[#out + 1] = ENEMIES[id].name end
     end
     return out
 end

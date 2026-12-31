@@ -2,6 +2,27 @@
   "title": "Equipment",
   "about": "DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.",
   "armour": {
+    "st_knight_plate": {
+      "name": "Knight's Plate",
+      "slot": "body",
+      "dst_protection": "Our own item",
+      "dst_effect": "",
+      "worn_armor": 22
+    },
+    "st_bascinet": {
+      "name": "Bascinet",
+      "slot": "head",
+      "dst_protection": "Our own item",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "st_houndskull": {
+      "name": "Houndskull Helmet",
+      "slot": "head",
+      "dst_protection": "Our own item",
+      "dst_effect": "Hides the face",
+      "worn_armor": 14
+    },
     "armorgrass": {
       "name": "Grass Suit",
       "slot": "body",

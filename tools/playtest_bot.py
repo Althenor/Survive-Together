@@ -23,6 +23,7 @@ LIMIT = 120  # seconds for one part
 PARTS = {
     "gather": "fortress doors gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn waves",
+    "crowd": "crowd",
     "characters": "cards firestarter berserk paladin dst_skills interface respawn",
 }
 

@@ -24,7 +24,7 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 | A skill plan at character selection that puts a star on the cards you want, and a minimap that points to the fort | |
 | A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
 | Passives for Wilson, Willow, Wolfgang and Wurt, who is a paladin | Passives for the other characters |
-| 4 enemy types; every wave is 10% stronger, up to double strength | Bosses, attack patterns that change from night to night |
+| 4 enemy types; every wave brings more of them, each a little stronger, with new kinds from wave 3 | Bosses, attack patterns that change from night to night |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |
 

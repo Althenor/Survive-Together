@@ -34,9 +34,9 @@ return {
         oath_heal = 5,
         oath_radius = 10,
         component = "bastion_paladin",
-        outfit = { "armor_yoth_knight", "wathgrithr_improvedhat" },
+        outfit = { "st_knight_plate", "st_bascinet" },
         name = "Paladin's Oath",
-        icon = "armor_yoth_knight",
+        icon = "st_knight_plate",
         colour = { 1, 0.84, 0.3, 1 },
     },
 }

@@ -88,10 +88,7 @@ def validate(data, fields):
                    for piece in passive.get("outfit", []) if piece not in data["equipment"]["armour"]]
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
-    monsters, top = data["enemies"]["enemies"], data["enemies"]["rules"]["waves"]["max_strength"]
-    errors += [f"enemies.json {id_} appears_at: waves never get stronger than {top * 100:.0f}%" for id_, m in monsters.items() if m.get("appears_at", 1) > top]
-    if sum(m.get("spawn_share", 0) for m in monsters.values()) >= 1:
-        errors.append("enemies.json spawn_share: together the new monsters must stay below 100%, spiders are the rest")
+    errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if ("appears_wave" in m) != ("mix" in m)]
     def dps(d):
         return d["base_damage"] / d["base_cd"]
     weakest = min(weapons.values(), key=dps)
@@ -303,16 +300,21 @@ def equipment_lists(d):
 def wave_table(d):
     monsters, w = d["enemies"]["enemies"], d["enemies"]["rules"]["waves"]
     spawning, rows, wave = d["enemies"]["rules"]["spawning"], [], 0
+    base = None
     while True:
         wave += 1
         strength = min(w["max_strength"], 1 + w["growth_per_wave"] * (wave - 1))
-        here = [m for m in monsters.values() if m.get("appears_at", 1) <= strength + 1e-6]
-        rows.append([str(wave), f"{strength * 100:.0f}%", str(spawning["night_group"] + spawning["night_group_per_wave"] * wave),
+        here = [m for m in monsters.values() if m.get("appears_wave", 1) <= wave]
+        first = min((m["appears_wave"] for m in monsters.values() if "appears_wave" in m), default=1e9)
+        share = min(w["new_share_max"], w["new_share"] + w["new_share_per_wave"] * (wave - first)) if wave >= first else 0
+        group = spawning["night_group"] + spawning["night_group_per_wave"] * wave
+        base = base or group
+        rows.append([str(wave), str(group), f"{strength * 100:.0f}%", f"{group * strength / base:.1f}x", f"{share * 100:.0f}%" if share else "None",
                      "; ".join(f"{m['name']} {m['health'] * strength:.0f} health, {m['attack_damage'] * strength:.0f} damage" for m in here)])
-        if strength >= w["max_strength"] or w["growth_per_wave"] <= 0 or wave >= 60:
+        if (strength >= w["max_strength"] or w["growth_per_wave"] <= 0) and (share >= w["new_share_max"] or w["new_share_per_wave"] <= 0) and wave >= 11 or wave >= 60:
             break
-    return ["## Night by night", "", "Worked out from the settings further down. After the last row the strength stays the same, but the groups keep growing.", ""] \
-        + table(["Wave", "Strength", f"Monsters every {spawning['interval']}s", "Who comes, and how strong"], rows)
+    return ["## Night by night", "", "Worked out from the settings further down. After the last row the strength and the share of new monsters stay the same, but the groups keep growing.", ""] \
+        + table(["Wave", f"Monsters every {spawning['interval']}s", "Strength of each", "Whole wave against wave 1", "New monsters", "Who comes, and how strong"], rows)
 
 
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}

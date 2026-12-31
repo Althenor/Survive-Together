@@ -183,7 +183,7 @@ local NEEDS = {
 -- Why something the player owns does nothing right now, or nil while it works. held: id of the weapon or tool in hand.
 function M.WhyInactive(entry, held)
     if entry.inactive then return "Inactive: no teammate has it" end
-    if entry.kind == "weapon" then return entry.id ~= held and "Inactive: not in your hands" or nil end
+    if entry.kind == "weapon" then return entry.id ~= held and "Not in your hands. Click to hold it." or nil end
     local needs = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id]
     if needs == nil then return end
     local def = WEAPONS[held] or WEAPON_DATA.TOOLS[held]

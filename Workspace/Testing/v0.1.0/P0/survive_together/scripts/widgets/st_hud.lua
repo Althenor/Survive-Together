@@ -69,20 +69,23 @@ end)
 function HUD:ShowBuild()
     if self.slots then self.slots:Kill() end
     self.slots = self.build:AddChild(Widget("st_slots"))
-    self.details, self.icons = nil, {}
+    self.details, self.hovered, self.icons = nil, nil, {}
     for i, entry in ipairs(self.owner._bastion_build or {}) do
         local info = CardText.Describe(entry.kind, entry.id, entry.owned, false, true)
         if info then
             local edge = { unpack(info.colour) }
-            local slot = Card.Button(self.slots, SLOT, SLOT, edge)
+            -- A click on a weapon puts it in the character's hands
+            local slot = Card.Button(self.slots, SLOT, SLOT, edge, entry.kind == "weapon" and function()
+                SendModRPCToServer(GetModRPC("SurviveTogether", "HoldWeapon"), entry.id)
+            end or nil)
             slot:SetPosition(((i - 1) % 3) * STEP, -math.floor((i - 1) / 3) * STEP)
             slot.icon = Card.Icon(slot.button, info.icon, SLOT - 4)
             slot.wash = Card.Box(slot.button, SLOT, SLOT, GREY_WASH)
             Card.Label(slot.button, HEADERFONT, 20, tostring(entry.owned), Card.GOLD, 0, -13, SLOT - 6, 20, ANCHOR_RIGHT)
             local light, dim = slot.button.ongainfocusfn, slot.button.onlosefocusfn
-            slot.button:SetOnGainFocus(function() light() self:ShowDetails(info, slot.why) end)
-            slot.button:SetOnLoseFocus(function() dim() self:ShowDetails(nil) end)
-            slot.entry, slot.colour, slot.edge_colour = entry, info.colour, edge
+            slot.button:SetOnGainFocus(function() light() self.hovered = slot self:ShowDetails(info, slot.why) end)
+            slot.button:SetOnLoseFocus(function() dim() self.hovered = nil self:ShowDetails(nil) end)
+            slot.entry, slot.info, slot.colour, slot.edge_colour = entry, info, info.colour, edge
             self.icons[#self.icons + 1] = slot
         end
     end
@@ -106,6 +109,7 @@ function HUD:ShowActive()
         slot.icon:SetTint(tint, tint, tint, 1)
         if slot.why then slot.wash:Show() else slot.wash:Hide() end
     end
+    if self.hovered then self:ShowDetails(self.hovered.info, self.hovered.why) end -- its card is open
 end
 
 -- Everything in the team's storage box: the basic materials always, other finds once the player has some

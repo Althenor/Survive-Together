@@ -144,8 +144,8 @@ end)
 test("hud: what works with the weapon in hand is in colour, the rest is grey", function()
     local function why(kind, id, held, inactive) return CardText.WhyInactive({ kind = kind, id = id, owned = 1, inactive = inactive }, held) end
     eq(why("weapon", "halberd", "halberd"), nil)
-    eq(why("weapon", "halberd", "battle_spear"), "Inactive: not in your hands")
-    eq(why("weapon", "halberd", nil), "Inactive: not in your hands")
+    eq(why("weapon", "halberd", "battle_spear"), "Not in your hands. Click to hold it.")
+    eq(why("weapon", "halberd", nil), "Not in your hands. Click to hold it.")
     eq(why("powerup", "volt_goat_socks", "halberd"), nil)
     eq(why("powerup", "volt_goat_socks", "axe"), nil) -- tools trigger powerups too
     eq(why("powerup", "volt_goat_socks", "torch"), "Inactive: no weapon in your hands")

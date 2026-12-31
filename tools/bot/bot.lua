@@ -502,6 +502,21 @@ function steps.keep_weapons()
             inv:Equip(item("halberd"))
         end
     end)
+    try("swapping with the icons on the left", function(w, inv, attacker)
+        local hold = GetModRPCHandler("SurviveTogether", "HoldWeapon")
+        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
+        fill(inv)
+        for _, id in ipairs({ "iron_broadsword", "halberd", "morning_star", "battle_spear" }) do
+            hold(w, id)
+            check("an icon puts the weapon in hand: " .. id, attacker:GetEquippedId() == id)
+            Sleep(0.1)
+        end
+        hold(w, "ham_bat") -- not owned
+        check("an icon cannot give a weapon you do not own", attacker:GetEquippedId() == "battle_spear")
+        w.components.health:Kill()
+        hold(w, "halberd")
+        check("the dead do not swap weapons", attacker:GetEquippedId() ~= "halberd")
+    end)
     try("swapping with the weapon on the cursor", function(w, inv, attacker, item)
         for _, id in ipairs(NEW) do
             attacker:AddWeapon(id)
@@ -759,10 +774,21 @@ function steps.interface()
         assert(grey() == "colour grey colour colour", "wrong icons with the starting weapon: " .. grey())
         held = nil; hint()
         assert(grey() == "grey grey colour grey", "wrong icons with empty hands: " .. grey())
+        hud.icons[2].button.ongainfocusfn()
+        assert(hud.details.status:GetString():find("Click to hold it"), "the card does not say the icon can be clicked")
         held = SpawnPrefab("st_weapon_iron_broadsword"); hint()
+        assert(not hud.details.status:GetString():find("Click to hold it"), "the open card is out of date after a swap")
+        hud.icons[2].button.onlosefocusfn()
         assert(grey() == "colour colour colour colour", "wrong icons with the broadsword: " .. grey())
         assert(not hud.icons[1].wash.shown and hud.icons[2].edge_colour[1] == hud.icons[2].colour[1], "the icon is still grey")
         held:Remove(); held = real; hint()
+        local sent
+        local send = SendModRPCToServer
+        rawset(_G, "SendModRPCToServer", function(rpc_id, id) sent = id end)
+        hud.icons[1].button.onclick(); local passive = sent
+        hud.icons[2].button.onclick()
+        rawset(_G, "SendModRPCToServer", send)
+        assert(passive == nil and sent == "iron_broadsword", "clicking the sword's icon asks for " .. tostring(sent))
         me._bastion_backpack = { log = 30 }
         me:PushEvent("bastion_backpack_updated")
         assert(hint():find("Backpack full"), "no warning about a full backpack")

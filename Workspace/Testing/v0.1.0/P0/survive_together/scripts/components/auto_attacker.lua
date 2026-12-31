@@ -93,6 +93,16 @@ function AutoAttacker:KeepWeapons()
     end
 end
 
+-- Puts one of the player's own weapons in their hands; the one they held goes back into the inventory
+function AutoAttacker:HoldWeapon(weapon_id)
+    if self.inst.components.health and self.inst.components.health:IsDead() then return false end
+    if self:GetLevel(weapon_id) == 0 or self:GetEquippedId() == weapon_id then return false end
+    self:KeepWeapons()
+    for _, slot in ipairs(self.slots) do
+        if slot.id == weapon_id then return self.inst.components.inventory:Equip(slot.item) end
+    end
+end
+
 -- Only the weapon or tool in the player's hands attacks
 function AutoAttacker:GetEquippedId()
     local inventory = self.inst.components.inventory

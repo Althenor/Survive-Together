@@ -332,6 +332,11 @@ AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
     end
 end)
 
+AddModRPCHandler("SurviveTogether", "HoldWeapon", function(player, id)
+    if player == nil or not player:IsValid() or type(id) ~= "string" or player.components.auto_attacker == nil then return end
+    player.components.auto_attacker:HoldWeapon(id)
+end)
+
 AddModRPCHandler("SurviveTogether", "CraftGear", function(player, id)
     if player == nil or not player:IsValid() or type(id) ~= "string" or player.components.bastion_gear == nil then return end
     local ok, msg = player.components.bastion_gear:Craft(id)

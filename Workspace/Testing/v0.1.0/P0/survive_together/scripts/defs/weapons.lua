@@ -4,6 +4,7 @@
 local WEAPONS = {
     iron_broadsword = {
         id = "iron_broadsword",
+        icon = "nightsword",
         name = "Iron Broadsword",
         school = "Sword",
         tags = { "Sword", "Physical", "Cleave" },
@@ -19,6 +20,7 @@ local WEAPONS = {
     },
     hunters_longbow = {
         id = "hunters_longbow",
+        icon = "slingshot",
         name = "Hunter's Longbow",
         school = "Bow",
         tags = { "Bow", "Piercing", "Crit" },
@@ -35,6 +37,7 @@ local WEAPONS = {
     },
     flintlock_repeater = {
         id = "flintlock_repeater",
+        icon = "houndstooth_blowpipe",
         name = "Flintlock Repeater",
         school = "Gun",
         tags = { "Gun", "Ballistic", "Crit" },
@@ -50,6 +53,7 @@ local WEAPONS = {
     },
     ember_staff = {
         id = "ember_staff",
+        icon = "firestaff",
         name = "Ember Fire Staff",
         school = "Magic",
         tags = { "Magic", "Fire", "Explosive" },
@@ -91,6 +95,9 @@ local CHARACTER_STARTERS = {
 }
 
 return {
+    MAX_SLOTS = 4,
+    LEVEL_DAMAGE_BONUS = 0.18, -- extra base damage per weapon level
+    SLOTS_FULL_MIGHT = 0.10,   -- granted instead of a new weapon when every slot is used
     WEAPONS = WEAPONS,
     CHARACTER_STARTERS = CHARACTER_STARTERS,
 }

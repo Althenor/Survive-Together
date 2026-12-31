@@ -1,12 +1,14 @@
 -- scripts/components/auto_attacker.lua
 -- Vampire Survivors-style multi-slot auto-attacking weapon manager.
--- BUGFIX #4: Queues cosmetic tracers into TheWorld's 10 Hz proximity-filtered batch buffer.
+-- BUGFIX #4: Queues attack visuals into TheWorld's 10 Hz proximity-filtered batch buffer.
 
-local WEAPON_DEFS = require("defs/weapons").WEAPONS
+local WEAPON_DATA = require("defs/weapons")
+local WEAPON_DEFS = WEAPON_DATA.WEAPONS
+local ScaledWeaponDamage = require("draft_card_text").WeaponDamage
 
 local AutoAttacker = Class(function(self, inst)
     self.inst = inst
-    self.max_slots = 4
+    self.max_slots = WEAPON_DATA.MAX_SLOTS
     self.slots = {} -- array of { id, level, cooldown }
     self.inst:StartUpdatingComponent(self)
 end)
@@ -34,17 +36,20 @@ function AutoAttacker:AddWeapon(weapon_id)
     return true
 end
 
+function AutoAttacker:GetLevel(weapon_id)
+    for _, slot in ipairs(self.slots) do
+        if slot.id == weapon_id then return slot.level end
+    end
+    return 0
+end
+
 function AutoAttacker:GetWeapons()
     return self.slots
 end
 
-local function ScaledWeaponDamage(def, level)
-    return def.base_damage * (1.0 + 0.18 * (level - 1))
-end
-
-local function QueueTracer(x, z, color)
-    if TheWorld and TheWorld.QueueBastionTracer then
-        TheWorld:QueueBastionTracer(x, z, color[1], color[2], color[3])
+local function QueueAttack(id, sx, sz, tx, tz)
+    if TheWorld and TheWorld.QueueBastionAttack then
+        TheWorld:QueueBastionAttack(id, sx, sz, tx, tz)
     end
 end
 
@@ -82,7 +87,7 @@ function AutoAttacker:FireWeapon(slot)
                 })
             end
         end
-        QueueTracer(tx, tz, def.color)
+        QueueAttack(def.id, px, pz, tx, tz)
 
     elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
         local dx, dz = tx - px, tz - pz
@@ -120,7 +125,7 @@ function AutoAttacker:FireWeapon(slot)
                 weapon_id = def.id,
             })
         end
-        QueueTracer(end_x, end_z, def.color)
+        QueueAttack(def.id, px, pz, end_x, end_z)
 
     elseif def.pattern == "fireburst" then
         local targets = grid:QueryRadius(tx, tz, def.aoe_radius or 2.5)
@@ -134,7 +139,7 @@ function AutoAttacker:FireWeapon(slot)
                 weapon_id = def.id,
             })
         end
-        QueueTracer(tx, tz, def.color)
+        QueueAttack(def.id, px, pz, tx, tz)
     end
 
     return true

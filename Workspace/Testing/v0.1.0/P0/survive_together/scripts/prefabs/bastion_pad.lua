@@ -1,4 +1,11 @@
 -- scripts/prefabs/bastion_pad.lua
+local PadArt = require("defs/pad_art")
+
+local assets = {}
+for _, name in ipairs(PadArt.ANIM_FILES) do
+    assets[#assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
+end
+
 local function fn()
     local inst = CreateEntity()
 
@@ -6,11 +13,9 @@ local function fn()
     inst.entity:AddAnimState()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBank("winona_catapult_placement")
-    inst.AnimState:SetBuild("winona_catapult_placement")
-    inst.AnimState:PlayAnimation("idle_15", true)
-
+    -- bastion_pad:RefreshVisuals picks the art once the pad knows its type and tier
     inst:AddTag("bastion_pad")
+    inst:AddTag("NOCLICK") -- built with [E], so it must not block click-to-move
     inst:AddComponent("bastion_pad")
 
     inst.entity:SetPristine()
@@ -22,4 +27,4 @@ local function fn()
     return inst
 end
 
-return Prefab("bastion_pad", fn)
+return Prefab("bastion_pad", fn, assets)

@@ -6,6 +6,7 @@ local POWERUPS = {
     -- BATCH 1: LAUNCH CORE (12 ITEMS)
     beefalo_boot = {
         id = "beefalo_boot",
+        icon = "saddle_basic",
         batch = 1,
         name = "Beefalo Boot of Yeeting",
         rarity = "Common",
@@ -14,6 +15,7 @@ local POWERUPS = {
     },
     magnifying_glass = {
         id = "magnifying_glass",
+        icon = "scrap_monoclehat",
         batch = 1,
         name = "Comically Large Magnifying Glass",
         rarity = "Common",
@@ -23,6 +25,7 @@ local POWERUPS = {
     },
     loaded_maxwell_dice = {
         id = "loaded_maxwell_dice",
+        icon = "trinket_1",
         batch = 1,
         name = "Loaded Maxwell Dice",
         rarity = "Uncommon",
@@ -32,6 +35,7 @@ local POWERUPS = {
     },
     volt_goat_socks = {
         id = "volt_goat_socks",
+        icon = "hermithouse_laundry_socks",
         batch = 1,
         name = "Volt Goat Static Socks",
         rarity = "Common",
@@ -42,6 +46,7 @@ local POWERUPS = {
     },
     spontaneous_muffin = {
         id = "spontaneous_muffin",
+        icon = "powcake",
         batch = 1,
         name = "Spontaneous Combustion Muffin",
         rarity = "Uncommon",
@@ -52,6 +57,7 @@ local POWERUPS = {
     },
     angry_bee_jar = {
         id = "angry_bee_jar",
+        icon = "bee",
         batch = 1,
         name = "Angry Bee in a Mason Jar",
         rarity = "Common",
@@ -62,6 +68,7 @@ local POWERUPS = {
     },
     screaming_mandrake = {
         id = "screaming_mandrake",
+        icon = "mandrake",
         batch = 1,
         name = "Screaming Mandrake in a Pocket",
         rarity = "Uncommon",
@@ -72,6 +79,7 @@ local POWERUPS = {
     },
     weaponized_wet_goop = {
         id = "weaponized_wet_goop",
+        icon = "wetgoop",
         batch = 1,
         name = "Weaponized Wet Goop",
         rarity = "Rare",
@@ -83,6 +91,7 @@ local POWERUPS = {
     },
     unionized_wrench = {
         id = "unionized_wrench",
+        icon = "winona_catapult_item",
         batch = 1,
         name = "Unionized Catapult Wrench",
         rarity = "Common",
@@ -91,6 +100,7 @@ local POWERUPS = {
     },
     illegal_gate_spikes = {
         id = "illegal_gate_spikes",
+        icon = "trap_teeth",
         batch = 1,
         name = "Illegal Gate Spikes",
         rarity = "Rare",
@@ -99,6 +109,7 @@ local POWERUPS = {
     },
     cowards_shoes = {
         id = "cowards_shoes",
+        icon = "cane",
         batch = 1,
         name = "Coward's Running Shoes",
         rarity = "Common",
@@ -107,6 +118,7 @@ local POWERUPS = {
     },
     best_friend_bracelets = {
         id = "best_friend_bracelets",
+        icon = "amulet",
         batch = 1,
         name = "Matching Best-Friend Bracelets",
         rarity = "Uncommon",

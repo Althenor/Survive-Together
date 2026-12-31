@@ -31,9 +31,34 @@ local HordeUnit = Class(function(self, inst)
 
     self.moving_forward = false
     self.current_speed = 0
+    self.bite_timer = 0
 
     self.inst:StartUpdatingComponent(self)
 end)
+
+local BITE_LENGTH = 0.8 -- the spider's bite is 1.43s; sped up so it fits inside attack_cd
+local BITE_SPEED = 1.43 / BITE_LENGTH
+
+-- Only touches AnimState when the animation changes, because every change is sent to clients
+function HordeUnit:PlayLoop(name)
+    if self.bite_timer > 0 or self.current_anim == name then return end
+    self.current_anim = name
+    self.inst.AnimState:SetDeltaTimeMultiplier(1)
+    self.inst.AnimState:PlayAnimation(name, true)
+end
+
+function HordeUnit:PlayBite()
+    self.bite_timer = BITE_LENGTH
+    self.current_anim = "atk"
+    self.inst.AnimState:SetDeltaTimeMultiplier(BITE_SPEED)
+    self.inst.AnimState:PlayAnimation("atk")
+end
+
+function HordeUnit:PlayDeath()
+    self.current_anim = "death"
+    self.inst.AnimState:SetDeltaTimeMultiplier(1)
+    self.inst.AnimState:PlayAnimation("death")
+end
 
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
     self.knockback_timer = 0.14
@@ -157,6 +182,7 @@ function HordeUnit:OnUpdate(dt)
     end
 
     self.attack_timer = math.max(0, self.attack_timer - dt)
+    self.bite_timer = math.max(0, self.bite_timer - dt)
     self.tick_counter = (self.tick_counter + 1) % 4
 
     local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
@@ -182,6 +208,7 @@ function HordeUnit:OnUpdate(dt)
                 self.current_speed = 0
                 if self.attack_timer <= 0 then
                     self.attack_timer = self.attack_cd
+                    self:PlayBite()
                     if target.components.bastion_pad then
                         local mult = (self.role == "SIEGER") and 2.0 or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
@@ -200,6 +227,8 @@ function HordeUnit:OnUpdate(dt)
             self.current_speed = 0
         end
     end
+
+    self:PlayLoop(self.moving_forward and "walk_loop" or "idle")
 
     if self.inst.Physics then
         if self.moving_forward then

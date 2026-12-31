@@ -4,6 +4,7 @@
 -- Dawn free rebuilds, Economy payouts, Illegal Gate Spikes thorns, & Unionized Wrench RoF.
 
 local POWERUPS = require("defs/powerups")
+local PadArt = require("defs/pad_art")
 
 local TOWER_BRANCHES = {
     ballista = { name = "Ballista Spire",      school = "Bow",   range = 18, base_cd = 1.6, base_damage = 55, knockback = 4, color = { 0.45, 0.95, 0.55 } },
@@ -200,8 +201,9 @@ function BastionPad:OnUpdate(dt)
                     target.components.health:DoDelta(-dmg, nil, "bastion_tower", false, self.inst, true)
                 end
             end
-            if TheWorld.QueueBastionTracer then
-                TheWorld:QueueBastionTracer(tx, tz, spec.color[1], spec.color[2], spec.color[3])
+            if TheWorld.QueueBastionAttack then
+                local fx_id = TOWER_BRANCHES[self.branch_id] and self.branch_id or "ballista"
+                TheWorld:QueueBastionAttack(fx_id, px, pz, tx, tz)
             end
         else
             self.attack_timer = 0.25
@@ -214,26 +216,27 @@ function BastionPad:RefreshVisuals()
     local destroyed = TheWorld.ismastersim and self.is_destroyed or self._net_destroyed:value()
     local ptype = TheWorld.ismastersim and self.pad_type or self._net_padtype:value()
 
-    local r, g, b = 0.45, 0.75, 1.0 -- TOWER = Blue
-    if ptype == "ECONOMY" then
-        r, g, b = 1.0, 0.85, 0.25   -- ECONOMY = Gold
-    elseif ptype == "GATE" then
-        r, g, b = 0.55, 0.90, 0.55  -- GATE = Emerald
-    elseif ptype == "WALL" then
-        r, g, b = 0.72, 0.75, 0.72  -- WALL = Stone Grey
-    elseif ptype == "CITADEL" then
-        r, g, b = 1.0, 0.90, 0.45
-    end
+    local branch = TheWorld.ismastersim and self.branch_id or self._net_branch:value()
+    local art = PadArt.Get(ptype, branch, tier)
+    local anim = self.inst.AnimState
+
+    anim:SetBank(art.bank)
+    anim:SetBuild(art.build)
+    anim:PlayAnimation(destroyed and art.broken or art.anim, true)
+    anim:SetOrientation(art.ground and ANIM_ORIENTATION.OnGround or ANIM_ORIENTATION.Default)
+    anim:SetLayer(art.ground and LAYER_BACKGROUND or LAYER_WORLD)
+    anim:SetSortOrder(art.ground and 1 or 0)
+    local s = art.scale * (1 + 0.08 * math.max(0, tier - 1))
+    self.inst.Transform:SetScale(s, s, s)
 
     if destroyed then
-        self.inst.AnimState:SetMultColour(0.35, 0.20, 0.20, 0.65)
-    elseif tier == 0 then
-        self.inst.AnimState:SetMultColour(r * 0.55, g * 0.55, b * 0.55, 0.45)
-        self.inst.Transform:SetScale(0.80, 0.80, 0.80)
+        anim:SetMultColour(0.35, 0.20, 0.20, 0.9)
+    elseif art.ground then
+        -- Only flat ground markers are tinted by type; buildings keep their own colours
+        local c = PadArt.MARKER_COLOUR[ptype] or PadArt.MARKER_COLOUR.TOWER
+        anim:SetMultColour(c[1], c[2], c[3], 0.8)
     else
-        self.inst.AnimState:SetMultColour(r, g, b, 1)
-        local s = (ptype == "CITADEL" and 1.55 or 0.95) + 0.15 * tier
-        self.inst.Transform:SetScale(s, s, s)
+        anim:SetMultColour(1, 1, 1, 1)
     end
 end
 

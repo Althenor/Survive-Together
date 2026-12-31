@@ -29,6 +29,15 @@ function NewWorld()
     }
 end
 
+-- Remembers the last value of each setter, so tests can check what an entity looks like
+function NewAnimState()
+    return setmetatable({ now = {} }, { __index = function(_, method)
+        return function(self, value) self.now[method] = value end
+    end })
+end
+ANIM_ORIENTATION = { Default = 0, OnGround = 1 }
+LAYER_BACKGROUND, LAYER_WORLD = 4, 6
+
 function NewEntity(x, z)
     return {
         GUID = 1, components = {}, pushed = {},
@@ -36,7 +45,7 @@ function NewEntity(x, z)
         StartUpdatingComponent = noop, ListenForEvent = noop, FacePoint = noop,
         PushEvent = function(self, e) self.pushed[e] = true end,
         Transform = { GetWorldPosition = function() return x, 0, z end, SetScale = noop },
-        AnimState = { SetMultColour = noop },
+        AnimState = NewAnimState(),
     }
 end
 

@@ -1,0 +1,111 @@
+-- scripts/attack_fx.lua
+-- Client-only attack visuals: a shot that flies from attacker to target, or a slash. Damage is already dealt by the server.
+
+local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
+local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
+
+local function With(base, extra)
+    local out = {}
+    for k, v in pairs(base) do out[k] = v end
+    for k, v in pairs(extra) do out[k] = v end
+    return out
+end
+
+-- Keyed by weapon id (defs/weapons.lua) or tower branch (components/bastion_pad.lua)
+local FX = {
+    flintlock_repeater = With(GUNSHOT, { colour = { 1.0, 0.85, 0.35 } }),
+    hunters_longbow    = DART,
+    ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
+    iron_broadsword    = { slash = true, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
+
+    ballista = With(DART, { scale = 1.8 }),
+    bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
+    pylon    = With(GUNSHOT, { colour = { 0.45, 0.70, 1.0 }, scale = 0.9 }),
+    sawkeep  = { slash = true, scale = 2.0, colour = { 1.0, 0.90, 0.70 } },
+}
+
+local SHOT_SPEED = 45      -- units per second
+local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
+local SHOT_HEIGHT = 1.0
+
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx" } }
+
+local function NewFX(bank, build, anim, loop, scale, colour)
+    local inst = CreateEntity()
+    inst.entity:AddTransform()
+    inst.entity:AddAnimState()
+    inst.entity:SetCanSleep(false)
+    inst.persists = false
+    inst:AddTag("FX")
+    inst:AddTag("NOCLICK")
+    inst.AnimState:SetBank(bank)
+    inst.AnimState:SetBuild(build)
+    inst.AnimState:PlayAnimation(anim, loop)
+    inst.AnimState:SetLightOverride(1) -- stays visible at night
+    if colour then
+        inst.AnimState:SetMultColour(colour[1], colour[2], colour[3], 1)
+    end
+    inst.Transform:SetScale(scale, scale, scale)
+    return inst
+end
+
+local function PlayHit(spec, x, z)
+    if spec.hit == nil then return end
+    local fx = NewFX(spec.bank, spec.build, spec.hit, false, spec.hit_scale, spec.colour)
+    fx.Transform:SetPosition(x, 0.5, z)
+    fx:DoTaskInTime(0.6, fx.Remove)
+end
+
+function M.Play(id, sx, sz, tx, tz)
+    local spec = FX[id]
+    if spec == nil then return end
+
+    if spec.slash then
+        local fx = NewFX("lavaarena_shadow_lunge_fx", "lavaarena_shadow_lunge_fx", "curve", false, spec.scale, spec.colour)
+        fx.Transform:SetEightFaced()
+        fx.Transform:SetPosition((sx + tx) / 2, 0.5, (sz + tz) / 2)
+        fx:ForceFacePoint(tx, 0.5, tz)
+        fx:DoTaskInTime(0.25, fx.Remove)
+        return
+    end
+
+    local fx = NewFX(spec.bank, spec.build, spec.anim, true, spec.scale, spec.colour)
+    if spec.ground then
+        fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+    end
+    fx.Transform:SetPosition(sx, SHOT_HEIGHT, sz)
+    fx:ForceFacePoint(tx, SHOT_HEIGHT, tz)
+
+    local dx, dz = tx - sx, tz - sz
+    local flight = math.max(FRAMES, math.min(MAX_FLIGHT, math.sqrt(dx * dx + dz * dz) / SHOT_SPEED))
+    local elapsed = 0
+    fx:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed >= flight then
+            PlayHit(spec, tx, tz)
+            fx:Remove()
+        else
+            local t = elapsed / flight
+            fx.Transform:SetPosition(sx + dx * t, SHOT_HEIGHT, sz + dz * t)
+        end
+    end)
+end
+
+-- Shots travel to clients in batches; see QueueBastionAttack in modmain.lua
+function M.Pack(shots)
+    local out = {}
+    for i, s in ipairs(shots) do
+        out[i] = string.format("%s,%.1f,%.1f,%.1f,%.1f", s.id, s.sx, s.sz, s.tx, s.tz)
+    end
+    return table.concat(out, ";")
+end
+
+function M.Unpack(packed)
+    local out = {}
+    for id, sx, sz, tx, tz in string.gmatch(packed or "", "([%w_]+),([^,;]+),([^,;]+),([^,;]+),([^,;]+)") do
+        out[#out + 1] = { id = id, sx = tonumber(sx), sz = tonumber(sz), tx = tonumber(tx), tz = tonumber(tz) }
+    end
+    return out
+end
+
+return M

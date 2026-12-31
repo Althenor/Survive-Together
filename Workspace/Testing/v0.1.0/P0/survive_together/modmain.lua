@@ -23,6 +23,13 @@ local WEAPON_DEFS = WEAPON_DATA.WEAPONS
 local CHARACTER_STARTERS = WEAPON_DATA.CHARACTER_STARTERS
 local POWERUP_DEFS = require("defs/powerups")
 local PRESTIGE = require("defs/prestige")
+local CardText = require("draft_card_text")
+local AttackFX = require("attack_fx")
+
+Assets = {}
+for _, name in ipairs(AttackFX.ANIM_FILES) do
+    Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
+end
 
 local DRAFT_TIMEOUT = GetModConfigData("draft_timeout") or 5
 
@@ -39,16 +46,16 @@ local function ApplyDraftChoice(player, choice, was_auto)
     if player == nil or not player:IsValid() or choice == nil then return end
     if choice.kind == "weapon" and player.components.auto_attacker then
         if not player.components.auto_attacker:AddWeapon(choice.id) then
-            -- Fallback if all 4 weapon slots are full: grant +10% Might instead
+            -- Fallback if every weapon slot is full: grant Might instead
             if player.components.proc_engine then
-                player.components.proc_engine.might_bonus = player.components.proc_engine.might_bonus + 0.10
+                player.components.proc_engine.might_bonus = player.components.proc_engine.might_bonus + WEAPON_DATA.SLOTS_FULL_MIGHT
             end
         end
     elseif choice.kind == "powerup" and player.components.proc_engine then
         player.components.proc_engine:AddPowerup(choice.id, 1)
     end
     if player.components.talker then
-        local prefix = was_auto and "Auto-picked (5s): " or "Picked: "
+        local prefix = was_auto and "Auto-picked: " or "Picked: "
         player.components.talker:Say(prefix .. choice.label)
     end
 end
@@ -60,17 +67,34 @@ local function ResolveDraft(player, index, was_auto)
         draft.task:Cancel()
         draft.task = nil
     end
-    local idx = (type(index) == "number" and index >= 1 and index <= #draft.choices) and index or math.random(1, #draft.choices)
-    local chosen = draft.choices[idx]
+    -- index comes from the client, so anything that is not one of the offered cards becomes a random pick
+    local chosen = (index ~= nil and draft.choices[index]) or draft.choices[math.random(1, #draft.choices)]
     player._bastion_draft = nil
     ApplyDraftChoice(player, chosen, was_auto)
 
     if player.userid then
         local close_rpc = GLOBAL.GetClientModRPC("SurviveTogether", "DraftState")
         if close_rpc then
-            GLOBAL.SendModRPCToClient(close_rpc, player.userid, false, "", "", "", 0)
+            GLOBAL.SendModRPCToClient(close_rpc, player.userid, false, "", 0)
         end
     end
+end
+
+-- Adds what the player already has, so the cards can show "New" or the next level
+local function DescribeOwned(player, choices)
+    local attacker, procs = player.components.auto_attacker, player.components.proc_engine
+    local out = {}
+    for i, c in ipairs(choices) do
+        local card = { kind = c.kind, id = c.id, owned = 0, slots_full = false }
+        if c.kind == "weapon" and attacker then
+            card.owned = attacker:GetLevel(c.id)
+            card.slots_full = #attacker:GetWeapons() >= attacker.max_slots
+        elseif c.kind == "powerup" and procs then
+            card.owned = procs:GetStacks(c.id)
+        end
+        out[i] = card
+    end
+    return out
 end
 
 local function StartPlayerDraft(player)
@@ -107,9 +131,7 @@ local function StartPlayerDraft(player)
                 open_rpc,
                 player.userid,
                 true,
-                chosen[1] and chosen[1].label or "",
-                chosen[2] and chosen[2].label or "",
-                chosen[3] and chosen[3].label or "",
+                CardText.Pack(DescribeOwned(player, chosen)),
                 DRAFT_TIMEOUT
             )
         end
@@ -117,42 +139,24 @@ local function StartPlayerDraft(player)
 end
 
 --------------------------------------------------------------------------------
--- 1. Client-Only Batched Tracer FX (BUGFIX #4: 10 Hz proximity-filtered batch)
+-- 1. Client-Only Batched Attack FX (BUGFIX #4: 10 Hz proximity-filtered batch)
 --------------------------------------------------------------------------------
-AddClientModRPCHandler("SurviveTogether", "TracerBatchFX", function(packed)
+AddClientModRPCHandler("SurviveTogether", "AttackBatchFX", function(packed)
     if type(packed) ~= "string" then return end
-    for x, z, r, g, b in string.gmatch(packed, "([^,;]+),([^,;]+),([^,;]+),([^,;]+),([^,;]+);?") do
-        local nx, nz = tonumber(x), tonumber(z)
-        if nx and nz then
-            local fx = GLOBAL.CreateEntity()
-            fx.entity:AddTransform()
-            fx.entity:AddAnimState()
-            fx:AddTag("FX")
-            fx:AddTag("NOCLICK")
-            fx.Transform:SetPosition(nx, 0.4, nz)
-            fx.AnimState:SetBank("goldnugget")
-            fx.AnimState:SetBuild("gold_nugget")
-            fx.AnimState:PlayAnimation("idle")
-            fx.AnimState:SetMultColour(tonumber(r) or 1, tonumber(g) or 0.9, tonumber(b) or 0.3, 0.9)
-            fx.Transform:SetScale(0.45, 0.45, 0.45)
-            fx:DoTaskInTime(0.11, fx.Remove)
-        end
+    for _, s in ipairs(AttackFX.Unpack(packed)) do
+        AttackFX.Play(s.id, s.sx, s.sz, s.tx, s.tz)
     end
 end)
 
-AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, l1, l2, l3, timeout)
+AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed, timeout)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
     p._bastion_draft_open = is_open == true
     p:PushEvent("bastion_draft_updated", {
         is_open = p._bastion_draft_open,
-        labels = { l1 or "", l2 or "", l3 or "" },
-        timeout = timeout or 5,
+        choices = CardText.Unpack(packed),
+        timeout = timeout or DRAFT_TIMEOUT,
     })
-    if is_open and p.components.talker then
-        -- Minimal placeholder prompt until lightweight HUD strip is attached
-        p.components.talker:Say(string.format("LEVEL UP (%ds)! [1] %s | [2] %s | [3] %s", timeout or 5, l1 or "", l2 or "", l3 or ""))
-    end
 end)
 
 --------------------------------------------------------------------------------
@@ -197,15 +201,47 @@ AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player, branch_i
     end
 end)
 
+-- Used by both the number keys and clicking a card. Closes the cards at once, so a double press
+-- cannot also answer the next draft.
+local function PickDraft(index)
+    local player = GLOBAL.ThePlayer
+    if player == nil or not player._bastion_draft_open then return end
+    player._bastion_draft_open = false
+    player._bastion_draft_picked_at = GLOBAL.GetTime()
+    player:PushEvent("bastion_draft_updated", { is_open = false })
+    SendModRPCToServer(GetModRPC("SurviveTogether", "PickDraftChoice"), index)
+end
+
+if not TheNet:IsDedicated() then
+    AddClassPostConstruct("widgets/controls", function(self)
+        local DraftCards = require("widgets/draft_cards")
+        self.bastion_draft_cards = self.bottom_root:AddChild(DraftCards(self.owner, PickDraft))
+    end)
+
+    -- 1/2/3 are also DST's hotkeys for the first inventory slots. While cards are up, or just after a pick,
+    -- swallow them so choosing a card does not also eat your berries.
+    AddClassPostConstruct("screens/playerhud", function(self)
+        local OldOnControl = self.OnControl
+        function self:OnControl(control, down)
+            if control >= GLOBAL.CONTROL_INV_1 and control <= GLOBAL.CONTROL_INV_3 then
+                local p = self.owner
+                if p ~= nil and (p._bastion_draft_open or GLOBAL.GetTime() - (p._bastion_draft_picked_at or -1) < 0.3) then
+                    return true
+                end
+            end
+            return OldOnControl(self, control, down)
+        end
+    end)
+end
+
 if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
-    -- [1] / [2] / [3] pick active 5s Draft choices with strict priority over Pad hotkeys
+    -- [1] / [2] / [3] pick active Draft choices with strict priority over Pad hotkeys
     local draft_keys = { GLOBAL.KEY_1, GLOBAL.KEY_2, GLOBAL.KEY_3 }
     for idx, key in ipairs(draft_keys) do
         GLOBAL.TheInput:AddKeyDownHandler(key, function()
-            local player = GLOBAL.ThePlayer
             local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
-            if player ~= nil and player._bastion_draft_open and screen ~= nil and screen.name == "HUD" then
-                SendModRPCToServer(GetModRPC("SurviveTogether", "PickDraftChoice"), idx)
+            if screen ~= nil and screen.name == "HUD" then
+                PickDraft(idx)
             end
         end)
     end
@@ -296,7 +332,7 @@ local function InitializeBastionArena(world)
     world.bastion_xp_next = 43
     world.bastion_wave = 1
     world.bastion_pads = {}
-    world._tracer_queue = {}
+    world._attack_queue = {}
 
     local function SyncState()
         if world.net and world.net.components.bastion_state then
@@ -318,7 +354,7 @@ local function InitializeBastionArena(world)
             self.bastion_xp = self.bastion_xp - self.bastion_xp_next
             self.bastion_level = self.bastion_level + 1
             self.bastion_xp_next = math.floor(25 + 15 * self.bastion_level + 3.2 * (self.bastion_level ^ 1.65) + 0.5)
-            TheNet:Announce(string.format("Team Level Up! Lv %d — Pick [1]/[2]/[3] within %ds!", self.bastion_level, DRAFT_TIMEOUT))
+            TheNet:Announce(string.format("Team level %d!", self.bastion_level))
             for _, p in ipairs(AllPlayers) do
                 if p:IsValid() then
                     StartPlayerDraft(p)
@@ -328,36 +364,33 @@ local function InitializeBastionArena(world)
         SyncState()
     end
 
-    -- BUGFIX #4: Queue tracers and flush at 10 Hz only to clients within 40 units
-    function world:QueueBastionTracer(x, z, r, g, b)
-        if #self._tracer_queue >= 32 then return end
-        self._tracer_queue[#self._tracer_queue + 1] = { x = x, z = z, r = r or 1, g = g or 0.9, b = b or 0.3 }
+    -- BUGFIX #4: Queue attack visuals and flush at 10 Hz only to clients within 40 units
+    function world:QueueBastionAttack(id, sx, sz, tx, tz)
+        if #self._attack_queue >= 32 then return end
+        self._attack_queue[#self._attack_queue + 1] = { id = id, sx = sx, sz = sz, tx = tx, tz = tz }
     end
 
     world:DoPeriodicTask(0.10, function()
-        if #world._tracer_queue == 0 then return end
-        local rpc = GLOBAL.GetClientModRPC("SurviveTogether", "TracerBatchFX")
-        if rpc == nil then
-            world._tracer_queue = {}
-            return
-        end
+        if #world._attack_queue == 0 then return end
+        local shots = world._attack_queue
+        world._attack_queue = {}
+        local rpc = GLOBAL.GetClientModRPC("SurviveTogether", "AttackBatchFX")
+        if rpc == nil then return end
         for _, p in ipairs(AllPlayers) do
             if p:IsValid() and p.userid then
                 local px, _, pz = p.Transform:GetWorldPosition()
-                local parts = {}
-                for i = 1, #world._tracer_queue do
-                    local t = world._tracer_queue[i]
-                    local dx, dz = t.x - px, t.z - pz
+                local near = {}
+                for _, s in ipairs(shots) do
+                    local dx, dz = s.tx - px, s.tz - pz
                     if (dx * dx + dz * dz) <= 1600 then -- 40-unit visibility radius
-                        parts[#parts + 1] = string.format("%.1f,%.1f,%.2f,%.2f,%.2f", t.x, t.z, t.r, t.g, t.b)
+                        near[#near + 1] = s
                     end
                 end
-                if #parts > 0 then
-                    GLOBAL.SendModRPCToClient(rpc, p.userid, table.concat(parts, ";"))
+                if #near > 0 then
+                    GLOBAL.SendModRPCToClient(rpc, p.userid, AttackFX.Pack(near))
                 end
             end
         end
-        world._tracer_queue = {}
     end)
 
     -- Spawn Central Citadel at anchor

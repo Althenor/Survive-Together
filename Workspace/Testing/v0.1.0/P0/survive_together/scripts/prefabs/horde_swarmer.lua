@@ -1,6 +1,11 @@
 -- scripts/prefabs/horde_swarmer.lua
 -- Lightweight Brain-free horde enemy with NOCLICK so clicking never hijacks movement.
 
+local assets = {
+    Asset("ANIM", "anim/ds_spider_basic.zip"),
+    Asset("ANIM", "anim/spider_build.zip"),
+}
+
 local function OnDeath(inst)
     if TheWorld and TheWorld.components.spatial_grid then
         TheWorld.components.spatial_grid:Unregister(inst)
@@ -15,7 +20,11 @@ local function OnDeath(inst)
     if TheWorld and TheWorld.AddBastionGold and math.random() < gold_chance then
         TheWorld:AddBastionGold(1)
     end
-    inst:DoTaskInTime(0.30, inst.Remove)
+    RemovePhysicsColliders(inst) -- the body must not block the living
+    if inst.components.horde_unit then
+        inst.components.horde_unit:PlayDeath()
+    end
+    inst:DoTaskInTime(0.90, inst.Remove) -- length of the death animation
 end
 
 local function fn()
@@ -57,4 +66,4 @@ local function fn()
     return inst
 end
 
-return Prefab("horde_swarmer", fn)
+return Prefab("horde_swarmer", fn, assets)

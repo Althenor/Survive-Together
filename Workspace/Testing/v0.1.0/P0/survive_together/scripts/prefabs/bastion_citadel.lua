@@ -1,4 +1,6 @@
 -- scripts/prefabs/bastion_citadel.lua
+local assets = { Asset("ANIM", "anim/winona_battery_placement.zip") }
+
 local function fn()
     local inst = CreateEntity()
 
@@ -7,12 +9,7 @@ local function fn()
     inst.entity:AddLight()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBank("winona_battery_placement")
-    inst.AnimState:SetBuild("winona_battery_placement")
-    inst.AnimState:PlayAnimation("idle_small", true)
-    inst.AnimState:SetMultColour(1.0, 0.88, 0.45, 1)
-    inst.Transform:SetScale(1.75, 1.75, 1.75)
-
+    -- Stands on the spawn portal, which serves as the Citadel's body; bastion_pad draws a gold ring around it
     inst.Light:Enable(true)
     inst.Light:SetRadius(12)
     inst.Light:SetFalloff(0.7)
@@ -21,6 +18,7 @@ local function fn()
 
     inst:AddTag("bastion_pad")
     inst:AddTag("bastion_citadel")
+    inst:AddTag("NOCLICK")
     inst:AddComponent("bastion_pad")
 
     inst.entity:SetPristine()
@@ -33,4 +31,4 @@ local function fn()
     return inst
 end
 
-return Prefab("bastion_citadel", fn)
+return Prefab("bastion_citadel", fn, assets)

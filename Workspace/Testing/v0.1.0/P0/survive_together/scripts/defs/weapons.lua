@@ -22,7 +22,7 @@ return {
         halberd = {
             id = "halberd",
             name = "Halberd",
-            icon = "spear_gungnir",
+            icon = "st_halberd",
             school = "Sword",
             pattern = "cleave",
             only = "wurt",

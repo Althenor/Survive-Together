@@ -14,7 +14,7 @@ local tonumber = GLOBAL.tonumber -- not in the mod environment either
 PrefabFiles = {
     "bastion_citadel",
     "bastion_pad",
-    "horde_swarmer",
+    "horde_enemies",
     "xp_gem",
     "st_weapon",
     "bastion_box",
@@ -33,10 +33,17 @@ local FORTRESS = require("defs/pads").FORTRESS
 local PLAYER_DEFS = require("defs/player")
 local CHARACTERS = require("defs/characters")
 local SPAWNING = require("defs/enemies").SPAWNING
+local Waves = require("waves")
+for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
 for _, name in ipairs(AttackFX.ANIM_FILES) do
     Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
+end
+for _, name in ipairs({ "st_halberd" }) do -- icons of our own drawings: art/README.md
+    Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
+    Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
+    RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
 end
 for id, w in pairs(WEAPON_DEFS) do
     GLOBAL.STRINGS.NAMES[string.upper("st_weapon_" .. id)] = w.name
@@ -655,6 +662,8 @@ local function InitializeBastionArena(world)
             TheNet:Announce("Dusk falls! Finish upgrading Gates & Towers before Night Siege!")
         elseif phase == "night" then
             TheNet:Announce(string.format("Night Siege Wave %d! Build locked — defend the Keep!", world.bastion_wave))
+            local new = Waves.NewIn(world.bastion_wave)
+            if #new > 0 then TheNet:Announce("New monsters tonight: " .. table.concat(new, ", ") .. "!") end
         end
     end)
 
@@ -674,12 +683,12 @@ local function InitializeBastionArena(world)
         for i = 1, count do
             local sx, sz = FindPassableSpawnNear(world, cx, cz, SPAWNING.min_distance, SPAWNING.max_distance)
             if sx and sz then
-                local mob = SpawnPrefab("horde_swarmer")
+                local id = is_night and Waves.Pick(world.bastion_wave) or "swarmer" -- days stay calm
+                local mob = SpawnPrefab("horde_" .. id)
                 if mob then
                     mob.Transform:SetPosition(sx, 0, sz)
-                    if mob.components.horde_unit then
-                        mob.components.horde_unit.role = (is_night and i % 2 == 0) and "SIEGER" or "HUNTER"
-                    end
+                    mob.components.horde_unit.role = is_night and Waves.Role(id, i) or "HUNTER"
+                    mob.components.horde_unit:SetStrength(Waves.Strength(world.bastion_wave))
                 end
             end
         end

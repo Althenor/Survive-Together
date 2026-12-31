@@ -1,6 +1,6 @@
 {
   "title": "Enemies",
-  "about": "One enemy type so far. At night half of them are besiegers, who head for the Citadel.",
+  "about": "Every wave is stronger than the one before, and new monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.",
   "enemies": {
     "swarmer": {
       "name": "Spider",
@@ -13,9 +13,60 @@
       "siege_damage": 2,
       "xp": 3,
       "gold_chance": 0.1
+    },
+    "spider_warrior": {
+      "name": "Spider Warrior",
+      "role": "any",
+      "appears_at": 1.5,
+      "spawn_share": 0.25,
+      "health": 90,
+      "move_speed": 4.6,
+      "day_speed": 0.68,
+      "attack_damage": 12,
+      "attack_cd": 1.2,
+      "attack_range": 2,
+      "siege_damage": 2,
+      "xp": 6,
+      "gold_chance": 0.2
+    },
+    "hound": {
+      "name": "Hound",
+      "role": "hunter",
+      "appears_at": 1.7,
+      "spawn_share": 0.2,
+      "health": 60,
+      "move_speed": 5.6,
+      "day_speed": 0.68,
+      "attack_damage": 10,
+      "attack_cd": 1,
+      "attack_range": 2,
+      "siege_damage": 1,
+      "xp": 5,
+      "gold_chance": 0.15
+    },
+    "clockwork_knight": {
+      "name": "Clockwork Knight",
+      "role": "besieger",
+      "appears_at": 1.9,
+      "spawn_share": 0.08,
+      "health": 350,
+      "move_speed": 3.2,
+      "day_speed": 0.68,
+      "attack_damage": 25,
+      "attack_cd": 1.8,
+      "attack_range": 2.6,
+      "siege_damage": 3,
+      "xp": 20,
+      "gold_chance": 1
     }
   },
   "rules": {
+    "waves": {
+      "name": "Wave strength",
+      "about": "Strength multiplies the health and the bite damage of every monster. It counts in points of the first wave: 100%, 110%, 120% and so on.",
+      "growth_per_wave": 0.1,
+      "max_strength": 2
+    },
     "spawning": {
       "name": "Spawning",
       "interval": 1.8,

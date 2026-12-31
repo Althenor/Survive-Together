@@ -22,7 +22,7 @@ MOD = "survive_together"
 LIMIT = 120  # seconds for one part
 PARTS = {
     "gather": "fortress doors gather backpack tool_fight eat craft upgrade",
-    "fight": "upgrade fight siege dawn",
+    "fight": "upgrade fight siege dawn waves",
     "characters": "cards firestarter berserk paladin dst_skills interface respawn",
 }
 

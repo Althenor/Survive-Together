@@ -19,7 +19,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
 HEAVIEST = 10  # top of the weight scale
@@ -88,6 +88,10 @@ def validate(data, fields):
                    for piece in passive.get("outfit", []) if piece not in data["equipment"]["armour"]]
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
+    monsters, top = data["enemies"]["enemies"], data["enemies"]["rules"]["waves"]["max_strength"]
+    errors += [f"enemies.json {id_} appears_at: waves never get stronger than {top * 100:.0f}%" for id_, m in monsters.items() if m.get("appears_at", 1) > top]
+    if sum(m.get("spawn_share", 0) for m in monsters.values()) >= 1:
+        errors.append("enemies.json spawn_share: together the new monsters must stay below 100%, spiders are the rest")
     def dps(d):
         return d["base_damage"] / d["base_cd"]
     weakest = min(weapons.values(), key=dps)
@@ -143,7 +147,7 @@ def lua_modules(d):
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
-        "enemies": {"SWARMER": rules(enemies["enemies"]["swarmer"]), "SPAWNING": rules(enemies["rules"]["spawning"])},
+        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
     }
 
@@ -296,15 +300,33 @@ def equipment_lists(d):
     }
 
 
+def wave_table(d):
+    monsters, w = d["enemies"]["enemies"], d["enemies"]["rules"]["waves"]
+    spawning, rows, wave = d["enemies"]["rules"]["spawning"], [], 0
+    while True:
+        wave += 1
+        strength = min(w["max_strength"], 1 + w["growth_per_wave"] * (wave - 1))
+        here = [m for m in monsters.values() if m.get("appears_at", 1) <= strength + 1e-6]
+        rows.append([str(wave), f"{strength * 100:.0f}%", str(spawning["night_group"] + spawning["night_group_per_wave"] * wave),
+                     "; ".join(f"{m['name']} {m['health'] * strength:.0f} health, {m['attack_damage'] * strength:.0f} damage" for m in here)])
+        if strength >= w["max_strength"] or w["growth_per_wave"] <= 0 or wave >= 60:
+            break
+    return ["## Night by night", "", "Worked out from the settings further down. After the last row the strength stays the same, but the groups keep growing.", ""] \
+        + table(["Wave", "Strength", f"Monsters every {spawning['interval']}s", "Who comes, and how strong"], rows)
+
+
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}
 GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons"}
+
+
+INTRO = {"fortress": "fortress", "enemies": "night by night"}  # lists that open a page
 
 
 def page(name, manifest, fields, body, lists):
     out = [f"# {manifest['title']}", "", f"<!-- GENERATED from manifests/{name}.json. Only the \"Change to\" column is yours to edit. -->", "",
            manifest["about"], "", 'To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.', ""]
-    if name == "fortress":
-        out += lists[name]
+    if name in INTRO:
+        out += lists[INTRO[name]]
     for group, items in groups(manifest).items():
         if group in lists:  # one table for the whole group
             out += lists[group]
@@ -374,7 +396,7 @@ def overview(d, body):
 def outputs(box, data, fields):
     files = lua_files(data)
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), "night by night": wave_table(data)}
     files["review/README.md"] = overview(data, body)
     for name, manifest in data.items():
         files[f"review/{name}.md"] = page(name, manifest, fields, body, lists)

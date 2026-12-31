@@ -1,0 +1,7 @@
+{
+  "st_halberd": {
+    "image": "halberd.png",
+    "hand": [62, 236],
+    "icon_cut": [150, 250]
+  }
+}

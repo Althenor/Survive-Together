@@ -7,6 +7,7 @@ local Card = require("widgets/st_card")
 local CardText = require("draft_card_text")
 local Materials = require("materials")
 local POWERUPS = require("defs/powerups")
+local Waves = require("waves")
 local TOOLS = require("defs/weapons").TOOLS
 
 local BAR_W = 380
@@ -33,7 +34,7 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     Widget._ctor(self, "SurviveTogetherHUD")
     self.owner = owner
 
-    self.title = Card.Label(self, HEADERFONT, 26, "", Card.CREAM, 0, -20, 560, 30)
+    self.title = Card.Label(self, HEADERFONT, 26, "", Card.CREAM, 0, -20, 760, 30)
     self.set_xp = Bar(self, -42, 8, XP_COLOUR)
     self.set_citadel = Bar(self, -62, 14, CITADEL_COLOUR)
     self.citadel_text = Card.Label(self, CHATFONT, 16, "", Card.CREAM, 0, -62, BAR_W, 18)
@@ -213,7 +214,8 @@ function HUD:OnUpdate(dt)
     local state = TheWorld and TheWorld.net and TheWorld.net.components.bastion_state
     if state == nil or not self.owner:IsValid() then return end
 
-    self.title:SetString(string.format("Level %d      Gold %d      Wave %d", state:GetLevel(), state:GetGold(), state:GetWave()))
+    self.title:SetString(string.format("Level %d      Gold %d      Wave %d      Monsters %d%%",
+        state:GetLevel(), state:GetGold(), state:GetWave(), math.floor(Waves.Strength(state:GetWave()) * 100 + 0.5)))
     self.set_xp(state:GetXP() / math.max(1, state:GetXPNext()))
     local hp, max_hp = state:GetCitadelHP()
     self.set_citadel(hp / math.max(1, max_hp))

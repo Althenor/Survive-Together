@@ -5,6 +5,7 @@ Setup: `pip install -r tools/requirements.txt` (installs `lupa`, a Lua runtime f
 | Script | Purpose |
 |---|---|
 | `build_defs.py` | Turn `manifests/*.json` into the game's numbers and the `review/*.md` pages. `--apply` takes the values written under "Change to" in those pages; `--check` only compares |
+| `make_art.py` | Turn the PNG drawings in the sandbox's `art/` folder into DST art and icons. Needs Pillow 12 or newer |
 | `check_lua.py` | G0: compile, check global names, load the entry files, and run `build_defs.py --check` |
 | `run_tests.py` | G1: headless tests |
 | `playtest_bot.py` | Start a private server where a simulated player gathers, eats, crafts, builds, fights and dies, and tries four characters. Three servers run side by side (about 1 minute); `--part gather`, `fight` or `characters` runs one. It has no screen, so looks and fun still need a person |

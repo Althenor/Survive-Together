@@ -7,7 +7,7 @@
 
 local NEXT_UNIT_ID = 0
 local RULES = require("defs/fortress").RULES
-local STATS = require("defs/enemies").SWARMER
+local ENEMIES = require("defs/enemies").ENEMIES
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
 local CHEST_AGGRO = RULES.chest_rob_range
@@ -20,13 +20,8 @@ local HordeUnit = Class(function(self, inst)
     self.tick_counter = 0
 
     self.role = "HUNTER" -- "HUNTER" | "SIEGER"
-    self.move_speed = STATS.move_speed
-    self.attack_damage = STATS.attack_damage
-    self.attack_range = STATS.attack_range
-    self.attack_cd = STATS.attack_cd
     self.attack_timer = 0
-    self.xp_value = STATS.xp
-    self.gold_chance = STATS.gold_chance
+    self:Setup(ENEMIES.swarmer, { idle = "idle", walk = "walk_loop", bite = { "atk" }, bite_length = 1.43 })
 
     self.knockback_timer = 0
     self.kb_vx = 0
@@ -42,8 +37,24 @@ local HordeUnit = Class(function(self, inst)
     self.inst:StartUpdatingComponent(self)
 end)
 
-local BITE_LENGTH = 0.8 -- the spider's bite is 1.43s; sped up so it fits inside attack_cd
-local BITE_SPEED = 1.43 / BITE_LENGTH
+-- stats: one entry of defs/enemies.lua. anims: idle, walk, bite (played one after the other) and their total length.
+function HordeUnit:Setup(stats, anims)
+    self.stats, self.anims = stats, anims
+    self.move_speed = stats.move_speed
+    self.attack_damage = stats.attack_damage
+    self.attack_range = stats.attack_range
+    self.attack_cd = stats.attack_cd
+    self.xp_value = stats.xp
+    self.gold_chance = stats.gold_chance
+end
+
+-- Later waves: more health and harder bites (waves.lua)
+function HordeUnit:SetStrength(strength)
+    self.inst.components.health:SetMaxHealth(math.floor(self.stats.health * strength + 0.5))
+    self.attack_damage = self.stats.attack_damage * strength
+end
+
+local BITE_LENGTH = 0.8 -- bites are sped up to this, so that they fit inside attack_cd
 
 -- Only touches AnimState when the animation changes, because every change is sent to clients
 function HordeUnit:PlayLoop(name)
@@ -55,9 +66,10 @@ end
 
 function HordeUnit:PlayBite()
     self.bite_timer = BITE_LENGTH
-    self.current_anim = "atk"
-    self.inst.AnimState:SetDeltaTimeMultiplier(BITE_SPEED)
-    self.inst.AnimState:PlayAnimation("atk")
+    self.current_anim = "bite"
+    self.inst.AnimState:SetDeltaTimeMultiplier(self.anims.bite_length / BITE_LENGTH)
+    self.inst.AnimState:PlayAnimation(self.anims.bite[1])
+    for i = 2, #self.anims.bite do self.inst.AnimState:PushAnimation(self.anims.bite[i], false) end
 end
 
 function HordeUnit:PlayDeath()
@@ -208,7 +220,7 @@ function HordeUnit:OnUpdate(dt)
     self.tick_counter = (self.tick_counter + 1) % 4
 
     local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
-    local speed_scale = (is_night and 1.0 or STATS.day_speed) * self.slow_mult
+    local speed_scale = (is_night and 1.0 or self.stats.day_speed) * self.slow_mult
 
     if self.tick_counter == self.bucket then
         local target, dist = self:PickTarget()
@@ -239,7 +251,7 @@ function HordeUnit:OnUpdate(dt)
                     self.attack_timer = self.attack_cd
                     self:PlayBite()
                     if target.components.bastion_pad then
-                        local mult = (self.role == "SIEGER") and STATS.siege_damage or 1.0
+                        local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
                     elseif target.components.health then
                         local procs = target.components.proc_engine
@@ -260,7 +272,7 @@ function HordeUnit:OnUpdate(dt)
         end
     end
 
-    self:PlayLoop(self.moving_forward and "walk_loop" or "idle")
+    self:PlayLoop(self.moving_forward and self.anims.walk or self.anims.idle)
 
     if self.inst.Physics then
         if self.moving_forward then

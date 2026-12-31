@@ -85,7 +85,7 @@ They exist in the game, with art we can use. Each needs numbers in `weapons.json
 | Boomerang | `boomerang` | 27.2 |  |
 | Lucy the Axe | `lucy` | 13.6 |  |
 | Blow Dart | `blowdart_pipe` | 100 | Art of the Hunter's Longbow |
-| Pith Pike | `spear_gungnir` | Not on the wiki page | Art of the Halberd |
+| Pith Pike | `spear_gungnir` | Not on the wiki page | Not yet |
 | Fire Staff | `firestaff` | Not on the wiki page | Art of the Ember Staff |
 | Ice Staff | `icestaff` | Not on the wiki page |  |
 | Weather Pain | `staff_tornado` | Not on the wiki page |  |

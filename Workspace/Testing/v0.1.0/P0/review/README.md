@@ -11,7 +11,7 @@ Every skill, effect and multiplier in the mod, one page per manifest:
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
-- [Enemies](enemies.md): One enemy type so far. At night half of them are besiegers, who head for the Citadel.
+- [Enemies](enemies.md): Every wave is stronger than the one before, and new monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 - [Player rules](player.md): These apply to every character.
 
 ## Changing a number

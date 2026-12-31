@@ -309,12 +309,77 @@ function steps.fight()
     wait_until(function() return damage_taken > 0 end, 8)
     biter:Remove()
     bot:StartUpdatingComponent(bot.components.auto_attacker)
+    -- Which weapon swung while standing still is luck too, so stand next to one more enemy with the sword
+    if not seen.atk then
+        equip("st_weapon_iron_broadsword")
+        local target = SpawnPrefab("horde_swarmer")
+        target.components.health:SetMaxHealth(5000)
+        target.Transform:SetPosition(x + 2, 0, z)
+        wait_until(function() return seen.atk end, 8)
+        target:Remove()
+    end
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
     check("level up and pick cards", world.bastion_level > start_level and picks > 0,
         string.format("team level %d to %d, %d cards picked", start_level, world.bastion_level, picks))
     for _, a in ipairs({ "atk", "dart" }) do check("attack animation " .. a, seen[a]) end
     say("INFO", "server speed", string.format("%.0f updates per second with up to %d enemies (30 is full speed)", ticks / math.max(0.01, os.clock() - clock), most))
+end
+
+-- The strongest night: every kind of monster comes, twice as strong, and each of them walks, bites and dies
+function steps.waves()
+    local ENEMIES, wave = require("defs/enemies").ENEMIES, world.bastion_wave
+    bot.components.health:SetMaxHealth(50000)
+    -- By day monsters leave players near the fort alone, so stand well outside it
+    for i = 0, 31 do
+        local dx, dz = math.cos(i * math.pi / 16), math.sin(i * math.pi / 16)
+        if world.Map:IsPassableAtPoint(ax + dx * 24, 0, az + dz * 24) and world.Map:IsPassableAtPoint(ax + dx * 30, 0, az + dz * 30) then
+            bot.Transform:SetPosition(ax + dx * 24, 0, az + dz * 24)
+            break
+        end
+    end
+    for id, def in pairs(ENEMIES) do
+        local mob = SpawnPrefab("horde_" .. id)
+        local unit = mob.components.horde_unit
+        local build, broken = mob.AnimState:GetBuild(), {}
+        for _, anim in ipairs({ unit.anims.idle, unit.anims.walk, "death", unpack(unit.anims.bite) }) do
+            mob.AnimState:PlayAnimation(anim)
+            if mob.AnimState:GetCurrentAnimationLength() <= 0.1 and anim ~= "idle" then broken[#broken + 1] = anim end
+        end
+        unit.current_anim = nil
+        bot.components.locomotor:Stop()
+        local x, _, z = bot.Transform:GetWorldPosition()
+        mob.components.health:SetMaxHealth(1000000)
+        mob.Transform:SetPosition(ax + (x - ax) * 1.25, 0, az + (z - az) * 1.25)
+        local before = damage_taken
+        local walked = wait_until(function() return mob.AnimState:IsCurrentAnimation(unit.anims.walk) end, 3)
+        local bitten = wait_until(function() return unit.current_anim == "bite" and damage_taken > before end, 8)
+        mob.components.health:Kill()
+        Sleep(1.2)
+        check(def.name .. " walks, bites and dies", #broken == 0 and walked and bitten and not mob:IsValid(),
+            string.format("build %s, walked %s, bitten %s, missing animations: %s", tostring(build), tostring(walked), tostring(bitten), table.concat(broken, " ")))
+    end
+    world.bastion_wave = 11
+    world:PushEvent("ms_setphase", "night")
+    local seen_kinds = {}
+    local function look()
+        for _, mob in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do
+            local id = mob.prefab:sub(7)
+            if not mob.bot_checked and not mob.components.health:IsDead() then
+                mob.bot_checked = true
+                if mob.components.health.maxhealth == ENEMIES[id].health * 2 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
+            end
+        end
+        for id in pairs(ENEMIES) do if not seen_kinds[id] then return false end end
+        return true
+    end
+    local all = wait_until(look, 20)
+    local list = {}
+    for id, n in pairs(seen_kinds) do list[#list + 1] = id .. " " .. n end
+    table.sort(list)
+    check("wave 11 brings every monster at twice its strength", all, table.concat(list, ", "))
+    for _, mob in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do mob:Remove() end
+    world.bastion_wave = wave
 end
 
 function steps.dawn()
@@ -367,6 +432,19 @@ function steps.paladin()
     local weapon, helm, chest = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
     check("Wurt starts with the halberd, chest plate and Commander's Helm", weapon and weapon.st_weapon_id == "halberd" and helm and helm.prefab == "wathgrithr_improvedhat"
         and chest and chest.prefab == "armor_yoth_knight", tostring(weapon) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
+    -- The engine names the drawing in the hand by its hash
+    local held_build, held_symbol = w.AnimState:GetSymbolOverride("swap_object")
+    local art = {
+        ["held build"] = held_build == hash("st_halberd"),
+        ["held symbol"] = held_symbol == hash("st_halberd"),
+        ["drawing on the ground"] = weapon ~= nil and weapon.AnimState:GetBuild() == "st_halberd" and weapon.AnimState:BuildHasSymbol("st_halberd"),
+        ["ground animation"] = weapon ~= nil and weapon.AnimState:IsCurrentAnimation("idle"),
+        ["icon"] = GetInventoryItemAtlas("st_halberd.tex") == "images/st_halberd.xml" and resolvefilepath_soft("images/st_halberd.xml") ~= nil,
+    }
+    local wrong = {}
+    for what, right in pairs(art) do if not right then wrong[#wrong + 1] = what end end
+    check("the halberd shows our own drawing", #wrong == 0, #wrong > 0 and string.format("wrong: %s (held %s %s, expected %s)", table.concat(wrong, ", "),
+        tostring(held_build), tostring(held_symbol), tostring(hash("st_halberd"))) or nil)
     -- The halberd fells a real tree through DST's own chop action
     local tree = SpawnPrefab("evergreen_short")
     tree.Transform:SetPosition(ax + 6, 0, az - 4)
@@ -646,10 +724,10 @@ world:StartThread(function()
     bot:DoPeriodicTask(0.05, function()
         for _, a in ipairs({ "atk", "dart" }) do if bot.AnimState:IsCurrentAnimation(a) then seen[a] = true end end
     end)
-    world:ListenForEvent("entity_death", function(_, d) if d.inst and d.inst.prefab == "horde_swarmer" then kills = kills + 1 end end)
+    world:ListenForEvent("entity_death", function(_, d) if d.inst and d.inst.prefab and d.inst.prefab:find("^horde_") then kills = kills + 1 end end)
     -- Without a real client nearby, DST puts everything to sleep and nothing would move
     world:ListenForEvent("entity_spawned", function(_, e)
-        if e and (e.prefab == "horde_swarmer" or e.prefab == "xp_gem") then e.entity:SetCanSleep(false) end
+        if e and e.prefab and (e.prefab:find("^horde_") or e.prefab == "xp_gem") then e.entity:SetCanSleep(false) end
     end)
     Sleep(1.5)
     for name in string.gmatch(rawget(_G, "BOT_STEPS"), "[%w_]+") do

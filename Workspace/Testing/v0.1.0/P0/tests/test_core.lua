@@ -203,3 +203,29 @@ test("wet goop: extra damage wears off", function()
     eq((pe:DealDamage(mob, { base_damage = 100 })), 100)
     GetTime = real
 end)
+
+test("waves: 10% stronger each night, new monsters from 150%, and never above 200%", function()
+    local Waves = require("waves")
+    local function near(a, b) eq(math.abs(a - b) < 1e-6, true) end
+    near(Waves.Strength(1), 1); near(Waves.Strength(2), 1.1); near(Waves.Strength(6), 1.5); near(Waves.Strength(11), 2); near(Waves.Strength(40), 2)
+    for roll = 0, 0.99, 0.01 do eq(Waves.Pick(5, roll), "swarmer") end
+    local function who(wave)
+        local seen = {}
+        for roll = 0, 0.999, 0.001 do seen[Waves.Pick(wave, roll)] = true end
+        return seen
+    end
+    eq(who(6).spider_warrior, true); eq(who(6).swarmer, true); eq(who(6).hound, nil)
+    eq(who(8).hound, true); eq(who(8).clockwork_knight, nil); eq(who(10).clockwork_knight, true); eq(who(40).swarmer, true)
+    eq(#Waves.NewIn(5), 0); eq(Waves.NewIn(6)[1], "Spider Warrior"); eq(#Waves.NewIn(7), 0); eq(#Waves.NewIn(1), 0); eq(#Waves.NewIn(12), 0)
+    eq(Waves.Role("hound", 2), "HUNTER"); eq(Waves.Role("clockwork_knight", 1), "SIEGER"); eq(Waves.Role("swarmer", 1), "HUNTER"); eq(Waves.Role("swarmer", 2), "SIEGER")
+end)
+
+test("waves: strength raises health and bite damage", function()
+    local ENEMIES = require("defs/enemies").ENEMIES
+    local mob = NewEntity(0, 0)
+    mob.components.health = { SetMaxHealth = function(self, n) self.max = n end }
+    local unit = require("components/horde_unit")(mob)
+    unit:Setup(ENEMIES.hound, {})
+    unit:SetStrength(1.5)
+    eq(mob.components.health.max, ENEMIES.hound.health * 1.5); eq(unit.attack_damage, ENEMIES.hound.attack_damage * 1.5)
+end)

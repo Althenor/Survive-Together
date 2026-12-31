@@ -8,7 +8,7 @@ local SHOOT = { "dart" }
 
 local POSES = {
     iron_broadsword    = { build = "swap_nightmaresword", symbol = "swap_nightmaresword", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
-    halberd            = { build = "swap_spear_gungnir", symbol = "swap_spear_gungnir", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- DST has no halberd: Pith Pike art
+    halberd            = { build = "st_halberd", symbol = "st_halberd", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing: art/README.md
     battle_spear       = { build = "swap_spear_wathgrithr", symbol = "swap_spear_wathgrithr", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     ham_bat            = { build = "swap_ham_bat", symbol = "swap_ham_bat", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     morning_star       = { build = "swap_nightstick", symbol = "swap_nightstick", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },

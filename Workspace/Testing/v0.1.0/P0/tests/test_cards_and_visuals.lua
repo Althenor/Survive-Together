@@ -140,3 +140,20 @@ end)
 test("skill plan: weapon and powerup ids never clash, as a plan stores only the id", function()
     for id in pairs(WEAPON_DATA.WEAPONS) do eq(POWERUPS[id], nil) end
 end)
+
+test("hud: what works with the weapon in hand is in colour, the rest is grey", function()
+    local function why(kind, id, held, inactive) return CardText.WhyInactive({ kind = kind, id = id, owned = 1, inactive = inactive }, held) end
+    eq(why("weapon", "halberd", "halberd"), nil)
+    eq(why("weapon", "halberd", "battle_spear"), "Inactive: not in your hands")
+    eq(why("weapon", "halberd", nil), "Inactive: not in your hands")
+    eq(why("powerup", "volt_goat_socks", "halberd"), nil)
+    eq(why("powerup", "volt_goat_socks", "axe"), nil) -- tools trigger powerups too
+    eq(why("powerup", "volt_goat_socks", "torch"), "Inactive: no weapon in your hands")
+    eq(why("powerup", "cowards_shoes", nil), nil)
+    eq(why("passive", "willow", "iron_broadsword"), "Inactive: needs a Magic weapon")
+    eq(why("passive", "willow", "ember_staff"), nil)
+    eq(why("passive", "wilson", nil), nil)
+    eq(why("gear", "armour_padding", nil), nil); eq(why("gear", "honed_edge", nil), "Inactive: no weapon in your hands")
+    eq(why("powerup", "best_friend_bracelets", "halberd", true), "Inactive: no teammate has it")
+    eq(CardText.Unpack(CardText.Pack({ { kind = "powerup", id = "best_friend_bracelets", owned = 2, inactive = true } }))[1].inactive, true)
+end)

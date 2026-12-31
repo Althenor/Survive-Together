@@ -181,7 +181,7 @@ function steps.craft()
         piece.components.armor:TakeDamage(100000)
         if not piece:IsValid() then worn_out[#worn_out + 1] = "one broke" end
     end
-    check("forge armour never breaks", #worn_out == 0)
+    check("forge armour never breaks", #worn_out == 0 and marble:HasTag("hide_percentage"))
     for _, piece in ipairs({ helm, suit, marble }) do piece:Remove() end
     Sleep(1)
     check("gathering unlocks a powerup", bot.components.bastion_unlocks:IsUnlocked("weaponized_wet_goop"))
@@ -534,6 +534,19 @@ function steps.interface()
         assert(hint():find("not attacking"), "no warning without a weapon")
         held = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
         assert(hint() == "", "a warning with a weapon in hand: " .. hint())
+        local function grey()
+            local out = {}
+            for _, slot in ipairs(hud.icons) do out[#out + 1] = slot.why and "grey" or "colour" end
+            return table.concat(out, " ")
+        end
+        local real = held -- passive, broadsword, padding, bee jar
+        assert(grey() == "colour grey colour colour", "wrong icons with the starting weapon: " .. grey())
+        held = nil; hint()
+        assert(grey() == "grey grey colour grey", "wrong icons with empty hands: " .. grey())
+        held = SpawnPrefab("st_weapon_iron_broadsword"); hint()
+        assert(grey() == "colour colour colour colour", "wrong icons with the broadsword: " .. grey())
+        assert(not hud.icons[1].wash.shown and hud.icons[2].edge_colour[1] == hud.icons[2].colour[1], "the icon is still grey")
+        held:Remove(); held = real; hint()
         me._bastion_backpack = { log = 30 }
         me:PushEvent("bastion_backpack_updated")
         assert(hint():find("Backpack full"), "no warning about a full backpack")

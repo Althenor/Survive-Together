@@ -12,6 +12,7 @@ local TOOLS = require("defs/weapons").TOOLS
 local BAR_W = 380
 local SLOT, STEP = 44, 54
 local XP_COLOUR, CITADEL_COLOUR = { 0.35, 0.62, 0.95, 1 }, { 0.85, 0.33, 0.27, 1 }
+local GREY_EDGE, GREY_WASH = { 0.31, 0.30, 0.27, 1 }, { 0.32, 0.31, 0.30, 0.69 }
 local BACK = { 0.05, 0.04, 0.03, 0.8 }
 local MATERIAL_COLUMNS = 9
 local BACKPACK_SIZE = require("defs/player").GATHERING.backpack_size
@@ -43,7 +44,7 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self:ShowMaterials()
 
     self.build = left_root:AddChild(Widget("st_build"))
-    self.build:SetPosition(34, 100) -- below the minimap
+    self.build:SetPosition(34, 192) -- between DST's notifications and the minimap
     local forge = Card.Button(self.build, 92, 34, Card.GREY, on_forge)
     forge:SetPosition(24, 58)
     Card.Label(forge.button, HEADERFONT, 20, "Forge (C)", Card.CREAM, 0, 0, 92, 30)
@@ -67,18 +68,42 @@ end)
 function HUD:ShowBuild()
     if self.slots then self.slots:Kill() end
     self.slots = self.build:AddChild(Widget("st_slots"))
-    self.details = nil
+    self.details, self.icons = nil, {}
     for i, entry in ipairs(self.owner._bastion_build or {}) do
         local info = CardText.Describe(entry.kind, entry.id, entry.owned, false, true)
         if info then
-            local slot = Card.Button(self.slots, SLOT, SLOT, info.colour)
+            local edge = { unpack(info.colour) }
+            local slot = Card.Button(self.slots, SLOT, SLOT, edge)
             slot:SetPosition(((i - 1) % 3) * STEP, -math.floor((i - 1) / 3) * STEP)
-            Card.Icon(slot.button, info.icon, SLOT - 4)
+            slot.icon = Card.Icon(slot.button, info.icon, SLOT - 4)
+            slot.wash = Card.Box(slot.button, SLOT, SLOT, GREY_WASH)
             Card.Label(slot.button, HEADERFONT, 20, tostring(entry.owned), Card.GOLD, 0, -13, SLOT - 6, 20, ANCHOR_RIGHT)
             local light, dim = slot.button.ongainfocusfn, slot.button.onlosefocusfn
-            slot.button:SetOnGainFocus(function() light() self:ShowDetails(info) end)
+            slot.button:SetOnGainFocus(function() light() self:ShowDetails(info, slot.why) end)
             slot.button:SetOnLoseFocus(function() dim() self:ShowDetails(nil) end)
+            slot.entry, slot.colour, slot.edge_colour = entry, info.colour, edge
+            self.icons[#self.icons + 1] = slot
         end
+    end
+    self:ShowActive()
+end
+
+function HUD:GetHeldId()
+    local held = self.owner.replica.inventory and self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    return held and (held.st_weapon_id or held.prefab) or nil
+end
+
+-- In colour while it works, grey while it does nothing, for example because its weapon is not in hand.
+-- DST has no greyscale effect for icons, so a grey wash covers them.
+function HUD:ShowActive()
+    self.held = self:GetHeldId()
+    for _, slot in ipairs(self.icons) do
+        slot.why = CardText.WhyInactive(slot.entry, self.held)
+        local colour, tint = slot.why and GREY_EDGE or slot.colour, slot.why and 0.8 or 1
+        for i = 1, 4 do slot.edge_colour[i] = colour[i] end
+        slot.edge:SetTint(unpack(colour))
+        slot.icon:SetTint(tint, tint, tint, 1)
+        if slot.why then slot.wash:Show() else slot.wash:Hide() end
     end
 end
 
@@ -156,13 +181,17 @@ function HUD:ShowLocked()
     end
 end
 
-function HUD:ShowDetails(info)
+function HUD:ShowDetails(info, why)
     if self.details then
         self.details:Kill()
         self.details = nil
     end
     if info then
         self.details = Card.Card(self.slots, info)
+        if why then
+            self.details.status:SetString(why)
+            self.details.status:SetColour(unpack(Card.RED))
+        end
         self.details:SetPosition(3 * STEP + Card.W / 2 + 6, -40)
         self.details:SetClickable(false)
     end
@@ -179,6 +208,7 @@ function HUD:OnUpdate(dt)
     self.wait = (self.wait or 0) - dt
     if self.wait > 0 then return end
     self.wait = 0.2
+    if self:GetHeldId() ~= self.held then self:ShowActive() end
 
     local state = TheWorld and TheWorld.net and TheWorld.net.components.bastion_state
     if state == nil or not self.owner:IsValid() then return end

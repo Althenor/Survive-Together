@@ -45,7 +45,7 @@ function M.Icon(parent, name, size, x, y)
     return icon
 end
 
--- A flat button that lights up under the mouse. button.edge is its coloured border.
+-- A flat button that lights up under the mouse. root.edge is its border; it follows changes made to edge_colour.
 function M.Button(parent, w, h, edge_colour, on_click)
     local root = parent:AddChild(Widget("st_button"))
     local edge = M.Box(root, w + 6, h + 6, edge_colour)
@@ -57,7 +57,7 @@ function M.Button(parent, w, h, edge_colour, on_click)
     button:SetOnClick(on_click or function() end)
     button:SetOnGainFocus(function() edge:SetTint(unpack(M.GOLD)) end)
     button:SetOnLoseFocus(function() edge:SetTint(unpack(edge_colour)) end)
-    root.button = button
+    root.button, root.edge = button, edge
     return root
 end
 

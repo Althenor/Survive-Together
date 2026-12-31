@@ -59,6 +59,7 @@ local function SendBuild(player)
     local attacker, procs, gear = player.components.auto_attacker, player.components.proc_engine, player.components.bastion_gear
     if not player.userid or attacker == nil or procs == nil or gear == nil then return end
     local list = {}
+    player._bastion_allies = procs:CountCoopBraceletAllies()
     if CHARACTERS[player.prefab] then
         local beard = player.components.bastion_beard
         list[1] = { kind = "passive", id = player.prefab, owned = beard and beard.level or 1 }
@@ -71,7 +72,8 @@ local function SendBuild(player)
     end
     for _, choice in ipairs(DRAFT_POOL) do
         if choice.kind == "powerup" and procs:GetStacks(choice.id) > 0 then
-            list[#list + 1] = { kind = "powerup", id = choice.id, owned = procs:GetStacks(choice.id) }
+            list[#list + 1] = { kind = "powerup", id = choice.id, owned = procs:GetStacks(choice.id),
+                inactive = choice.id == "best_friend_bracelets" and player._bastion_allies == 0 }
         end
     end
     GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "BuildState"), player.userid, CardText.Pack(list))
@@ -130,6 +132,7 @@ local function CheckUnlocks(player)
     CheckGathering(player)
     local changed, new = player.components.bastion_unlocks:Check()
     if changed then SendUnlocks(player) end
+    if player.components.proc_engine:CountCoopBraceletAllies() ~= (player._bastion_allies or 0) then SendBuild(player) end
     if #new > 0 and player.components.talker then
         player.components.talker:Say("Unlocked: " .. table.concat(new, ", ") .. "!")
     end
@@ -378,6 +381,7 @@ if not TheNet:IsDedicated() then
     end)
 
     AddClassPostConstruct("widgets/controls", function(self)
+        local Widget = require("widgets/widget")
         local DraftCards = require("widgets/draft_cards")
         local Forge = require("widgets/st_forge")
         local HUD = require("widgets/st_hud")
@@ -386,8 +390,21 @@ if not TheNet:IsDedicated() then
         end))
         self.bastion_forge = forge
         self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end))
-        local minimap = self.topleft_root:AddChild(require("widgets/st_minimap")(self.owner))
-        minimap:SetPosition(135, -82)
+        -- Bottom left corner. DST has no HUD root there, so this makes one that follows the HUD size setting.
+        local corner = self:AddChild(Widget("st_bottomleft"))
+        corner:SetScaleMode(GLOBAL.SCALEMODE_PROPORTIONAL)
+        corner:SetHAnchor(GLOBAL.ANCHOR_LEFT)
+        corner:SetVAnchor(GLOBAL.ANCHOR_BOTTOM)
+        corner:SetMaxPropUpscale(GLOBAL.MAX_HUD_SCALE)
+        corner = corner:AddChild(Widget("st_bottomleft_scale"))
+        corner:SetScale(GLOBAL.TheFrontEnd:GetHUDScale())
+        local SetHUDSize = self.SetHUDSize
+        self.SetHUDSize = function(...)
+            SetHUDSize(...)
+            corner:SetScale(GLOBAL.TheFrontEnd:GetHUDScale())
+        end
+        corner:AddChild(require("widgets/st_minimap")(self.owner)):SetPosition(135, 80)
+        self.chat_queue_root:SetPosition(-90, 810, 0) -- 45 higher than in DST, so that chat stays above the minimap
         self.bastion_draft_cards = self.bottom_root:AddChild(DraftCards(self.owner, PickDraft))
 
         -- Hide what this mode does not use. Ghosts and revives call Show() again, so that is disabled too.
@@ -689,6 +706,7 @@ for _, def in pairs(CHARACTERS) do
 end
 for id in pairs(obtainable) do
     AddPrefabPostInit(id, function(inst)
+        inst:AddTag("hide_percentage")
         if not GLOBAL.TheWorld.ismastersim then return end
         inst.components.armor:InitIndestructible(1 - 100 / (100 + ARMOUR[id].worn_armor))
         if ARMOUR[id].worn_speed then inst.components.equippable.walkspeedmult = ARMOUR[id].worn_speed end

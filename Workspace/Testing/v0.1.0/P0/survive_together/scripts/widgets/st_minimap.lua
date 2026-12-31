@@ -23,7 +23,7 @@ local MiniMap = Class(Widget, function(self, owner)
     self.fort = self:AddChild(Widget("st_fort"))
     Card.Box(self.fort, 20, 20, Card.GOLD)
     Card.Icon(self.fort, "wall_stone_item", 18)
-    self.distance = Card.Label(self, CHATFONT, 17, "", Card.CREAM, 0, -H / 2 - 13, W, 18)
+    self.distance = Card.Label(self, CHATFONT, 17, "", Card.CREAM, 0, H / 2 + 13, W, 18)
     self:StartUpdating()
 end)
 

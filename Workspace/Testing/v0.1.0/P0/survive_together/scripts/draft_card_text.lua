@@ -170,19 +170,40 @@ function M.Describe(kind, id, owned, slots_full, current)
     end
 end
 
--- choices: array of { kind, id, owned, slots_full }
+-- What must be in the player's hands for something to work: any weapon or tool, or one school. The rest always works.
+local NEEDS = {
+    passive = { willow = "Magic", wolfgang = "any", wurt = "any" },
+    gear = { honed_edge = "any", quickdraw_rig = "any" },
+    powerup = {
+        beefalo_boot = "any", magnifying_glass = "any", loaded_maxwell_dice = "any", volt_goat_socks = "any", spontaneous_muffin = "any",
+        angry_bee_jar = "any", weaponized_wet_goop = "any", best_friend_bracelets = "any",
+    },
+}
+
+-- Why something the player owns does nothing right now, or nil while it works. held: id of the weapon or tool in hand.
+function M.WhyInactive(entry, held)
+    if entry.inactive then return "Inactive: no teammate has it" end
+    if entry.kind == "weapon" then return entry.id ~= held and "Inactive: not in your hands" or nil end
+    local needs = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id]
+    if needs == nil then return end
+    local def = WEAPONS[held] or WEAPON_DATA.TOOLS[held]
+    if def == nil then return "Inactive: no weapon in your hands" end
+    if needs ~= "any" and def.school ~= needs then return string.format("Inactive: needs a %s weapon", needs) end
+end
+
+-- choices: array of { kind, id, owned, slots_full, inactive }
 function M.Pack(choices)
     local out = {}
     for i, c in ipairs(choices) do
-        out[i] = string.format("%s,%s,%d,%d", c.kind, c.id, c.owned or 0, c.slots_full and 1 or 0)
+        out[i] = string.format("%s,%s,%d,%d,%d", c.kind, c.id, c.owned or 0, c.slots_full and 1 or 0, c.inactive and 1 or 0)
     end
     return table.concat(out, ";")
 end
 
 function M.Unpack(packed)
     local out = {}
-    for kind, id, owned, full in string.gmatch(packed or "", "([%w_]+),([%w_]+),(%d+),(%d)") do
-        out[#out + 1] = { kind = kind, id = id, owned = tonumber(owned), slots_full = full == "1" }
+    for kind, id, owned, full, inactive in string.gmatch(packed or "", "([%w_]+),([%w_]+),(%d+),(%d),(%d)") do
+        out[#out + 1] = { kind = kind, id = id, owned = tonumber(owned), slots_full = full == "1", inactive = inactive == "1" }
     end
     return out
 end

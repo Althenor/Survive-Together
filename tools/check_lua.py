@@ -46,6 +46,7 @@ return function(src, name, scripts, env_names)
   TheNet = {IsDedicated = function() return false end}
   TheInput = {AddKeyDownHandler = noop}
   TheSim, AllPlayers, SpawnPrefab = {}, {}, noop
+  State, EventHandler = noop, noop -- stategraph.lua
   WORLD_TILES = setmetatable({}, {__index = function() return 1 end})
   local env = {}
   for n in env_names:gmatch("%S+") do

@@ -26,6 +26,7 @@ game_modes = {
             revivable_corpse = true,
             spectator_corpse = true,
             portal_rez = false,
+            no_crafting = true, -- replaced by the Forge
         },
     },
 }

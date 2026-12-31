@@ -17,6 +17,7 @@ local ProcEngine = Class(function(self, inst)
     self.attack_speed_bonus = 0.0
     self.knockback_bonus = 0.0
     self.luck_bonus = 0.0
+    self.armor = 0 -- from the Forge; same formula as enemy armour
 
     self.mandrake_cd = 0
 
@@ -81,6 +82,10 @@ end
 function ProcEngine:GetKnockbackMultiplier()
     local stacks_boot = self:GetStacks("beefalo_boot")
     return math.max(0.2, 1.0 + self.knockback_bonus + stacks_boot * POWERUPS.beefalo_boot.knockback_per_stack)
+end
+
+function ProcEngine:DamageTaken(damage)
+    return damage * 100 / (100 + math.max(0, self.armor))
 end
 
 function ProcEngine:RollOvercrit(crit_chance)

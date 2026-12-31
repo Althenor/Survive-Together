@@ -5,6 +5,7 @@
 local WEAPON_DATA = require("defs/weapons")
 local WEAPON_DEFS = WEAPON_DATA.WEAPONS
 local ScaledWeaponDamage = require("draft_card_text").WeaponDamage
+local WeaponPose = require("weapon_pose")
 
 local AutoAttacker = Class(function(self, inst)
     self.inst = inst
@@ -47,7 +48,8 @@ function AutoAttacker:GetWeapons()
     return self.slots
 end
 
-local function QueueAttack(id, sx, sz, tx, tz)
+local function QueueAttack(player, id, sx, sz, tx, tz)
+    WeaponPose.Attack(player, id, tx, tz)
     if TheWorld and TheWorld.QueueBastionAttack then
         TheWorld:QueueBastionAttack(id, sx, sz, tx, tz)
     end
@@ -87,7 +89,7 @@ function AutoAttacker:FireWeapon(slot)
                 })
             end
         end
-        QueueAttack(def.id, px, pz, tx, tz)
+        QueueAttack(self.inst, def.id, px, pz, tx, tz)
 
     elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
         local dx, dz = tx - px, tz - pz
@@ -125,7 +127,7 @@ function AutoAttacker:FireWeapon(slot)
                 weapon_id = def.id,
             })
         end
-        QueueAttack(def.id, px, pz, end_x, end_z)
+        QueueAttack(self.inst, def.id, px, pz, end_x, end_z)
 
     elseif def.pattern == "fireburst" then
         local targets = grid:QueryRadius(tx, tz, def.aoe_radius or 2.5)
@@ -139,7 +141,7 @@ function AutoAttacker:FireWeapon(slot)
                 weapon_id = def.id,
             })
         end
-        QueueAttack(def.id, px, pz, tx, tz)
+        QueueAttack(self.inst, def.id, px, pz, tx, tz)
     end
 
     return true

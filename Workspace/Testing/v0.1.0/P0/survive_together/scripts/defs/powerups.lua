@@ -46,6 +46,7 @@ local POWERUPS = {
     },
     spontaneous_muffin = {
         id = "spontaneous_muffin",
+        unlock = { berries = 4, twigs = 3 }, -- gather these to add the card
         icon = "powcake",
         batch = 1,
         name = "Spontaneous Combustion Muffin",
@@ -68,6 +69,7 @@ local POWERUPS = {
     },
     screaming_mandrake = {
         id = "screaming_mandrake",
+        unlock = { carrot = 2, petals = 4 }, -- gather these to add the card
         icon = "mandrake",
         batch = 1,
         name = "Screaming Mandrake in a Pocket",
@@ -79,6 +81,7 @@ local POWERUPS = {
     },
     weaponized_wet_goop = {
         id = "weaponized_wet_goop",
+        unlock = { cutgrass = 5, rocks = 2, berries = 4 }, -- gather these to add the card
         icon = "wetgoop",
         batch = 1,
         name = "Weaponized Wet Goop",
@@ -100,6 +103,7 @@ local POWERUPS = {
     },
     illegal_gate_spikes = {
         id = "illegal_gate_spikes",
+        unlock = { flint = 3, twigs = 6 }, -- gather these to add the card
         icon = "trap_teeth",
         batch = 1,
         name = "Illegal Gate Spikes",

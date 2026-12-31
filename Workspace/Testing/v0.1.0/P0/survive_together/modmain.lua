@@ -25,11 +25,18 @@ local POWERUP_DEFS = require("defs/powerups")
 local PRESTIGE = require("defs/prestige")
 local CardText = require("draft_card_text")
 local AttackFX = require("attack_fx")
+local WeaponPose = require("weapon_pose")
+local GEAR_DATA = require("defs/gear")
+local FORTRESS = require("defs/pads").FORTRESS
 
 Assets = {}
 for _, name in ipairs(AttackFX.ANIM_FILES) do
     Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
 end
+for _, name in ipairs(WeaponPose.ANIM_FILES) do
+    Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
+end
+AddStategraphState("wilson", WeaponPose.MakeState())
 
 local DRAFT_TIMEOUT = GetModConfigData("draft_timeout") or 5
 
@@ -40,6 +47,39 @@ for id, w in pairs(WEAPON_DEFS) do
 end
 for id, p in pairs(POWERUP_DEFS) do
     DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "powerup", id = id, label = p.name }
+end
+
+-- Tells one client everything its player owns, for the HUD and the Forge
+local function SendBuild(player)
+    local attacker, procs, gear = player.components.auto_attacker, player.components.proc_engine, player.components.bastion_gear
+    if not player.userid or attacker == nil or procs == nil or gear == nil then return end
+    local list = {}
+    for _, slot in ipairs(attacker:GetWeapons()) do
+        list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level }
+    end
+    for _, id in ipairs(GEAR_DATA.ORDER) do
+        if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id) } end
+    end
+    for _, choice in ipairs(DRAFT_POOL) do
+        if choice.kind == "powerup" and procs:GetStacks(choice.id) > 0 then
+            list[#list + 1] = { kind = "powerup", id = choice.id, owned = procs:GetStacks(choice.id) }
+        end
+    end
+    GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "BuildState"), player.userid, CardText.Pack(list))
+end
+
+local function SendUnlocks(player)
+    local unlocks = player.components.bastion_unlocks
+    if not player.userid or unlocks == nil then return end
+    GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "UnlockState"), player.userid, CardText.PackCounts(unlocks.best))
+end
+
+local function CheckUnlocks(player)
+    local changed, new = player.components.bastion_unlocks:Check()
+    if changed then SendUnlocks(player) end
+    if #new > 0 and player.components.talker then
+        player.components.talker:Say("Unlocked: " .. table.concat(new, ", ") .. "!")
+    end
 end
 
 local function ApplyDraftChoice(player, choice, was_auto)
@@ -58,6 +98,7 @@ local function ApplyDraftChoice(player, choice, was_auto)
         local prefix = was_auto and "Auto-picked: " or "Picked: "
         player.components.talker:Say(prefix .. choice.label)
     end
+    SendBuild(player)
 end
 
 local function ResolveDraft(player, index, was_auto)
@@ -104,13 +145,15 @@ local function StartPlayerDraft(player)
         ResolveDraft(player, nil, true)
     end
 
-    -- Roll 3 distinct options
+    -- Roll 3 distinct options. Powerups that are still locked never come up.
     local chosen, used = {}, {}
+    local unlocks = player.components.bastion_unlocks
     local attempts = 0
     while #chosen < 3 and attempts < 40 do
         attempts = attempts + 1
         local pick = DRAFT_POOL[math.random(1, #DRAFT_POOL)]
-        if pick and not used[pick.id] then
+        local locked = pick.kind == "powerup" and unlocks ~= nil and not unlocks:IsUnlocked(pick.id)
+        if not locked and not used[pick.id] then
             used[pick.id] = true
             chosen[#chosen + 1] = pick
         end
@@ -148,6 +191,20 @@ AddClientModRPCHandler("SurviveTogether", "AttackBatchFX", function(packed)
     end
 end)
 
+AddClientModRPCHandler("SurviveTogether", "BuildState", function(packed)
+    local p = GLOBAL.ThePlayer
+    if p == nil then return end
+    p._bastion_build = CardText.Unpack(packed)
+    p:PushEvent("bastion_build_updated")
+end)
+
+AddClientModRPCHandler("SurviveTogether", "UnlockState", function(packed)
+    local p = GLOBAL.ThePlayer
+    if p == nil then return end
+    p._bastion_gathered = CardText.UnpackCounts(packed)
+    p:PushEvent("bastion_unlocks_updated")
+end)
+
 AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed, timeout)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
@@ -169,8 +226,27 @@ AddModRPCHandler("SurviveTogether", "PickDraftChoice", function(player, index)
     end
 end)
 
-AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player, branch_id)
+-- A client asks once its HUD exists, because anything sent before that is lost
+AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
+    if player ~= nil and player:IsValid() then
+        SendBuild(player)
+        SendUnlocks(player)
+    end
+end)
+
+AddModRPCHandler("SurviveTogether", "CraftGear", function(player, id)
+    if player == nil or not player:IsValid() or type(id) ~= "string" or player.components.bastion_gear == nil then return end
+    local ok, msg = player.components.bastion_gear:Craft(id)
+    if ok then
+        SendBuild(player)
+    elseif msg and player.components.talker then
+        player.components.talker:Say(msg)
+    end
+end)
+
+AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
     if player == nil or not player:IsValid() then return end
+    if player.components.health and player.components.health:IsDead() then return end
     local world = GLOBAL.TheWorld
     if world == nil or not world.ismastersim or world.bastion_pads == nil then return end
 
@@ -189,11 +265,11 @@ AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player, branch_i
     end
 
     if best_pad ~= nil then
-        local ok, msg = best_pad.components.bastion_pad:TryBuildOrUpgrade(player, branch_id)
+        local ok, msg = best_pad.components.bastion_pad:TryBuildOrUpgrade(player)
         if player.components.talker then
             if ok then
                 local bp = best_pad.components.bastion_pad
-                player.components.talker:Say(string.format("Upgraded %s to Lv %d! (%dg left)", bp.pad_type, bp.tier, world.bastion_gold or 0))
+                player.components.talker:Say(bp.tier == 1 and "Good as new!" or string.format("Upgraded to level %d!", bp.tier))
             elseif msg then
                 player.components.talker:Say(msg)
             end
@@ -215,7 +291,25 @@ end
 if not TheNet:IsDedicated() then
     AddClassPostConstruct("widgets/controls", function(self)
         local DraftCards = require("widgets/draft_cards")
+        local Forge = require("widgets/st_forge")
+        local HUD = require("widgets/st_hud")
+        local forge = self:AddChild(Forge(self.owner, function(id)
+            SendModRPCToServer(GetModRPC("SurviveTogether", "CraftGear"), id)
+        end))
+        self.bastion_forge = forge
+        self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end))
         self.bastion_draft_cards = self.bottom_root:AddChild(DraftCards(self.owner, PickDraft))
+
+        -- Hide what this mode does not use. Ghosts and revives call Show() again, so that is disabled too.
+        self.craftingmenu:Hide()
+        self.craftingshown = false
+        for _, badge in ipairs({ self.status and self.status.stomach or false, self.status and self.status.brain or false }) do
+            if badge then
+                badge:Hide()
+                badge.Show = function() end
+            end
+        end
+        SendModRPCToServer(GetModRPC("SurviveTogether", "RequestBuild"))
     end)
 
     -- 1/2/3 are also DST's hotkeys for the first inventory slots. While cards are up, or just after a pick,
@@ -250,7 +344,16 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
         local player = GLOBAL.ThePlayer
         local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
         if player ~= nil and screen ~= nil and screen.name == "HUD" then
-            SendModRPCToServer(GetModRPC("SurviveTogether", "BuildNearestPad"), "ballista")
+            SendModRPCToServer(GetModRPC("SurviveTogether", "BuildNearestPad"))
+        end
+    end)
+
+    GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_C, function()
+        local player = GLOBAL.ThePlayer
+        local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
+        local controls = player ~= nil and player.HUD ~= nil and player.HUD.controls or nil
+        if controls ~= nil and controls.bastion_forge ~= nil and screen ~= nil and screen.name == "HUD" then
+            controls.bastion_forge:Toggle()
         end
     end)
 end
@@ -263,31 +366,30 @@ AddPrefabPostInit("forest_network", function(inst)
 end)
 
 --------------------------------------------------------------------------------
--- 4. Castle Story / Thronefall Starter Keep Layout (Pre-built Starter Defenses!)
+-- 4. The Ruined Fortress (layout and prices: defs/pads.lua)
 --------------------------------------------------------------------------------
-local PAD_LAYOUT = {
-    -- Pre-built Starter Lv 1 Cardinal Gates
-    { id = 1,  type = "GATE",    dx = 0,   dz = 10,  start_tier = 1 },
-    { id = 2,  type = "GATE",    dx = 10,  dz = 0,   start_tier = 1 },
-    { id = 3,  type = "GATE",    dx = 0,   dz = -10, start_tier = 1 },
-    { id = 4,  type = "GATE",    dx = -10, dz = 0,   start_tier = 1 },
-    -- Pre-built Starter Lv 1 Corner Walls
-    { id = 5,  type = "WALL",    dx = 7,   dz = 10,  start_tier = 1 },
-    { id = 6,  type = "WALL",    dx = -7,  dz = 10,  start_tier = 1 },
-    { id = 7,  type = "WALL",    dx = 7,   dz = -10, start_tier = 1 },
-    { id = 8,  type = "WALL",    dx = -7,  dz = -10, start_tier = 1 },
-    -- 2 Pre-built Starter Lv 1 Watchtowers + 2 Empty Tower Pads ready to build
-    { id = 9,  type = "TOWER",   dx = 8,   dz = 7,   branch = "ballista", start_tier = 1 },
-    { id = 10, type = "TOWER",   dx = -8,  dz = -7,  branch = "pylon",    start_tier = 1 },
-    { id = 11, type = "TOWER",   dx = 8,   dz = -7,  branch = "bombard",  start_tier = 0 },
-    { id = 12, type = "TOWER",   dx = -8,  dz = 7,   branch = "sawkeep",  start_tier = 0 },
-    -- Inner Economy Pads (safe inside Keep)
-    { id = 13, type = "ECONOMY", dx = 4,   dz = 4,   start_tier = 0 },
-    { id = 14, type = "ECONOMY", dx = -4,  dz = -4,  start_tier = 0 },
-    -- Exposed Outer Economy Pads (Ring 1 risk/reward)
-    { id = 15, type = "ECONOMY", dx = 18,  dz = 6,   start_tier = 0 },
-    { id = 16, type = "ECONOMY", dx = -18, dz = -6,  start_tier = 0 },
-}
+-- Paves the fortress floor and removes trees and boulders that would stand inside its walls
+local function PrepareGround(world, cx, cz)
+    local n = FORTRESS.tiles
+    for i = -n, n do
+        for j = -n, n do
+            local is_corner = math.abs(i) == n and math.abs(j) == n
+            local x, z = cx + i * 4, cz + j * 4
+            if not is_corner and world.Map:IsLandTileAtPoint(x, 0, z) then
+                local tx, ty = world.Map:GetTileCoordsAtPoint(x, 0, z)
+                world.Map:SetTile(tx, ty, GLOBAL.WORLD_TILES[FORTRESS.floor])
+            end
+        end
+    end
+    local blockers = TheSim:FindEntities(cx, 0, cz, FORTRESS.clear * 1.5, nil,
+        { "INLIMBO", "structure", "irreplaceable", "player" }, { "CHOP_workable", "MINE_workable", "stump" })
+    for _, ent in ipairs(blockers) do
+        local x, _, z = ent.Transform:GetWorldPosition()
+        if math.abs(x - cx) < FORTRESS.clear and math.abs(z - cz) < FORTRESS.clear then
+            ent:Remove()
+        end
+    end
+end
 
 local function FindPassableSpawnNear(world, cx, cz, min_r, max_r)
     for _ = 1, 12 do
@@ -323,6 +425,8 @@ local function InitializeBastionArena(world)
     if portal ~= nil and portal:IsValid() then
         cx, _, cz = portal.Transform:GetWorldPosition()
     end
+    -- Line the fortress up with the ground tiles it paves
+    cx, _, cz = world.Map:GetTileCenterPoint(cx, 0, cz)
     world.bastion_anchor_x = cx
     world.bastion_anchor_z = cz
 
@@ -393,6 +497,8 @@ local function InitializeBastionArena(world)
         end
     end)
 
+    PrepareGround(world, cx, cz)
+
     -- Spawn Central Citadel at anchor
     local citadel = SpawnPrefab("bastion_citadel")
     if citadel then
@@ -400,14 +506,15 @@ local function InitializeBastionArena(world)
         table.insert(world.bastion_pads, citadel)
     end
 
-    -- Spawn Starter Keep Pads (Gates, Walls, Starter Towers, Economy)
-    for _, def in ipairs(PAD_LAYOUT) do
+    -- Spawn the ruined fortress
+    for id, def in ipairs(FORTRESS.pads) do
         local px, pz = cx + def.dx, cz + def.dz
         if world.Map == nil or world.Map:IsPassableAtPoint(px, 0, pz) then
             local pad = SpawnPrefab("bastion_pad")
             if pad then
                 pad.Transform:SetPosition(px, 0, pz)
-                pad.components.bastion_pad:Setup(def.id, def.type, def.branch, def.start_tier)
+                pad.Transform:SetRotation(def.rot or 0)
+                pad.components.bastion_pad:Setup(id, def.type, def.branch, 0)
                 table.insert(world.bastion_pads, pad)
             end
         end
@@ -480,6 +587,9 @@ AddPlayerPostInit(function(inst)
     if inst.components.hunger then
         inst.components.hunger:Pause()
     end
+    if inst.components.sanity then
+        inst.components.sanity.ignore = true -- its meter is hidden, so it must not drain either
+    end
     if inst.components.temperature then
         inst.components.temperature.ignoretemp = true
     end
@@ -489,6 +599,9 @@ AddPlayerPostInit(function(inst)
 
     inst:AddComponent("proc_engine")
     inst:AddComponent("auto_attacker")
+    inst:AddComponent("bastion_gear")
+    inst:AddComponent("bastion_unlocks")
+    inst:DoPeriodicTask(0.5, CheckUnlocks)
 
     -- BUGFIX #7: Defer skinner check 1 tick so lobby skin is fully applied!
     inst:DoTaskInTime(0, function(player)
@@ -496,14 +609,16 @@ AddPlayerPostInit(function(inst)
         local prestige_def = PRESTIGE.ResolveEquippedPrestige(player)
         local starter = (prestige_def and prestige_def.starter_weapon) or CHARACTER_STARTERS[player.prefab] or "flintlock_repeater"
         player.components.auto_attacker:AddWeapon(starter)
+        WeaponPose.Hold(player, starter)
         if prestige_def and prestige_def.bonuses then
             PRESTIGE.ApplyPrestigeBonuses(player, prestige_def.bonuses)
         end
+        SendBuild(player)
 
         player:DoTaskInTime(0.6, function(p)
             if p:IsValid() and p.components.talker then
                 local tag = prestige_def and (" [" .. prestige_def.title .. " — " .. (prestige_def.sidegrade_note or "Sidegrade") .. "]") or ""
-                p.components.talker:Say("Survive Together" .. tag .. ": Prepare during Day, press [E] on Build Pads!")
+                p.components.talker:Say("Survive Together" .. tag .. ": gather wood and stone, and repair the fortress before night!")
             end
         end)
     end)

@@ -2,7 +2,7 @@
 
 A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Citadel, and your weapons fire on their own while you focus on moving and choosing upgrades.
 
-> **Status: early prototype (v0.1.0), not playable yet.** It loads on a local test server, but nobody has played it yet, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
+> **Status: early prototype (v0.1.0).** The core loop runs in the game, but walls do not block enemies yet, nothing is saved, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
 
 ## The idea
 
@@ -18,8 +18,9 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 4 weapons and 12 powerups | HUD and a proper upgrade screen |
-| Citadel and 16 build pads | Gates and walls that actually block enemies |
+| 4 weapons and 12 powerups, chosen from level-up cards | Choosing which tower goes where |
+| A ruined fortress to repair with wood and stone, with 4 tower corners | Gates and walls that actually block enemies |
+| A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
 | 1 basic enemy type, spawned on a timer | A wave director, more enemies and bosses |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |
@@ -34,6 +35,7 @@ You need Python 3. The checks run without the game:
 pip install -r tools/requirements.txt
 python tools/check_lua.py    # Lua compiles, uses only names DST provides, entry files load
 python tools/run_tests.py    # gameplay logic tests
+python tools/playtest_bot.py # a simulated player on a private server (needs the game and the linked mod)
 ```
 
 Tests marked `KNOWN-BUG` are expected to fail for now.

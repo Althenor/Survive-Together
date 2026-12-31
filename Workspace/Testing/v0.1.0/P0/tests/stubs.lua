@@ -35,6 +35,20 @@ function NewAnimState()
         return function(self, value) self.now[method] = value end
     end })
 end
+function CreateEntity() return NewEntity(0, 0) end
+EQUIPSLOTS = { HANDS = "hands" }
+
+-- items: { log = 3 }
+function NewInventory(items)
+    return {
+        items = items, given = {},
+        Has = function(self, item, n) local have = self.items[item] or 0; return have >= n, have end,
+        ConsumeByName = function(self, item, n) self.items[item] = self.items[item] - n end,
+        GiveItem = function(self, item) self.given[#self.given + 1] = item end,
+        GetEquippedItem = function(self) return self.hands end,
+    }
+end
+
 ANIM_ORIENTATION = { Default = 0, OnGround = 1 }
 LAYER_BACKGROUND, LAYER_WORLD = 4, 6
 
@@ -44,7 +58,9 @@ function NewEntity(x, z)
         IsValid = function() return true end,
         StartUpdatingComponent = noop, ListenForEvent = noop, FacePoint = noop,
         PushEvent = function(self, e) self.pushed[e] = true end,
-        Transform = { GetWorldPosition = function() return x, 0, z end, SetScale = noop },
+        ForceFacePoint = noop, AddTag = noop, Remove = noop,
+        entity = setmetatable({}, { __index = function() return noop end }),
+        Transform = setmetatable({ GetWorldPosition = function() return x, 0, z end }, { __index = function() return noop end }),
         AnimState = NewAnimState(),
     }
 end

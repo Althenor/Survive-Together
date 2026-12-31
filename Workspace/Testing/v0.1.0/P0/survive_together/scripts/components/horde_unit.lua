@@ -213,7 +213,9 @@ function HordeUnit:OnUpdate(dt)
                         local mult = (self.role == "SIEGER") and 2.0 or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
                     elseif target.components.health then
-                        target.components.health:DoDelta(-self.attack_damage, nil, self.inst.prefab, false, self.inst, true)
+                        local procs = target.components.proc_engine
+                        local damage = procs and procs:DamageTaken(self.attack_damage) or self.attack_damage
+                        target.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst, true)
                     end
                 end
             else

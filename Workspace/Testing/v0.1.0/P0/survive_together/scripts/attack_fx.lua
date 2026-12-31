@@ -16,7 +16,7 @@ local FX = {
     flintlock_repeater = With(GUNSHOT, { colour = { 1.0, 0.85, 0.35 } }),
     hunters_longbow    = DART,
     ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
-    iron_broadsword    = { slash = true, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
+    iron_broadsword    = { slash = true, sweep = true, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
 
     ballista = With(DART, { scale = 1.8 }),
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
@@ -28,7 +28,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -56,10 +56,34 @@ local function PlayHit(spec, x, z)
     fx:DoTaskInTime(0.6, fx.Remove)
 end
 
+-- A sword that sweeps from one side of the attacker to the other, alternating direction.
+-- The art lies on the ground plane with its blade towards image-down, which is -z at rotation 0.
+local SWEEP_ARC, SWEEP_TIME, SWEEP_RADIUS = math.rad(140), 0.24, 2.6
+local sweep_side = 1
+
+local function PlaySweep(sx, sz, tx, tz)
+    local fx = NewFX("nightmaresword", "nightmaresword", "idle", false, 1.6)
+    fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+    fx.AnimState:SetAddColour(0.45, 0.48, 0.55, 0) -- the shadow sword is nearly black; this makes it steel
+    local aim, side, elapsed = math.atan2(tz - sz, tx - sx), sweep_side, 0
+    sweep_side = -sweep_side
+    local function Place()
+        local angle = aim + side * SWEEP_ARC * (elapsed / SWEEP_TIME - 0.5)
+        fx.Transform:SetPosition(sx + math.cos(angle) * SWEEP_RADIUS, 0.8, sz + math.sin(angle) * SWEEP_RADIUS)
+        fx.Transform:SetRotation(-math.deg(angle) - 90)
+    end
+    Place()
+    fx:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed >= SWEEP_TIME then fx:Remove() else Place() end
+    end)
+end
+
 function M.Play(id, sx, sz, tx, tz)
     local spec = FX[id]
     if spec == nil then return end
 
+    if spec.sweep then PlaySweep(sx, sz, tx, tz) end
     if spec.slash then
         local fx = NewFX("lavaarena_shadow_lunge_fx", "lavaarena_shadow_lunge_fx", "curve", false, spec.scale, spec.colour)
         fx.Transform:SetEightFaced()

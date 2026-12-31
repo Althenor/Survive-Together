@@ -86,6 +86,7 @@ test("attack fx: firing sends a shot from the shooter to the enemy", function()
     local shots = {}
     function TheWorld:QueueBastionAttack(id, sx, sz, tx, tz) shots[#shots + 1] = { id = id, sx = sx, sz = sz, tx = tx, tz = tz } end
     player.components.proc_engine = { DealDamage = function() end }
+    player.components.inventory = NewInventory({})
     for id in pairs(WEAPON_DATA.WEAPONS) do
         shots = {}
         local attacker = AutoAttacker(player)

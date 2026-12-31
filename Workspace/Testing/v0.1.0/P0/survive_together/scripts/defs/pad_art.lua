@@ -6,16 +6,18 @@ local ART = {
     empty   = { bank = "gridplacer", build = "gridplacer", anim = "unit", scale = 1.8, ground = true },
     citadel = { bank = "winona_battery_placement", build = "winona_battery_placement", anim = "idle_small", scale = 2.6, ground = true },
     economy = { bank = "chest", build = "treasure_chest", anim = "closed", scale = 1.2 },
-    -- Material shows the tier. A gate is the low version of the wall.
+    -- Three pieces wide (scale 1.33 makes that 4 units): anim is the middle piece, side the outer two.
+    -- Material shows the tier. A gate is a wall with a low middle.
+    ruin = { bank = "wall", build = "wall_stone", anim = "broken", side = "broken", broken = "broken", scale = 1.33 },
     wall = {
-        { bank = "wall", build = "wall_wood",  anim = "fullA", broken = "broken", scale = 1.4 },
-        { bank = "wall", build = "wall_stone", anim = "fullA", broken = "broken", scale = 1.4 },
-        { bank = "wall", build = "wall_ruins", anim = "fullA", broken = "broken", scale = 1.4 },
+        { bank = "wall", build = "wall_wood",  anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
+        { bank = "wall", build = "wall_stone", anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
+        { bank = "wall", build = "wall_ruins", anim = "fullA", side = "fullA", broken = "broken", scale = 1.33 },
     },
     gate = {
-        { bank = "wall", build = "wall_wood",  anim = "half", broken = "broken", scale = 1.4 },
-        { bank = "wall", build = "wall_stone", anim = "half", broken = "broken", scale = 1.4 },
-        { bank = "wall", build = "wall_ruins", anim = "half", broken = "broken", scale = 1.4 },
+        { bank = "wall", build = "wall_wood",  anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
+        { bank = "wall", build = "wall_stone", anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
+        { bank = "wall", build = "wall_ruins", anim = "onequarter", side = "fullA", broken = "broken", scale = 1.33 },
     },
     tower = {
         ballista = { bank = "winona_catapult",   build = "winona_catapult",   anim = "idle_nodir", scale = 1.0 },
@@ -37,7 +39,7 @@ M.MARKER_COLOUR = {
 
 function M.Get(pad_type, branch, tier)
     if pad_type == "CITADEL" then return ART.citadel end
-    if tier <= 0 then return ART.empty end
+    if tier <= 0 then return (pad_type == "WALL" or pad_type == "GATE") and ART.ruin or ART.empty end
     if pad_type == "ECONOMY" then return ART.economy end
     if pad_type == "WALL" then return ART.wall[tier] or ART.wall[#ART.wall] end
     if pad_type == "GATE" then return ART.gate[tier] or ART.gate[#ART.gate] end

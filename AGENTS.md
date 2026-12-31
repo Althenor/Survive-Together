@@ -18,7 +18,7 @@ Start each session with `PROJECT-MEMORY.md` and `Workspace/todo-tracker.md`. The
 
 | Gate | Passes when | How |
 |---|---|---|
-| G0 | Lua compiles, uses only names DST provides, and the entry files load; a dedicated server boots without errors | `python tools/check_lua.py`; the server boot is manual for now |
+| G0 | Lua compiles, uses only names DST provides, and the entry files load; a dedicated server boots without errors | `python tools/check_lua.py`; `python tools/playtest_bot.py` boots a private server and plays through the main mechanics |
 | G1 | Headless tests pass | `python tools/run_tests.py` |
 | G2 | A simulated 20-minute run stays inside the pacing targets | Not built yet (`TODO-04`) |
 | G3 | The 300-enemy server test meets its budget, and a playtest is scored | Not built yet (`TODO-02`); use `Templates/playtest-report.md` |
@@ -30,4 +30,5 @@ A `known_bug` test documents an open bug and must fail. When it starts passing, 
 - `modmain.lua` and `modworldgenmain.lua` run in a restricted environment. Reach globals through `GLOBAL.`; `_G` and `tonumber` are not there. Files under `scripts/` do see normal globals.
 - `Health:DoDelta` does not fire `attacked`; only the `combat` component does.
 - `AddLevelPreInitAny` runs after the task set is chosen, so it cannot change `task_set`.
+- Without a connected client, entities on a server fall asleep: nothing moves and animations stop. Tests must call `entity:SetCanSleep(false)`.
 - The simulation runs on the server. Clients only see netvars and RPCs.

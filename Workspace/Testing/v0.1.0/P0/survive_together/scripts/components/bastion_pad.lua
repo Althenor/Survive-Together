@@ -5,6 +5,8 @@
 
 local POWERUPS = require("defs/powerups")
 local PadArt = require("defs/pad_art")
+local PAD_DATA = require("defs/pads")
+local Materials = require("materials")
 
 local TOWER_BRANCHES = {
     ballista = { name = "Ballista Spire",      school = "Bow",   range = 18, base_cd = 1.6, base_damage = 55, knockback = 4, color = { 0.45, 0.95, 0.55 } },
@@ -90,34 +92,46 @@ function BastionPad:SyncNetVars()
     end
 end
 
-function BastionPad:GetUpgradeCost()
-    local next_tier = self.tier + 1
-    if next_tier > self.max_tier then return nil end
-    if self.pad_type == "ECONOMY" then
-        return ({ 3, 5, 8 })[next_tier]
-    elseif self.pad_type == "GATE" or self.pad_type == "WALL" then
-        return ({ 3, 6, 10 })[next_tier]
-    elseif self.pad_type == "CITADEL" then
-        return ({ 0, 10, 18 })[next_tier]
-    else
-        return ({ 4, 7, 11 })[next_tier]
+-- Works on server and client: the server has the real values, clients have the netvars
+function BastionPad:GetState()
+    if TheWorld.ismastersim then
+        return self.tier, self.is_destroyed, self.pad_type, self.branch_id
     end
+    return self._net_tier:value(), self._net_destroyed:value(), self._net_padtype:value(), self._net_branch:value()
+end
+
+function BastionPad:GetUpgradeCost()
+    local tier, _, pad_type = self:GetState()
+    return PAD_DATA.COSTS[pad_type][tier + 1]
+end
+
+function BastionPad:GetName()
+    local _, _, pad_type, branch = self:GetState()
+    return pad_type == "TOWER" and TOWER_BRANCHES[branch] and TOWER_BRANCHES[branch].name or PAD_DATA.NAMES[pad_type]
+end
+
+-- One line for the HUD, e.g. "[E] Repair wall: 2 logs"
+function BastionPad:GetHint(inv, gold)
+    local tier, destroyed, pad_type = self:GetState()
+    local name, cost = self:GetName(), self:GetUpgradeCost()
+    if destroyed then return name .. " was destroyed. It is rebuilt at dawn." end
+    if cost == nil then return name .. " is fully upgraded." end
+    if TheWorld.state.isnight then return "No building during the night siege." end
+    local verb = tier > 0 and "Upgrade" or ((pad_type == "WALL" or pad_type == "GATE") and "Repair" or "Build")
+    local missing = Materials.Missing(cost, inv, gold)
+    return string.format("[E] %s %s: %s%s", verb, name, Materials.Text(cost), missing and (" (missing " .. missing .. ")") or "")
 end
 
 function BastionPad:TryBuildOrUpgrade(player, chosen_branch)
     if not TheWorld.ismastersim then return false end
     if TheWorld.state.isnight then
-        return false, "Build locked during Night Siege!"
+        return false, "I cannot build during the night siege!"
     end
     local cost = self:GetUpgradeCost()
-    if cost == nil then return false, "Max tier reached" end
+    if cost == nil then return false, "That is fully upgraded." end
+    local paid, msg = Materials.Pay(cost, player)
+    if not paid then return false, msg end
 
-    local treasury = TheWorld.bastion_gold or 0
-    if treasury < cost then
-        return false, "Need " .. tostring(cost) .. " Gold"
-    end
-
-    TheWorld:AddBastionGold(-cost)
     self.tier = self.tier + 1
     if chosen_branch and TOWER_BRANCHES[chosen_branch] then
         self.branch_id = chosen_branch
@@ -211,14 +225,38 @@ function BastionPad:OnUpdate(dt)
     end
 end
 
-function BastionPad:RefreshVisuals()
-    local tier = TheWorld.ismastersim and self.tier or self._net_tier:value()
-    local destroyed = TheWorld.ismastersim and self.is_destroyed or self._net_destroyed:value()
-    local ptype = TheWorld.ismastersim and self.pad_type or self._net_padtype:value()
+-- Walls and gates are three pieces wide: this entity in the middle and one local child on each side
+function BastionPad:RefreshSides(art, anim_name, tint)
+    if art.side == nil then return end
+    if self.sides == nil then
+        self.sides = {}
+        for i, dx in ipairs({ -1, 1 }) do
+            local piece = CreateEntity()
+            piece.entity:AddTransform()
+            piece.entity:AddAnimState()
+            piece:AddTag("FX")
+            piece:AddTag("NOCLICK")
+            piece.persists = false
+            piece.Transform:SetEightFaced()
+            piece.entity:SetParent(self.inst.entity)
+            piece.Transform:SetPosition(dx, 0, 0)
+            self.sides[i] = piece
+        end
+    end
+    for _, piece in ipairs(self.sides) do
+        piece.AnimState:SetBank(art.bank)
+        piece.AnimState:SetBuild(art.build)
+        piece.AnimState:PlayAnimation(anim_name)
+        piece.AnimState:SetMultColour(unpack(tint))
+    end
+end
 
-    local branch = TheWorld.ismastersim and self.branch_id or self._net_branch:value()
+function BastionPad:RefreshVisuals()
+    local tier, destroyed, ptype, branch = self:GetState()
     local art = PadArt.Get(ptype, branch, tier)
     local anim = self.inst.AnimState
+    if art.side then self.inst.Transform:SetEightFaced() end
+    self:RefreshSides(art, destroyed and art.broken or art.side, destroyed and { 0.35, 0.20, 0.20, 0.9 } or { 1, 1, 1, 1 })
 
     anim:SetBank(art.bank)
     anim:SetBuild(art.build)

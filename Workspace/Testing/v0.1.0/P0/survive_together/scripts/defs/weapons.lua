@@ -20,7 +20,7 @@ local WEAPONS = {
     },
     hunters_longbow = {
         id = "hunters_longbow",
-        icon = "slingshot",
+        icon = "blowdart_pipe",
         name = "Hunter's Longbow",
         school = "Bow",
         tags = { "Bow", "Piercing", "Crit" },

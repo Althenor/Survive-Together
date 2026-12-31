@@ -1,10 +1,12 @@
 -- scripts/draft_card_text.lua
--- Turns a draft choice into card text. Every number comes from defs/, so a card cannot drift from the balance values.
+-- Turns a weapon, powerup or Forge item into card text. Every number comes from defs/, so a card cannot drift from the balance values.
 -- Also packs choices for the DraftState RPC, which can only carry plain values.
 
 local WEAPON_DATA = require("defs/weapons")
 local WEAPONS = WEAPON_DATA.WEAPONS
 local POWERUPS = require("defs/powerups")
+local GEAR = require("defs/gear").GEAR
+local Materials = require("materials")
 
 local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) end
 local function Num(x) return tostring(math.floor(x + 0.5)) end
@@ -37,16 +39,74 @@ local RARITY_COLOUR = {
     Rare     = { 0.80, 0.45, 0.95, 1 },
 }
 
-local M = {}
+local GEAR_COLOUR = {
+    ["Armour"]         = { 0.45, 0.72, 0.50, 1 },
+    ["Weapon upgrade"] = { 0.90, 0.55, 0.30, 1 },
+    ["Supply"]         = { 0.85, 0.45, 0.55, 1 },
+    ["Tool"]           = { 0.62, 0.66, 0.62, 1 },
+}
+
+local function GearBody(d, level)
+    if d.armor_per_level then
+        return string.format("You take %s less damage.", Pct(1 - 100 / (100 + d.armor_per_level * level)))
+    elseif d.max_health_per_level then
+        return string.format("+%d maximum health.", d.max_health_per_level * level)
+    elseif d.might_per_level then
+        return string.format("All your weapons deal %s more damage.", Pct(d.might_per_level * level))
+    elseif d.attack_speed_per_level then
+        return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_level * level))
+    elseif d.heal then
+        return string.format("Restores %d health right away.", d.heal)
+    end
+    return d.gathers
+end
+
+local M = { LOCKED_ORDER = {} }
+for id, d in pairs(POWERUPS) do
+    if d.unlock then M.LOCKED_ORDER[#M.LOCKED_ORDER + 1] = id end
+end
+table.sort(M.LOCKED_ORDER)
+
+function M.IsLocked(id, have)
+    for item, n in pairs(POWERUPS[id].unlock or {}) do
+        if (have[item] or 0) < n then return true end
+    end
+    return false
+end
+
+-- Price of the next level, or nil when it is already at the top level
+function M.GearCost(id, level)
+    local d = GEAR[id]
+    return d.costs[d.levels and level + 1 or 1]
+end
 
 function M.WeaponDamage(def, level)
     return def.base_damage * (1 + WEAPON_DATA.LEVEL_DAMAGE_BONUS * (level - 1))
 end
 
 -- owned: current weapon level or powerup stacks. slots_full: no free slot for a new weapon.
+-- current: describe what the player has now, instead of what the next copy would give.
 -- Returns { icon, title, tag, colour, body, status }, or nil for an unknown choice.
-function M.Describe(kind, id, owned, slots_full)
+function M.Describe(kind, id, owned, slots_full, current)
     owned = owned or 0
+    if current then
+        local card = M.Describe(kind, id, math.max(0, owned - 1), false)
+        if card then card.status = (kind == "powerup" and "You have " or "Level ") .. owned end
+        return card
+    end
+    if kind == "gear" and GEAR[id] then
+        local d = GEAR[id]
+        local maxed = d.levels ~= nil and owned >= d.levels
+        local tag = d.group
+        if d.levels then
+            tag = maxed and string.format("%s, level %d", tag, owned) or string.format("%s, level %d of %d", tag, owned + 1, d.levels)
+        end
+        return {
+            icon = d.icon, title = d.name, tag = tag, colour = GEAR_COLOUR[d.group],
+            body = GearBody(d, maxed and owned or owned + 1),
+            status = maxed and "Fully upgraded" or Materials.Text(M.GearCost(id, owned)),
+        }
+    end
     if kind == "weapon" and WEAPONS[id] then
         local d = WEAPONS[id]
         local card = { icon = d.icon, title = d.name, tag = d.school .. " weapon", colour = d.color }
@@ -87,6 +147,19 @@ function M.Unpack(packed)
     for kind, id, owned, full in string.gmatch(packed or "", "([%w_]+),([%w_]+),(%d+),(%d)") do
         out[#out + 1] = { kind = kind, id = id, owned = tonumber(owned), slots_full = full == "1" }
     end
+    return out
+end
+
+-- { cutgrass = 3 } to "cutgrass:3" and back, for the UnlockState RPC
+function M.PackCounts(counts)
+    local out = {}
+    for item, n in pairs(counts) do out[#out + 1] = string.format("%s:%d", item, n) end
+    return table.concat(out, ";")
+end
+
+function M.UnpackCounts(packed)
+    local out = {}
+    for item, n in string.gmatch(packed or "", "([%w_]+):(%d+)") do out[item] = tonumber(n) end
     return out
 end
 

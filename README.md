@@ -1,0 +1,59 @@
+# Survive Together
+
+A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Citadel, and your weapons fire on their own while you focus on moving and choosing upgrades.
+
+> **Status: early prototype (v0.1.0), not playable yet.** The code passes its headless checks but has not been started in the real game. There is no Workshop release.
+
+## The idea
+
+- **Automatic combat:** pick your position and your build; swords, bows, guns and staves do the attacking.
+- **A keep to defend:** build and upgrade gates, walls, towers and an economy on fixed pads. Whatever falls is rebuilt at dawn, as long as the Citadel stands.
+- **Level-up choices:** the team shares XP, and each player picks one of three upgrades per level.
+- **Silly, stackable powerups:** Beefalo Boot of Yeeting, Weaponized Wet Goop, Screaming Mandrake in a Pocket.
+- **Solo or co-op:** designed for up to 6 players.
+
+It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* and *Megabonk*.
+
+## What exists today
+
+| In the code | Still to come |
+|---|---|
+| 4 weapons and 12 powerups | HUD and a proper upgrade screen |
+| Citadel and 16 build pads | Gates and walls that actually block enemies |
+| 1 basic enemy type, spawned on a timer | A wave director, more enemies and bosses |
+| Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
+
+Open work is listed in order in the [todo tracker](Workspace/todo-tracker.md), and known problems are in the [review tracker](Workspace/review-tracker.md).
+
+## For developers
+
+You need Python 3. The checks run without the game:
+
+```sh
+pip install -r tools/requirements.txt
+python tools/check_lua.py    # Lua compiles, uses only names DST provides, entry files load
+python tools/run_tests.py    # gameplay logic tests
+```
+
+Tests marked `KNOWN-BUG` are expected to fail for now.
+
+To try the mod in your own copy of the game (Windows), link it into the `mods` folder. Without `--apply` the command only shows what it would do:
+
+```sh
+python tools/deploy.py --dst "<path to Don't Starve Together>" --apply
+```
+
+| Folder | Contents |
+|---|---|
+| [`Workspace/Testing/`](Workspace/Testing/) | The mod's code and its tests |
+| [`Workspace/Design/`](Workspace/Design/README.md) | Design documents |
+| [`Workspace/Backlog/`](Workspace/Backlog/README.md) | Ideas on hold |
+| [`tools/`](tools/README.md) | Check, test and deploy scripts |
+
+Read [AGENTS.md](AGENTS.md) before changing code: it covers the working rules, the quality gates and common DST modding traps. [index.md](index.md) maps everything else.
+
+## Legal
+
+This is an unofficial fan project, not affiliated with or endorsed by Klei Entertainment. *Don't Starve Together* belongs to Klei, and you need your own copy to use the mod.
+
+No licence has been chosen yet, so all rights are reserved for now.

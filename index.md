@@ -2,6 +2,7 @@
 
 | Where | What |
 |---|---|
+| [README.md](README.md) | Public overview |
 | [AGENTS.md](AGENTS.md) | Rules, gates and DST traps |
 | [Workspace/todo-tracker.md](Workspace/todo-tracker.md) | Open work, in order |
 | [Workspace/review-tracker.md](Workspace/review-tracker.md) | Review findings and their status |

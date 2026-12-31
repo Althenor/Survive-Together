@@ -7,7 +7,7 @@ Setup: `pip install -r tools/requirements.txt` (installs `lupa`, a Lua runtime f
 | `build_defs.py` | Turn `manifests/*.json` into the game's numbers and the `review/*.md` pages. `--apply` takes the values written under "Change to" in those pages; `--check` only compares |
 | `check_lua.py` | G0: compile, check global names, load the entry files, and run `build_defs.py --check` |
 | `run_tests.py` | G1: headless tests |
-| `playtest_bot.py` | Start a private server where a simulated player gathers, eats, crafts, builds, fights and dies, and tries three characters (about 2 minutes). It has no screen, so looks and fun still need a person |
+| `playtest_bot.py` | Start a private server where a simulated player gathers, eats, crafts, builds, fights and dies, and tries three characters. Three servers run side by side (about 1 minute); `--part gather`, `fight` or `characters` runs one. It has no screen, so looks and fun still need a person |
 | `deploy.py --dst <game>` | Link the sandbox into DST's `mods` folder (symbolic link); dry run unless `--apply` |
 | `refresh_dst_names.py --dst <game>` | Re-read the names DST provides; run after a game update |
 

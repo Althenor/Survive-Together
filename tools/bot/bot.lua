@@ -311,6 +311,54 @@ function steps.berserk()
 end
 
 -- Builds the client's widgets around a stand-in player. Shows that they run, not that they look right.
+-- Joins as DST does: the choice sent by the client, then the handshake that applies it
+local function join_with_skills(off)
+    local w, SKILL = SpawnPrefab("wolfgang"), "wolfgang_normal_coach"
+    local updater, selection = w.components.skilltreeupdater, require("skilltreedata")()
+    w.userid = "KU_bot"
+    if not off then
+        for name in pairs(require("dst_skills_off").METHODS) do updater[name] = nil end -- DST's own behaviour
+    end
+    updater.skilltree.skillxp.wolfgang = 100000
+    selection.activatedskills.wolfgang = { [SKILL] = true }
+    updater:SetPlayerSkillSelection(selection:GetPlayerSkillSelection("wolfgang"))
+    updater.skilltreeblob = SKILL .. "|100000" -- as in a world saved before the skills were switched off
+    updater:SendFromSkillTreeBlob(w)
+    local active = updater:IsActivated(SKILL) or w:HasTag("wolfgang_coach")
+    w:Remove()
+    return active
+end
+
+function steps.dst_skills()
+    check("DST's skill works when it is not switched off", join_with_skills(false))
+    check("DST's skill does nothing in this mode", not join_with_skills(true))
+
+    -- On a hosted game the player's component works on the account's saved skills. They must survive.
+    local w, account = SpawnPrefab("wolfgang"), require("skilltreedata")()
+    local real_tree, real_player = TheSkillTree, ThePlayer
+    w.userid = "KU_bot"
+    account.activatedskills = { wolfgang = { wolfgang_normal_coach = true }, wilson = { wilson_torch_1 = true } }
+    account.skillxp = { wolfgang = 100000, wilson = 100000 }
+    local updater = w.components.skilltreeupdater
+    updater.skilltree, updater.skilltreeblob = account, "wolfgang_normal_coach|100000"
+    TheSkillTree, ThePlayer = account, w
+    local ok, err = pcall(function()
+        account:OPAH_DoBackup()
+        updater:SendFromSkillTreeBlob(w)
+        account:OPAH_Ready()
+        updater:DeactivateSkill("wolfgang_normal_coach")
+        account:Save(true, "wolfgang") -- into the bot's own temporary folder
+    end)
+    TheSkillTree, ThePlayer = real_tree, real_player
+    w:Remove()
+    check("joining as the host runs", ok, err)
+    local saved
+    TheSim:GetPersistentString("skilltree", function(loaded, data) saved = loaded and json.decode(data) or false end)
+    wait_until(function() return saved ~= nil end, 3)
+    local skills = saved and saved.activatedskills or {}
+    check("the account's saved skills are untouched", skills.wolfgang and skills.wolfgang.wolfgang_normal_coach and skills.wilson and skills.wilson.wilson_torch_1)
+end
+
 function steps.interface()
     local held
     local me = CreateEntity()
@@ -441,7 +489,7 @@ world:StartThread(function()
         if e and (e.prefab == "horde_swarmer" or e.prefab == "xp_gem") then e.entity:SetCanSleep(false) end
     end)
     Sleep(1.5)
-    for _, name in ipairs({ "fortress", "gather", "backpack", "tool_fight", "eat", "craft", "upgrade", "fight", "siege", "dawn", "cards", "firestarter", "berserk", "interface", "respawn" }) do
+    for name in string.gmatch(rawget(_G, "BOT_STEPS"), "[%w_]+") do
         steps[name]()
     end
     print("BOT DONE")

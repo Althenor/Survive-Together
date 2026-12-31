@@ -19,3 +19,4 @@ The docs disagree on these. The owner decides; the value then goes into the sand
 | C13 | Starting keep, for now | Ruined (C6); intact (owner, to test waves) | **Owner, 2026-12-31:** intact for now. Set `start_tier` in `scripts/defs/pads.lua` to 0 for ruins |
 | C14 | Carrying materials | Unlimited, stored at once (owner, second playtest); 30 per player, emptied at a storage box in the fort (owner) | **Owner, 2026-12-31:** the backpack. The box itself has no limit and is shared by the team. Sizes are in `manifests/player.json` |
 | C15 | Home of the balance numbers | `scripts/defs/*.lua` (old rule 4); JSON manifests with Markdown review pages (owner) | **Owner, 2026-12-31:** manifests. The Lua is generated from them |
+| C16 | DST's own skill tree | Its bonuses still applied under the skill plan; off (owner) | **Owner, 2026-12-31:** off in this mode, see `scripts/dst_skills_off.lua`. The account's saved skills are not changed (bot run) |

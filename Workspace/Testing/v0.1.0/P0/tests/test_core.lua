@@ -23,6 +23,20 @@ test("overcrit: 135% crit is tier 1 or tier 2", function()
     with_random(0.1, function() eq((pe:RollOvercrit(1.35)), 2) end)
 end)
 
+test("DST skills: a learned skill counts as not learned, and is neither added nor removed", function()
+    local learned = { wolfgang_normal_coach = true }
+    local updater = {
+        IsActivated = function(_, skill) return learned[skill] == true end,
+        ActivateSkill = function(_, skill) learned[skill] = true end,
+        DeactivateSkill = function(_, skill) learned[skill] = nil end,
+    }
+    require("dst_skills_off").Apply({ components = { skilltreeupdater = updater } })
+    updater:ActivateSkill("wolfgang_autogym"); updater:DeactivateSkill("wolfgang_normal_coach")
+    eq(updater:IsActivated("wolfgang_normal_coach"), false); eq(updater:HasSkillTag("any"), false)
+    eq(learned.wolfgang_normal_coach, true); eq(learned.wolfgang_autogym, nil)
+    require("dst_skills_off").Apply({ components = {} })
+end)
+
 test("procs: chains stop at depth 2", function()
     local pe, deepest = ProcEngine(NewEntity(0, 0)), 0
     pe.powerups.angry_bee_jar = 1

@@ -6,7 +6,6 @@ Open items only, in working order. Closed items move to the [version tracker](ve
 |---|---|---|---|
 | TODO-10 | Third playtest: equipped weapons, axe and pickaxe attacks, backpack and storage box, minimap, skill plan screen, eating, card time, sword direction, respawn, three character passives, and night waves against an intact fortress | The owner has seen each of them work on screen, and the client log shows no Lua error | R7, R11 |
 | TODO-11 | Balance Wilson, Willow and Wolfgang. The other characters keep DST's abilities until then; their designs wait in [Backlog doc 03](Backlog/03-character-loadouts-and-weapons.md) | The owner is happy with all three; then the rest are planned | Owner, second playtest |
-| TODO-12 | DST's own skill points: the plan screen replaces the skill tree, but skills a player unlocked there earlier still work in this mode | The owner decides whether to switch them off, and it is tested | Skill plan screen |
 | TODO-02 | Stress test 100, 200 and 300 enemies | Server tick time is recorded for each, and the enemy cap is set from it | R9 |
 | TODO-03 | Static arena. Intact walls already stop enemies (test, bot run) | No vanilla set pieces appear; the log shows the arena task set in use | R6, R12 |
 | TODO-04 | Custom day clock and `wave_director` | A headless 20-minute simulation meets the level target | R5 |

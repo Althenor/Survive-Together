@@ -680,6 +680,8 @@ end)
 -- 5. Player Initialization: Strip Survival Traps & Deferred Prestige Sidegrades
 --------------------------------------------------------------------------------
 AddPlayerPostInit(function(inst)
+    require("dst_skills_off").Apply(inst) -- on the server and on every client
+
     if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then
         return
     end

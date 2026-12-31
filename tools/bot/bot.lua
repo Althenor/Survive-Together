@@ -184,6 +184,43 @@ function steps.upgrade()
     check("upgrade every wall and gate", left == 0, left .. " not upgraded")
 end
 
+-- Runs in a straight line for some seconds, without looking for a way around
+local function run_straight(x, z, tx, tz, seconds)
+    bot.Transform:SetPosition(ax + x, 0, az + z)
+    Sleep(0.3)
+    local furthest = 1e9
+    for _ = 1, seconds * 20 do
+        local px, _, pz = bot.Transform:GetWorldPosition()
+        bot.components.locomotor:RunInDirection(math.deg(math.atan2(pz - az - tz, ax + tx - px)))
+        furthest = math.min(furthest, math.max(math.abs(px - ax), math.abs(pz - az)))
+        Sleep(0.05)
+    end
+    bot.components.locomotor:Stop()
+    return furthest -- how close to the Citadel it got
+end
+
+function steps.doors()
+    local d = run_straight(4, 14, 4, 0, 2)
+    check("a wall stops the player", d > 10 and d < 12, string.format("%.1f units from the Citadel", d))
+    d = run_straight(14, 14, 0, 0, 3)
+    check("so does the corner with its tower", d > 7.5, string.format("%.1f units", d))
+    local gate = find_pad("GATE", 0, 10)
+    check("a gate is closed when nobody is near", not gate:IsOpen())
+    d = run_straight(0, 14, 0, 0, 1)
+    d = math.min(d, run_straight(0, 14, 0, 0, 2))
+    check("the player runs in through a gate", d < 6, string.format("%.1f units", d))
+    bot.Transform:SetPosition(ax, 0, az + 11.5)
+    check("which opens for them", wait_until(function() return gate:IsOpen() end, 2))
+    bot.Transform:SetPosition(ax + 4, 0, az + 14)
+    Sleep(0.3)
+    check("click to move finds the way through the gate", walk_to(ax + 4, az + 7, 10))
+    local wall = find_pad("WALL", 4, 10)
+    wall:TakeDamage(1000000)
+    d = run_straight(4, 14, 4, 0, 2)
+    check("a broken wall lets the player through", d < 7, string.format("%.1f units", d))
+    wall:OnDawn()
+end
+
 function steps.siege()
     -- Too tough for the towers to kill, so only the walls can stop them
     bot.Transform:SetPosition(ax + 3, 0, az)
@@ -263,9 +300,11 @@ function steps.fight()
 end
 
 function steps.dawn()
-    local wave = world.bastion_wave
+    local wave, tower = world.bastion_wave, find_pad("TOWER")
+    tower:TakeDamage(100)
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
+    check("dawn repairs what is damaged", tower.hp == tower.max_hp, tower.hp .. " health")
     check("dawn rebuilds the fortress and ends the weakness", not find_pad("CITADEL").is_destroyed and bot.components.proc_engine.fallen_mult == 1)
     check("Wilson's beard grows", bot.components.bastion_beard.level == 1, bot.components.health.maxhealth .. " maximum health")
     check("dawn starts the next wave", world.bastion_wave == wave + 1, "wave " .. world.bastion_wave)
@@ -298,6 +337,27 @@ function steps.firestarter()
     local full = mobs[2].components.health.currenthealth
     w.components.proc_engine:DealDamage(mobs[1], { base_damage = 100000, school = "Magic" })
     check("Willow's fire kills explode", not mobs[2]:IsValid() or mobs[2].components.health.currenthealth < full)
+    w:Remove()
+end
+
+function steps.paladin()
+    local w = SpawnPrefab("wurt")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 4, 0, az - 4)
+    Sleep(1)
+    local inv, health, procs = w.components.inventory, w.components.health, w.components.proc_engine
+    local sword, helmet = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD)
+    check("Wurt starts with the knight's sword and helmet", sword and sword.st_weapon_id == "knights_greatsword" and helmet and helmet.prefab == "yoth_knighthat",
+        tostring(sword) .. ", " .. tostring(helmet))
+    check("the helmet protects", procs.armor > 0, procs.armor .. " armour")
+    check("no old bonus changes Wurt's stats", health.maxhealth == TUNING.WURT_HEALTH and procs.attack_speed_bonus == 0, health.maxhealth .. " health")
+    health:SetCurrentHealth(50)
+    for _ = 1, require("defs/characters").wurt.kills_per_heal do
+        local mob = SpawnPrefab("horde_swarmer")
+        mob.Transform:SetPosition(ax + 6, 0, az - 4)
+        procs:DealDamage(mob, { base_damage = 100000, school = "Sword" })
+    end
+    check("ten kills heal", health.currenthealth > 50, health.currenthealth .. " health")
     w:Remove()
 end
 
@@ -436,7 +496,7 @@ function steps.interface()
         -- The real lobby needs a client, so this uses a stand-in for its loadout panel
         local Widget = require("widgets/widget")
         local Plan = require("widgets/st_plan")
-        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wendy" }) do
+        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt", "wendy" }) do
             local loadout = Widget("loadout")
             loadout.is_screen = true
             loadout.currentcharacter = character

@@ -6,13 +6,6 @@
 --      never raw pay-to-win power creep.
 
 local PRESTIGE_HEROES = {
-    wurt = {
-        pack_years = { 2024 },
-        title = "Wurt, the Half-Pint",
-        starter_weapon = "iron_broadsword",
-        sidegrade_note = "+15% Attack Speed, -10% Max HP",
-        bonuses = { attack_speed_bonus = 0.15, max_hp_mult = 0.90 },
-    },
     wanda = {
         pack_years = { 2025, 2027 },
         title = "Wanda, the Timekeeper",

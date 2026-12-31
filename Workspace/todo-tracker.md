@@ -5,7 +5,7 @@ Open items only, in working order. Closed items move to the [version tracker](ve
 | ID | Item | Done when | Finding |
 |---|---|---|---|
 | TODO-10 | Third playtest: equipped weapons, axe and pickaxe attacks, backpack and storage box, minimap, skill plan screen, eating, card time, sword direction, respawn, three character passives, and night waves against an intact fortress | The owner has seen each of them work on screen, and the client log shows no Lua error | R7, R11 |
-| TODO-11 | Balance Wilson, Willow and Wolfgang. The other characters keep DST's abilities until then; their designs wait in [Backlog doc 03](Backlog/03-character-loadouts-and-weapons.md) | The owner is happy with all three; then the rest are planned | Owner, second playtest |
+| TODO-11 | Balance Wilson, Willow, Wolfgang and Wurt (the paladin, added for testing). The other characters keep DST's abilities until then; their designs wait in [Backlog doc 03](Backlog/03-character-loadouts-and-weapons.md) | The owner is happy with all four; then the rest are planned | Owner, second playtest |
 | TODO-02 | Stress test 100, 200 and 300 enemies | Server tick time is recorded for each, and the enemy cap is set from it | R9 |
 | TODO-03 | Static arena. Intact walls already stop enemies (test, bot run) | No vanilla set pieces appear; the log shows the arena task set in use | R6, R12 |
 | TODO-04 | Custom day clock and `wave_director` | A headless 20-minute simulation meets the level target | R5 |
@@ -14,5 +14,4 @@ Open items only, in working order. Closed items move to the [version tracker](ve
 | TODO-07 | Choose which tower goes in a corner | Any tower type can be built in any corner | R7 |
 | TODO-08 | Arcane Moon Pylon was designed to hit 3 enemies but hits 1 | It hits 3 (test), or its design is changed | Balance review |
 | TODO-09 | Take `prestige.lua` out of the build until after v1.0 | No skin changes any stat | R10 |
-| TODO-13 | A gate works exactly like a wall but costs more | The owner decides what a gate should do, and it is tested | Fortress list |
-| TODO-14 | An element that survives the night keeps its damage; only destroyed ones are rebuilt at dawn | The owner decides (repair at dawn, or pay to repair), and it is tested | Fortress list |
+| TODO-14 | Repairs at dawn cost materials: half of what building the piece from scratch costs (the prices of all its levels so far, added up). Free for now, see `dawn_repair` in `manifests/fortress.json` | Dawn takes the materials from storage, and it is decided what happens when there are too few and whether destroyed pieces cost the same (test) | Owner, 2026-12-31 |

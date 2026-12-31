@@ -24,12 +24,12 @@ Worked out from the settings further down; change the numbers there.
 
 | Element | Active effect | Passive effect |
 |---|---|---|
-| Wall | None | Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
-| Gate | None | Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
-| Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. | Enemies cannot pass until it breaks. |
-| Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies cannot pass until it breaks. |
-| Arcane Moon Pylon | Hits the nearest enemy within 12 units: 28 damage every 1.4s at level 1. | Enemies cannot pass until it breaks. |
-| Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies cannot pass until it breaks. |
+| Wall | None | Enemies and players cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
+| Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
+| Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. | Enemies and players cannot pass until it breaks. |
+| Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies and players cannot pass until it breaks. |
+| Arcane Moon Pylon | Hits the nearest enemy within 12 units: 28 damage every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
+| Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies and players cannot pass until it breaks. |
 | Treasure chest | None | Pays 2, 4, 7 gold at dawn (level 1, 2, 3) if it survived the night. Besiegers who come within 6 units turn aside to rob it. |
 | Citadel | None | Lights the fort, and dead players return here. By day, enemies leave players within 14 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. |
 | Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take them from here. |
@@ -47,7 +47,8 @@ Worked out from the settings further down; change the numbers there.
 
 - Nothing can be built or upgraded at night.
 - A destroyed element comes back at dawn for free, at the level it had.
-- **Damage stays.** An element that survives the night keeps its damage until it is upgraded, or destroyed and rebuilt.
+- Damaged walls, gates and towers get back 100% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.
+- A damaged Citadel or treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.
 - Two powerups help: each Illegal Gate Spikes adds 30 damage to enemies that bite a gate or wall, at any level, and each Unionized Wrench makes towers fire 15% faster.
 
 # Settings
@@ -64,6 +65,8 @@ Worked out from the settings further down; change the numbers there.
 | From level `thorns_from_level` | 2 |  | Gates and walls below this level do not hurt attackers |
 | Safe distance by day `safe_radius` | 14 units |  | Enemies ignore players this close to the Citadel until night |
 | Chest robbing range `chest_rob_range` | 6 units |  | Besiegers this close to a treasure chest go for it first |
+| Gate opens at `gate_opens_at` | 3 units |  | How close a player must be |
+| Repaired at dawn `dawn_repair` | 100% |  | Share of the lost health that damaged walls, gates and towers get back, for free for now |
 
 ## Structures
 
@@ -86,8 +89,6 @@ See [the list](#every-element-at-a-glance) for its effects.
 `structures.GATE`
 
 See [the list](#every-element-at-a-glance) for its effects.
-
-**Not working as designed:** It does exactly what a wall does, but costs more. Players walk through both.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

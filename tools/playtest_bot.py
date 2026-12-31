@@ -21,9 +21,9 @@ SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
 LIMIT = 120  # seconds for one part
 PARTS = {
-    "gather": "fortress gather backpack tool_fight eat craft upgrade",
+    "gather": "fortress doors gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
-    "characters": "cards firestarter berserk dst_skills interface respawn",
+    "characters": "cards firestarter berserk paladin dst_skills interface respawn",
 }
 
 

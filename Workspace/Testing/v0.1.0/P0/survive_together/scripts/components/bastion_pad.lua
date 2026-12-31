@@ -6,9 +6,12 @@
 local POWERUPS = require("defs/powerups")
 local PadArt = require("defs/pad_art")
 local Materials = require("materials")
+local PadBody = require("pad_body")
 
 local FORT = require("defs/fortress")
 local TOWER_BRANCHES, STRUCTURES, RULES = FORT.TOWERS, FORT.STRUCTURES, FORT.RULES
+local REPAIRED = { WALL = true, GATE = true, TOWER = true } -- at dawn, when damaged but still standing
+local GATE_CHECK = 0.15 -- seconds between looks for players
 
 local function OnTierDirty(inst)
     local bp = inst.components.bastion_pad
@@ -48,6 +51,7 @@ local BastionPad = Class(function(self, inst)
     self._net_destroyed = net_bool(inst.GUID,     "bastion_pad.destroyed", "bastionpaddirty")
     self._net_branch    = net_string(inst.GUID,   "bastion_pad.branch", "bastionpaddirty")
     self._net_padtype   = net_string(inst.GUID,   "bastion_pad.padtype", "bastionpaddirty")
+    self._net_open      = net_bool(inst.GUID,     "bastion_pad.open", "bastionpaddirty")
 
     if not TheWorld.ismastersim then
         inst:ListenForEvent("bastionpaddirty", OnTierDirty)
@@ -70,7 +74,7 @@ function BastionPad:Setup(pad_id, pad_type, default_branch, start_tier)
 
     self:SyncNetVars()
     self:RefreshVisuals()
-    if TheWorld.ismastersim and pad_type == "TOWER" then
+    if TheWorld.ismastersim and (pad_type == "TOWER" or pad_type == "GATE") then
         self.inst:StartUpdatingComponent(self)
     end
 end
@@ -180,6 +184,9 @@ function BastionPad:OnDawn()
         if self.pad_type == "CITADEL" then SetFallen(false) end
         self:SyncNetVars()
         self:RefreshVisuals()
+    elseif REPAIRED[self.pad_type] then
+        -- Free for now. Later this costs half of what building the piece from scratch costs (TODO-14).
+        self.hp = self.hp + (self.max_hp - self.hp) * RULES.dawn_repair
     elseif self.pad_type == "ECONOMY" then
         local yield = STRUCTURES.ECONOMY.gold_per_dawn[self.tier]
         if TheWorld.AddBastionGold then
@@ -188,7 +195,30 @@ function BastionPad:OnDawn()
     end
 end
 
+-- A standing gate opens for living players. Enemies never use it: horde_unit stops them at the line either way.
+function BastionPad:UpdateGate(dt)
+    self.attack_timer = self.attack_timer - dt
+    if self.attack_timer > 0 then return end
+    self.attack_timer = GATE_CHECK
+    local open = false
+    if self.tier > 0 and not self.is_destroyed then
+        local x, _, z = self.inst.Transform:GetWorldPosition()
+        for _, p in ipairs(AllPlayers) do
+            if p:IsValid() and not p.components.health:IsDead() then
+                local px, _, pz = p.Transform:GetWorldPosition()
+                open = open or (px - x) ^ 2 + (pz - z) ^ 2 < RULES.gate_opens_at ^ 2
+            end
+        end
+    end
+    if open ~= (self.is_open or false) then
+        self.is_open = open
+        self._net_open:set(open)
+        self:RefreshVisuals()
+    end
+end
+
 function BastionPad:OnUpdate(dt)
+    if self.pad_type == "GATE" then return self:UpdateGate(dt) end
     if self.pad_type ~= "TOWER" or self.tier == 0 or self.is_destroyed then return end
     local grid = TheWorld and TheWorld.components.spatial_grid
     if grid == nil then return end
@@ -227,6 +257,11 @@ function BastionPad:OnUpdate(dt)
     end
 end
 
+function BastionPad:IsOpen()
+    if TheWorld.ismastersim then return self.is_open end
+    return self._net_open:value()
+end
+
 -- Walls and gates are three pieces wide: this entity in the middle and one local child on each side
 function BastionPad:RefreshSides(art, anim_name, tint)
     if art.side == nil then return end
@@ -256,6 +291,7 @@ end
 function BastionPad:RefreshVisuals()
     local tier, destroyed, ptype, branch = self:GetState()
     local art = PadArt.Get(ptype, branch, tier)
+    PadBody.Set(self.inst, tier > 0 and not destroyed and ptype or nil)
     local anim = self.inst.AnimState
     if art.side then self.inst.Transform:SetEightFaced() end
     self:RefreshSides(art, destroyed and art.broken or art.side, destroyed and { 0.35, 0.20, 0.20, 0.9 } or { 1, 1, 1, 1 })
@@ -275,6 +311,8 @@ function BastionPad:RefreshVisuals()
         -- Only flat ground markers are tinted by type; buildings keep their own colours
         local c = PadArt.MARKER_COLOUR[ptype] or PadArt.MARKER_COLOUR.TOWER
         anim:SetMultColour(c[1], c[2], c[3], 0.8)
+    elseif self:IsOpen() then
+        anim:SetMultColour(0, 0, 0, 0) -- the middle piece is out of the way
     else
         anim:SetMultColour(1, 1, 1, 1)
     end

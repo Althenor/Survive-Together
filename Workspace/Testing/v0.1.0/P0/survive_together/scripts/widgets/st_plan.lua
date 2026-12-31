@@ -17,9 +17,12 @@ local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
 local RARITY = { Common = 1, Uncommon = 2, Rare = 3 }
 
-local function Sorted(defs, rank)
+-- Leaves out what belongs to another character
+local function Sorted(defs, character, rank)
     local ids = {}
-    for id in pairs(defs) do ids[#ids + 1] = id end
+    for id, def in pairs(defs) do
+        if def.only == nil or def.only == character then ids[#ids + 1] = id end
+    end
     table.sort(ids, function(a, b)
         local ra, rb = rank(defs[a]), rank(defs[b])
         if ra ~= rb then return ra < rb end
@@ -41,8 +44,8 @@ local Plan = Class(Widget, function(self, character)
             Card.CREAM, -(Card.W + Card.GAP) / 2, CARD_Y, Card.W - 20, Card.H)
     end
 
-    self:AddRow("weapon", "Weapons", Sorted(WEAPON_DATA.WEAPONS, function() return 0 end), 52)
-    self:AddRow("powerup", "Powerups", Sorted(POWERUPS, function(d) return RARITY[d.rarity] or 9 end), -50)
+    self:AddRow("weapon", "Weapons", Sorted(WEAPON_DATA.WEAPONS, character, function() return 0 end), 52)
+    self:AddRow("powerup", "Powerups", Sorted(POWERUPS, character, function(d) return RARITY[d.rarity] or 9 end), -50)
     self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -222, WIDTH, 48)
     self:LinkTiles()
     self:ShowSummary()

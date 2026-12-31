@@ -36,6 +36,7 @@ local function fn()
     inst.entity:AddNetwork()
 
     MakeCharacterPhysics(inst, 10, 0.4)
+    inst.Physics:ClearCollidesWith(COLLISION.SMALLOBSTACLES) -- fortress bodies are for the players; horde_unit stops enemies itself
     inst.DynamicShadow:SetSize(1.3, 0.6)
     inst.Transform:SetFourFaced()
 

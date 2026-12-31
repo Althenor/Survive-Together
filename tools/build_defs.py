@@ -19,7 +19,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "enemies", "player"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "helmet"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
 HEAVIEST = 10  # top of the weight scale
@@ -248,7 +248,8 @@ def fortress_list(d, counts, start):
     return out + ["### Rules for every element", "",
                   "- Nothing can be built or upgraded at night.",
                   "- A destroyed element comes back at dawn for free, at the level it had.",
-                  "- **Damage stays.** An element that survives the night keeps its damage until it is upgraded, or destroyed and rebuilt.",
+                  f"- Damaged walls, gates and towers get back {r['dawn_repair'] * 100:.6g}% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.",
+                  "- A damaged Citadel or treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.",
                   f"- Two powerups help: each Illegal Gate Spikes adds {pw['illegal_gate_spikes']['gate_thorns_per_stack']} damage to enemies that bite a gate or wall, "
                   f"at any level, and each Unionized Wrench makes towers fire {pw['unionized_wrench']['turret_rof_per_stack'] * 100:.0f}% faster.", "", "# Settings", ""]
 
@@ -286,7 +287,7 @@ def page(name, manifest, fields, body, lists):
             out += [f"## {GROUP_TITLE[group]}", ""]
         for id_, item in items.items():
             title = item["name"][0].upper() + item["name"][1:]
-            extras = [str(item[k]) for k in ("rarity", "school", "group") if k in item]
+            extras = [str(item[k]) for k in ("rarity", "school", "group") if k in item] + ([f"only {cap(item['only'])}"] if "only" in item else [])
             out += [f"### {title}", "", f"`{group}.{id_}`" + (f" ({', '.join(extras)})" if extras else ""), ""]
             text = item.get("about") or (f"See [the list](#every-element-at-a-glance) for its effects." if "active" in item else None) or (body(CARD_KIND[group], id_) if group in CARD_KIND else None)
             if text:

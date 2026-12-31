@@ -23,7 +23,7 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 | A 30-item backpack that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
 | A skill plan at character selection that puts a star on the cards you want, and a minimap that points to the fort | |
 | A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
-| Passives for Wilson, Willow and Wolfgang | Passives for the other characters |
+| Passives for Wilson, Willow, Wolfgang and Wurt, who is a paladin | Passives for the other characters |
 | 1 basic enemy type, spawned on a timer | A wave director, more enemies and bosses |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |

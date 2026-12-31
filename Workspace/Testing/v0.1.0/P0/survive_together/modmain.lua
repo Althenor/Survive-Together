@@ -48,7 +48,7 @@ local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
 -- Build flat pool of draftable choices (4 Core Weapons + 12 Batch-1 Funny Powerups)
 local DRAFT_POOL = {}
 for id, w in pairs(WEAPON_DEFS) do
-    DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "weapon", id = id, label = "[Weapon] " .. w.name }
+    DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "weapon", id = id, label = "[Weapon] " .. w.name, only = w.only }
 end
 for id, p in pairs(POWERUP_DEFS) do
     DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "powerup", id = id, label = p.name }
@@ -214,7 +214,8 @@ function StartPlayerDraft(player)
         attempts = attempts + 1
         local pick = DRAFT_POOL[math.random(1, #DRAFT_POOL)]
         local locked = pick.kind == "powerup" and unlocks ~= nil and not unlocks:IsUnlocked(pick.id)
-        if not locked and not used[pick.id] then
+        local others = pick.only ~= nil and pick.only ~= player.prefab
+        if not locked and not others and not used[pick.id] then
             used[pick.id] = true
             chosen[#chosen + 1] = pick
         end
@@ -632,7 +633,7 @@ local function InitializeBastionArena(world)
             end
             world:PushEvent("bastion_dawn")
             SyncState()
-            TheNet:Announce(string.format("Dawn (Day %d)! Destroyed structures rebuilt. Treasury: %dg", world.bastion_wave, world.bastion_gold))
+            TheNet:Announce(string.format("Dawn (Day %d)! The fortress is repaired. Treasury: %dg", world.bastion_wave, world.bastion_gold))
         elseif phase == "dusk" then
             TheNet:Announce("Dusk falls! Finish upgrading Gates & Towers before Night Siege!")
         elseif phase == "night" then

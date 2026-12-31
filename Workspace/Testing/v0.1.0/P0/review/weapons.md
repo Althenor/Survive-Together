@@ -34,6 +34,22 @@ Slashes every enemy in front of you. 28 damage every 1.15s.
 | Knockback `knockback` | 9 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 70% |  | Multiplies the chance of on-hit powerups |
 
+### Knight's Greatsword
+
+`weapons.knights_greatsword` (Sword, only Wurt)
+
+Slashes every enemy in front of you. 40 damage every 1.60s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 40 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 1.6s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.35s |  | Attack speed cannot go below this |
+| Range `range` | 4.8 units |  | One ground tile is 4 units |
+| Swing width `arc_deg` | 160 |  | Degrees; 360 would hit all around |
+| Knockback `knockback` | 14 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
+
 ### Hunter's Longbow
 
 `weapons.hunters_longbow` (Bow)

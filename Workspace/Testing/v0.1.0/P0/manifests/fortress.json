@@ -9,14 +9,16 @@
       "thorns": 15,
       "thorns_from_level": 2,
       "safe_radius": 14,
-      "chest_rob_range": 6
+      "chest_rob_range": 6,
+      "gate_opens_at": 3,
+      "dawn_repair": 1
     }
   },
   "structures": {
     "WALL": {
       "name": "wall",
       "active": "None",
-      "passive": "Enemies cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage.",
+      "passive": "Enemies and players cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage.",
       "hp": 450,
       "hp_per_level": 450,
       "level_names": [ "hay wall", "wooden wall", "stone wall" ],
@@ -25,8 +27,7 @@
     "GATE": {
       "name": "gate",
       "active": "None",
-      "passive": "Enemies cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage.",
-      "issue": "It does exactly what a wall does, but costs more. Players walk through both.",
+      "passive": "Opens for players who come within {gate_opens_at} units. Enemies cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage.",
       "hp": 450,
       "hp_per_level": 450,
       "level_names": [ "hay gate", "wooden gate", "stone gate" ],
@@ -35,7 +36,7 @@
     "TOWER": {
       "name": "tower",
       "active": "Attacks by itself; how depends on the type of tower.",
-      "passive": "Enemies cannot pass until it breaks.",
+      "passive": "Enemies and players cannot pass until it breaks.",
       "hp": 300,
       "hp_per_level": 300,
       "costs": [{ "rocks": 4, "log": 4 }, { "log": 6, "gold": 3, "rocks": 8 }, { "gold": 6, "rocks": 14 }]
@@ -62,7 +63,7 @@
     "ballista": {
       "name": "Ballista Spire",
       "active": "Hits the nearest enemy within {range} units: {base_damage} damage every {base_cd}s at level 1.",
-      "passive": "Enemies cannot pass until it breaks.",
+      "passive": "Enemies and players cannot pass until it breaks.",
       "base_damage": 55,
       "base_cd": 1.6,
       "range": 18
@@ -70,7 +71,7 @@
     "bombard": {
       "name": "Bombard Cannon",
       "active": "Hits the nearest enemy within {range} units and everything within {aoe} units of it: {base_damage} damage every {base_cd}s at level 1.",
-      "passive": "Enemies cannot pass until it breaks.",
+      "passive": "Enemies and players cannot pass until it breaks.",
       "base_damage": 42,
       "base_cd": 2.0,
       "range": 13,
@@ -79,7 +80,7 @@
     "pylon": {
       "name": "Arcane Moon Pylon",
       "active": "Hits the nearest enemy within {range} units: {base_damage} damage every {base_cd}s at level 1.",
-      "passive": "Enemies cannot pass until it breaks.",
+      "passive": "Enemies and players cannot pass until it breaks.",
       "issue": "It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.",
       "base_damage": 28,
       "base_cd": 1.4,
@@ -88,7 +89,7 @@
     "sawkeep": {
       "name": "Blade-Whirl Bastion",
       "active": "Hits the nearest enemy within {range} units and everything within {aoe} units of it: {base_damage} damage every {base_cd}s at level 1.",
-      "passive": "Enemies cannot pass until it breaks.",
+      "passive": "Enemies and players cannot pass until it breaks.",
       "base_damage": 30,
       "base_cd": 0.9,
       "range": 6,

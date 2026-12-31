@@ -24,6 +24,21 @@
       "knockback": 9,
       "proc_coeff": 0.7
     },
+    "knights_greatsword": {
+      "name": "Knight's Greatsword",
+      "icon": "lavaarena_heavyblade",
+      "school": "Sword",
+      "pattern": "cleave",
+      "only": "wurt",
+      "color": [ 1, 0.84, 0.3, 1 ],
+      "base_damage": 40,
+      "base_cd": 1.6,
+      "min_cd": 0.35,
+      "range": 4.8,
+      "arc_deg": 160,
+      "knockback": 14,
+      "proc_coeff": 0.8
+    },
     "hunters_longbow": {
       "name": "Hunter's Longbow",
       "icon": "blowdart_pipe",

@@ -7,6 +7,8 @@ return {
         thorns_from_level = 2,
         safe_radius = 14,
         chest_rob_range = 6,
+        gate_opens_at = 3,
+        dawn_repair = 1,
     },
     STRUCTURES = {
         WALL = {

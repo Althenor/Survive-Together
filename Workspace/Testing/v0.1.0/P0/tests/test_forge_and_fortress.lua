@@ -252,12 +252,37 @@ test("respawn: a dead player returns at the Citadel after 60 seconds, not before
     eq(r:Tick(), true); eq(r.left, nil); eq(r:Tick(), false)
 end)
 
-test("passives: each of the three characters has a full card", function()
-    for _, id in ipairs({ "wilson", "willow", "wolfgang" }) do
+test("passives: each of the four characters has a full card", function()
+    for _, id in ipairs({ "wilson", "willow", "wolfgang", "wurt" }) do
         local c = CardText.Describe("passive", id, 1, false, true)
         for _, field in ipairs({ "icon", "title", "tag", "colour", "body", "status" }) do eq(c[field] ~= nil, true) end
     end
     eq(CardText.Describe("passive", "wilson", 2).status, "Level 2 of 3")
+end)
+
+test("wurt: starts with the helmet, which protects while worn, and every tenth kill heals living teammates nearby", function()
+    local DEF = require("defs/characters").wurt
+    local listeners, helmet = {}, nil
+    local function person(x)
+        local p = NewEntity(x, 0)
+        p.components.health = NewHealth()
+        return p
+    end
+    local p, near, far = person(0), person(5), person(50)
+    p.ListenForEvent = function(_, event, fn) listeners[event] = fn end
+    p.DoTaskInTime = function(_, _, fn) fn(p) end
+    p.components.proc_engine = { armor = 0 }
+    p.components.inventory = { FindItem = function() end, GetEquippedItem = function() return helmet end,
+        Equip = function(_, item) helmet = item; listeners.equip(p, { item = item }) end }
+    AllPlayers = { p, near, far }
+    require("components/bastion_paladin")(p)
+    eq(helmet.prefab, "yoth_knighthat"); eq(p.components.proc_engine.armor, DEF.helmet_armor)
+    listeners.unequip(p, { item = helmet }); eq(p.components.proc_engine.armor, 0)
+    listeners.unequip(p, { item = { prefab = "axe" } }); eq(p.components.proc_engine.armor, 0)
+    for _ = 1, DEF.kills_per_heal - 1 do listeners.bastion_kill() end
+    eq(p.components.health.lost, 0)
+    listeners.bastion_kill()
+    eq(p.components.health.lost, -DEF.oath_heal); eq(near.components.health.lost, -DEF.oath_heal); eq(far.components.health.lost, 0)
 end)
 
 test("wilson: each night survived adds health and armour, three times at most, and none while dead", function()

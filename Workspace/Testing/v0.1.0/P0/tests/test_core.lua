@@ -76,6 +76,35 @@ test("dawn: surviving economy pays, destroyed economy rebuilds without paying", 
     eq(bp.hp, bp.max_hp)
 end)
 
+test("dawn: damaged walls, gates and towers are repaired; a damaged Citadel is not", function()
+    for _, kind in ipairs({ "WALL", "GATE", "TOWER", "CITADEL" }) do
+        local bp = pad(kind, 2)
+        bp:TakeDamage(100)
+        eq(bp.hp, bp.max_hp - 100)
+        bp:OnDawn()
+        eq(bp.hp, kind == "CITADEL" and bp.max_hp - 100 or bp.max_hp)
+    end
+end)
+
+test("walls: solid until they break; a gate has only its posts, and opens for a living player who comes near", function()
+    Bodies = 0
+    local wall = pad("WALL", 1)
+    eq(Bodies, 4)
+    wall:TakeDamage(99999); eq(Bodies, 0)
+    wall:OnDawn(); eq(Bodies, 4)
+    pad("WALL", 0); eq(Bodies, 4)
+    local gate = pad("GATE", 1)
+    eq(Bodies, 6)
+    local x, player = 8, NewEntity(0, 0)
+    player.Transform.GetWorldPosition = function() return x, 0, 0 end
+    player.components.health = NewHealth()
+    AllPlayers = { player }
+    gate:OnUpdate(1); eq(gate:IsOpen() or false, false)
+    x = 2; gate:OnUpdate(1); eq(gate:IsOpen(), true)
+    eq(gate.inst.AnimState.now.SetMultColour, 0)
+    gate:TakeDamage(99999); gate:OnUpdate(1); eq(gate:IsOpen(), false)
+end)
+
 test("citadel: when it falls everyone is weakened, until it is rebuilt at dawn", function()
     local p, speed, hunger = NewEntity(0, 0), nil, nil
     p.components.proc_engine = ProcEngine(p)

@@ -24,6 +24,7 @@ TheNet = { Announce = noop }
 function NewWorld()
     AllPlayers = {}
     TheWorld = {
+        Pathfinder = { AddWall = noop, RemoveWall = noop },
         ismastersim = true, state = { isnight = false }, components = {},
         bastion_gold = 100, bastion_pads = {}, PushEvent = noop,
         AddBastionGold = function(self, d) self.bastion_gold = self.bastion_gold + d end,
@@ -36,7 +37,15 @@ function NewAnimState()
         return function(self, value) self.now[method] = value end
     end })
 end
-function CreateEntity() return NewEntity(0, 0) end
+COLLISION = { SMALLOBSTACLES = 8192, CHARACTERS = 1024 }
+Bodies = 0 -- solid pieces standing in the test world
+function CreateEntity()
+    local e = NewEntity(0, 0)
+    e.Physics = setmetatable({}, { __index = function() return noop end })
+    e.entity.AddPhysics = function() Bodies = Bodies + 1; e.solid = true end
+    e.Remove = function() if e.solid then Bodies = Bodies - 1 end end
+    return e
+end
 EQUIPSLOTS = { HANDS = "hands" }
 
 -- items: { log = 3 }

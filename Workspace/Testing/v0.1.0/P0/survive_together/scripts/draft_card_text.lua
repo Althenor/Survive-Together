@@ -73,6 +73,10 @@ local PASSIVE_TEXT = {
         return string.format("Every kill makes you stronger but heavier: up to +%s damage and %s slower. It fades %d seconds after your last kill.",
             Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
     end,
+    wurt = function(d)
+        return string.format("Every %d kills heal you and teammates nearby for %d. Your knight's helmet stops %s of the damage you take.",
+            d.kills_per_heal, d.oath_heal, Pct(1 - 100 / (100 + d.helmet_armor)))
+    end,
 }
 
 local M = { LOCKED_ORDER = {} }

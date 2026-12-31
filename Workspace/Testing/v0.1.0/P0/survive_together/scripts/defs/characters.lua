@@ -29,4 +29,15 @@ return {
         icon = "dumbbell",
         colour = { 0.85, 0.3, 0.25, 1 },
     },
+    wurt = {
+        helmet_armor = 15,
+        kills_per_heal = 10,
+        oath_heal = 5,
+        oath_radius = 10,
+        component = "bastion_paladin",
+        helmet = "yoth_knighthat",
+        name = "Paladin's Oath",
+        icon = "yoth_knighthat",
+        colour = { 1, 0.84, 0.3, 1 },
+    },
 }

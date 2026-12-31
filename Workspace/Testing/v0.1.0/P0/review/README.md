@@ -7,7 +7,7 @@ Every skill, effect and multiplier in the mod, one page per manifest:
 - [Weapons and tools](weapons.md): Only the item in the player's hand attacks. Weapons come from level-up cards and gain levels; tools come from the Forge and never do.
 - [Powerups](powerups.md): Picked from level-up cards. Copies stack without a limit.
 - [Forge](forge.md): Made with gathered materials, key C.
-- [Characters](characters.md): Passives and starting weapons. The other characters keep DST's abilities until these three are balanced (TODO-11).
+- [Characters](characters.md): Passives and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.
 - [Enemies](enemies.md): One enemy type so far. At night half of them are besiegers, who head for the Citadel.
@@ -48,6 +48,7 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Ballista Spire (tower) | 34.4 | 18 | 1 enemy |
 | Blade-Whirl Bastion (tower) | 33.3 | 6 | Everything near the target |
 | Hunter's Longbow | 30.5 | 15 | Up to 3 in a line |
+| Knight's Greatsword | 25.0 | 4.8 | Everything in front |
 | Iron Broadsword | 24.3 | 4.5 | Everything in front |
 | Ember Fire Staff | 21.8 | 12 | Everything near the target |
 | Bombard Cannon (tower) | 21.0 | 13 | Everything near the target |
@@ -57,5 +58,4 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 
 ## Not working as designed
 
-- [gate](fortress.md): It does exactly what a wall does, but costs more. Players walk through both.
 - [Arcane Moon Pylon](fortress.md): It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.

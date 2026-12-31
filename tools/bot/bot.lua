@@ -467,6 +467,103 @@ function steps.firestarter()
     w:Remove()
 end
 
+-- Whatever happens, every weapon a player has earned stays with them
+function steps.keep_weapons()
+    local HANDS = EQUIPSLOTS.HANDS
+    local function try(name, act)
+        local w = SpawnPrefab("wurt")
+        w.entity:SetCanSleep(false)
+        w.Transform:SetPosition(ax + 6, 0, az + 6)
+        Sleep(0.3)
+        local inv, attacker = w.components.inventory, w.components.auto_attacker
+        local function item(id) return inv:FindItem(function(i) return i.st_weapon_id == id end) end
+        act(w, inv, attacker, item)
+        Sleep(2.5)
+        local lost = {}
+        for _, slot in ipairs(attacker.slots) do
+            local held, n = inv:GetEquippedItem(HANDS), 0
+            for _, i in pairs(inv.itemslots) do if i.st_weapon_id == slot.id then n = n + 1 end end
+            if held and held.st_weapon_id == slot.id then n = n + 1 end
+            if inv.activeitem and inv.activeitem.st_weapon_id == slot.id then n = n + 1 end
+            if n ~= 1 then lost[#lost + 1] = slot.id .. " x" .. n end
+        end
+        check("weapons stay: " .. name, #lost == 0, table.concat(lost, ", "))
+        w:Remove()
+    end
+    local NEW = { "morning_star", "battle_spear", "iron_broadsword" }
+    local function fill(inv)
+        for _ = 1, inv.maxslots do if not inv:IsFull() then inv:GiveItem(SpawnPrefab("strawhat")) end end
+    end
+    try("swapping by click", function(w, inv, attacker, item)
+        for _, id in ipairs(NEW) do
+            attacker:AddWeapon(id)
+            inv:Equip(item(id))
+            Sleep(0.1)
+            inv:Equip(item("halberd"))
+        end
+    end)
+    try("swapping with the weapon on the cursor", function(w, inv, attacker, item)
+        for _, id in ipairs(NEW) do
+            attacker:AddWeapon(id)
+            inv:SetActiveItem(inv:RemoveItem(item(id), true))
+            inv:EquipActiveItem()
+            Sleep(0.1)
+            if inv.activeitem then inv:DropActiveItem() end
+        end
+    end)
+    try("new weapons with a full inventory", function(w, inv, attacker)
+        fill(inv)
+        for _, id in ipairs(NEW) do attacker:AddWeapon(id) Sleep(0.1) end
+    end)
+    try("dropping one with a full inventory", function(w, inv, attacker, item)
+        attacker:AddWeapon("iron_broadsword")
+        fill(inv)
+        inv:Equip(item("iron_broadsword"))
+        local halberd = item("halberd")
+        inv:DropItem(halberd, true, true)
+        fill(inv)
+    end)
+    try("swapping with a full inventory", function(w, inv, attacker, item)
+        attacker:AddWeapon("morning_star")
+        attacker:AddWeapon("battle_spear")
+        fill(inv)
+        for _ = 1, 3 do
+            for _, id in ipairs({ "morning_star", "battle_spear", "halberd" }) do
+                inv:SetActiveItem(inv:RemoveItem(item(id), true))
+                fill(inv) -- something else was picked up into the free slot
+                inv:EquipActiveItem()
+                Sleep(0.1)
+                if inv.activeitem then inv:DropActiveItem() end
+                Sleep(0.1)
+                if item(id) == nil and inv:GetEquippedItem(HANDS).st_weapon_id ~= id then return end
+            end
+        end
+    end)
+    try("putting one into a chest, and losing another", function(w, inv, attacker, item)
+        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
+        local chest = SpawnPrefab("treasurechest")
+        chest.Transform:SetPosition(w.Transform:GetWorldPosition())
+        chest.components.container:GiveItem(inv:RemoveItem(item("morning_star"), true))
+        item("battle_spear"):Remove()
+        w:DoTaskInTime(2, function() chest:Remove() end)
+    end)
+    try("dropping all of them", function(w, inv, attacker)
+        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
+        inv:DropEverything()
+    end)
+    try("dying", function(w, inv, attacker, item)
+        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
+        inv:Equip(item("battle_spear"))
+        w.components.health:Kill()
+        Sleep(3)
+    end)
+    try("new weapons while dead", function(w, inv, attacker)
+        w.components.health:Kill()
+        Sleep(3)
+        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
+    end)
+end
+
 function steps.paladin()
     local w = SpawnPrefab("wurt")
     w.entity:SetCanSleep(false)

@@ -380,3 +380,20 @@ test("wolfgang: every kill adds damage and a little weight, and calming down tak
     for t = 4, 60 do now = t; b:Tick() end
     eq(strength, 50); eq(speed, 1); eq(hit(), 100)
 end)
+
+test("weapons: a full inventory puts down food before tools, and never a weapon", function()
+    local p = NewEntity(0, 0)
+    local inv = NewInventory({})
+    p.components.inventory = inv
+    p.components.talker = { Say = function() end }
+    local function item(name, equippable, weapon)
+        return { prefab = name, st_weapon_id = weapon, components = { equippable = equippable and {} or nil }, GetDisplayName = function() return name end }
+    end
+    local attacker = AutoAttacker(p)
+    for k = 1, 14 do inv.itemslots[k] = item("axe", true) end
+    attacker:MakeRoom(); eq(inv.dropped, nil)
+    inv.itemslots[15] = item("halberd", true, "halberd")
+    attacker:MakeRoom(); eq(inv.dropped, inv.itemslots[14])
+    inv.itemslots[3] = item("berries")
+    attacker:MakeRoom(); eq(inv.dropped.prefab, "berries")
+end)

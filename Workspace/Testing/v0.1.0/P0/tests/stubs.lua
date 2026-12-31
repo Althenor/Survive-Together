@@ -51,7 +51,8 @@ EQUIPSLOTS = { HANDS = "hands", HEAD = "head", BODY = "body" }
 -- items: { log = 3 }
 function NewInventory(items)
     return {
-        items = items, given = {}, worn = {},
+        items = items, given = {}, worn = {}, itemslots = {}, maxslots = 15,
+        IsFull = function(self) for k = 1, self.maxslots do if self.itemslots[k] == nil then return false end end return true end,
         Has = function(self, item, n) local have = self.items[item] or 0; return have >= n, have end,
         ConsumeByName = function(self, item, n) self.items[item] = self.items[item] - n end,
         GiveItem = function(self, item) self.given[#self.given + 1] = item end,
@@ -83,6 +84,9 @@ function SpawnPrefab(name)
     e.HasTag = function() return false end
     e.Remove = function(self) self.removed = true end
     e.components.inventoryitem = { OnPickup = noop }
+    local held = e.components.inventoryitem or {}
+    held.GetGrandOwner = held.GetGrandOwner or function() return e.st_owner end -- weapons never leave their player here
+    e.components.inventoryitem = held
     return e
 end
 

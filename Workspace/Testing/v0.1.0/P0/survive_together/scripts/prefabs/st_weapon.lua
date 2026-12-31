@@ -32,9 +32,7 @@ end
 local function OnDropped(inst)
     inst:DoTaskInTime(0, function()
         local owner = inst.st_owner
-        if owner and owner:IsValid() and inst.components.inventoryitem.owner == nil and not owner.components.inventory:IsFull() then
-            owner.components.inventory:GiveItem(inst)
-        end
+        if owner and owner:IsValid() then owner.components.auto_attacker:KeepWeapons() end
     end)
 end
 

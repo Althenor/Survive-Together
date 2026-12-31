@@ -13,6 +13,7 @@ local AutoAttacker = Class(function(self, inst)
     self.max_slots = WEAPON_DATA.MAX_SLOTS
     self.slots = {} -- array of { id, level, cooldown }
     self.tool_slots = {} -- the same for tools, by id; they take no weapon slot
+    self.check_in = 1 -- seconds until KeepWeapons looks again
     self.inst:StartUpdatingComponent(self)
 end)
 
@@ -36,19 +37,59 @@ function AutoAttacker:AddWeapon(weapon_id)
         level = 1,
         cooldown = 0.25,
     }
-    self:GiveWeaponItem(weapon_id)
+    self:GiveWeaponItem(self.slots[#self.slots])
     return true
 end
 
-function AutoAttacker:GiveWeaponItem(weapon_id)
+function AutoAttacker:GiveWeaponItem(slot)
     local inventory = self.inst.components.inventory
     if inventory == nil then return end
-    local item = SpawnPrefab("st_weapon_" .. weapon_id)
-    item.st_owner = self.inst
+    slot.item = SpawnPrefab("st_weapon_" .. slot.id)
+    slot.item.st_owner = self.inst
     if #self.slots == 1 then
-        inventory:Equip(item) -- the starting weapon is ready at once; later ones wait in the inventory
+        inventory:Equip(slot.item) -- the starting weapon is ready at once; later ones wait in the inventory
     else
-        inventory:GiveItem(item)
+        self:MakeRoom()
+        inventory:GiveItem(slot.item)
+    end
+end
+
+-- With a full inventory DST would leave the weapon on the ground, so something else goes there instead:
+-- food and the like if there is any, otherwise a tool or a spare piece of armour, from the last slot backwards.
+function AutoAttacker:MakeRoom()
+    local inventory = self.inst.components.inventory
+    if not inventory:IsFull() then return end
+    local out
+    for k = inventory.maxslots, 1, -1 do
+        local item = inventory.itemslots[k]
+        if item and item.st_weapon_id == nil then
+            if item.components.equippable == nil then
+                out = item
+                break
+            end
+            out = out or item
+        end
+    end
+    if out == nil then return end
+    inventory:DropItem(out, true, true)
+    if self.inst.components.talker then
+        self.inst.components.talker:Say("My hands are full. I put down " .. out:GetDisplayName() .. ".")
+    end
+end
+
+-- A weapon belongs to its player. One that was dropped, put into a chest or destroyed comes back.
+function AutoAttacker:KeepWeapons()
+    local inventory = self.inst.components.inventory
+    if inventory == nil then return end
+    for _, slot in ipairs(self.slots) do
+        local item = slot.item
+        if item == nil or not item:IsValid() then
+            self:GiveWeaponItem(slot)
+        elseif item.components.inventoryitem:GetGrandOwner() ~= self.inst then
+            if item.components.inventoryitem.owner then item.components.inventoryitem:RemoveFromOwner(true) end
+            self:MakeRoom()
+            inventory:GiveItem(item)
+        end
     end
 end
 
@@ -183,6 +224,11 @@ end
 function AutoAttacker:OnUpdate(dt)
     if self.inst.components.health and self.inst.components.health:IsDead() then
         return
+    end
+    self.check_in = self.check_in - dt
+    if self.check_in <= 0 then
+        self.check_in = 1
+        self:KeepWeapons()
     end
     local atk_spd = self.inst.components.proc_engine and self.inst.components.proc_engine.attack_speed_bonus or 0
 

@@ -1,0 +1,214 @@
+-- scripts/components/horde_unit.lua
+-- Lightweight Brain-free enemy steering in 4 staggered round-robin buckets.
+-- BUGFIX #1: Uses local-forward SetMotorVelOverride(speed, 0, 0) after FacePoint,
+--            and world-space Physics:SetVel(dx, 0, dz) for knockback impulses!
+-- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
+
+local NEXT_UNIT_ID = 0
+local SANCTUARY_RADIUS = 14.0
+
+local HordeUnit = Class(function(self, inst)
+    self.inst = inst
+    NEXT_UNIT_ID = NEXT_UNIT_ID + 1
+    self.bucket = NEXT_UNIT_ID % 4
+    self.tick_counter = 0
+
+    self.role = "HUNTER" -- "HUNTER" | "SIEGER"
+    self.move_speed = 4.2
+    self.attack_damage = 8
+    self.attack_range = 1.9
+    self.attack_cd = 1.0
+    self.attack_timer = 0
+    self.xp_value = 3
+    self.gold_chance = 0.10
+
+    self.knockback_timer = 0
+    self.kb_vx = 0
+    self.kb_vz = 0
+    self.stun_timer = 0
+    self.slow_mult = 1.0
+    self.slow_timer = 0
+
+    self.moving_forward = false
+    self.current_speed = 0
+
+    self.inst:StartUpdatingComponent(self)
+end)
+
+function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
+    self.knockback_timer = 0.14
+    local clamped = math.min(22, math.max(0, speed))
+    self.kb_vx = dir_x * clamped
+    self.kb_vz = dir_z * clamped
+    if self.inst.Physics then
+        self.inst.Physics:ClearMotorVelOverride()
+        self.inst.Physics:SetVel(self.kb_vx, 0, self.kb_vz)
+    end
+end
+
+function HordeUnit:ApplyStun(duration)
+    self.stun_timer = math.max(self.stun_timer, duration or 1.0)
+    self.moving_forward = false
+    if self.inst.Physics then
+        self.inst.Physics:ClearMotorVelOverride()
+    end
+end
+
+function HordeUnit:ApplySlow(mult, duration)
+    self.slow_mult = math.min(self.slow_mult, mult or 0.65)
+    self.slow_timer = math.max(self.slow_timer, duration or 3.0)
+end
+
+function HordeUnit:TriggerHitFlash()
+    if self.inst.AnimState then
+        self.inst.AnimState:SetAddColour(0.85, 0.85, 0.85, 0)
+        self.inst:DoTaskInTime(0.07, function(inst)
+            if inst:IsValid() and inst.AnimState then
+                inst.AnimState:SetAddColour(0, 0, 0, 0)
+            end
+        end)
+    end
+end
+
+function HordeUnit:PickTarget()
+    local ux, _, uz = self.inst.Transform:GetWorldPosition()
+    local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
+    local cx = (TheWorld and TheWorld.bastion_anchor_x) or 0
+    local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
+
+    -- Night SIEGER units march straight at intact Gates/Walls, then the Citadel Core
+    if (self.role == "SIEGER" or is_night) and TheWorld and TheWorld.bastion_pads then
+        local best_pad, best_d2 = nil, 1e12
+        for _, pad in ipairs(TheWorld.bastion_pads) do
+            if pad:IsValid() and pad.components.bastion_pad and not pad.components.bastion_pad.is_destroyed then
+                local bp = pad.components.bastion_pad
+                local valid_type = (bp.pad_type == "GATE" or bp.pad_type == "WALL" or bp.pad_type == "CITADEL" or bp.pad_type == "ECONOMY")
+                if bp.tier > 0 and valid_type then
+                    local px, _, pz = pad.Transform:GetWorldPosition()
+                    local dx, dz = px - ux, pz - uz
+                    local d2 = dx * dx + dz * dz
+                    if self.role == "SIEGER" or d2 < 36 then -- Night hunters only switch to pads if right next to them
+                        if d2 < best_d2 then
+                            best_pad = pad
+                            best_d2 = d2
+                        end
+                    end
+                end
+            end
+        end
+        if best_pad ~= nil and self.role == "SIEGER" then
+            return best_pad, math.sqrt(best_d2)
+        end
+    end
+
+    -- Target nearest alive player (during Day, ignore players resting safely inside Ring-0 Sanctuary!)
+    local max_aggro_d2 = is_night and 1e12 or (16 * 16) -- Calm/low-aggro during Day!
+    local best_player, best_d2 = nil, max_aggro_d2
+    for _, p in ipairs(AllPlayers) do
+        if p:IsValid() and p.components.health and not p.components.health:IsDead() then
+            local px, _, pz = p.Transform:GetWorldPosition()
+            local dist_to_keep = math.sqrt((px - cx) ^ 2 + (pz - cz) ^ 2)
+            if is_night or dist_to_keep >= SANCTUARY_RADIUS then
+                local dx, dz = px - ux, pz - uz
+                local d2 = dx * dx + dz * dz
+                if d2 < best_d2 then
+                    best_player = p
+                    best_d2 = d2
+                end
+            end
+        end
+    end
+    if best_player ~= nil then
+        return best_player, math.sqrt(best_d2)
+    end
+    return nil, 999
+end
+
+function HordeUnit:OnUpdate(dt)
+    if self.inst.components.health and self.inst.components.health:IsDead() then
+        if self.inst.Physics then
+            self.inst.Physics:ClearMotorVelOverride()
+        end
+        return
+    end
+
+    if self.slow_timer > 0 then
+        self.slow_timer = self.slow_timer - dt
+        if self.slow_timer <= 0 then
+            self.slow_mult = 1.0
+        end
+    end
+
+    -- Active world-space knockback impulse
+    if self.knockback_timer > 0 then
+        self.knockback_timer = self.knockback_timer - dt
+        if self.inst.Physics then
+            self.inst.Physics:SetVel(self.kb_vx, 0, self.kb_vz)
+        end
+        if self.knockback_timer <= 0 and self.inst.Physics then
+            self.inst.Physics:SetVel(0, 0, 0)
+        end
+        return
+    end
+
+    if self.stun_timer > 0 then
+        self.stun_timer = self.stun_timer - dt
+        return
+    end
+
+    self.attack_timer = math.max(0, self.attack_timer - dt)
+    self.tick_counter = (self.tick_counter + 1) % 4
+
+    local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
+    local speed_scale = (is_night and 1.0 or 0.68) * self.slow_mult
+
+    if self.tick_counter == self.bucket then
+        local target, dist = self:PickTarget()
+        if target ~= nil then
+            local ux, _, uz = self.inst.Transform:GetWorldPosition()
+            local tx, _, tz = target.Transform:GetWorldPosition()
+
+            -- Daytime Sanctuary barrier: gently push daytime mobs away if they drift inside Ring 0
+            local cx = (TheWorld and TheWorld.bastion_anchor_x) or 0
+            local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
+            local d_keep = math.sqrt((ux - cx) ^ 2 + (uz - cz) ^ 2)
+
+            if not is_night and d_keep < SANCTUARY_RADIUS then
+                self.inst:FacePoint(ux + (ux - cx), 0, uz + (uz - cz))
+                self.moving_forward = true
+                self.current_speed = self.move_speed * 0.75
+            elseif dist <= self.attack_range then
+                self.moving_forward = false
+                self.current_speed = 0
+                if self.attack_timer <= 0 then
+                    self.attack_timer = self.attack_cd
+                    if target.components.bastion_pad then
+                        local mult = (self.role == "SIEGER") and 2.0 or 1.0
+                        target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
+                    elseif target.components.health then
+                        target.components.health:DoDelta(-self.attack_damage, nil, self.inst.prefab, false, self.inst, true)
+                    end
+                end
+            else
+                self.inst:FacePoint(tx, 0, tz)
+                self.moving_forward = true
+                self.current_speed = self.move_speed * speed_scale
+            end
+        else
+            -- Calm daytime wandering/idling outside Ring 0
+            self.moving_forward = false
+            self.current_speed = 0
+        end
+    end
+
+    if self.inst.Physics then
+        if self.moving_forward then
+            -- Local-forward velocity along FacePoint rotation!
+            self.inst.Physics:SetMotorVelOverride(self.current_speed, 0, 0)
+        else
+            self.inst.Physics:ClearMotorVelOverride()
+        end
+    end
+end
+
+return HordeUnit

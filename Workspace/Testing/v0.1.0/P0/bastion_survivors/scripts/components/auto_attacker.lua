@@ -1,0 +1,165 @@
+-- scripts/components/auto_attacker.lua
+-- Vampire Survivors-style multi-slot auto-attacking weapon manager.
+-- BUGFIX #4: Queues cosmetic tracers into TheWorld's 10 Hz proximity-filtered batch buffer.
+
+local WEAPON_DEFS = require("defs/weapons").WEAPONS
+
+local AutoAttacker = Class(function(self, inst)
+    self.inst = inst
+    self.max_slots = 4
+    self.slots = {} -- array of { id, level, cooldown }
+    self.inst:StartUpdatingComponent(self)
+end)
+
+function AutoAttacker:AddWeapon(weapon_id)
+    local def = WEAPON_DEFS[weapon_id]
+    if def == nil then return false end
+
+    for i = 1, #self.slots do
+        if self.slots[i].id == weapon_id then
+            self.slots[i].level = self.slots[i].level + 1
+            return true
+        end
+    end
+
+    if #self.slots >= self.max_slots then
+        return false
+    end
+
+    self.slots[#self.slots + 1] = {
+        id = weapon_id,
+        level = 1,
+        cooldown = 0.25,
+    }
+    return true
+end
+
+function AutoAttacker:GetWeapons()
+    return self.slots
+end
+
+local function ScaledWeaponDamage(def, level)
+    return def.base_damage * (1.0 + 0.18 * (level - 1))
+end
+
+local function QueueTracer(x, z, color)
+    if TheWorld and TheWorld.QueueBastionTracer then
+        TheWorld:QueueBastionTracer(x, z, color[1], color[2], color[3])
+    end
+end
+
+function AutoAttacker:FireWeapon(slot)
+    local def = WEAPON_DEFS[slot.id]
+    local grid = TheWorld and TheWorld.components.spatial_grid
+    local proc = self.inst.components.proc_engine
+    if def == nil or grid == nil or proc == nil then return false end
+
+    local px, _, pz = self.inst.Transform:GetWorldPosition()
+    local nearest = grid:FindNearest(px, pz, def.range)
+    if nearest == nil then
+        return false
+    end
+
+    local tx, _, tz = nearest.Transform:GetWorldPosition()
+    local dmg = ScaledWeaponDamage(def, slot.level)
+
+    if def.pattern == "cleave" then
+        local aim_angle = math.atan2(tz - pz, tx - px)
+        local half_arc = math.rad((def.arc_deg or 140) * 0.5)
+        local targets = grid:QueryRadius(px, pz, def.range)
+        for i = 1, #targets do
+            local e = targets[i]
+            local ex, _, ez = e.Transform:GetWorldPosition()
+            local ang = math.atan2(ez - pz, ex - px)
+            local diff = math.abs(math.atan2(math.sin(ang - aim_angle), math.cos(ang - aim_angle)))
+            if diff <= half_arc then
+                proc:DealDamage(e, {
+                    base_damage = dmg,
+                    school = def.school,
+                    proc_coeff = def.proc_coeff,
+                    knockback = def.knockback,
+                    weapon_id = def.id,
+                })
+            end
+        end
+        QueueTracer(tx, tz, def.color)
+
+    elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
+        local dx, dz = tx - px, tz - pz
+        local len = math.sqrt(dx * dx + dz * dz)
+        if len < 0.001 then dx, dz, len = 1, 0, 1 end
+        local ux, uz = dx / len, dz / len
+        local candidates = grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55)
+        local hits = {}
+        for i = 1, #candidates do
+            local e = candidates[i]
+            local ex, _, ez = e.Transform:GetWorldPosition()
+            local relx, relz = ex - px, ez - pz
+            local proj = relx * ux + relz * uz
+            if proj >= 0 and proj <= def.range then
+                local perp = math.abs(relx * (-uz) + relz * ux)
+                if perp <= 1.25 then
+                    hits[#hits + 1] = { ent = e, dist = proj }
+                end
+            end
+        end
+        table.sort(hits, function(a, b) return a.dist < b.dist end)
+        local max_pierce = def.pierce or 1
+        local end_x, end_z = px + ux * def.range, pz + uz * def.range
+        for i = 1, math.min(max_pierce, #hits) do
+            local hit_ent = hits[i].ent
+            if i == math.min(max_pierce, #hits) and hit_ent:IsValid() then
+                end_x, _, end_z = hit_ent.Transform:GetWorldPosition()
+            end
+            proc:DealDamage(hit_ent, {
+                base_damage = dmg,
+                school = def.school,
+                proc_coeff = def.proc_coeff,
+                bonus_crit_chance = def.bonus_crit_chance,
+                knockback = def.knockback,
+                weapon_id = def.id,
+            })
+        end
+        QueueTracer(end_x, end_z, def.color)
+
+    elseif def.pattern == "fireburst" then
+        local targets = grid:QueryRadius(tx, tz, def.aoe_radius or 2.5)
+        for i = 1, #targets do
+            proc:DealDamage(targets[i], {
+                base_damage = dmg,
+                school = def.school,
+                proc_coeff = def.proc_coeff,
+                knockback = def.knockback,
+                origin_ent = nearest,
+                weapon_id = def.id,
+            })
+        end
+        QueueTracer(tx, tz, def.color)
+    end
+
+    return true
+end
+
+function AutoAttacker:OnUpdate(dt)
+    if self.inst.components.health and self.inst.components.health:IsDead() then
+        return
+    end
+    local atk_spd = self.inst.components.proc_engine and self.inst.components.proc_engine.attack_speed_bonus or 0
+
+    for i = 1, #self.slots do
+        local slot = self.slots[i]
+        slot.cooldown = slot.cooldown - dt
+        if slot.cooldown <= 0 then
+            local fired = self:FireWeapon(slot)
+            if fired then
+                local def = WEAPON_DEFS[slot.id]
+                local cd = math.max(def.min_cd, def.base_cd / math.max(0.25, 1.0 + atk_spd))
+                slot.cooldown = cd
+            else
+                slot.cooldown = 0.15
+            end
+        end
+    end
+end
+
+return AutoAttacker

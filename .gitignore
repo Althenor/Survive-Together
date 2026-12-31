@@ -1,0 +1,7 @@
+PROJECT-MEMORY.md
+tools/ds_mod_tools/
+__pycache__/
+*.py[cod]
+.venv/
+.claude/settings.local.json
+Thumbs.db

@@ -1,0 +1,124 @@
+-- scripts/components/xp_manager.lua
+-- Centralized XP gem magnet & MAX_GEMS = 100 consolidation manager (zero per-gem timers).
+
+local MAX_GROUND_GEMS = 100
+local BASE_MAGNET_RANGE_SQ = 20.25 -- 4.5 units squared
+local PICKUP_RANGE_SQ = 1.44       -- 1.2 units squared
+local PULL_STEP = 0.85
+
+local XPManager = Class(function(self, inst)
+    self.inst = inst
+    self.gems = {} -- ordered list of active xp_gem entities (oldest first)
+    self.update_timer = 0
+    self.merge_timer = 0
+    self.inst:StartUpdatingComponent(self)
+end)
+
+function XPManager:SpawnGem(x, z, xp_value)
+    local gem = SpawnPrefab("xp_gem")
+    if gem == nil then return nil end
+    gem.Transform:SetPosition(x, 0, z)
+    gem:SetXPValue(xp_value or 3)
+    self.gems[#self.gems + 1] = gem
+    return gem
+end
+
+function XPManager:ConsolidateOldest()
+    -- Compact invalid entries first
+    local live = {}
+    for i = 1, #self.gems do
+        local g = self.gems[i]
+        if g ~= nil and g:IsValid() then
+            live[#live + 1] = g
+        end
+    end
+    self.gems = live
+
+    if #self.gems <= MAX_GROUND_GEMS then
+        return
+    end
+
+    -- Merge oldest 12 gems into index 1 as a high-value condensed gem
+    local anchor = self.gems[1]
+    local total_xp = anchor.xp_value or 3
+    local merge_count = math.min(12, #self.gems)
+    for i = 2, merge_count do
+        local g = self.gems[i]
+        total_xp = total_xp + (g.xp_value or 3)
+        g:Remove()
+    end
+
+    local remaining = { anchor }
+    for i = merge_count + 1, #self.gems do
+        remaining[#remaining + 1] = self.gems[i]
+    end
+    self.gems = remaining
+    anchor:SetXPValue(total_xp)
+end
+
+function XPManager:OnUpdate(dt)
+    self.update_timer = self.update_timer + dt
+    self.merge_timer = self.merge_timer + dt
+
+    if self.merge_timer >= 0.75 then
+        self.merge_timer = 0
+        if #self.gems > MAX_GROUND_GEMS then
+            self:ConsolidateOldest()
+        end
+    end
+
+    if self.update_timer < 0.05 then return end
+    self.update_timer = 0
+
+    if #self.gems == 0 or #AllPlayers == 0 then return end
+
+    -- Snapshot live players once per tick
+    local players = {}
+    for _, p in ipairs(AllPlayers) do
+        if p:IsValid() and p.components.health and not p.components.health:IsDead() then
+            local px, _, pz = p.Transform:GetWorldPosition()
+            players[#players + 1] = { x = px, z = pz }
+        end
+    end
+    if #players == 0 then return end
+
+    local i = 1
+    while i <= #self.gems do
+        local g = self.gems[i]
+        if g == nil or not g:IsValid() then
+            table.remove(self.gems, i)
+        else
+            local gx, _, gz = g.Transform:GetWorldPosition()
+            local best_px, best_pz, best_d2 = nil, nil, BASE_MAGNET_RANGE_SQ
+            for j = 1, #players do
+                local dx = players[j].x - gx
+                local dz = players[j].z - gz
+                local d2 = dx * dx + dz * dz
+                if d2 < best_d2 then
+                    best_d2 = d2
+                    best_px = players[j].x
+                    best_pz = players[j].z
+                end
+            end
+
+            if best_px ~= nil then
+                if best_d2 <= PICKUP_RANGE_SQ then
+                    if TheWorld and TheWorld.AddBastionXP then
+                        TheWorld:AddBastionXP(g.xp_value or 3)
+                    end
+                    g:Remove()
+                    table.remove(self.gems, i)
+                else
+                    local d = math.sqrt(best_d2)
+                    local step = math.min(d, PULL_STEP)
+                    g.Transform:SetPosition(gx + ((best_px - gx) / d) * step, 0, gz + ((best_pz - gz) / d) * step)
+                    i = i + 1
+                end
+            else
+                i = i + 1
+            end
+        end
+    end
+end
+
+return XPManager

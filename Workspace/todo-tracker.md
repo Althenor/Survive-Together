@@ -4,9 +4,9 @@ Open items only, in working order. Closed items move to the [version tracker](ve
 
 | ID | Item | Done when | Finding |
 |---|---|---|---|
-| TODO-01 | Boot the mod in the real game | A dedicated server log shows world generation and start with no Lua errors | R1 |
+| TODO-10 | Join the server with a real client | Enemies spawn and are attacked, a draft and a build work, and neither log shows a Lua error | R1 |
 | TODO-02 | Stress test 100, 200 and 300 enemies | Server tick time is recorded for each, and the enemy cap is set from it | R9 |
-| TODO-03 | Static arena with solid gates and walls | Enemies cannot pass an intact wall; no vanilla set pieces appear | R6 |
+| TODO-03 | Static arena with solid gates and walls | Enemies cannot pass an intact wall; no vanilla set pieces appear; the log shows the arena task set in use | R6, R12 |
 | TODO-04 | Custom day clock and `wave_director` | A headless 20-minute simulation meets the level target | R5 |
 | TODO-05 | Resolve doc conflicts C1 to C5 | Every row in the conflict tracker is decided | R4 |
 | TODO-06 | Run states: prep, siege, won, lost, reset; plus saving | The Citadel falling ends the run; reload and rejoin keep the build | R8 |

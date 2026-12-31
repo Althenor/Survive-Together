@@ -29,4 +29,5 @@ A `known_bug` test documents an open bug and must fail. When it starts passing, 
 
 - `modmain.lua` and `modworldgenmain.lua` run in a restricted environment. Reach globals through `GLOBAL.`; `_G` and `tonumber` are not there. Files under `scripts/` do see normal globals.
 - `Health:DoDelta` does not fire `attacked`; only the `combat` component does.
+- `AddLevelPreInitAny` runs after the task set is chosen, so it cannot change `task_set`.
 - The simulation runs on the server. Clients only see netvars and RPCs.

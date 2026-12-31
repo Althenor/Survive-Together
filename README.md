@@ -2,7 +2,7 @@
 
 A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Citadel, and your weapons fire on their own while you focus on moving and choosing upgrades.
 
-> **Status: early prototype (v0.1.0), not playable yet.** The code passes its headless checks but has not been started in the real game. There is no Workshop release.
+> **Status: early prototype (v0.1.0), not playable yet.** It loads on a local test server, but nobody has played it yet, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
 
 ## The idea
 
@@ -22,6 +22,7 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 | Citadel and 16 build pads | Gates and walls that actually block enemies |
 | 1 basic enemy type, spawned on a timer | A wave director, more enemies and bosses |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
+| | Its own arena map |
 
 Open work is listed in order in the [todo tracker](Workspace/todo-tracker.md), and known problems are in the [review tracker](Workspace/review-tracker.md).
 
@@ -37,7 +38,7 @@ python tools/run_tests.py    # gameplay logic tests
 
 Tests marked `KNOWN-BUG` are expected to fail for now.
 
-To try the mod in your own copy of the game (Windows), link it into the `mods` folder. Without `--apply` the command only shows what it would do:
+To try the mod in your own copy of the game, link it into the `mods` folder. On Windows this needs Developer Mode or an administrator terminal. Without `--apply` the command only shows what it would do:
 
 ```sh
 python tools/deploy.py --dst "<path to Don't Starve Together>" --apply
@@ -52,8 +53,8 @@ python tools/deploy.py --dst "<path to Don't Starve Together>" --apply
 
 Read [AGENTS.md](AGENTS.md) before changing code: it covers the working rules, the quality gates and common DST modding traps. [index.md](index.md) maps everything else.
 
-## Legal
+## Licence
 
 This is an unofficial fan project, not affiliated with or endorsed by Klei Entertainment. *Don't Starve Together* belongs to Klei, and you need your own copy to use the mod.
 
-No licence has been chosen yet, so all rights are reserved for now.
+The mod's code and documents are released under the [MIT licence](LICENSE). That does not cover Klei's game, assets or tools.

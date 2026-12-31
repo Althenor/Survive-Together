@@ -5,7 +5,7 @@ in a stubbed Lua 5.1 runtime, "read" means found by reading the code or Klei's s
 
 | ID | Finding | Evidence | Status |
 |---|---|---|---|
-| R1 | Both entry files crash on load (`_G`); the tracer handler crashes on `tonumber` | Harness | Fixed in v0.1.0 P0, checked by G0; not yet run in the game (TODO-01) |
+| R1 | Both entry files crash on load (`_G`); the tracer handler crashes on `tonumber` | Harness | Fixed in v0.1.0 P0, checked by G0 and a [server boot](Validation/2026-12-31-v0.1.0-server-boot.md); client side open as TODO-10 |
 | R2 | No version control, tests or log behind the "BUGFIX" comments | Read | Fixed: git, trackers, G0 and G1 exist; G2 and G3 are open as TODO-04 and TODO-02 |
 | R3 | Scope far exceeds the code (24 weapons and 68 powerups specified; 4 and 12 built) | Read | Docs 03, 06 and 08 frozen in Backlog |
 | R4 | Design docs contradict each other | Read | Open: TODO-05 |
@@ -16,3 +16,4 @@ in a stubbed Lua 5.1 runtime, "read" means found by reading the code or Klei's s
 | R9 | The 250+ enemy assumption is untested; no pooling; enemies collide with each other | Read | Open: TODO-02 |
 | R10 | Skins grant stats and the free unlock is not coded; three descriptions misstate penalties | Read | Open: TODO-09 |
 | R11 | Mandrake never triggers from mob hits; Wet Goop never expires; enemies only play `idle`; night hunters ignore adjacent gates | Harness, read (animation) | Open: TODO-08 |
+| R12 | The custom arena is never used: `Level:ChooseTasks` reads `task_set` before it runs `AddLevelPreInitAny` hooks, so the mod sets it too late | [Server boot](Validation/2026-12-31-v0.1.0-server-boot.md), Klei's `map/level.lua` | Open: TODO-03 |

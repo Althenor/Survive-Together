@@ -48,11 +48,10 @@ Every kill makes you stronger but heavier: up to +60% damage and 12% slower. It 
 
 `passives.wurt`
 
-Every 10 kills heal you and teammates nearby for 5. Your knight's helmet stops 13% of the damage you take.
+Every 10 kills heal you and teammates nearby for 5. Your chest plate and helm stop 26% of the damage you take.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Helmet armour `helmet_armor` | 15 |  | While it is worn. Damage taken is multiplied by 100 / (100 + armour) |
 | Kills for a heal `kills_per_heal` | 10 |  |  |
 | Health restored `oath_heal` | 5 |  | To the paladin and to teammates nearby |
 | Heals teammates within `oath_radius` | 10 units |  |  |
@@ -78,7 +77,7 @@ Every 10 kills heal you and teammates nearby for 5. Your knight's helmet stops 1
 | Maxwell `maxwell` | ember_staff |  |  |
 | Wathgrithr `wathgrithr` | iron_broadsword |  |  |
 | Winona `winona` | flintlock_repeater |  |  |
-| Wurt `wurt` | knights_greatsword |  |  |
+| Wurt `wurt` | halberd |  |  |
 | Wigfrid `wigfrid` | iron_broadsword |  |  |
 | Walter `walter` | hunters_longbow |  |  |
 | Wx78 `wx78` | flintlock_repeater |  |  |

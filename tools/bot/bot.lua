@@ -346,10 +346,53 @@ function steps.paladin()
     w.Transform:SetPosition(ax + 4, 0, az - 4)
     Sleep(1)
     local inv, health, procs = w.components.inventory, w.components.health, w.components.proc_engine
-    local sword, helmet = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD)
-    check("Wurt starts with the knight's sword and helmet", sword and sword.st_weapon_id == "knights_greatsword" and helmet and helmet.prefab == "yoth_knighthat",
-        tostring(sword) .. ", " .. tostring(helmet))
-    check("the helmet protects", procs.armor > 0, procs.armor .. " armour")
+    local weapon, helm, chest = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
+    check("Wurt starts with the halberd, chest plate and Commander's Helm", weapon and weapon.st_weapon_id == "halberd" and helm and helm.prefab == "wathgrithr_improvedhat"
+        and chest and chest.prefab == "armor_yoth_knight", tostring(weapon) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
+    -- The halberd fells a real tree through DST's own chop action
+    local tree = SpawnPrefab("evergreen_short")
+    tree.Transform:SetPosition(ax + 6, 0, az - 4)
+    local felled = false
+    tree:ListenForEvent("workfinished", function() felled = true end)
+    for _ = 1, 30 do
+        if felled or not tree:IsValid() then break end
+        local act = BufferedAction(w, tree, ACTIONS.CHOP, weapon)
+        if act:TestForStart() then act:Do() end
+    end
+    check("the halberd chops down a tree", felled)
+    check("the halberd stays after chopping", weapon:IsValid() and inv:GetEquippedItem(EQUIPSLOTS.HANDS) == weapon)
+    if tree:IsValid() then tree:Remove() end
+    -- The Forge's tools have no wear left, and show no percentage in the inventory
+    for _, id in ipairs({ "axe", "pickaxe" }) do
+        local tool = SpawnPrefab(id)
+        inv:GiveItem(tool)
+        Sleep(0.1)
+        local shown = tool.replica.inventoryitem.classified and tool.replica.inventoryitem.classified.percentused:value()
+        check("the " .. id .. " never wears out", tool.components.finiteuses == nil and (shown == nil or shown == 255), "shown: " .. tostring(shown))
+        tool:Remove()
+    end
+    check("both pieces protect", procs.armor > 20, procs.armor .. " armour")
+    -- Every piece in the equipment list exists, can be worn by Wurt, and counts only while worn
+    local EQUIPMENT, wrong, pieces = require("defs/equipment"), {}, 0
+    for _, slot in ipairs({ EQUIPSLOTS.HEAD, EQUIPSLOTS.BODY }) do inv:Unequip(slot):Remove() end
+    for id, piece in pairs(EQUIPMENT.ARMOUR) do
+        pieces = pieces + 1
+        local item = PrefabExists(id) and SpawnPrefab(id) or nil
+        if item == nil then
+            wrong[#wrong + 1] = id .. " missing"
+        else
+            inv:Equip(item)
+            local expected = (piece.only == nil or piece.only == w.prefab) and piece.worn_armor or 0 -- DST limits a few pieces to one character
+            if procs.armor ~= expected or item.components.equippable.equipslot ~= EQUIPSLOTS[string.upper(piece.slot)] then wrong[#wrong + 1] = id .. " gives " .. procs.armor end
+            local off = inv:Unequip(item.components.equippable.equipslot)
+            if off then off:Remove() end
+            if procs.armor ~= 0 then wrong[#wrong + 1] = id .. " still counts when taken off" end
+        end
+    end
+    check("every armour piece in the list works", #wrong == 0, pieces .. " pieces. " .. table.concat(wrong, ", "))
+    wrong = {}
+    for _, id in ipairs(EQUIPMENT.CANDIDATES) do if not PrefabExists(id) then wrong[#wrong + 1] = id end end
+    check("every weapon in the list exists", #wrong == 0, #EQUIPMENT.CANDIDATES .. " weapons. " .. table.concat(wrong, ", "))
     check("no old bonus changes Wurt's stats", health.maxhealth == TUNING.WURT_HEALTH and procs.attack_speed_bonus == 0, health.maxhealth .. " health")
     health:SetCurrentHealth(50)
     for _ = 1, require("defs/characters").wurt.kills_per_heal do

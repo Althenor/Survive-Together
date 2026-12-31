@@ -1,0 +1,488 @@
+{
+  "title": "Equipment",
+  "about": "DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.",
+  "armour": {
+    "armorgrass": {
+      "name": "Grass Suit",
+      "slot": "body",
+      "dst_protection": "60%",
+      "dst_effect": "",
+      "worn_armor": 15
+    },
+    "armorwood": {
+      "name": "Log Suit",
+      "slot": "body",
+      "dst_protection": "80%",
+      "dst_effect": "",
+      "worn_armor": 20
+    },
+    "armor_sanity": {
+      "name": "Night Armor",
+      "slot": "body",
+      "dst_protection": "95%",
+      "dst_effect": "Drains sanity",
+      "worn_armor": 24
+    },
+    "armormarble": {
+      "name": "Marble Suit",
+      "slot": "body",
+      "dst_protection": "95%",
+      "dst_effect": "30% slower, prevents knockback",
+      "worn_armor": 24
+    },
+    "armorsnurtleshell": {
+      "name": "Snurtle Shell Armor",
+      "slot": "body",
+      "dst_protection": "60%",
+      "dst_effect": "Hide inside it",
+      "worn_armor": 15
+    },
+    "armorruins": {
+      "name": "Thulecite Suit",
+      "slot": "body",
+      "dst_protection": "90%",
+      "dst_effect": "",
+      "worn_armor": 22
+    },
+    "armordragonfly": {
+      "name": "Scalemail",
+      "slot": "body",
+      "dst_protection": "70%",
+      "dst_effect": "Fire immunity, ignites attackers",
+      "worn_armor": 18
+    },
+    "armorskeleton": {
+      "name": "Bone Armor",
+      "slot": "body",
+      "dst_protection": "0%",
+      "dst_effect": "Blocks one attack every 5 seconds",
+      "worn_armor": 0
+    },
+    "armordreadstone": {
+      "name": "Dreadstone Armor",
+      "slot": "body",
+      "dst_protection": "90%",
+      "dst_effect": "Repairs itself from sanity",
+      "worn_armor": 22
+    },
+    "armorwagpunk": {
+      "name": "W.A.R.B.I.S. Armor",
+      "slot": "body",
+      "dst_protection": "85%",
+      "dst_effect": "Speeds up while chasing one enemy",
+      "worn_armor": 21
+    },
+    "armor_voidcloth": {
+      "name": "Void Robe",
+      "slot": "body",
+      "dst_protection": "80%",
+      "dst_effect": "",
+      "worn_armor": 20
+    },
+    "armor_lunarplant": {
+      "name": "Brightshade Armor",
+      "slot": "body",
+      "dst_protection": "80%",
+      "dst_effect": "Reflects damage",
+      "worn_armor": 20
+    },
+    "armor_lunarplant_husk": {
+      "name": "Brambleshade Armor",
+      "slot": "body",
+      "dst_protection": "80%",
+      "dst_effect": "Damages enemies around when hit",
+      "worn_armor": 20,
+      "only": "wormwood"
+    },
+    "armor_bramble": {
+      "name": "Bramble Husk",
+      "slot": "body",
+      "dst_protection": "80%",
+      "dst_effect": "Damages enemies around when hit",
+      "worn_armor": 20
+    },
+    "armor_yoth_knight": {
+      "name": "Gilded Knight's Chest Plate",
+      "slot": "body",
+      "dst_protection": "90%",
+      "dst_effect": "Luck bonus together with the Gilded Knight's Helmet",
+      "worn_armor": 22
+    },
+    "beehat": {
+      "name": "Beekeeper Hat",
+      "slot": "head",
+      "dst_protection": "0%",
+      "dst_effect": "Only protects against bees",
+      "worn_armor": 0
+    },
+    "woodcarvedhat": {
+      "name": "Hardwood Hat",
+      "slot": "head",
+      "dst_protection": "70%",
+      "dst_effect": "",
+      "worn_armor": 12
+    },
+    "cookiecutterhat": {
+      "name": "Cookie Cutter Cap",
+      "slot": "head",
+      "dst_protection": "70%",
+      "dst_effect": "",
+      "worn_armor": 12
+    },
+    "hivehat": {
+      "name": "Bee Queen Crown",
+      "slot": "head",
+      "dst_protection": "70%",
+      "dst_effect": "",
+      "worn_armor": 12
+    },
+    "skeletonhat": {
+      "name": "Bone Helm",
+      "slot": "head",
+      "dst_protection": "70%",
+      "dst_effect": "Drains sanity",
+      "worn_armor": 12
+    },
+    "footballhat": {
+      "name": "Football Helmet",
+      "slot": "head",
+      "dst_protection": "80%",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "eyemaskhat": {
+      "name": "Eye Mask",
+      "slot": "head",
+      "dst_protection": "80%",
+      "dst_effect": "Repaired by feeding it",
+      "worn_armor": 14
+    },
+    "wathgrithrhat": {
+      "name": "Battle Helm",
+      "slot": "head",
+      "dst_protection": "80%",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "wathgrithr_improvedhat": {
+      "name": "Commander's Helm",
+      "slot": "head",
+      "dst_protection": "80%",
+      "dst_effect": "Prevents knockback, keeps out the cold",
+      "worn_armor": 14
+    },
+    "scraphat": {
+      "name": "Scrappy Chapauldron",
+      "slot": "head",
+      "dst_protection": "85%",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "lunarplanthat": {
+      "name": "Brightshade Helm",
+      "slot": "head",
+      "dst_protection": "80%",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "voidclothhat": {
+      "name": "Void Cowl",
+      "slot": "head",
+      "dst_protection": "80%",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "dreadstonehat": {
+      "name": "Dreadstone Helm",
+      "slot": "head",
+      "dst_protection": "90%",
+      "dst_effect": "Repairs itself from sanity",
+      "worn_armor": 15
+    },
+    "wagpunkhat": {
+      "name": "W.A.R.B.I.S. Head Gear",
+      "slot": "head",
+      "dst_protection": "85%",
+      "dst_effect": "",
+      "worn_armor": 14
+    },
+    "slurtlehat": {
+      "name": "Shelmet",
+      "slot": "head",
+      "dst_protection": "90%",
+      "dst_effect": "",
+      "worn_armor": 15
+    },
+    "ruinshat": {
+      "name": "Thulecite Crown",
+      "slot": "head",
+      "dst_protection": "90%",
+      "dst_effect": "Sometimes a force field",
+      "worn_armor": 15
+    },
+    "yoth_knighthat": {
+      "name": "Gilded Knight's Helmet",
+      "slot": "head",
+      "dst_protection": "90%",
+      "dst_effect": "Luck bonus together with the chest plate",
+      "worn_armor": 15
+    }
+  },
+  "candidates": {
+    "spear_wathgrithr_lightning_charged": {
+      "name": "Charged Elding Spear",
+      "dst_damage": "59.5 (89.25 wet)",
+      "used_as": ""
+    },
+    "spear_wathgrithr_lightning": {
+      "name": "Elding Spear",
+      "dst_damage": "59.5 (89.25 wet)",
+      "used_as": ""
+    },
+    "pocketwatch_weapon": {
+      "name": "Alarming Clock",
+      "dst_damage": "81.6 (27.2 out of fuel)",
+      "used_as": ""
+    },
+    "nightsword": {
+      "name": "Dark Sword",
+      "dst_damage": "68",
+      "used_as": "Art of the Iron Broadsword"
+    },
+    "glasscutter": {
+      "name": "Glass Cutter",
+      "dst_damage": "68",
+      "used_as": ""
+    },
+    "ruins_bat": {
+      "name": "Thulecite Club",
+      "dst_damage": "59.5",
+      "used_as": ""
+    },
+    "hambat": {
+      "name": "Ham Bat",
+      "dst_damage": "29.75 to 59.5",
+      "used_as": ""
+    },
+    "rabbitkingspear": {
+      "name": "Rabbit King Cudgel",
+      "dst_damage": "51",
+      "used_as": ""
+    },
+    "tentaclespike": {
+      "name": "Tentacle Spike",
+      "dst_damage": "51",
+      "used_as": ""
+    },
+    "oar_monkey": {
+      "name": "Battle Paddle",
+      "dst_damage": "51",
+      "used_as": ""
+    },
+    "trident": {
+      "name": "Strident Trident",
+      "dst_damage": "51 (76.5 at sea)",
+      "used_as": ""
+    },
+    "wathgrithr_shield": {
+      "name": "Battle Rönd",
+      "dst_damage": "51",
+      "used_as": ""
+    },
+    "shieldofterror": {
+      "name": "Shield of Terror",
+      "dst_damage": "51",
+      "used_as": ""
+    },
+    "nightstick": {
+      "name": "Morning Star",
+      "dst_damage": "43.35 (72.25 wet)",
+      "used_as": ""
+    },
+    "batbat": {
+      "name": "Bat Bat",
+      "dst_damage": "42.5",
+      "used_as": ""
+    },
+    "spear_wathgrithr": {
+      "name": "Battle Spear",
+      "dst_damage": "42.5",
+      "used_as": ""
+    },
+    "voidcloth_scythe": {
+      "name": "Shadow Reaper",
+      "dst_damage": "38 + 18 planar",
+      "used_as": ""
+    },
+    "shadow_battleaxe": {
+      "name": "Shadow Maul",
+      "dst_damage": "38 + 10 to 22 planar",
+      "used_as": ""
+    },
+    "sword_lunarplant": {
+      "name": "Brightshade Sword",
+      "dst_damage": "38 + 30 planar",
+      "used_as": ""
+    },
+    "spear": {
+      "name": "Spear",
+      "dst_damage": "34",
+      "used_as": ""
+    },
+    "fence_rotator": {
+      "name": "Fencing Sword",
+      "dst_damage": "34",
+      "used_as": ""
+    },
+    "moonglassaxe": {
+      "name": "Moon Glass Axe",
+      "dst_damage": "34",
+      "used_as": ""
+    },
+    "cutless": {
+      "name": "Cutless",
+      "dst_damage": "27.2",
+      "used_as": ""
+    },
+    "whip": {
+      "name": "Tail o' Three Cats",
+      "dst_damage": "27.2",
+      "used_as": ""
+    },
+    "bullkelp_root": {
+      "name": "Bull Kelp Stalk",
+      "dst_damage": "27.2",
+      "used_as": ""
+    },
+    "boomerang": {
+      "name": "Boomerang",
+      "dst_damage": "27.2",
+      "used_as": ""
+    },
+    "lucy": {
+      "name": "Lucy the Axe",
+      "dst_damage": "13.6",
+      "used_as": ""
+    },
+    "blowdart_pipe": {
+      "name": "Blow Dart",
+      "dst_damage": "100",
+      "used_as": "Art of the Hunter's Longbow"
+    },
+    "spear_gungnir": {
+      "name": "Pith Pike",
+      "dst_damage": "Not on the wiki page",
+      "used_as": "Art of the Halberd"
+    },
+    "firestaff": {
+      "name": "Fire Staff",
+      "dst_damage": "Not on the wiki page",
+      "used_as": "Art of the Ember Staff"
+    },
+    "icestaff": {
+      "name": "Ice Staff",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    },
+    "staff_tornado": {
+      "name": "Weather Pain",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    },
+    "bomb_lunarplant": {
+      "name": "Brightshade Bomb",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    },
+    "gunpowder": {
+      "name": "Gunpowder",
+      "dst_damage": "200",
+      "used_as": ""
+    },
+    "beemine": {
+      "name": "Bee Mine",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    },
+    "trap_teeth": {
+      "name": "Tooth Trap",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    },
+    "cane": {
+      "name": "Walking Cane",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    },
+    "umbrella": {
+      "name": "Umbrella",
+      "dst_damage": "Not on the wiki page",
+      "used_as": ""
+    }
+  },
+  "missing": {
+    "blunderbuss": {
+      "name": "Blunderbuss"
+    },
+    "boat_cannon": {
+      "name": "Boat Cannon"
+    },
+    "cactus_spike": {
+      "name": "Cactus Spike"
+    },
+    "coconade": {
+      "name": "Coconade"
+    },
+    "cork_bat": {
+      "name": "Cork Bat"
+    },
+    "cutlass_supreme": {
+      "name": "Cutlass Supreme"
+    },
+    "executive_hammer": {
+      "name": "Executive Hammer"
+    },
+    "eyeshot": {
+      "name": "Eyeshot"
+    },
+    "gunpowder_barrel": {
+      "name": "Gunpowder Barrel"
+    },
+    "halberd": {
+      "name": "Halberd"
+    },
+    "harpoon": {
+      "name": "Harpoon"
+    },
+    "magnifying_glass": {
+      "name": "Magnifying Glass"
+    },
+    "obsidian_machete": {
+      "name": "Obsidian Machete"
+    },
+    "obsidian_spear": {
+      "name": "Obsidian Spear"
+    },
+    "peg_leg": {
+      "name": "Peg Leg"
+    },
+    "pew_matic_horn": {
+      "name": "Pew-matic Horn"
+    },
+    "poison_spear": {
+      "name": "Poison Spear"
+    },
+    "quackering_ram": {
+      "name": "Quackering Ram"
+    },
+    "spear_gun": {
+      "name": "Spear Gun"
+    },
+    "stalking_stick": {
+      "name": "Stalking Stick"
+    },
+    "trident": {
+      "name": "Trident"
+    }
+  }
+}

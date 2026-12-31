@@ -17,9 +17,9 @@ from pathlib import Path
 
 from bench_lua import active_sandbox, lua51
 
-NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "enemies", "player"]
+NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "helmet"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
 HEAVIEST = 10  # top of the weight scale
@@ -83,6 +83,9 @@ def validate(data, fields):
                     why = problem(field, value, weapons)
                     if why:
                         errors.append(f"{name}.json {id_} {path}: {why}")
+    for id_, passive in data["characters"]["passives"].items():
+        errors += [f"characters.json {id_} outfit: {piece} is not in the armour list of equipment.json"
+                   for piece in passive.get("outfit", []) if piece not in data["equipment"]["armour"]]
     def dps(d):
         return d["base_damage"] / d["base_cd"]
     weakest = min(weapons.values(), key=dps)
@@ -136,6 +139,8 @@ def lua_modules(d):
         "characters": clean(d["characters"]["passives"], False),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
+        "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **({"only": v["only"]} if "only" in v else {})} for k, v in d["equipment"]["armour"].items()},
+                      "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
         "enemies": {"SWARMER": rules(enemies["enemies"]["swarmer"]), "SPAWNING": rules(enemies["rules"]["spawning"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
     }
@@ -270,6 +275,22 @@ def material_list(d):
             "## Materials", ""] + table(["Material", "Weight", f"Slowdown with {size} of them", "Change to", "Used for"], rows)
 
 
+def equipment_lists(d):
+    e = d["equipment"]
+    wearers = {piece: cap(who) for who, p in d["characters"]["passives"].items() for piece in p.get("outfit", [])}
+    armour = [[f"{x['name']} `armour.{id_}.worn_armor`", cap(x["slot"]), x["dst_protection"], str(x["worn_armor"]), f"{100 - 10000 / (100 + x['worn_armor']):.0f}%", "",
+               ". ".join(t for t in (f"Only {cap(x['only'])} can wear it" if "only" in x else "", x["dst_effect"]) if t), f"{wearers[id_]} starts with it" if id_ in wearers else ""] for id_, x in e["armour"].items()]
+    return {
+        "armour": ["## Armour", "", "DST's protection would make players nearly immortal here, so each piece has its own armour value for this mod. "
+                   "Nobody can get these pieces yet, except the characters who start with them. Planar defence does nothing against this mod's enemies.", ""]
+                  + table(["Piece", "Worn on", "Protection in DST", "Armour here", "Less damage taken", "Change to", "Other effects in DST", "In this mod"], armour),
+        "candidates": ["## Weapons and traps that could be added", "", "They exist in the game, with art we can use. Each needs numbers in `weapons.json` before it can attack by itself.", ""]
+                      + table(["Item", "Name in the game's code", "Damage in DST", "In this mod"], [[x["name"], f"`{id_}`", x["dst_damage"], x["used_as"]] for id_, x in e["candidates"].items()]),
+        "missing": ["## On the wiki, but not in DST", "", "The installed game has no item with these names, so there is no art to use: "
+                    + ", ".join(x["name"] for x in e["missing"].values()) + ".", ""],
+    }
+
+
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}
 GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons"}
 
@@ -348,7 +369,7 @@ def overview(d, body):
 def outputs(box, data, fields):
     files = lua_files(data)
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data)}
     files["review/README.md"] = overview(data, body)
     for name, manifest in data.items():
         files[f"review/{name}.md"] = page(name, manifest, fields, body, lists)

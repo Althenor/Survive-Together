@@ -4,6 +4,7 @@
 
 local WEAPON_DATA = require("defs/weapons")
 local WEAPONS = WEAPON_DATA.WEAPONS
+local ARMOUR = require("defs/equipment").ARMOUR
 local POWERUPS = require("defs/powerups")
 local GEAR = require("defs/gear").GEAR
 local CHARACTERS = require("defs/characters")
@@ -74,8 +75,10 @@ local PASSIVE_TEXT = {
             Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
     end,
     wurt = function(d)
-        return string.format("Every %d kills heal you and teammates nearby for %d. Your knight's helmet stops %s of the damage you take.",
-            d.kills_per_heal, d.oath_heal, Pct(1 - 100 / (100 + d.helmet_armor)))
+        local armor = 0
+        for _, piece in ipairs(d.outfit) do armor = armor + ARMOUR[piece].worn_armor end
+        return string.format("Every %d kills heal you and teammates nearby for %d. Your chest plate and helm stop %s of the damage you take.",
+            d.kills_per_heal, d.oath_heal, Pct(1 - 100 / (100 + armor)))
     end,
 }
 
@@ -145,6 +148,7 @@ function M.Describe(kind, id, owned, slots_full, current)
         if d.bonus_crit_chance then
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
+        if d.chop_power then card.body = card.body .. " It also chops trees." end
         card.status = owned == 0 and "New. Equip it to use it."
             or string.format("Level %d to %d (was %s damage)", owned, owned + 1, Num(M.WeaponDamage(d, owned)))
         return card

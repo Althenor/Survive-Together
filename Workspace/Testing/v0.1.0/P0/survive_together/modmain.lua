@@ -669,6 +669,15 @@ local function InitializeBastionArena(world)
     end)
 end
 
+-- The Forge's axe and pickaxe never wear out (DST: 100 and 33 uses). The mod's own weapons have no wear at all.
+for id in pairs(WEAPON_DATA.TOOLS) do
+    AddPrefabPostInit(id, function(inst)
+        if GLOBAL.TheWorld.ismastersim and inst.components.finiteuses then
+            inst:RemoveComponent("finiteuses")
+        end
+    end)
+end
+
 AddPrefabPostInit("world", function(inst)
     if not inst.ismastersim then return end
     inst:AddComponent("spatial_grid")
@@ -708,6 +717,7 @@ AddPlayerPostInit(function(inst)
     inst:DoPeriodicTask(1, CheckRespawn)
     inst:AddComponent("bastion_gear")
     inst:AddComponent("bastion_unlocks")
+    inst:AddComponent("bastion_worn")
     local passive = CHARACTERS[inst.prefab]
     if passive then
         inst:AddComponent(passive.component)

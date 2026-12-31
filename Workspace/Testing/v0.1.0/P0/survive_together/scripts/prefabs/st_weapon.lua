@@ -7,7 +7,7 @@ local POSES = require("weapon_pose").POSES
 
 local GROUND = { -- how it looks lying on the ground
     iron_broadsword    = { bank = "nightmaresword", build = "nightmaresword", anim = "idle" },
-    knights_greatsword = { bank = "sword_buster", build = "sword_buster", anim = "idle" },
+    halberd            = { bank = "spear_gungnir", build = "spear_gungnir", anim = "idle" },
     ember_staff        = { bank = "staffs", build = "staffs", anim = "redstaff" },
     hunters_longbow    = { bank = "blow_dart", build = "blow_dart", anim = "idle_pipe" },
     flintlock_repeater = { bank = "blow_dart", build = "blow_dart", anim = "idle_houndstooth" },
@@ -52,6 +52,11 @@ local function MakeWeapon(id)
         inst.AnimState:PlayAnimation(ground.anim)
         inst:AddTag("st_weapon")
         inst.st_weapon_id = id
+        local chop_power = WEAPONS[id].chop_power
+        if chop_power then
+            inst:AddTag("tool")
+            inst:AddTag("CHOP_tool")
+        end
 
         inst.entity:SetPristine()
         if not TheWorld.ismastersim then return inst end
@@ -63,6 +68,10 @@ local function MakeWeapon(id)
         inst:AddComponent("equippable")
         inst.components.equippable:SetOnEquip(OnEquip)
         inst.components.equippable:SetOnUnequip(OnUnequip)
+        if chop_power then
+            inst:AddComponent("tool")
+            inst.components.tool:SetAction(ACTIONS.CHOP, chop_power)
+        end
         inst.persists = false -- handed out again when the player joins
         return inst
     end, assets)

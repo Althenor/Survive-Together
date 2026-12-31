@@ -79,6 +79,7 @@ function SpawnPrefab(name)
     e.HasTag = function() return false end
     e.Remove = function(self) self.removed = true end
     e.components.inventoryitem = { OnPickup = noop }
+    e.components.armor = { InitIndestructible = noop }
     return e
 end
 

@@ -260,28 +260,47 @@ test("passives: each of the four characters has a full card", function()
     eq(CardText.Describe("passive", "wilson", 2).status, "Level 2 of 3")
 end)
 
-test("wurt: starts with the helmet, which protects while worn, and every tenth kill heals living teammates nearby", function()
-    local DEF = require("defs/characters").wurt
-    local listeners, helmet = {}, nil
-    local function person(x)
-        local p = NewEntity(x, 0)
-        p.components.health = NewHealth()
-        return p
-    end
-    local p, near, far = person(0), person(5), person(50)
+local function wearer(prefab)
+    local listeners, worn = {}, {}
+    local p = NewEntity(0, 0)
+    p.prefab = prefab
     p.ListenForEvent = function(_, event, fn) listeners[event] = fn end
     p.DoTaskInTime = function(_, _, fn) fn(p) end
-    p.components.proc_engine = { armor = 0 }
-    p.components.inventory = { FindItem = function() end, GetEquippedItem = function() return helmet end,
-        Equip = function(_, item) helmet = item; listeners.equip(p, { item = item }) end }
+    p.components.proc_engine = { armor = 5 }
+    p.components.inventory = { Equip = function(_, item)
+        worn[#worn + 1] = item.prefab
+        listeners.equip(p, { item = item, eslot = item.prefab })
+    end }
+    require("components/bastion_worn")(p)
+    return p, listeners, worn
+end
+
+test("worn armour: each piece counts while it is on, and everything else is ignored", function()
+    local ARMOUR = require("defs/equipment").ARMOUR
+    local p, on, worn = wearer("wilson")
+    eq(#worn, 0)
+    on.equip(p, { item = { prefab = "footballhat" }, eslot = "head" }); eq(p.components.proc_engine.armor, 5 + ARMOUR.footballhat.worn_armor)
+    on.equip(p, { item = { prefab = "axe" }, eslot = "hands" }); on.unequip(p, { item = { prefab = "axe" }, eslot = "hands" })
+    on.unequip(p, { item = { prefab = "strawhat" }, eslot = "body" })
+    eq(p.components.proc_engine.armor, 5 + ARMOUR.footballhat.worn_armor)
+    on.unequip(p, { item = { prefab = "footballhat" }, eslot = "head" }); eq(p.components.proc_engine.armor, 5)
+end)
+
+test("wurt: starts in the chest plate and helm, and every tenth kill heals living teammates nearby", function()
+    local DEF, ARMOUR = require("defs/characters").wurt, require("defs/equipment").ARMOUR
+    local p, on, worn = wearer("wurt")
+    eq(worn[1], "armor_yoth_knight"); eq(worn[2], "wathgrithr_improvedhat")
+    eq(p.components.proc_engine.armor, 5 + ARMOUR.armor_yoth_knight.worn_armor + ARMOUR.wathgrithr_improvedhat.worn_armor)
+    eq(require("defs/weapons").CHARACTER_STARTERS.wurt, "halberd")
+    eq(CardText.Describe("weapon", "halberd", 1).body:find("also chops trees", 1, true) ~= nil, true)
+    eq(CardText.Describe("weapon", "iron_broadsword", 1).body:find("chops", 1, true), nil)
+    local near, far = NewEntity(5, 0), NewEntity(50, 0)
+    for _, one in ipairs({ p, near, far }) do one.components.health = NewHealth() end
     AllPlayers = { p, near, far }
     require("components/bastion_paladin")(p)
-    eq(helmet.prefab, "yoth_knighthat"); eq(p.components.proc_engine.armor, DEF.helmet_armor)
-    listeners.unequip(p, { item = helmet }); eq(p.components.proc_engine.armor, 0)
-    listeners.unequip(p, { item = { prefab = "axe" } }); eq(p.components.proc_engine.armor, 0)
-    for _ = 1, DEF.kills_per_heal - 1 do listeners.bastion_kill() end
+    for _ = 1, DEF.kills_per_heal - 1 do on.bastion_kill() end
     eq(p.components.health.lost, 0)
-    listeners.bastion_kill()
+    on.bastion_kill()
     eq(p.components.health.lost, -DEF.oath_heal); eq(near.components.health.lost, -DEF.oath_heal); eq(far.components.health.lost, 0)
 end)
 

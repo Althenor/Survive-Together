@@ -34,19 +34,20 @@ Slashes every enemy in front of you. 28 damage every 1.15s.
 | Knockback `knockback` | 9 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 70% |  | Multiplies the chance of on-hit powerups |
 
-### Knight's Greatsword
+### Halberd
 
-`weapons.knights_greatsword` (Sword, only Wurt)
+`weapons.halberd` (Sword, only Wurt)
 
-Slashes every enemy in front of you. 40 damage every 1.60s.
+Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Damage `base_damage` | 40 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.6s |  | Before attack speed bonuses |
 | Fastest possible `min_cd` | 0.35s |  | Attack speed cannot go below this |
-| Range `range` | 4.8 units |  | One ground tile is 4 units |
-| Swing width `arc_deg` | 160 |  | Degrees; 360 would hit all around |
+| Range `range` | 5.2 units |  | One ground tile is 4 units |
+| Swing width `arc_deg` | 140 |  | Degrees; 360 would hit all around |
+| Chopping power `chop_power` | 1 |  | It also chops trees. 1 is as fast as an axe |
 | Knockback `knockback` | 14 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
 

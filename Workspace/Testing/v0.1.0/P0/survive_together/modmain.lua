@@ -678,6 +678,23 @@ for id in pairs(WEAPON_DATA.TOOLS) do
     end)
 end
 
+-- Armour players can get never breaks. Against DST's own creatures it protects as much as against ours.
+local ARMOUR = require("defs/equipment").ARMOUR
+local obtainable = {}
+for _, def in pairs(GEAR_DATA.GEAR) do
+    if def.gives and ARMOUR[def.gives] then obtainable[def.gives] = true end
+end
+for _, def in pairs(CHARACTERS) do
+    for _, id in ipairs(def.outfit or {}) do obtainable[id] = true end
+end
+for id in pairs(obtainable) do
+    AddPrefabPostInit(id, function(inst)
+        if not GLOBAL.TheWorld.ismastersim then return end
+        inst.components.armor:InitIndestructible(1 - 100 / (100 + ARMOUR[id].worn_armor))
+        if ARMOUR[id].worn_speed then inst.components.equippable.walkspeedmult = ARMOUR[id].worn_speed end
+    end)
+end
+
 AddPrefabPostInit("world", function(inst)
     if not inst.ismastersim then return end
     inst:AddComponent("spatial_grid")

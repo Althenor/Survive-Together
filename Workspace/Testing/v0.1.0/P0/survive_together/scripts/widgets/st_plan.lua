@@ -12,7 +12,7 @@ local CHARACTERS = require("defs/characters")
 local WEAPON_DATA = require("defs/weapons")
 local POWERUPS = require("defs/powerups")
 
-local COLUMNS, TILE, STEP = 6, 58, 72
+local COLUMNS, TILE, STEP = 8, 58, 64
 local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
 local RARITY = { Common = 1, Uncommon = 2, Rare = 3 }

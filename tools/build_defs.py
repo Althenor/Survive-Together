@@ -86,6 +86,8 @@ def validate(data, fields):
     for id_, passive in data["characters"]["passives"].items():
         errors += [f"characters.json {id_} outfit: {piece} is not in the armour list of equipment.json"
                    for piece in passive.get("outfit", []) if piece not in data["equipment"]["armour"]]
+    errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
+               for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
     def dps(d):
         return d["base_damage"] / d["base_cd"]
     weakest = min(weapons.values(), key=dps)
@@ -139,7 +141,7 @@ def lua_modules(d):
         "characters": clean(d["characters"]["passives"], False),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
-        "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **({"only": v["only"]} if "only" in v else {})} for k, v in d["equipment"]["armour"].items()},
+        "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
         "enemies": {"SWARMER": rules(enemies["enemies"]["swarmer"]), "SPAWNING": rules(enemies["rules"]["spawning"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
@@ -278,12 +280,15 @@ def material_list(d):
 def equipment_lists(d):
     e = d["equipment"]
     wearers = {piece: cap(who) for who, p in d["characters"]["passives"].items() for piece in p.get("outfit", [])}
+    sold = {g["gives"] for g in d["forge"]["gear"].values() if "gives" in g}
+    speeds = [[f"{x['name']} `armour.{id_}.worn_speed`", show({"kind": "mult"}, x["worn_speed"]), ""] for id_, x in e["armour"].items() if "worn_speed" in x]
     armour = [[f"{x['name']} `armour.{id_}.worn_armor`", cap(x["slot"]), x["dst_protection"], str(x["worn_armor"]), f"{100 - 10000 / (100 + x['worn_armor']):.0f}%", "",
-               ". ".join(t for t in (f"Only {cap(x['only'])} can wear it" if "only" in x else "", x["dst_effect"]) if t), f"{wearers[id_]} starts with it" if id_ in wearers else ""] for id_, x in e["armour"].items()]
+               ". ".join(t for t in (f"Only {cap(x['only'])} can wear it" if "only" in x else "", x["dst_effect"]) if t), f"{wearers[id_]} starts with it" if id_ in wearers else "Sold in the Forge" if id_ in sold else ""] for id_, x in e["armour"].items()]
     return {
         "armour": ["## Armour", "", "DST's protection would make players nearly immortal here, so each piece has its own armour value for this mod. "
-                   "Nobody can get these pieces yet, except the characters who start with them. Planar defence does nothing against this mod's enemies.", ""]
-                  + table(["Piece", "Worn on", "Protection in DST", "Armour here", "Less damage taken", "Change to", "Other effects in DST", "In this mod"], armour),
+                   "Only the pieces with a note under \"In this mod\" can be had so far; those never wear out. Planar defence does nothing against this mod's enemies.", ""]
+                  + table(["Piece", "Worn on", "Protection in DST", "Armour here", "Less damage taken", "Change to", "Other effects in DST", "In this mod"], armour)
+                  + ["Pieces that change how fast you walk in this mod:", ""] + table(["Piece", "Walking speed", "Change to"], speeds),
         "candidates": ["## Weapons and traps that could be added", "", "They exist in the game, with art we can use. Each needs numbers in `weapons.json` before it can attack by itself.", ""]
                       + table(["Item", "Name in the game's code", "Damage in DST", "In this mod"], [[x["name"], f"`{id_}`", x["dst_damage"], x["used_as"]] for id_, x in e["candidates"].items()]),
         "missing": ["## On the wiki, but not in DST", "", "The installed game has no item with these names, so there is no art to use: "
@@ -357,7 +362,7 @@ def overview(d, body):
             "", "## Damage per second, without any bonus", "", "One enemy; no criticals. Swings and blasts deal this to each enemy they hit.", "",
             "| | Damage per second | Range | Hits |", "|---|---|---|---|"]
     kinds = {"cleave": "Everything in front", "pierce_line": "Up to {pierce} in a line", "bullet": "{pierce} enemy", "fireburst": "Everything near the target"}
-    rows = [(x["base_damage"] / x["base_cd"], x["name"], x["range"], kinds[x["pattern"]].format(**x)) for g in ("weapons", "tools") for x in w[g].values()]
+    rows = [(x["base_damage"] / x["base_cd"], x["name"], x["range"], "Everything around you" if x.get("arc_deg") == 360 else kinds[x["pattern"]].format(**x)) for g in ("weapons", "tools") for x in w[g].values()]
     rows += [(x["base_damage"] / x["base_cd"], x["name"] + " (tower)", x["range"], "Everything near the target" if "aoe" in x else "1 enemy") for x in d["fortress"]["towers"].values()]
     out += [f"| {n} | {dps:.1f} | {rng:.6g} | {hits} |" for dps, n, rng, hits in sorted(rows, reverse=True)]
     issues = [(f"[{x['name']}]({n}.md)", x["issue"]) for n, m in d.items() for g in groups(m).values() for x in g.values() if "issue" in x]

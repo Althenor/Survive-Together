@@ -30,8 +30,6 @@ function BastionWorn:Give(id)
     local item = SpawnPrefab(id)
     item.persists = false -- handed out again when the player joins, like the weapons
     item.components.inventoryitem.keepondeath = true
-    -- Against DST's own creatures: the same protection, and it never breaks
-    item.components.armor:InitIndestructible(1 - 100 / (100 + ARMOUR[id].worn_armor))
     self.inst.components.inventory:Equip(item)
 end
 

@@ -8,14 +8,14 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 ## Armour
 
-DST's protection would make players nearly immortal here, so each piece has its own armour value for this mod. Nobody can get these pieces yet, except the characters who start with them. Planar defence does nothing against this mod's enemies.
+DST's protection would make players nearly immortal here, so each piece has its own armour value for this mod. Only the pieces with a note under "In this mod" can be had so far; those never wear out. Planar defence does nothing against this mod's enemies.
 
 | Piece | Worn on | Protection in DST | Armour here | Less damage taken | Change to | Other effects in DST | In this mod |
 |---|---|---|---|---|---|---|---|
 | Grass Suit `armour.armorgrass.worn_armor` | Body | 60% | 15 | 13% |  |  |  |
-| Log Suit `armour.armorwood.worn_armor` | Body | 80% | 20 | 17% |  |  |  |
+| Log Suit `armour.armorwood.worn_armor` | Body | 80% | 20 | 17% |  |  | Sold in the Forge |
 | Night Armor `armour.armor_sanity.worn_armor` | Body | 95% | 24 | 19% |  | Drains sanity |  |
-| Marble Suit `armour.armormarble.worn_armor` | Body | 95% | 24 | 19% |  | 30% slower, prevents knockback |  |
+| Marble Suit `armour.armormarble.worn_armor` | Body | 95% | 40 | 29% |  | 30% slower, prevents knockback | Sold in the Forge |
 | Snurtle Shell Armor `armour.armorsnurtleshell.worn_armor` | Body | 60% | 15 | 13% |  | Hide inside it |  |
 | Thulecite Suit `armour.armorruins.worn_armor` | Body | 90% | 22 | 18% |  |  |  |
 | Scalemail `armour.armordragonfly.worn_armor` | Body | 70% | 18 | 15% |  | Fire immunity, ignites attackers |  |
@@ -32,7 +32,7 @@ DST's protection would make players nearly immortal here, so each piece has its 
 | Cookie Cutter Cap `armour.cookiecutterhat.worn_armor` | Head | 70% | 12 | 11% |  |  |  |
 | Bee Queen Crown `armour.hivehat.worn_armor` | Head | 70% | 12 | 11% |  |  |  |
 | Bone Helm `armour.skeletonhat.worn_armor` | Head | 70% | 12 | 11% |  | Drains sanity |  |
-| Football Helmet `armour.footballhat.worn_armor` | Head | 80% | 14 | 12% |  |  |  |
+| Football Helmet `armour.footballhat.worn_armor` | Head | 80% | 14 | 12% |  |  | Sold in the Forge |
 | Eye Mask `armour.eyemaskhat.worn_armor` | Head | 80% | 14 | 12% |  | Repaired by feeding it |  |
 | Battle Helm `armour.wathgrithrhat.worn_armor` | Head | 80% | 14 | 12% |  |  |  |
 | Commander's Helm `armour.wathgrithr_improvedhat.worn_armor` | Head | 80% | 14 | 12% |  | Prevents knockback, keeps out the cold | Wurt starts with it |
@@ -44,6 +44,12 @@ DST's protection would make players nearly immortal here, so each piece has its 
 | Shelmet `armour.slurtlehat.worn_armor` | Head | 90% | 15 | 13% |  |  |  |
 | Thulecite Crown `armour.ruinshat.worn_armor` | Head | 90% | 15 | 13% |  | Sometimes a force field |  |
 | Gilded Knight's Helmet `armour.yoth_knighthat.worn_armor` | Head | 90% | 15 | 13% |  | Luck bonus together with the chest plate |  |
+
+Pieces that change how fast you walk in this mod:
+
+| Piece | Walking speed | Change to |
+|---|---|---|
+| Marble Suit `armour.armormarble.worn_speed` | x0.85 |  |
 
 ## Weapons and traps that could be added
 
@@ -57,16 +63,16 @@ They exist in the game, with art we can use. Each needs numbers in `weapons.json
 | Dark Sword | `nightsword` | 68 | Art of the Iron Broadsword |
 | Glass Cutter | `glasscutter` | 68 |  |
 | Thulecite Club | `ruins_bat` | 59.5 |  |
-| Ham Bat | `hambat` | 29.75 to 59.5 |  |
+| Ham Bat | `hambat` | 29.75 to 59.5 | Level-up card |
 | Rabbit King Cudgel | `rabbitkingspear` | 51 |  |
 | Tentacle Spike | `tentaclespike` | 51 |  |
 | Battle Paddle | `oar_monkey` | 51 |  |
 | Strident Trident | `trident` | 51 (76.5 at sea) |  |
 | Battle Rönd | `wathgrithr_shield` | 51 |  |
 | Shield of Terror | `shieldofterror` | 51 |  |
-| Morning Star | `nightstick` | 43.35 (72.25 wet) |  |
+| Morning Star | `nightstick` | 43.35 (72.25 wet) | Level-up card |
 | Bat Bat | `batbat` | 42.5 |  |
-| Battle Spear | `spear_wathgrithr` | 42.5 |  |
+| Battle Spear | `spear_wathgrithr` | 42.5 | Level-up card |
 | Shadow Reaper | `voidcloth_scythe` | 38 + 18 planar |  |
 | Shadow Maul | `shadow_battleaxe` | 38 + 10 to 22 planar |  |
 | Brightshade Sword | `sword_lunarplant` | 38 + 30 planar |  |

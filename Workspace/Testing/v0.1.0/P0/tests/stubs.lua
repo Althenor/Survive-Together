@@ -46,17 +46,21 @@ function CreateEntity()
     e.Remove = function() if e.solid then Bodies = Bodies - 1 end end
     return e
 end
-EQUIPSLOTS = { HANDS = "hands" }
+EQUIPSLOTS = { HANDS = "hands", HEAD = "head", BODY = "body" }
 
 -- items: { log = 3 }
 function NewInventory(items)
     return {
-        items = items, given = {},
+        items = items, given = {}, worn = {},
         Has = function(self, item, n) local have = self.items[item] or 0; return have >= n, have end,
         ConsumeByName = function(self, item, n) self.items[item] = self.items[item] - n end,
         GiveItem = function(self, item) self.given[#self.given + 1] = item end,
-        GetEquippedItem = function(self) return self.hands end,
-        Equip = function(self, item) self.hands = item end,
+        GetEquippedItem = function(self, slot) if slot == "head" or slot == "body" then return self.worn[slot] end return self.hands end,
+        FindItem = function(self, fn) for _, item in ipairs(self.given) do if fn(item) then return item end end end,
+        Equip = function(self, item)
+            local piece = require("defs/equipment").ARMOUR[item.prefab]
+            if piece then self.worn[piece.slot] = item else self.hands = item end
+        end,
         DropItem = function(self, item) self.dropped = item end,
     }
 end
@@ -79,7 +83,6 @@ function SpawnPrefab(name)
     e.HasTag = function() return false end
     e.Remove = function(self) self.removed = true end
     e.components.inventoryitem = { OnPickup = noop }
-    e.components.armor = { InitIndestructible = noop }
     return e
 end
 

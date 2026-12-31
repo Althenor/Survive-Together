@@ -6,9 +6,9 @@ Made with gathered materials, key C.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
-### Log Suit
+### Armour Padding
 
-`gear.log_suit` (Armour)
+`gear.armour_padding` (Armour)
 
 You take 20% less damage.
 
@@ -31,6 +31,36 @@ You take 20% less damage.
 | Price, level 1 `costs.1` | 4 rocks, 2 twigs |  |  |  |  |
 | Price, level 2 `costs.2` | 8 rocks, 4 twigs |  |  |  |  |
 | Price, level 3 `costs.3` | 14 rocks, 4 flint |  |  |  |  |
+
+### Football Helmet
+
+`gear.football_helmet` (Armour)
+
+Wear it on your head to take 12% less damage. It never breaks.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price, level 1 `costs.1` | 4 twigs, 6 cutgrass |  |  |
+
+### Log Suit
+
+`gear.log_suit` (Armour)
+
+Wear it on your body to take 17% less damage. It never breaks.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price, level 1 `costs.1` | 8 log, 4 cutgrass |  |  |
+
+### Marble Suit
+
+`gear.marble_suit` (Armour)
+
+Wear it on your body to take 29% less damage. You walk 15% slower. It never breaks.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price, level 1 `costs.1` | 20 rocks, 4 flint |  |  |
 
 ### Honed Edge
 

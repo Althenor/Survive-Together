@@ -14,8 +14,11 @@ local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) en
 local function Num(x) return tostring(math.floor(x + 0.5)) end
 
 local WEAPON_ACTION = {
-    cleave = function() return "Slashes every enemy in front of you." end,
-    pierce_line = function(d) return string.format("An arrow that goes through up to %d enemies.", d.pierce) end,
+    cleave = function(d) return d.arc_deg == 360 and "Swings all the way around you." or "Slashes every enemy in front of you." end,
+    pierce_line = function(d)
+        if d.school == "Sword" then return string.format("Stabs through up to %d enemies in a line.", d.pierce) end
+        return string.format("An arrow that goes through up to %d enemies.", d.pierce)
+    end,
     bullet = function() return "Fast shots at the nearest enemy." end,
     fireburst = function() return "A fireball that hits everything near its target." end,
 }
@@ -59,6 +62,11 @@ local function GearBody(d, level)
         return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_level * level))
     elseif d.heal then
         return string.format("Restores %d health right away.", d.heal)
+    end
+    local piece = ARMOUR[d.gives]
+    if piece then
+        return string.format("Wear it on your %s to take %s less damage.%s It never breaks.", piece.slot, Pct(1 - 100 / (100 + piece.worn_armor)),
+            piece.worn_speed and string.format(" You walk %s slower.", Pct(1 - piece.worn_speed)) or "")
     end
     local tool = WEAPON_DATA.TOOLS[d.gives]
     return string.format("%s Also a weak weapon: %s damage every %.2fs.", d.gathers, Num(tool.base_damage), tool.base_cd)

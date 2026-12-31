@@ -4,7 +4,7 @@ return {
         armorgrass = { slot = "body", worn_armor = 15 },
         armorwood = { slot = "body", worn_armor = 20 },
         armor_sanity = { slot = "body", worn_armor = 24 },
-        armormarble = { slot = "body", worn_armor = 24 },
+        armormarble = { slot = "body", worn_armor = 40, worn_speed = 0.85 },
         armorsnurtleshell = { slot = "body", worn_armor = 15 },
         armorruins = { slot = "body", worn_armor = 22 },
         armordragonfly = { slot = "body", worn_armor = 18 },

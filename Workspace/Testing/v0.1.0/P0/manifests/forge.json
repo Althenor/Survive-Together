@@ -2,9 +2,9 @@
   "title": "Forge",
   "about": "Made with gathered materials, key C.",
   "gear": {
-    "log_suit": {
-      "name": "Log Suit",
-      "icon": "armorwood",
+    "armour_padding": {
+      "name": "Armour Padding",
+      "icon": "armorgrass",
       "group": "Armour",
       "armor_per_level": 25,
       "costs": [{ "cutgrass": 4, "log": 4 }, { "rocks": 6, "log": 8 }, { "rocks": 14, "log": 10 }]
@@ -15,6 +15,27 @@
       "group": "Armour",
       "max_health_per_level": 25,
       "costs": [{ "twigs": 2, "rocks": 4 }, { "twigs": 4, "rocks": 8 }, { "flint": 4, "rocks": 14 }]
+    },
+    "football_helmet": {
+      "name": "Football Helmet",
+      "icon": "footballhat",
+      "group": "Armour",
+      "gives": "footballhat",
+      "costs": [{ "twigs": 4, "cutgrass": 6 }]
+    },
+    "log_suit": {
+      "name": "Log Suit",
+      "icon": "armorwood",
+      "group": "Armour",
+      "gives": "armorwood",
+      "costs": [{ "log": 8, "cutgrass": 4 }]
+    },
+    "marble_suit": {
+      "name": "Marble Suit",
+      "icon": "armormarble",
+      "group": "Armour",
+      "gives": "armormarble",
+      "costs": [{ "rocks": 20, "flint": 4 }]
     },
     "honed_edge": {
       "name": "Honed Edge",

@@ -8,6 +8,9 @@ local POSES = require("weapon_pose").POSES
 local GROUND = { -- how it looks lying on the ground
     iron_broadsword    = { bank = "nightmaresword", build = "nightmaresword", anim = "idle" },
     halberd            = { bank = "spear_gungnir", build = "spear_gungnir", anim = "idle" },
+    battle_spear       = { bank = "spear_wathgrithr", build = "swap_spear_wathgrithr", anim = "idle" },
+    ham_bat            = { bank = "ham_bat", build = "ham_bat", anim = "idle" },
+    morning_star       = { bank = "nightstick", build = "nightstick", anim = "idle" },
     ember_staff        = { bank = "staffs", build = "staffs", anim = "redstaff" },
     hunters_longbow    = { bank = "blow_dart", build = "blow_dart", anim = "idle_pipe" },
     flintlock_repeater = { bank = "blow_dart", build = "blow_dart", anim = "idle_houndstooth" },

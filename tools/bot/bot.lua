@@ -161,10 +161,28 @@ end
 function steps.craft()
     for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do stock(item, 40) end
     give("berries", 4)
-    for _, id in ipairs({ "log_suit", "stone_helmet", "honed_edge", "quickdraw_rig" }) do
+    for _, id in ipairs({ "armour_padding", "stone_helmet", "honed_edge", "quickdraw_rig" }) do
         rpc("CraftGear", id)
         check("forge makes " .. id, bot.components.bastion_gear:GetLevel(id) == 1)
     end
+    local inv, procs, before = bot.components.inventory, bot.components.proc_engine, bot.components.proc_engine.armor
+    local ARMOUR = require("defs/equipment").ARMOUR
+    for _, id in ipairs({ "football_helmet", "log_suit", "marble_suit" }) do rpc("CraftGear", id) end
+    local helm, suit = inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
+    local marble = inv:FindItem(function(i) return i.prefab == "armormarble" end)
+    check("forge armour is put on", helm and helm.prefab == "footballhat" and suit and suit.prefab == "armorwood" and marble ~= nil
+        and procs.armor == before + ARMOUR.footballhat.worn_armor + ARMOUR.armorwood.worn_armor, procs.armor .. " armour")
+    local speed = bot.components.locomotor:GetRunSpeed()
+    inv:Equip(marble)
+    check("the marble suit protects more but slows", procs.armor == before + ARMOUR.footballhat.worn_armor + ARMOUR.armormarble.worn_armor
+        and math.abs(bot.components.locomotor:GetRunSpeed() / speed - ARMOUR.armormarble.worn_speed) < 0.01, procs.armor .. " armour, speed " .. bot.components.locomotor:GetRunSpeed())
+    local worn_out = {}
+    for _, piece in ipairs({ helm, suit, marble }) do
+        piece.components.armor:TakeDamage(100000)
+        if not piece:IsValid() then worn_out[#worn_out + 1] = "one broke" end
+    end
+    check("forge armour never breaks", #worn_out == 0)
+    for _, piece in ipairs({ helm, suit, marble }) do piece:Remove() end
     Sleep(1)
     check("gathering unlocks a powerup", bot.components.bastion_unlocks:IsUnlocked("weaponized_wet_goop"))
 end
@@ -372,6 +390,28 @@ function steps.paladin()
         tool:Remove()
     end
     check("both pieces protect", procs.armor > 20, procs.armor .. " armour")
+    -- The new weapons: each hits what its card says
+    local attacker = w.components.auto_attacker
+    for _, t in ipairs({ { "battle_spear", 2, 4 }, { "ham_bat", 2, 3 }, { "morning_star", 2, -2 } }) do
+        local id = t[1]
+        attacker:AddWeapon(id)
+        local item = inv:FindItem(function(i) return i.st_weapon_id == id end)
+        if item then inv:Equip(item) end
+        local mobs, px, _, pz = {}, w.Transform:GetWorldPosition()
+        for i = 1, 2 do
+            mobs[i] = SpawnPrefab("horde_swarmer")
+            mobs[i].entity:SetCanSleep(false)
+            mobs[i].components.health:SetMaxHealth(100000)
+            mobs[i].Transform:SetPosition(px + t[i + 1], 0, pz)
+        end
+        Sleep(2.5)
+        local hit = 0
+        for i = 1, 2 do
+            if mobs[i].components.health.currenthealth < 100000 then hit = hit + 1 end
+            mobs[i]:Remove()
+        end
+        check(id .. " is held and hits both enemies", attacker:GetEquippedId() == id and hit == 2, hit .. " hit")
+    end
     -- Every piece in the equipment list exists, can be worn by Wurt, and counts only while worn
     local EQUIPMENT, wrong, pieces = require("defs/equipment"), {}, 0
     for _, slot in ipairs({ EQUIPSLOTS.HEAD, EQUIPSLOTS.BODY }) do inv:Unequip(slot):Remove() end
@@ -476,7 +516,7 @@ function steps.interface()
     me.replica = { inventory = { Has = function() return false, 1 end, GetEquippedItem = function() return held end } }
     me._bastion_build = {
         { kind = "passive", id = "wolfgang", owned = 1 }, { kind = "weapon", id = "iron_broadsword", owned = 2 },
-        { kind = "gear", id = "log_suit", owned = 1 }, { kind = "powerup", id = "angry_bee_jar", owned = 3 },
+        { kind = "gear", id = "armour_padding", owned = 1 }, { kind = "powerup", id = "angry_bee_jar", owned = 3 },
     }
     me._bastion_gathered = { cutgrass = 3 }
     local function try(name, fn)

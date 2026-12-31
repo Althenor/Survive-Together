@@ -49,8 +49,11 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Ballista Spire (tower) | 34.4 | 18 | 1 enemy |
 | Blade-Whirl Bastion (tower) | 33.3 | 6 | Everything near the target |
 | Hunter's Longbow | 30.5 | 15 | Up to 3 in a line |
+| Battle Spear | 30.0 | 6.5 | Up to 4 in a line |
 | Halberd | 25.0 | 5.2 | Everything in front |
+| Ham Bat | 24.4 | 4.2 | Everything in front |
 | Iron Broadsword | 24.3 | 4.5 | Everything in front |
+| Morning Star | 22.9 | 4 | Everything around you |
 | Ember Fire Staff | 21.8 | 12 | Everything near the target |
 | Bombard Cannon (tower) | 21.0 | 13 | Everything near the target |
 | Arcane Moon Pylon (tower) | 20.0 | 12 | 1 enemy |

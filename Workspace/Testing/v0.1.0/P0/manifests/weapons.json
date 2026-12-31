@@ -40,6 +40,48 @@
       "knockback": 14,
       "proc_coeff": 0.8
     },
+    "battle_spear": {
+      "name": "Battle Spear",
+      "icon": "spear_wathgrithr",
+      "school": "Sword",
+      "pattern": "pierce_line",
+      "color": [ 0.8, 0.86, 0.9, 1 ],
+      "base_damage": 30,
+      "base_cd": 1,
+      "min_cd": 0.22,
+      "range": 6.5,
+      "pierce": 4,
+      "knockback": 4,
+      "proc_coeff": 0.8
+    },
+    "ham_bat": {
+      "name": "Ham Bat",
+      "icon": "hambat",
+      "school": "Sword",
+      "pattern": "cleave",
+      "color": [ 0.95, 0.55, 0.5, 1 ],
+      "base_damage": 44,
+      "base_cd": 1.8,
+      "min_cd": 0.4,
+      "range": 4.2,
+      "arc_deg": 120,
+      "knockback": 20,
+      "proc_coeff": 0.9
+    },
+    "morning_star": {
+      "name": "Morning Star",
+      "icon": "nightstick",
+      "school": "Sword",
+      "pattern": "cleave",
+      "color": [ 1, 0.95, 0.5, 1 ],
+      "base_damage": 24,
+      "base_cd": 1.05,
+      "min_cd": 0.25,
+      "range": 4,
+      "arc_deg": 360,
+      "knockback": 7,
+      "proc_coeff": 0.6
+    },
     "hunters_longbow": {
       "name": "Hunter's Longbow",
       "icon": "blowdart_pipe",

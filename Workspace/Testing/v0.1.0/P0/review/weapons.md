@@ -51,6 +51,54 @@ Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees.
 | Knockback `knockback` | 14 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
 
+### Battle Spear
+
+`weapons.battle_spear` (Sword)
+
+Stabs through up to 4 enemies in a line. 30 damage every 1.00s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 30 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 1s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.22s |  | Attack speed cannot go below this |
+| Range `range` | 6.5 units |  | One ground tile is 4 units |
+| Enemies hit per shot `pierce` | 4 |  | The shot stops after this many |
+| Knockback `knockback` | 4 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
+
+### Ham Bat
+
+`weapons.ham_bat` (Sword)
+
+Slashes every enemy in front of you. 44 damage every 1.80s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 44 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 1.8s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.4s |  | Attack speed cannot go below this |
+| Range `range` | 4.2 units |  | One ground tile is 4 units |
+| Swing width `arc_deg` | 120 |  | Degrees; 360 would hit all around |
+| Knockback `knockback` | 20 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 90% |  | Multiplies the chance of on-hit powerups |
+
+### Morning Star
+
+`weapons.morning_star` (Sword)
+
+Swings all the way around you. 24 damage every 1.05s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 24 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 1.05s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.25s |  | Attack speed cannot go below this |
+| Range `range` | 4 units |  | One ground tile is 4 units |
+| Swing width `arc_deg` | 360 |  | Degrees; 360 would hit all around |
+| Knockback `knockback` | 7 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 60% |  | Multiplies the chance of on-hit powerups |
+
 ### Hunter's Longbow
 
 `weapons.hunters_longbow` (Bow)

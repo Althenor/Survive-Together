@@ -17,8 +17,8 @@ local FX = {
     hunters_longbow    = DART,
     ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
     willow_blast       = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.6 },
-    -- sweep: the hand-held art to swing. The shadow sword is nearly black; "add" makes it steel
-    iron_broadsword    = { slash = true, sweep = "swap_nightmaresword", add = { 0.45, 0.48, 0.55 }, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
+    -- sweep: the hand-held art to swing
+    iron_broadsword    = { slash = true, sweep = "st_knight_sword", scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
     halberd            = { slash = true, sweep = "st_halberd", scale = 2.0, colour = { 0.9, 0.93, 1.0 } },
     battle_spear       = { sweep = "swap_spear_wathgrithr", thrust = 2.6 },
     ham_bat            = { slash = true, sweep = "swap_ham_bat", scale = 1.8, colour = { 1.0, 0.75, 0.7 } },
@@ -36,7 +36,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "swap_nightmaresword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "swap_axe", "swap_pickaxe" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "swap_axe", "swap_pickaxe" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -74,7 +74,6 @@ local function PlaySweep(spec, sx, sz, tx, tz)
     local fx = NewFX("nightmaresword", "nightmaresword", "idle", false, 1.6)
     fx.AnimState:OverrideSymbol("nightmaresword01", spec.sweep, spec.sweep)
     fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
-    if spec.add then fx.AnimState:SetAddColour(spec.add[1], spec.add[2], spec.add[3], 0) end
     local aim, side, elapsed = math.atan2(tz - sz, tx - sx), sweep_side, 0
     sweep_side = -sweep_side
     local arc = spec.arc and math.rad(spec.arc) or SWEEP_ARC

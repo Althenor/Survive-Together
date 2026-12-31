@@ -3,5 +3,10 @@
     "image": "halberd.png",
     "hand": [62, 236],
     "icon_cut": [150, 250]
+  },
+  "st_knight_sword": {
+    "image": "knight_sword.png",
+    "hand": [69, 288],
+    "icon_squeeze": [50, 236, 90]
   }
 }

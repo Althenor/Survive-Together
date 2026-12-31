@@ -272,6 +272,20 @@ function steps.siege()
     for _, m in ipairs(mobs) do m:Remove() end
 end
 
+-- Our own art (art/README.md): in the hand, on the ground and as an icon
+local function check_drawing(holder, weapon, name, step)
+    local held_build, held_symbol = holder.AnimState:GetSymbolOverride("swap_object") -- the engine answers with hashes
+    local art = {
+        ["held build"] = held_build == hash(name),
+        ["held symbol"] = held_symbol == hash(name),
+        ["drawing on the ground"] = weapon ~= nil and weapon.AnimState:GetBuild() == name and weapon.AnimState:BuildHasSymbol(name),
+        ["ground animation"] = weapon ~= nil and weapon.AnimState:IsCurrentAnimation("idle"),
+        ["icon"] = GetInventoryItemAtlas(name .. ".tex") == "images/" .. name .. ".xml" and resolvefilepath_soft("images/" .. name .. ".xml") ~= nil,
+    }
+    local wrong = {}
+    for what, right in pairs(art) do if not right then wrong[#wrong + 1] = what end end
+    check(step, #wrong == 0, #wrong > 0 and "wrong: " .. table.concat(wrong, ", ") or nil)
+end
 function steps.fight()
     bot.components.auto_attacker:AddWeapon("iron_broadsword")
     world:PushEvent("ms_setphase", "night")
@@ -318,6 +332,7 @@ function steps.fight()
         wait_until(function() return seen.atk end, 8)
         target:Remove()
     end
+    check_drawing(bot, equip("st_weapon_iron_broadsword"), "st_knight_sword", "the broadsword shows our own drawing")
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
     check("level up and pick cards", world.bastion_level > start_level and picks > 0,
@@ -432,19 +447,7 @@ function steps.paladin()
     local weapon, helm, chest = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
     check("Wurt starts with the halberd, chest plate and Commander's Helm", weapon and weapon.st_weapon_id == "halberd" and helm and helm.prefab == "wathgrithr_improvedhat"
         and chest and chest.prefab == "armor_yoth_knight", tostring(weapon) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
-    -- The engine names the drawing in the hand by its hash
-    local held_build, held_symbol = w.AnimState:GetSymbolOverride("swap_object")
-    local art = {
-        ["held build"] = held_build == hash("st_halberd"),
-        ["held symbol"] = held_symbol == hash("st_halberd"),
-        ["drawing on the ground"] = weapon ~= nil and weapon.AnimState:GetBuild() == "st_halberd" and weapon.AnimState:BuildHasSymbol("st_halberd"),
-        ["ground animation"] = weapon ~= nil and weapon.AnimState:IsCurrentAnimation("idle"),
-        ["icon"] = GetInventoryItemAtlas("st_halberd.tex") == "images/st_halberd.xml" and resolvefilepath_soft("images/st_halberd.xml") ~= nil,
-    }
-    local wrong = {}
-    for what, right in pairs(art) do if not right then wrong[#wrong + 1] = what end end
-    check("the halberd shows our own drawing", #wrong == 0, #wrong > 0 and string.format("wrong: %s (held %s %s, expected %s)", table.concat(wrong, ", "),
-        tostring(held_build), tostring(held_symbol), tostring(hash("st_halberd"))) or nil)
+    check_drawing(w, weapon, "st_halberd", "the halberd shows our own drawing")
     -- The halberd fells a real tree through DST's own chop action
     local tree = SpawnPrefab("evergreen_short")
     tree.Transform:SetPosition(ax + 6, 0, az - 4)

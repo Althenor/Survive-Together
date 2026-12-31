@@ -6,7 +6,7 @@ local WEAPONS = require("defs/weapons").WEAPONS
 local POSES = require("weapon_pose").POSES
 
 local GROUND = { -- how it looks lying on the ground
-    iron_broadsword    = { bank = "nightmaresword", build = "nightmaresword", anim = "idle" },
+    iron_broadsword    = { bank = "st_knight_sword", build = "st_knight_sword", anim = "idle" },
     halberd            = { bank = "st_halberd", build = "st_halberd", anim = "idle" },
     battle_spear       = { bank = "spear_wathgrithr", build = "swap_spear_wathgrithr", anim = "idle" },
     ham_bat            = { bank = "ham_bat", build = "ham_bat", anim = "idle" },

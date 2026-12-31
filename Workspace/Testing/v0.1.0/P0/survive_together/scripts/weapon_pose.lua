@@ -7,7 +7,7 @@ local SWING = { "atk_pre", "atk" }
 local SHOOT = { "dart" }
 
 local POSES = {
-    iron_broadsword    = { build = "swap_nightmaresword", symbol = "swap_nightmaresword", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
+    iron_broadsword    = { build = "st_knight_sword", symbol = "st_knight_sword", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing: art/README.md
     halberd            = { build = "st_halberd", symbol = "st_halberd", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing: art/README.md
     battle_spear       = { build = "swap_spear_wathgrithr", symbol = "swap_spear_wathgrithr", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     ham_bat            = { build = "swap_ham_bat", symbol = "swap_ham_bat", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },

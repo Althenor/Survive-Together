@@ -73,7 +73,15 @@ def anim_bin(name, size):
             + names(name, "idle", "layer"))
 
 
-def icon(image, cut):
+def icon(image, cut, squeeze):
+    if squeeze:
+        y0, y1, height = squeeze
+        middle = image.crop((0, y0, image.width, y1)).resize((image.width, height), Image.LANCZOS)
+        whole = Image.new("RGBA", (image.width, image.height - (y1 - y0) + height))
+        whole.paste(image.crop((0, 0, image.width, y0)), (0, 0))
+        whole.paste(middle, (0, y0))
+        whole.paste(image.crop((0, y1, image.width, image.height)), (0, y0 + height))
+        image = whole
     if cut:
         top, bottom = image.crop((0, 0, image.width, cut[0])), image.crop((0, cut[1], image.width, image.height))
         image = Image.new("RGBA", (image.width, top.height + bottom.height))
@@ -97,7 +105,7 @@ def make(name, spec, mod):
         for file, data in (("anim.bin", anim_bin(name, image.size)), ("atlas-0.tex", tex(atlas)),
                            ("build.bin", build_bin(name, image.size, atlas.size, spec["hand"]))):
             z.writestr(zipfile.ZipInfo(file, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
-    (mod / f"images/{name}.tex").write_bytes(tex(icon(image, spec.get("icon_cut"))))
+    (mod / f"images/{name}.tex").write_bytes(tex(icon(image, spec.get("icon_cut"), spec.get("icon_squeeze"))))
     (mod / f"images/{name}.xml").write_text(
         f'<Atlas><Texture filename="{name}.tex" /><Elements><Element name="{name}.tex" u1="0.0078125" u2="0.9921875" '
         f'v1="0.0078125" v2="0.9921875" /></Elements></Atlas>\n', encoding="ascii", newline="\n")

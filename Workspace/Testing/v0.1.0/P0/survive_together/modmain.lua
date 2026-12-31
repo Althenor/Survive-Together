@@ -40,7 +40,7 @@ Assets = {}
 for _, name in ipairs(AttackFX.ANIM_FILES) do
     Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
 end
-for _, name in ipairs({ "st_halberd" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")

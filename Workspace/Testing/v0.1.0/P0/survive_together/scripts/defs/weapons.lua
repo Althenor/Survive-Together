@@ -7,7 +7,7 @@ return {
         iron_broadsword = {
             id = "iron_broadsword",
             name = "Iron Broadsword",
-            icon = "nightsword",
+            icon = "st_knight_sword",
             school = "Sword",
             pattern = "cleave",
             color = { 0.85, 0.88, 0.95, 1 },

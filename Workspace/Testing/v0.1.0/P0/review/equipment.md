@@ -60,7 +60,7 @@ They exist in the game, with art we can use. Each needs numbers in `weapons.json
 | Charged Elding Spear | `spear_wathgrithr_lightning_charged` | 59.5 (89.25 wet) |  |
 | Elding Spear | `spear_wathgrithr_lightning` | 59.5 (89.25 wet) |  |
 | Alarming Clock | `pocketwatch_weapon` | 81.6 (27.2 out of fuel) |  |
-| Dark Sword | `nightsword` | 68 | Art of the Iron Broadsword |
+| Dark Sword | `nightsword` | 68 | Not yet |
 | Glass Cutter | `glasscutter` | 68 |  |
 | Thulecite Club | `ruins_bat` | 59.5 |  |
 | Ham Bat | `hambat` | 29.75 to 59.5 | Level-up card |

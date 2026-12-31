@@ -45,7 +45,7 @@ return function(src, name, scripts, env_names)
   end
   TheNet = {IsDedicated = function() return false end}
   TheInput = {AddKeyDownHandler = noop}
-  TheSim, AllPlayers, SpawnPrefab = {}, {}, noop
+  TheSim, AllPlayers, SpawnPrefab, STRINGS = {}, {}, noop, {NAMES = {}}
   State, EventHandler = noop, noop -- stategraph.lua
   WORLD_TILES = setmetatable({}, {__index = function() return 1 end})
   local env = {}

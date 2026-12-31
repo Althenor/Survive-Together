@@ -1,6 +1,6 @@
 -- scripts/widgets/st_hud.lua
 -- The in-run HUD: team level, gold, Citadel health, everything you own, and a hint for the nearest pad.
--- Replaces DST's hunger and sanity meters and its crafting menu.
+-- Replaces DST's sanity meter and its crafting menu; hunger and health stay where DST puts them.
 
 local Widget = require("widgets/widget")
 local Card = require("widgets/st_card")
@@ -12,6 +12,7 @@ local BAR_W = 380
 local SLOT, STEP = 44, 54
 local XP_COLOUR, CITADEL_COLOUR = { 0.35, 0.62, 0.95, 1 }, { 0.85, 0.33, 0.27, 1 }
 local BACK = { 0.05, 0.04, 0.03, 0.8 }
+local MATERIAL_COLUMNS = 9
 
 local function Bar(parent, y, h, colour)
     Card.Box(parent, BAR_W + 4, h + 4, BACK, 0, y)
@@ -32,6 +33,11 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self.set_xp = Bar(self, -42, 8, XP_COLOUR)
     self.set_citadel = Bar(self, -62, 14, CITADEL_COLOUR)
     self.citadel_text = Card.Label(self, CHATFONT, 16, "", Card.CREAM, 0, -62, BAR_W, 18)
+
+    self.materials = self:AddChild(Widget("st_materials"))
+    self.materials:SetPosition(0, -98)
+    self.inst:ListenForEvent("bastion_stash_updated", function() self:ShowMaterials() end, owner)
+    self:ShowMaterials()
 
     self.build = left_root:AddChild(Widget("st_build"))
     self.build:SetPosition(34, 170)
@@ -66,6 +72,30 @@ function HUD:ShowBuild()
             slot.button:SetOnGainFocus(function() light() self:ShowDetails(info) end)
             slot.button:SetOnLoseFocus(function() dim() self:ShowDetails(nil) end)
         end
+    end
+end
+
+-- Everything in storage: the basic materials always, other finds once the player has some
+function HUD:ShowMaterials()
+    if self.material_row then self.material_row:Kill() end
+    self.material_row = self.materials:AddChild(Widget("st_material_row"))
+    local stash, shown, extra = self.owner._bastion_stash or {}, {}, {}
+    for _, item in ipairs(Materials.ORDER) do
+        if Materials.STASHED[item] then shown[#shown + 1] = item end
+    end
+    for item, n in pairs(stash) do
+        if n > 0 and not Materials.STASHED[item] and GetInventoryItemAtlas(item .. ".tex", true) then extra[#extra + 1] = item end
+    end
+    table.sort(extra)
+    for _, item in ipairs(extra) do shown[#shown + 1] = item end
+
+    local columns = math.min(#shown, MATERIAL_COLUMNS)
+    for i, item in ipairs(shown) do
+        local x = ((i - 1) % MATERIAL_COLUMNS - (columns - 1) / 2) * 62
+        local y = -math.floor((i - 1) / MATERIAL_COLUMNS) * 38
+        Card.Box(self.material_row, 58, 34, BACK, x, y)
+        Card.Icon(self.material_row, item, 30, x - 13, y)
+        Card.Label(self.material_row, HEADERFONT, 18, tostring(stash[item] or 0), Card.CREAM, x + 14, y, 28, 22)
     end
 end
 
@@ -120,10 +150,22 @@ function HUD:OnUpdate(dt)
     self.set_xp(state:GetXP() / math.max(1, state:GetXPNext()))
     local hp, max_hp = state:GetCitadelHP()
     self.set_citadel(hp / math.max(1, max_hp))
-    self.citadel_text:SetString(string.format("Citadel %d / %d", hp, max_hp))
+    self.citadel_text:SetString(hp > 0 and string.format("Citadel %d / %d", hp, max_hp) or "Fallen: less damage, slower, hungrier until dawn")
 
-    local pad = not self.owner._bastion_draft_open and self:NearestPad() or nil
-    self.hint:SetString(pad and pad:GetHint(self.owner.replica.inventory, state:GetGold()) or "")
+    self.hint:SetString(self:GetHint(state:GetGold()))
+end
+
+function HUD:GetHint(gold)
+    local owner = self.owner
+    if owner._bastion_respawn then
+        return string.format("You return at the Citadel in %d seconds.", owner._bastion_respawn)
+    elseif owner._bastion_draft_open then
+        return ""
+    end
+    local pad = self:NearestPad()
+    if pad then return pad:GetHint(owner, gold) end
+    local held = owner.replica.inventory and owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    return not (held and held:HasTag("st_weapon")) and "No weapon in hand, so you are not attacking." or ""
 end
 
 return HUD

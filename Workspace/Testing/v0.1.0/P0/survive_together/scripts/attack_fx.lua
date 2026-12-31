@@ -11,11 +11,12 @@ local function With(base, extra)
     return out
 end
 
--- Keyed by weapon id (defs/weapons.lua) or tower branch (components/bastion_pad.lua)
+-- Keyed by weapon id (defs/weapons.lua), tower branch (components/bastion_pad.lua) or Willow's passive
 local FX = {
     flintlock_repeater = With(GUNSHOT, { colour = { 1.0, 0.85, 0.35 } }),
     hunters_longbow    = DART,
     ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
+    willow_blast       = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.6 },
     iron_broadsword    = { slash = true, sweep = true, scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
 
     ballista = With(DART, { scale = 1.8 }),
@@ -28,7 +29,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "swap_nightmaresword" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -57,12 +58,13 @@ local function PlayHit(spec, x, z)
 end
 
 -- A sword that sweeps from one side of the attacker to the other, alternating direction.
--- The art lies on the ground plane with its blade towards image-down, which is -z at rotation 0.
-local SWEEP_ARC, SWEEP_TIME, SWEEP_RADIUS = math.rad(140), 0.24, 2.6
+-- It uses the hand-held art, whose anchor is the grip and whose blade points to image-up, so the blade faces outward.
+local SWEEP_ARC, SWEEP_TIME, SWEEP_RADIUS = math.rad(140), 0.24, 0.7
 local sweep_side = 1
 
 local function PlaySweep(sx, sz, tx, tz)
     local fx = NewFX("nightmaresword", "nightmaresword", "idle", false, 1.6)
+    fx.AnimState:OverrideSymbol("nightmaresword01", "swap_nightmaresword", "swap_nightmaresword")
     fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     fx.AnimState:SetAddColour(0.45, 0.48, 0.55, 0) -- the shadow sword is nearly black; this makes it steel
     local aim, side, elapsed = math.atan2(tz - sz, tx - sx), sweep_side, 0

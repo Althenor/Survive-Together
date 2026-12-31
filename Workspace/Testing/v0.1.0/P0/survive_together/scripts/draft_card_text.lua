@@ -6,6 +6,7 @@ local WEAPON_DATA = require("defs/weapons")
 local WEAPONS = WEAPON_DATA.WEAPONS
 local POWERUPS = require("defs/powerups")
 local GEAR = require("defs/gear").GEAR
+local CHARACTERS = require("defs/characters")
 local Materials = require("materials")
 
 local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) end
@@ -61,6 +62,18 @@ local function GearBody(d, level)
     return d.gathers
 end
 
+local PASSIVE_TEXT = {
+    wilson = function(d)
+        return string.format("Every night you survive grows your beard: +%d maximum health and %s less damage taken, up to %d times.",
+            d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels)
+    end,
+    willow = function(d) return string.format("Enemies you kill with fire explode for %s of the hit's damage.", Pct(d.blast_share)) end,
+    wolfgang = function(d)
+        return string.format("Every kill makes you stronger but heavier: up to +%s damage and %s slower. It fades %d seconds after your last kill.",
+            Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
+    end,
+}
+
 local M = { LOCKED_ORDER = {} }
 for id, d in pairs(POWERUPS) do
     if d.unlock then M.LOCKED_ORDER[#M.LOCKED_ORDER + 1] = id end
@@ -89,6 +102,13 @@ end
 -- Returns { icon, title, tag, colour, body, status }, or nil for an unknown choice.
 function M.Describe(kind, id, owned, slots_full, current)
     owned = owned or 0
+    if kind == "passive" and CHARACTERS[id] then
+        local d = CHARACTERS[id]
+        return {
+            icon = d.icon, title = d.name, tag = "Your passive", colour = d.colour, body = PASSIVE_TEXT[id](d),
+            status = d.levels and string.format("Level %d of %d", owned, d.levels) or "Always on",
+        }
+    end
     if current then
         local card = M.Describe(kind, id, math.max(0, owned - 1), false)
         if card then card.status = (kind == "powerup" and "You have " or "Level ") .. owned end
@@ -120,7 +140,7 @@ function M.Describe(kind, id, owned, slots_full, current)
         if d.bonus_crit_chance then
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
-        card.status = owned == 0 and "New"
+        card.status = owned == 0 and "New. Equip it to use it."
             or string.format("Level %d to %d (was %s damage)", owned, owned + 1, Num(M.WeaponDamage(d, owned)))
         return card
     elseif kind == "powerup" and POWERUPS[id] then

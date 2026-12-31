@@ -8,7 +8,13 @@ local seen, kills, damage_taken = {}, 0, 0
 local function say(kind, name, detail) print(string.format("BOT %s %s: %s", kind, name, tostring(detail or ""))) end
 local function check(name, ok, detail) say(ok and "PASS" or "FAIL", name, detail) end
 local function rpc(name, ...) return GetModRPCHandler("SurviveTogether", name)(bot, ...) end
-local function count(item) return select(2, bot.components.inventory:Has(item, 1)) end
+local function count(item) return require("materials").Count(bot, item) end
+local function carried(item) return select(2, bot.components.inventory:Has(item, 1)) end
+local function equip(prefab)
+    local item = bot.components.inventory:FindItem(function(i) return i.prefab == prefab end)
+    if item then bot.components.inventory:Equip(item) end
+    return bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+end
 local function give(item, n)
     while n > 0 do
         local e = SpawnPrefab(item)
@@ -32,23 +38,34 @@ end
 
 local steps = {}
 
+local function find_pad(kind, dx, dz)
+    for _, p in ipairs(world.bastion_pads) do
+        local x, _, z = p.Transform:GetWorldPosition()
+        if p.components.bastion_pad.pad_type == kind and (dx == nil or (math.abs(x - ax - dx) < 1 and math.abs(z - az - dz) < 1)) then
+            return p.components.bastion_pad
+        end
+    end
+end
+
 function steps.fortress()
-    local n = {}
+    local n, start = {}, require("defs/pads").FORTRESS.start_tier
     for _, p in ipairs(world.bastion_pads) do
         local bp = p.components.bastion_pad
-        if bp.tier == 0 then n[bp.pad_type] = (n[bp.pad_type] or 0) + 1 end
+        if bp.tier == start then n[bp.pad_type] = (n[bp.pad_type] or 0) + 1 end
     end
-    check("fortress starts in ruins", n.GATE == 4 and n.WALL == 8 and n.TOWER == 4,
-        string.format("%d gates, %d walls, %d tower sites", n.GATE or 0, n.WALL or 0, n.TOWER or 0))
+    check("the whole fortress stands at its starting level", n.GATE == 4 and n.WALL == 8 and n.TOWER == 4,
+        string.format("level %d: %d gates, %d walls, %d towers", start, n.GATE or 0, n.WALL or 0, n.TOWER or 0))
 end
 
 function steps.gather()
     give("twigs", 1); give("flint", 1)
     rpc("CraftGear", "axe")
-    local axe = bot.components.inventory:FindItem(function(i) return i.prefab == "axe" end)
-    check("forge makes an axe", axe ~= nil)
-    if axe == nil then return end
-    bot.components.inventory:Equip(axe)
+    local weapon = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    check("starting weapon is in hand", weapon ~= nil and weapon.st_weapon_id ~= nil, weapon)
+    local axe = equip("axe")
+    check("forge makes an axe", axe ~= nil and axe.prefab == "axe")
+    if axe == nil or axe.prefab ~= "axe" or weapon == nil then return end
+    check("the weapon waits in the inventory while the axe is out", bot.components.auto_attacker:GetEquippedId() == nil and carried(weapon.prefab) == 1)
     local x, _, z = bot.Transform:GetWorldPosition()
     local tree = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })[1]
     if tree == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
@@ -71,8 +88,29 @@ function steps.gather()
         end
         return true
     end, 10)
-    check("pick up logs", count("log") > 0, count("log") .. " logs")
-    bot.components.inventory:Unequip(EQUIPSLOTS.HANDS)
+    check("picked up logs go to storage", count("log") > 0 and carried("log") == 0, count("log") .. " logs")
+    equip(weapon.prefab)
+    check("the weapon is back in hand", bot.components.auto_attacker:GetEquippedId() == weapon.st_weapon_id)
+    bot.components.inventory:DropItem(weapon)
+    Sleep(0.3)
+    check("a dropped weapon comes back", carried(weapon.prefab) == 1)
+    equip(weapon.prefab)
+end
+
+function steps.eat()
+    local health, hunger = bot.components.health, bot.components.hunger
+    health:SetCurrentHealth(50); hunger:SetPercent(0.5)
+    local hunger_before = hunger.current
+    Sleep(1)
+    check("hunger drains", hunger.current < hunger_before)
+    hunger_before = hunger.current
+    give("berries", 1)
+    check("food stays in the inventory", carried("berries") == 1)
+    local berries = bot.components.inventory:FindItem(function(i) return i.prefab == "berries" end)
+    bot.components.eater:Eat(berries)
+    check("eating heals and feeds", health.currenthealth > 50 and hunger.current > hunger_before,
+        string.format("%.1f health, %.1f hunger", health.currenthealth - 50, hunger.current - hunger_before))
+    health:SetCurrentHealth(health.maxhealth)
 end
 
 function steps.craft()
@@ -86,22 +124,52 @@ function steps.craft()
     check("gathering unlocks a powerup", bot.components.bastion_unlocks:IsUnlocked("weaponized_wet_goop"))
 end
 
-function steps.repair()
-    give("log", 40); give("rocks", 40)
+function steps.upgrade()
+    give("log", 80); give("rocks", 80)
+    local left, start = 0, require("defs/pads").FORTRESS.start_tier
     for _, p in ipairs(world.bastion_pads) do
         local bp = p.components.bastion_pad
-        if bp.tier == 0 and bp.pad_type ~= "ECONOMY" then
+        if bp.pad_type == "WALL" or bp.pad_type == "GATE" then
             bot.Transform:SetPosition(p.Transform:GetWorldPosition())
             Sleep(0.1)
             rpc("BuildNearestPad")
+            if bp.tier ~= start + 1 then left = left + 1 end
         end
     end
-    local left = 0
-    for _, p in ipairs(world.bastion_pads) do
-        local bp = p.components.bastion_pad
-        if bp.tier == 0 and bp.pad_type ~= "ECONOMY" then left = left + 1 end
+    check("upgrade every wall and gate", left == 0, left .. " not upgraded")
+end
+
+function steps.siege()
+    -- Too tough for the towers to kill, so only the walls can stop them
+    bot.Transform:SetPosition(ax + 3, 0, az)
+    local mobs = {}
+    for i = 1, 6 do
+        mobs[i] = SpawnPrefab("horde_swarmer")
+        mobs[i].components.health:SetMaxHealth(1000000)
+        mobs[i].components.horde_unit.role = i % 2 == 0 and "SIEGER" or "HUNTER"
+        mobs[i].Transform:SetPosition(ax - 1.5 + i * 0.5, 0, az + 16)
     end
-    check("repair walls and gates, build towers", left == 0, left .. " still unbuilt")
+    local function inside()
+        local n = 0
+        for _, m in ipairs(mobs) do
+            local x, _, z = m.Transform:GetWorldPosition()
+            if math.max(math.abs(x - ax), math.abs(z - az)) < 9 then n = n + 1 end
+        end
+        return n
+    end
+    local gate, citadel = find_pad("GATE", 0, 10), find_pad("CITADEL")
+    Sleep(5)
+    check("an intact gate holds enemies back and takes the damage", inside() == 0 and gate.hp < gate.max_hp,
+        string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp))
+    gate:TakeDamage(1000000)
+    citadel.hp = citadel.max_hp
+    check("they pour in through a broken gate and bite the Citadel", wait_until(function() return inside() > 0 and citadel.hp < citadel.max_hp end, 10),
+        string.format("%d inside, Citadel %d/%d", inside(), citadel.hp, citadel.max_hp))
+    local speed = bot.components.locomotor:GetRunSpeed()
+    citadel:TakeDamage(1000000)
+    check("a fallen fortress weakens the player", bot.components.proc_engine.fallen_mult < 1 and bot.components.locomotor:GetRunSpeed() < speed,
+        string.format("speed %.1f to %.1f", speed, bot.components.locomotor:GetRunSpeed()))
+    for _, m in ipairs(mobs) do m:Remove() end
 end
 
 function steps.fight()
@@ -113,6 +181,7 @@ function steps.fight()
     local counter = world:DoPeriodicTask(0, function() ticks = ticks + 1 end)
     local most = 0
     for i = 1, 100 do
+        if i == 50 then equip("st_weapon_iron_broadsword") end -- the gun first, then the sword
         if i % 40 < 25 then
             local a = i * 0.16 -- run around outside the wall, then stand for a while
             bot.components.locomotor:GoToPoint(Vector3(ax + math.cos(a) * 14, 0, az + math.sin(a) * 14), nil, true)
@@ -137,7 +206,121 @@ function steps.dawn()
     local wave = world.bastion_wave
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
+    check("dawn rebuilds the fortress and ends the weakness", not find_pad("CITADEL").is_destroyed and bot.components.proc_engine.fallen_mult == 1)
+    check("Wilson's beard grows", bot.components.bastion_beard.level == 1, bot.components.health.maxhealth .. " maximum health")
     check("dawn starts the next wave", world.bastion_wave == wave + 1, "wave " .. world.bastion_wave)
+end
+
+function steps.cards()
+    -- Two level-ups at once: the second set of cards must wait for the first
+    while bot._bastion_draft do rpc("PickDraftChoice", 1) end
+    world:AddBastionXP(world.bastion_xp_next)
+    world:AddBastionXP(world.bastion_xp_next)
+    local first = bot._bastion_draft
+    Sleep(6)
+    check("cards stay up for more than 5 seconds", first ~= nil and bot._bastion_draft == first)
+    rpc("PickDraftChoice", 1)
+    check("a second level-up waits its turn", bot._bastion_draft ~= nil and bot._bastion_draft ~= first)
+    rpc("PickDraftChoice", 1)
+end
+
+function steps.firestarter()
+    local w = SpawnPrefab("willow")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 4, 0, az - 4)
+    local mobs = {}
+    for i = 1, 2 do
+        mobs[i] = SpawnPrefab("horde_swarmer")
+        mobs[i].components.health:SetMaxHealth(5000) -- so that a tower cannot kill it first
+        mobs[i].Transform:SetPosition(ax + 6 + i * 0.5, 0, az - 4)
+    end
+    Sleep(0.5)
+    local full = mobs[2].components.health.currenthealth
+    w.components.proc_engine:DealDamage(mobs[1], { base_damage = 100000, school = "Magic" })
+    check("Willow's fire kills explode", not mobs[2]:IsValid() or mobs[2].components.health.currenthealth < full)
+    w:Remove()
+end
+
+function steps.berserk()
+    local w = SpawnPrefab("wolfgang")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 4, 0, az - 4)
+    Sleep(1)
+    local berserk, procs, speed = w.components.bastion_berserk, w.components.proc_engine, w.components.locomotor:GetRunSpeed()
+    for _ = 1, 13 do w:PushEvent("bastion_kill", {}) end
+    check("Wolfgang gets stronger, bigger and slower with kills",
+        berserk:GetRage() == 1 and w.components.mightiness:IsMighty() and w.components.locomotor:GetRunSpeed() < speed,
+        string.format("+%d%% damage, speed %.1f to %.1f", procs.rage_bonus * 100, speed, w.components.locomotor:GetRunSpeed()))
+    berserk.last_kill = -1000 -- skip the wait before it fades
+    check("and calms down to normal", wait_until(function() return berserk:GetRage() == 0 and w.components.mightiness:IsNormal() end, 14))
+    w:Remove()
+end
+
+-- Builds the client's widgets around a stand-in player. Shows that they run, not that they look right.
+function steps.interface()
+    local held
+    local me = CreateEntity()
+    me.entity:AddTransform()
+    me.Transform:SetPosition(ax + 40, 0, az)
+    me.replica = { inventory = { Has = function() return false, 1 end, GetEquippedItem = function() return held end } }
+    me._bastion_build = {
+        { kind = "passive", id = "wolfgang", owned = 1 }, { kind = "weapon", id = "iron_broadsword", owned = 2 },
+        { kind = "gear", id = "log_suit", owned = 1 }, { kind = "powerup", id = "angry_bee_jar", owned = 3 },
+    }
+    me._bastion_gathered = { cutgrass = 3 }
+    local function try(name, fn)
+        local ok, detail = pcall(fn)
+        check("interface: " .. name, ok, detail)
+    end
+    try("HUD", function()
+        local Widget = require("widgets/widget")
+        local hud = require("widgets/st_hud")(me, Widget("left"), Widget("right"), Widget("bottom"), function() end)
+        me._bastion_stash = { log = 1234, silk = 2, boards = 1, nitre = 5, cutstone = 3, not_a_real_item = 1 }
+        for _, event in ipairs({ "stash", "unlocks", "build" }) do me:PushEvent("bastion_" .. event .. "_updated") end
+        for slot in pairs(hud.slots.children) do slot.button.ongainfocusfn(); slot.button.onlosefocusfn() end
+        local function hint() hud.wait = 0; hud:OnUpdate(1); return hud.hint:GetString() end
+        assert(hint():find("not attacking"), "no warning without a weapon")
+        held = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+        assert(hint() == "", "a warning with a weapon in hand: " .. hint())
+        me._bastion_respawn = 42
+        assert(hint():find("42 seconds"), "no respawn countdown")
+        me._bastion_respawn = nil
+        return hud.title:GetString()
+    end)
+    try("Forge", function()
+        local forge = require("widgets/st_forge")(me, function() end)
+        forge:Toggle(); forge:OnUpdate(1); forge:Toggle()
+    end)
+    try("cards", function()
+        local cards = require("widgets/draft_cards")(me, function() end)
+        me:PushEvent("bastion_draft_updated", { is_open = true, timeout = 15, choices = {
+            { kind = "weapon", id = "ember_staff", owned = 0 }, { kind = "powerup", id = "weaponized_wet_goop", owned = 1 } } })
+        cards:OnUpdate(1)
+        local header = cards.header:GetString()
+        me:PushEvent("bastion_draft_updated", { is_open = false })
+        return header
+    end)
+    try("attack effects", function()
+        local fx = require("attack_fx")
+        for id in pairs(fx.FX) do fx.Play(id, ax, az, ax + 3, az + 1) end
+        fx.Play("willow_blast", ax, az, ax, az)
+    end)
+    Sleep(1) -- lets the effects finish
+end
+
+function steps.respawn()
+    bot.components.health:SetMinHealth(0)
+    bot.components.hunger:SetPercent(0)
+    bot.Transform:SetPosition(ax + 20, 0, az)
+    bot.components.health:DoDelta(-10000)
+    local respawn = bot.components.bastion_respawn
+    check("a dead player gets a timer", wait_until(function() return respawn.left end, 12), respawn.left)
+    respawn.left = 2 -- skip most of the minute
+    local back = wait_until(function() return not bot.components.health:IsDead() and bot.sg:HasStateTag("idle") end, 15)
+    check("the player returns at the Citadel", back and bot:GetDistanceSqToPoint(ax, 0, az) < 36 and bot.components.hunger:GetPercent() > 0.4,
+        string.format("%d health, %d%% hunger", bot.components.health.currenthealth, bot.components.hunger:GetPercent() * 100))
+    local held = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    check("and still holds a weapon", held ~= nil and held.st_weapon_id ~= nil, held)
 end
 
 world:StartThread(function()
@@ -155,7 +338,7 @@ world:StartThread(function()
         if e and (e.prefab == "horde_swarmer" or e.prefab == "xp_gem") then e.entity:SetCanSleep(false) end
     end)
     Sleep(1.5)
-    for _, name in ipairs({ "fortress", "gather", "craft", "repair", "fight", "dawn" }) do
+    for _, name in ipairs({ "fortress", "gather", "eat", "craft", "upgrade", "fight", "siege", "dawn", "cards", "firestarter", "berserk", "interface", "respawn" }) do
         steps[name]()
     end
     print("BOT DONE")

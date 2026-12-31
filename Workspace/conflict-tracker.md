@@ -11,3 +11,9 @@ The docs disagree on these. The owner decides; the value then goes into `scripts
 | C5 | Run length | 15 to 20 minutes (doc 01); fixed 20 minutes (docs 04, 05) | Open |
 | C6 | Starting keep | Pre-built (doc 02); ruined, to be repaired (owner's playtest feedback) | **Owner, 2026-12-31:** ruined, with a tower site in each corner |
 | C7 | Crafting | Stripped out (doc 02); armour and weapon upgrades from gathered materials (owner's playtest feedback) | **Owner, 2026-12-31:** a small Forge replaces DST's recipes; see `scripts/defs/gear.lua` |
+| C8 | Time to pick a level-up card | 5s (docs 01, 02); longer (owner's playtest feedback) | **Owner, 2026-12-31:** 5s is too short. 15s by default, set with the `card_seconds` option |
+| C9 | Hunger | Frozen or stripped (docs 01, 02); kept (owner's playtest feedback) | **Owner, 2026-12-31:** kept. Food also heals; see `scripts/defs/player.lua` |
+| C10 | Which weapons attack | All four slots at once (doc 01); the one in hand (owner's playtest feedback) | **Owner, 2026-12-31:** a weapon must be equipped to work. The slots are now a choice of weapons to swap between |
+| C11 | Coming back from death | A teammate revives you (doc 02); a timer (owner) | **Owner, 2026-12-31:** back at the Citadel after 60s, as a placeholder. Teammates can still revive sooner |
+| C12 | When the Citadel falls | The run is lost (docs, first prototype); players are weakened (owner) | **Owner, 2026-12-31:** less damage, slower and hungrier until it is rebuilt at dawn; see `FALLEN` in `scripts/defs/player.lua` |
+| C13 | Starting keep, for now | Ruined (C6); intact (owner, to test waves) | **Owner, 2026-12-31:** intact for now. Set `start_tier` in `scripts/defs/pads.lua` to 0 for ruins |

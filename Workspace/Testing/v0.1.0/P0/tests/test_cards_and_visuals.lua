@@ -26,7 +26,7 @@ end)
 
 test("cards: a weapon shows new, then its next level with the damage it will really deal", function()
     local c = CardText.Describe("weapon", "flintlock_repeater", 0, false)
-    eq(c.status, "New")
+    eq(c.status, "New. Equip it to use it.")
     has(c.body, "26 damage")
     c = CardText.Describe("weapon", "flintlock_repeater", 1, false)
     eq(c.status, "Level 1 to 2 (was 26 damage)")
@@ -69,7 +69,7 @@ end)
 test("attack fx: every weapon and tower has a visual, and its anim file is loaded", function()
     local files = {}
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
-    local ids = { "ballista", "bombard", "pylon", "sawkeep" }
+    local ids = { "willow_blast", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]

@@ -7,7 +7,7 @@ A co-op mod for **Don't Starve Together** that turns survival into horde defence
 ## The idea
 
 - **Automatic combat:** pick your position and your build; swords, bows, guns and staves do the attacking.
-- **A keep to defend:** build and upgrade gates, walls, towers and an economy on fixed pads. Whatever falls is rebuilt at dawn, as long as the Citadel stands.
+- **A keep to defend:** build and upgrade gates, walls, towers and an economy on fixed pads. Whatever falls is rebuilt at dawn, but while the Citadel is down everyone is weaker, slower and hungrier.
 - **Level-up choices:** the team shares XP, and each player picks one of three upgrades per level.
 - **Silly, stackable powerups:** Beefalo Boot of Yeeting, Weaponized Wet Goop, Screaming Mandrake in a Pocket.
 - **Solo or co-op:** designed for up to 6 players.
@@ -18,9 +18,10 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 4 weapons and 12 powerups, chosen from level-up cards | Choosing which tower goes where |
-| A ruined fortress to repair with wood and stone, with 4 tower corners | Gates and walls that actually block enemies |
-| A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
+| 4 weapons to equip and swap, and 12 powerups, chosen from level-up cards | Choosing which tower goes where |
+| A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone | |
+| A Forge for armour, weapon upgrades, tools and healing, with unlimited material storage | Saving what you built |
+| Passives for Wilson, Willow and Wolfgang | Passives for the other characters |
 | 1 basic enemy type, spawned on a timer | A wave director, more enemies and bosses |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |

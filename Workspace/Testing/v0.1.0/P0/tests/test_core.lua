@@ -37,7 +37,7 @@ end)
 test("build: takes the materials, and is refused at night or when too poor", function()
     local bp = pad("GATE", 0)
     local player = NewEntity(0, 0)
-    player.components.inventory = NewInventory({ log = 4 })
+    GiveStash(player, { log = 4 })
     eq(bp:TryBuildOrUpgrade(player), true)
     eq(bp.tier, 1)
     eq(player.components.inventory.items.log, 1)
@@ -61,22 +61,71 @@ test("dawn: surviving economy pays, destroyed economy rebuilds without paying", 
     eq(bp.hp, bp.max_hp)
 end)
 
-known_bug("TODO-06", "a fallen Citadel stays fallen at dawn", function()
+test("citadel: when it falls everyone is weakened, until it is rebuilt at dawn", function()
+    local p, speed, hunger = NewEntity(0, 0), nil, nil
+    p.components.proc_engine = ProcEngine(p)
+    p.components.locomotor = { SetExternalSpeedMultiplier = function(_, _, _, m) speed = m end }
+    p.components.hunger = { burnratemodifiers = { SetModifier = function(_, _, m) hunger = m end } }
+    local weakness = require("components/bastion_weakness")(p)
+    TheWorld.PushEvent = function(_, name) if name == "bastion_fallen_changed" then weakness:Refresh() end end
+    p.components.proc_engine.crit_chance = 0
+    local function hit()
+        local mob = NewEntity(1, 0)
+        mob.components.health = NewHealth()
+        return (p.components.proc_engine:DealDamage(mob, { base_damage = 100 }))
+    end
     local bp = pad("CITADEL", 1)
+    eq(hit(), 100); eq(speed, 1)
     bp:TakeDamage(99999)
+    eq(hit(), 75); eq(speed, 0.85); eq(hunger, 1.5)
     bp:OnDawn()
-    eq(bp.is_destroyed, true)
+    eq(bp.is_destroyed, false)
+    eq(hit(), 100); eq(speed, 1); eq(hunger, 1)
 end)
 
-known_bug("TODO-08", "night HUNTER attacks a gate 3 units away, not a player 50 away", function()
+-- A fortress around (0, 0) with one gate at z = 10
+local function fortress(gate_tier)
     TheWorld.state.isnight = true
-    local _, gate = pad("GATE", 1)
-    TheWorld.bastion_pads = { gate }
-    local player = NewEntity(0, 50)
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 0, 0
+    local gate, citadel = NewEntity(0, 10), NewEntity(0, 0)
+    for e, kind in pairs({ [gate] = "GATE", [citadel] = "CITADEL" }) do
+        e.components.bastion_pad = Pad(e)
+        e.components.bastion_pad:Setup(1, kind, nil, kind == "GATE" and gate_tier or 1)
+    end
+    TheWorld.bastion_pads = { gate, citadel }
+    return gate.components.bastion_pad, citadel.components.bastion_pad
+end
+
+local function step(mob)
+    mob.tick_counter, mob.attack_timer = mob.bucket - 1, 0
+    mob:OnUpdate(0.033)
+end
+
+test("walls: a hunter chasing a player inside bites the gate in its way, and walks through once it is broken", function()
+    local gate = fortress(1)
+    local player = NewEntity(0, 0)
     player.components.health = NewHealth()
     AllPlayers = { player }
-    local mob = HordeUnit(NewEntity(0, 3))
-    eq((mob:PickTarget()) == gate, true)
+    local mob = HordeUnit(NewEntity(0, 11))
+    mob.bucket = 1
+    step(mob)
+    eq(mob.moving_forward, false); eq(gate.hp < gate.max_hp, true); eq(player.components.health.lost, 0)
+    gate:TakeDamage(99999)
+    mob.bite_timer = 0
+    step(mob)
+    eq(mob.moving_forward, true)
+end)
+
+test("walls: besiegers head for the Citadel, are stopped by an intact gate, and pass through ruins", function()
+    local gate, citadel = fortress(1)
+    local far, near, inside = HordeUnit(NewEntity(0, 20)), HordeUnit(NewEntity(0, 11)), HordeUnit(NewEntity(0, 1))
+    for _, mob in ipairs({ far, near, inside }) do mob.role, mob.bucket = "SIEGER", 1 end
+    eq((far:PickTarget()) == citadel.inst, true)
+    step(far); eq(far.moving_forward, true); eq(gate.hp, gate.max_hp)
+    step(near); eq(near.moving_forward, false); eq(gate.hp < gate.max_hp, true)
+    step(inside); eq(citadel.hp < citadel.max_hp, true)
+    fortress(0)
+    step(near); eq(near.moving_forward, true)
 end)
 
 known_bug("TODO-08", "a mob hit tells the player they were attacked (Mandrake)", function()

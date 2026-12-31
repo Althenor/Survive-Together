@@ -16,6 +16,7 @@ PrefabFiles = {
     "bastion_pad",
     "horde_swarmer",
     "xp_gem",
+    "st_weapon",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -28,17 +29,19 @@ local AttackFX = require("attack_fx")
 local WeaponPose = require("weapon_pose")
 local GEAR_DATA = require("defs/gear")
 local FORTRESS = require("defs/pads").FORTRESS
+local PLAYER_DEFS = require("defs/player")
+local CHARACTERS = require("defs/characters")
 
 Assets = {}
 for _, name in ipairs(AttackFX.ANIM_FILES) do
     Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
 end
-for _, name in ipairs(WeaponPose.ANIM_FILES) do
-    Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
+for id, w in pairs(WEAPON_DEFS) do
+    GLOBAL.STRINGS.NAMES[string.upper("st_weapon_" .. id)] = w.name
 end
 AddStategraphState("wilson", WeaponPose.MakeState())
 
-local DRAFT_TIMEOUT = GetModConfigData("draft_timeout") or 5
+local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
 
 -- Build flat pool of draftable choices (4 Core Weapons + 12 Batch-1 Funny Powerups)
 local DRAFT_POOL = {}
@@ -54,6 +57,10 @@ local function SendBuild(player)
     local attacker, procs, gear = player.components.auto_attacker, player.components.proc_engine, player.components.bastion_gear
     if not player.userid or attacker == nil or procs == nil or gear == nil then return end
     local list = {}
+    if CHARACTERS[player.prefab] then
+        local beard = player.components.bastion_beard
+        list[1] = { kind = "passive", id = player.prefab, owned = beard and beard.level or 1 }
+    end
     for _, slot in ipairs(attacker:GetWeapons()) do
         list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level }
     end
@@ -74,7 +81,30 @@ local function SendUnlocks(player)
     GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "UnlockState"), player.userid, CardText.PackCounts(unlocks.best))
 end
 
+local function SendStash(player)
+    if not player.userid then return end
+    player.components.bastion_stash.dirty = false
+    GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "StashState"), player.userid, CardText.PackCounts(player.components.bastion_stash.counts))
+end
+
+local function CheckRespawn(player)
+    local respawn = player.components.bastion_respawn
+    if respawn:Tick() and player.userid then
+        GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "RespawnState"), player.userid, respawn.left or -1)
+    end
+end
+
+-- Food fills the stomach as usual, and heals on top
+local function OnEat(player, data)
+    local edible = data and data.food and data.food.components.edible
+    if edible and player.components.health and not player.components.health:IsDead() then
+        local heal = edible:GetHunger(player) * PLAYER_DEFS.HEAL_PER_HUNGER
+        if heal > 0 then player.components.health:DoDelta(heal, nil, data.food.prefab) end
+    end
+end
+
 local function CheckUnlocks(player)
+    if player.components.bastion_stash.dirty then SendStash(player) end
     local changed, new = player.components.bastion_unlocks:Check()
     if changed then SendUnlocks(player) end
     if #new > 0 and player.components.talker then
@@ -101,6 +131,8 @@ local function ApplyDraftChoice(player, choice, was_auto)
     SendBuild(player)
 end
 
+local StartPlayerDraft
+
 local function ResolveDraft(player, index, was_auto)
     local draft = player and player._bastion_draft
     if draft == nil then return end
@@ -118,6 +150,11 @@ local function ResolveDraft(player, index, was_auto)
         if close_rpc then
             GLOBAL.SendModRPCToClient(close_rpc, player.userid, false, "", 0)
         end
+    end
+
+    if (player._bastion_drafts_waiting or 0) > 0 then
+        player._bastion_drafts_waiting = player._bastion_drafts_waiting - 1
+        StartPlayerDraft(player)
     end
 end
 
@@ -138,11 +175,12 @@ local function DescribeOwned(player, choices)
     return out
 end
 
-local function StartPlayerDraft(player)
+function StartPlayerDraft(player)
     if player == nil or not player:IsValid() then return end
-    -- If a previous draft is still open, auto-resolve it so no level-up is ever lost
+    -- Level-ups that arrive while cards are open wait their turn
     if player._bastion_draft ~= nil then
-        ResolveDraft(player, nil, true)
+        player._bastion_drafts_waiting = (player._bastion_drafts_waiting or 0) + 1
+        return
     end
 
     -- Roll 3 distinct options. Powerups that are still locked never come up.
@@ -198,6 +236,19 @@ AddClientModRPCHandler("SurviveTogether", "BuildState", function(packed)
     p:PushEvent("bastion_build_updated")
 end)
 
+AddClientModRPCHandler("SurviveTogether", "StashState", function(packed)
+    local p = GLOBAL.ThePlayer
+    if p == nil then return end
+    p._bastion_stash = CardText.UnpackCounts(packed)
+    p:PushEvent("bastion_stash_updated")
+end)
+
+AddClientModRPCHandler("SurviveTogether", "RespawnState", function(seconds)
+    local p = GLOBAL.ThePlayer
+    if p == nil then return end
+    p._bastion_respawn = seconds >= 0 and seconds or nil
+end)
+
 AddClientModRPCHandler("SurviveTogether", "UnlockState", function(packed)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
@@ -217,7 +268,7 @@ AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed
 end)
 
 --------------------------------------------------------------------------------
--- 2. Client -> Server RPCs (5s Draft Pick + Thronefall Build Pad Interaction)
+-- 2. Client -> Server RPCs (Draft Pick + Thronefall Build Pad Interaction)
 --------------------------------------------------------------------------------
 AddModRPCHandler("SurviveTogether", "PickDraftChoice", function(player, index)
     if player == nil or not player:IsValid() then return end
@@ -231,6 +282,7 @@ AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
     if player ~= nil and player:IsValid() then
         SendBuild(player)
         SendUnlocks(player)
+        SendStash(player)
     end
 end)
 
@@ -303,11 +355,10 @@ if not TheNet:IsDedicated() then
         -- Hide what this mode does not use. Ghosts and revives call Show() again, so that is disabled too.
         self.craftingmenu:Hide()
         self.craftingshown = false
-        for _, badge in ipairs({ self.status and self.status.stomach or false, self.status and self.status.brain or false }) do
-            if badge then
-                badge:Hide()
-                badge.Show = function() end
-            end
+        local sanity = self.status and self.status.brain
+        if sanity then
+            sanity:Hide()
+            sanity.Show = function() end
         end
         SendModRPCToServer(GetModRPC("SurviveTogether", "RequestBuild"))
     end)
@@ -514,7 +565,7 @@ local function InitializeBastionArena(world)
             if pad then
                 pad.Transform:SetPosition(px, 0, pz)
                 pad.Transform:SetRotation(def.rot or 0)
-                pad.components.bastion_pad:Setup(id, def.type, def.branch, 0)
+                pad.components.bastion_pad:Setup(id, def.type, def.branch, def.type ~= "ECONOMY" and FORTRESS.start_tier or 0)
                 table.insert(world.bastion_pads, pad)
             end
         end
@@ -523,14 +574,18 @@ local function InitializeBastionArena(world)
     SyncState()
 
     -- Phase Announcements + Thronefall Dawn Rebuilds & Economy Payouts
+    local last_phase = world.state.phase
     world:ListenForEvent("phasechanged", function(_, phase)
-        if phase == "day" then
+        local after_night = last_phase == "night"
+        last_phase = phase
+        if phase == "day" and after_night then -- the first day of a run is not a dawn
             world.bastion_wave = world.bastion_wave + 1
             for _, pad in ipairs(world.bastion_pads) do
                 if pad:IsValid() and pad.components.bastion_pad then
                     pad.components.bastion_pad:OnDawn()
                 end
             end
+            world:PushEvent("bastion_dawn")
             SyncState()
             TheNet:Announce(string.format("Dawn (Day %d)! Destroyed structures rebuilt. Treasury: %dg", world.bastion_wave, world.bastion_gold))
         elseif phase == "dusk" then
@@ -583,10 +638,7 @@ AddPlayerPostInit(function(inst)
         return
     end
 
-    -- BUGFIX #6: Strip vanilla survival traps (Hunger, Temp, Charlie/Grue)
-    if inst.components.hunger then
-        inst.components.hunger:Pause()
-    end
+    -- Hunger stays (owner's decision). Sanity, temperature and the darkness monster are switched off.
     if inst.components.sanity then
         inst.components.sanity.ignore = true -- its meter is hidden, so it must not drain either
     end
@@ -599,8 +651,19 @@ AddPlayerPostInit(function(inst)
 
     inst:AddComponent("proc_engine")
     inst:AddComponent("auto_attacker")
+    inst:ListenForEvent("oneat", OnEat)
+
+    inst:AddComponent("bastion_weakness")
+    inst:AddComponent("bastion_stash")
+    inst:AddComponent("bastion_respawn")
+    inst:DoPeriodicTask(1, CheckRespawn)
     inst:AddComponent("bastion_gear")
     inst:AddComponent("bastion_unlocks")
+    local passive = CHARACTERS[inst.prefab]
+    if passive then
+        inst:AddComponent(passive.component)
+        inst:ListenForEvent("bastion_passive_changed", SendBuild)
+    end
     inst:DoPeriodicTask(0.5, CheckUnlocks)
 
     -- BUGFIX #7: Defer skinner check 1 tick so lobby skin is fully applied!
@@ -609,7 +672,6 @@ AddPlayerPostInit(function(inst)
         local prestige_def = PRESTIGE.ResolveEquippedPrestige(player)
         local starter = (prestige_def and prestige_def.starter_weapon) or CHARACTER_STARTERS[player.prefab] or "flintlock_repeater"
         player.components.auto_attacker:AddWeapon(starter)
-        WeaponPose.Hold(player, starter)
         if prestige_def and prestige_def.bonuses then
             PRESTIGE.ApplyPrestigeBonuses(player, prestige_def.bonuses)
         end

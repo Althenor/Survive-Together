@@ -5,14 +5,19 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local WeaponPose = require("weapon_pose")
 local WEAPONS = require("defs/weapons").WEAPONS
+local AutoAttacker = require("components/auto_attacker")
+local BastionBeard = require("components/bastion_beard")
+local BastionBerserk = require("components/bastion_berserk")
+local BastionFirestarter = require("components/bastion_firestarter")
 local BastionGear = require("components/bastion_gear")
+local BastionRespawn = require("components/bastion_respawn")
 local BastionUnlocks = require("components/bastion_unlocks")
 local ProcEngine = require("components/proc_engine")
 local Pad = require("components/bastion_pad")
 
 local function crafter(items)
     local p = NewEntity(0, 0)
-    p.components.inventory = NewInventory(items)
+    GiveStash(p, items)
     p.components.proc_engine = ProcEngine(p)
     p.components.health = {
         maxhealth = 150, currenthealth = 100, IsDead = function() return false end,
@@ -100,7 +105,7 @@ test("unlocks: gathering the set unlocks a powerup, and using the items later do
     eq(Materials.Progress(POWERUPS.weaponized_wet_goop.unlock, { cutgrass = 9, rocks = 1 }), "1/2 rocks, 5/5 grass, 0/4 berries")
 end)
 
-test("fortress: 4 gates, 8 walls and a tower in each corner, all starting unbuilt", function()
+test("fortress: 4 gates, 8 walls and a tower in each corner; unbuilt walls and gates are rubble", function()
     local count, corners = {}, {}
     for _, def in ipairs(PAD_DATA.FORTRESS.pads) do
         count[def.type] = (count[def.type] or 0) + 1
@@ -118,44 +123,165 @@ end)
 test("pad hint: says what [E] does, the price, and what is missing", function()
     local bp = Pad(NewEntity(0, 0))
     bp:Setup(1, "WALL", nil, 0)
-    eq(bp:GetHint(NewInventory({ log = 1 }), 0), "[E] Repair wall: 2 logs (missing 1 log)")
-    eq(bp:GetHint(NewInventory({ log = 2 }), 0), "[E] Repair wall: 2 logs")
+    eq(bp:GetHint(GiveStash(NewEntity(0, 0), { log = 1 }), 0), "[E] Repair wall: 2 logs (missing 1 log)")
+    eq(bp:GetHint(GiveStash(NewEntity(0, 0), { log = 1 }, { log = 1 }), 0), "[E] Repair wall: 2 logs")
     bp:Setup(1, "TOWER", "bombard", 0)
-    eq(bp:GetHint(NewInventory(plenty()), 0), "[E] Build Bombard Cannon: 4 logs, 4 rocks")
+    eq(bp:GetHint(GiveStash(NewEntity(0, 0), {}, plenty()), 0), "[E] Build Bombard Cannon: 4 logs, 4 rocks")
     bp:Setup(1, "WALL", nil, 3)
-    eq(bp:GetHint(NewInventory({}), 0), "wall is fully upgraded.")
+    eq(bp:GetHint(GiveStash(NewEntity(0, 0)), 0), "wall is fully upgraded.")
 end)
 
-test("pose: standing still plays the weapon's attack, walking does not, and a held tool stays in hand", function()
+test("pose: standing still plays the weapon's attack; walking, or an attack in progress, does not", function()
     for id in pairs(WEAPONS) do eq(WeaponPose.POSES[id] ~= nil, true) end
     local p = NewEntity(0, 0)
-    local moving, state, anims = false, nil, nil
-    p.components.inventory = NewInventory({})
+    local moving, attacking, state, anims = false, false, nil, nil
     p.components.locomotor = { WantsToMoveForward = function() return moving end }
     p.sg = {
-        HasStateTag = function(_, tag) return tag == "idle" end,
-        GoToState = function(_, s, a) state, anims = s, a.anims end,
+        HasStateTag = function(_, tag) return tag == "idle" or attacking end,
+        GoToState = function(_, s, a) state, anims = s, a end,
     }
     WeaponPose.Attack(p, "hunters_longbow", 5, 0)
     eq(state, WeaponPose.STATE); eq(anims[1], "dart")
-    eq(p.AnimState.now.OverrideSymbol, "swap_object")
     state, moving = nil, true
     WeaponPose.Attack(p, "hunters_longbow", 5, 0)
     eq(state, nil)
-    moving = false
-    p.AnimState.now = {}
-    p.components.inventory.hands = {}
-    WeaponPose.Attack(p, "hunters_longbow", 5, 0)
-    eq(p.AnimState.now.OverrideSymbol, nil); eq(anims[1], "atk_pre")
+    moving, attacking = false, true
+    WeaponPose.Attack(p, "iron_broadsword", 5, 0)
+    eq(state, nil)
 end)
 
-test("pose: a sword swing may interrupt a shot, but nothing interrupts a swing", function()
-    local p, state = NewEntity(0, 0), nil
-    p.components.inventory = NewInventory({})
-    p.components.locomotor = { WantsToMoveForward = function() return false end }
-    p.sg = { statemem = {}, HasStateTag = function() return true end, GoToState = function(_, s) state = s end }
-    WeaponPose.Attack(p, "ember_staff", 5, 0); eq(state, nil)
-    WeaponPose.Attack(p, "iron_broadsword", 5, 0); eq(state, WeaponPose.STATE)
-    state, p.sg.statemem.melee = nil, true
-    WeaponPose.Attack(p, "iron_broadsword", 5, 0); eq(state, nil)
+test("weapons: the starter is equipped, later ones wait in the inventory, and only the one in hand attacks", function()
+    local p, fired = GiveStash(NewEntity(0, 0)), {}
+    local inv, attacker = p.components.inventory, AutoAttacker(p)
+    attacker.FireWeapon = function(_, slot) fired[#fired + 1] = slot.id; return true end
+    attacker:AddWeapon("iron_broadsword"); attacker:AddWeapon("ember_staff")
+    eq(inv.hands.prefab, "st_weapon_iron_broadsword")
+    eq(#inv.given, 1); eq(inv.given[1].prefab, "st_weapon_ember_staff")
+    attacker:OnUpdate(1)
+    eq(#fired, 1); eq(fired[1], "iron_broadsword")
+    inv.hands = SpawnPrefab("axe")
+    attacker:OnUpdate(10)
+    eq(#fired, 1)
+    inv.hands = inv.given[1]
+    attacker:OnUpdate(0.1)
+    eq(fired[2], "ember_staff")
+end)
+
+test("storage: materials go to storage; food, tools and healing items go to the inventory", function()
+    local p = GiveStash(NewEntity(0, 0))
+    p.components.eater = { CanEat = function(_, item) return item.prefab == "berries" end }
+    local function give(name, stack, extra)
+        local e = SpawnPrefab(name)
+        if stack then e.components.stackable = { StackSize = function() return stack end } end
+        if extra then e.components[extra] = {} end
+        p.components.inventory:GiveItem(e)
+        return e
+    end
+    eq(give("log", 30).removed, true); give("log", 40); give("silk", 3)
+    give("berries", 4); give("axe", nil, "equippable"); give("healingsalve", 2, "healer")
+    local counts = p.components.bastion_stash.counts
+    eq(counts.log, 70); eq(counts.silk, 3); eq(counts.berries, nil)
+    eq(#p.components.inventory.given, 3)
+    local copy = GiveStash(NewEntity(0, 0))
+    copy.components.bastion_stash:OnLoad(p.components.bastion_stash:OnSave())
+    eq(Materials.Count(copy, "log"), 70)
+end)
+
+test("storage: paying uses storage first, then what is carried", function()
+    TheWorld.bastion_gold = 0
+    local p = GiveStash(NewEntity(0, 0), { log = 5 }, { log = 3 })
+    eq(Materials.Pay({ log = 4 }, p), true)
+    eq(p.components.bastion_stash.counts.log, 0); eq(p.components.inventory.items.log, 4)
+    local ok, msg = Materials.Pay({ log = 5 }, p)
+    eq(ok, false); eq(msg, "I still need 1 log.")
+end)
+
+test("respawn: a dead player returns at the Citadel after 60 seconds, not before, and not starving", function()
+    local p, dead, refill, hunger = NewEntity(0, 0), true, nil, 0
+    p.HasTag = function() return dead end
+    p.ListenForEvent = function(_, _, fn) refill = fn end
+    p.components.hunger = { GetPercent = function() return hunger end, SetPercent = function(_, v) hunger = v end }
+    local at
+    p.Physics = { Teleport = function(_, x, _, z) at = { x, z } end }
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 100, 200
+    local r = BastionRespawn(p)
+    r:Tick(); eq(r.left, 60)
+    for _ = 1, 59 do r:Tick() end
+    eq(r.left, 1); eq(p.pushed.respawnfromcorpse, nil)
+    r:Tick()
+    eq(p.pushed.respawnfromcorpse, true); eq(at[1], 103)
+    refill(); eq(hunger, 0.5)
+    dead = false
+    eq(r:Tick(), true); eq(r.left, nil); eq(r:Tick(), false)
+end)
+
+test("passives: each of the three characters has a full card", function()
+    for _, id in ipairs({ "wilson", "willow", "wolfgang" }) do
+        local c = CardText.Describe("passive", id, 1, false, true)
+        for _, field in ipairs({ "icon", "title", "tag", "colour", "body", "status" }) do eq(c[field] ~= nil, true) end
+    end
+    eq(CardText.Describe("passive", "wilson", 2).status, "Level 2 of 3")
+end)
+
+test("wilson: each night survived adds health and armour, three times at most, and none while dead", function()
+    local p = crafter({})
+    local grown, dead = {}, true
+    p.components.health.IsDead = function() return dead end
+    p.components.beard = { EnableGrowth = function() end, callbacks = {} }
+    for size, day in ipairs({ 4, 8, 16 }) do p.components.beard.callbacks[day] = function() grown[#grown + 1] = size end end
+    local b = BastionBeard(p)
+    b:Grow(); eq(b.level, 0)
+    dead = false
+    for _ = 1, 5 do b:Grow() end
+    eq(b.level, 3); eq(table.concat(grown, ","), "1,2,3")
+    eq(p.components.health.maxhealth, 195); eq(p.components.proc_engine.armor, 15)
+end)
+
+test("willow: a fire kill hurts the neighbours once, without a chain reaction; other kills do nothing", function()
+    local p, mobs, blasts = NewEntity(0, 0), {}, 0
+    for i = 1, 3 do
+        local e, hp = NewEntity(i, 0), 5
+        e.components.health = { IsDead = function() return hp <= 0 end, DoDelta = function(_, d) hp = hp + d end }
+        mobs[i] = e
+    end
+    TheWorld.components.spatial_grid = { QueryRadius = function() return mobs end }
+    TheWorld.QueueBastionAttack = function() blasts = blasts + 1 end
+    local procs = ProcEngine(p)
+    p.components.proc_engine = procs
+    local f = BastionFirestarter(p)
+    p.PushEvent = function(_, name, data) if name == "bastion_kill" then f:OnKill(data) end end
+    procs:DealDamage(mobs[1], { base_damage = 100, school = "Sword" })
+    eq(blasts, 0); eq(mobs[2].components.health:IsDead(), false)
+    procs:DealDamage(mobs[2], { base_damage = 100, school = "Magic" })
+    eq(mobs[3].components.health:IsDead(), true); eq(blasts, 1)
+end)
+
+test("wolfgang: every kill adds damage and a little weight, and calming down takes him back to normal, not below", function()
+    local now, p = 0, NewEntity(0, 0)
+    GetTime = function() return now end
+    local strength, speed, on = 50, 1, {}
+    p.ListenForEvent = function(_, name, fn) on[name] = fn end
+    p.components.health = NewHealth()
+    p.components.locomotor = { SetExternalSpeedMultiplier = function(_, _, _, m) speed = m end }
+    p.components.proc_engine = ProcEngine(p)
+    p.components.mightiness = {
+        Pause = function() end, GetCurrent = function() return strength end,
+        IsNormal = function() return strength >= 25 and strength < 75 end,
+        DoDelta = function(_, d) strength = math.min(100, strength + d); on.mightinessdelta() end,
+    }
+    local procs, b = p.components.proc_engine, BastionBerserk(p)
+    procs.crit_chance = 0
+    local function hit()
+        local mob = NewEntity(1, 0)
+        mob.components.health = NewHealth()
+        return (procs:DealDamage(mob, { base_damage = 100 }))
+    end
+    eq(hit(), 100)
+    on.bastion_kill()
+    eq(hit(), 105); eq(speed < 1, true)
+    for _ = 1, 20 do on.bastion_kill() end
+    eq(hit(), 160); eq(string.format("%.2f", speed), "0.88")
+    now = 3; b:Tick(); eq(strength, 100)
+    for t = 4, 60 do now = t; b:Tick() end
+    eq(strength, 50); eq(speed, 1); eq(hit(), 100)
 end)

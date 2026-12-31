@@ -34,7 +34,27 @@ function AutoAttacker:AddWeapon(weapon_id)
         level = 1,
         cooldown = 0.25,
     }
+    self:GiveWeaponItem(weapon_id)
     return true
+end
+
+function AutoAttacker:GiveWeaponItem(weapon_id)
+    local inventory = self.inst.components.inventory
+    if inventory == nil then return end
+    local item = SpawnPrefab("st_weapon_" .. weapon_id)
+    item.st_owner = self.inst
+    if #self.slots == 1 then
+        inventory:Equip(item) -- the starting weapon is ready at once; later ones wait in the inventory
+    else
+        inventory:GiveItem(item)
+    end
+end
+
+-- Only the weapon in the player's hands attacks
+function AutoAttacker:GetEquippedId()
+    local inventory = self.inst.components.inventory
+    local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    return item and item.st_weapon_id
 end
 
 function AutoAttacker:GetLevel(weapon_id)
@@ -153,10 +173,11 @@ function AutoAttacker:OnUpdate(dt)
     end
     local atk_spd = self.inst.components.proc_engine and self.inst.components.proc_engine.attack_speed_bonus or 0
 
+    local equipped = self:GetEquippedId()
     for i = 1, #self.slots do
         local slot = self.slots[i]
-        slot.cooldown = slot.cooldown - dt
-        if slot.cooldown <= 0 then
+        slot.cooldown = math.max(0, slot.cooldown - dt)
+        if slot.cooldown <= 0 and slot.id == equipped then
             local fired = self:FireWeapon(slot)
             if fired then
                 local def = WEAPON_DEFS[slot.id]

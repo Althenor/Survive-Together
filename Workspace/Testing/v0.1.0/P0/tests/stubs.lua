@@ -24,7 +24,7 @@ function NewWorld()
     AllPlayers = {}
     TheWorld = {
         ismastersim = true, state = { isnight = false }, components = {},
-        bastion_gold = 100, bastion_pads = {},
+        bastion_gold = 100, bastion_pads = {}, PushEvent = noop,
         AddBastionGold = function(self, d) self.bastion_gold = self.bastion_gold + d end,
     }
 end
@@ -46,7 +46,26 @@ function NewInventory(items)
         ConsumeByName = function(self, item, n) self.items[item] = self.items[item] - n end,
         GiveItem = function(self, item) self.given[#self.given + 1] = item end,
         GetEquippedItem = function(self) return self.hands end,
+        Equip = function(self, item) self.hands = item end,
     }
+end
+
+-- The real storage component around a stub inventory. stored: { log = 3 }
+function GiveStash(player, carried, stored)
+    player.components.inventory = player.components.inventory or NewInventory(carried or {})
+    player.components.bastion_stash = require("components/bastion_stash")(player)
+    for item, n in pairs(stored or {}) do player.components.bastion_stash:Add(item, n) end
+    return player
+end
+
+-- An item as SpawnPrefab would return it
+function SpawnPrefab(name)
+    local e = NewEntity(0, 0)
+    e.prefab, e.st_weapon_id = name, name:match("^st_weapon_(.+)")
+    e.HasTag = function() return false end
+    e.Remove = function(self) self.removed = true end
+    e.components.inventoryitem = { OnPickup = noop }
+    return e
 end
 
 ANIM_ORIENTATION = { Default = 0, OnGround = 1 }
@@ -56,7 +75,7 @@ function NewEntity(x, z)
     return {
         GUID = 1, components = {}, pushed = {},
         IsValid = function() return true end,
-        StartUpdatingComponent = noop, ListenForEvent = noop, FacePoint = noop,
+        StartUpdatingComponent = noop, DoPeriodicTask = noop, ListenForEvent = noop, FacePoint = noop,
         PushEvent = function(self, e) self.pushed[e] = true end,
         ForceFacePoint = noop, AddTag = noop, Remove = noop,
         entity = setmetatable({}, { __index = function() return noop end }),

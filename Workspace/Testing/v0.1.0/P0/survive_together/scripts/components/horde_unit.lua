@@ -3,9 +3,14 @@
 -- BUGFIX #1: Uses local-forward SetMotorVelOverride(speed, 0, 0) after FacePoint,
 --            and world-space Physics:SetVel(dx, 0, dz) for knockback impulses!
 -- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
+-- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way.
 
 local NEXT_UNIT_ID = 0
 local SANCTUARY_RADIUS = 14.0
+local WALL_LINE = require("defs/pads").FORTRESS.wall
+local WALL_STOP = 1.6     -- how far from the line an enemy stops
+local CHEST_AGGRO = 6     -- besiegers turn aside for a treasure chest this close
+local BLOCKS = { GATE = true, WALL = true, TOWER = true }
 
 local HordeUnit = Class(function(self, inst)
     self.inst = inst
@@ -101,29 +106,20 @@ function HordeUnit:PickTarget()
     local cx = (TheWorld and TheWorld.bastion_anchor_x) or 0
     local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
 
-    -- Night SIEGER units march straight at intact Gates/Walls, then the Citadel Core
-    if (self.role == "SIEGER" or is_night) and TheWorld and TheWorld.bastion_pads then
+    -- Besiegers head for the Citadel, and rob treasure chests on the way
+    if self.role == "SIEGER" and TheWorld and TheWorld.bastion_pads then
         local best_pad, best_d2 = nil, 1e12
         for _, pad in ipairs(TheWorld.bastion_pads) do
-            if pad:IsValid() and pad.components.bastion_pad and not pad.components.bastion_pad.is_destroyed then
-                local bp = pad.components.bastion_pad
-                local valid_type = (bp.pad_type == "GATE" or bp.pad_type == "WALL" or bp.pad_type == "CITADEL" or bp.pad_type == "ECONOMY")
-                if bp.tier > 0 and valid_type then
-                    local px, _, pz = pad.Transform:GetWorldPosition()
-                    local dx, dz = px - ux, pz - uz
-                    local d2 = dx * dx + dz * dz
-                    if self.role == "SIEGER" or d2 < 36 then -- Night hunters only switch to pads if right next to them
-                        if d2 < best_d2 then
-                            best_pad = pad
-                            best_d2 = d2
-                        end
-                    end
+            local bp = pad:IsValid() and pad.components.bastion_pad
+            if bp and bp.tier > 0 and not bp.is_destroyed and not BLOCKS[bp.pad_type] then
+                local px, _, pz = pad.Transform:GetWorldPosition()
+                local d2 = (px - ux) ^ 2 + (pz - uz) ^ 2
+                if d2 < best_d2 and (bp.pad_type == "CITADEL" or d2 < CHEST_AGGRO * CHEST_AGGRO) then
+                    best_pad, best_d2 = pad, d2
                 end
             end
         end
-        if best_pad ~= nil and self.role == "SIEGER" then
-            return best_pad, math.sqrt(best_d2)
-        end
+        if best_pad ~= nil then return best_pad, math.sqrt(best_d2) end
     end
 
     -- Target nearest alive player (during Day, ignore players resting safely inside Ring-0 Sanctuary!)
@@ -147,6 +143,31 @@ function HordeUnit:PickTarget()
         return best_player, math.sqrt(best_d2)
     end
     return nil, 999
+end
+
+-- The intact wall, gate or tower between this enemy and its next steps towards (tx, tz), if any
+function HordeUnit:GetBarrier(ux, uz, tx, tz)
+    local cx, cz = TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z
+    if cx == nil or TheWorld.bastion_pads == nil then return nil end
+    local function Inside(x, z) return math.max(math.abs(x - cx), math.abs(z - cz)) < WALL_LINE end
+
+    local dx, dz = tx - ux, tz - uz
+    local len = math.sqrt(dx * dx + dz * dz)
+    if len < 0.001 then return nil end
+    local ahead_x, ahead_z = ux + dx / len * WALL_STOP, uz + dz / len * WALL_STOP
+    if Inside(ux, uz) == Inside(ahead_x, ahead_z) then return nil end
+
+    -- The nearest piece covers this stretch of the line. If it is rubble, there is a gap.
+    local nearest, best_d2 = nil, 1e12
+    for _, pad in ipairs(TheWorld.bastion_pads) do
+        if pad:IsValid() and BLOCKS[pad.components.bastion_pad.pad_type] then
+            local px, _, pz = pad.Transform:GetWorldPosition()
+            local d2 = (px - ahead_x) ^ 2 + (pz - ahead_z) ^ 2
+            if d2 < best_d2 then nearest, best_d2 = pad, d2 end
+        end
+    end
+    local bp = nearest and nearest.components.bastion_pad
+    return bp and bp.tier > 0 and not bp.is_destroyed and nearest or nil
 end
 
 function HordeUnit:OnUpdate(dt)
@@ -198,6 +219,13 @@ function HordeUnit:OnUpdate(dt)
             local cx = (TheWorld and TheWorld.bastion_anchor_x) or 0
             local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
             local d_keep = math.sqrt((ux - cx) ^ 2 + (uz - cz) ^ 2)
+
+            local barrier = is_night and dist > self.attack_range and self:GetBarrier(ux, uz, tx, tz)
+            if barrier then
+                target, dist = barrier, 0
+                tx, _, tz = barrier.Transform:GetWorldPosition()
+                self.inst:FacePoint(tx, 0, tz)
+            end
 
             if not is_night and d_keep < SANCTUARY_RADIUS then
                 self.inst:FacePoint(ux + (ux - cx), 0, uz + (uz - cz))

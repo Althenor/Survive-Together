@@ -68,10 +68,9 @@ end
 
 -- Gold when you can pay, red when you cannot
 function Forge:ShowCosts()
-    local inv = self.owner.replica.inventory
     for _, card in ipairs(self.cards) do
         if card.cost then
-            local missing = Materials.Missing(card.cost, inv, 0)
+            local missing = Materials.Missing(card.cost, self.owner, 0)
             card.status:SetColour(unpack(missing and Card.RED or Card.GOLD))
         end
     end

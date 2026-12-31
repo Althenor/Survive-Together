@@ -56,14 +56,16 @@ configuration_options = {
         default = 250,
     },
     {
-        name = "draft_timeout",
-        label = "Level-Up Draft Window",
-        hover = "Seconds to pick 1 of 3 upgrades before a random one is auto-selected.",
+        name = "card_seconds",
+        label = "Level-Up Card Time",
+        hover = "Seconds to pick one of three cards before a random one is chosen.",
         options = {
-            {description = "5 Seconds (Recommended)", data = 5},
-            {description = "8 Seconds (Relaxed)", data = 8},
+            {description = "10 seconds", data = 10},
+            {description = "15 seconds", data = 15},
+            {description = "20 seconds", data = 20},
+            {description = "30 seconds", data = 30},
         },
-        default = 5,
+        default = 15,
     },
     {
         name = "floating_damage_numbers",

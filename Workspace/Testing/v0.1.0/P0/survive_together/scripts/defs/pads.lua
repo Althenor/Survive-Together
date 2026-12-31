@@ -13,8 +13,10 @@ local COSTS = {
 local NAMES = { WALL = "wall", GATE = "gate", TOWER = "tower", ECONOMY = "treasure chest", CITADEL = "Citadel" }
 
 -- The fortress is a square of 5x5 ground tiles (4 units each) without its corner tiles.
--- Towers stand in the four missing corners. Walls and gates start as rubble (tier 0).
+-- Towers stand in the four missing corners.
 local FORTRESS = {
+    start_tier = 1,   -- level of walls, gates and towers in a new world. 0 starts them as ruins to repair
+    wall = 10,        -- distance from the centre to the line of walls, on both axes
     tiles = 2,        -- tiles from the centre to each side
     floor = "DESERT_DIRT",
     clear = 11,       -- trees and boulders closer than this on both axes are removed

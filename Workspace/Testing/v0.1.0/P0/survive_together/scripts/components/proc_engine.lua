@@ -11,6 +11,8 @@ local ProcEngine = Class(function(self, inst)
 
     -- Base offensive stats (modified by Tomes, Powerups, Sidegrade Prestige)
     self.might_bonus = 0.0
+    self.fallen_mult = 1.0 -- below 1 while the fortress has fallen
+    self.rage_bonus = 0.0 -- Wolfgang; its own multiplier, so it also lifts every other bonus
     self.school_bonus = { Sword = 0, Bow = 0, Gun = 0, Magic = 0 }
     self.crit_chance = 0.10
     self.crit_damage_bonus = 1.0 -- +1.0 = 2.0x on Tier 1 crit
@@ -140,9 +142,12 @@ function ProcEngine:DealDamage(target, opts)
     local armor = target.bastion_armor or 0
     local m_armor = 100 / (100 + math.max(0, armor - (opts.armor_pierce or 0)))
 
-    local final_dmg = math.max(1, math.floor(base_dmg * m_might * m_school * m_elem * m_crit * m_vuln * m_armor + 0.5))
+    local final_dmg = math.max(1, math.floor(base_dmg * m_might * (1 + self.rage_bonus) * self.fallen_mult * m_school * m_elem * m_crit * m_vuln * m_armor + 0.5))
 
     target.components.health:DoDelta(-final_dmg, nil, opts.weapon_id or "bastion_weapon", false, self.inst, true)
+    if target.components.health:IsDead() then
+        self.inst:PushEvent("bastion_kill", { target = target, school = school, base_damage = base_dmg, depth = proc_depth })
+    end
 
     -- Visual hit-flash juice
     if target:IsValid() and target.components.horde_unit ~= nil then

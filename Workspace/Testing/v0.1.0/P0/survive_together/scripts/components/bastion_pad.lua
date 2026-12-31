@@ -32,6 +32,11 @@ local function GetTeamPowerupStacks(powerup_id)
     return total
 end
 
+local function SetFallen(fallen)
+    TheWorld.bastion_fallen = fallen
+    TheWorld:PushEvent("bastion_fallen_changed")
+end
+
 local BastionPad = Class(function(self, inst)
     self.inst = inst
     self.pad_id = 0
@@ -111,14 +116,14 @@ function BastionPad:GetName()
 end
 
 -- One line for the HUD, e.g. "[E] Repair wall: 2 logs"
-function BastionPad:GetHint(inv, gold)
+function BastionPad:GetHint(player, gold)
     local tier, destroyed, pad_type = self:GetState()
     local name, cost = self:GetName(), self:GetUpgradeCost()
     if destroyed then return name .. " was destroyed. It is rebuilt at dawn." end
     if cost == nil then return name .. " is fully upgraded." end
     if TheWorld.state.isnight then return "No building during the night siege." end
     local verb = tier > 0 and "Upgrade" or ((pad_type == "WALL" or pad_type == "GATE") and "Repair" or "Build")
-    local missing = Materials.Missing(cost, inv, gold)
+    local missing = Materials.Missing(cost, player, gold)
     return string.format("[E] %s %s: %s%s", verb, name, Materials.Text(cost), missing and (" (missing " .. missing .. ")") or "")
 end
 
@@ -163,7 +168,8 @@ function BastionPad:TakeDamage(dmg, attacker)
     if self.hp <= 0 then
         self.is_destroyed = true
         if self.pad_type == "CITADEL" then
-            TheNet:Announce("Bastion Citadel has fallen! Defeat!")
+            SetFallen(true)
+            TheNet:Announce("The fortress has fallen! Everyone is weaker, slower and hungrier until dawn.")
         end
     end
     self:SyncNetVars()
@@ -176,6 +182,7 @@ function BastionPad:OnDawn()
     if self.is_destroyed then
         self.is_destroyed = false
         self.hp = self.max_hp
+        if self.pad_type == "CITADEL" then SetFallen(false) end
         self:SyncNetVars()
         self:RefreshVisuals()
     elseif self.pad_type == "ECONOMY" then

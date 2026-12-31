@@ -41,7 +41,7 @@ To maximize game feel, map reliability, and multiplayer stability while keeping 
 
 ### Phase 0: Environment & Reference Study (Week 1)
 - **Tooling Setup:**
-  - Use local DST install (`mods\bastion_survivors` symlink/junction) + cloned `tools/ds_mod_tools` (no Steam Workshop required until remote playtests).
+  - Use local DST install (`mods\survive_together` symlink/junction) + cloned `tools/ds_mod_tools` (no Steam Workshop required until remote playtests).
   - Read native components (`combat`, `health`, `locomotor`, `grue`, `prefabskins`) directly from `databundles/scripts.zip`.
   - Use `game_modes` in `modinfo.lua` (replacing deprecated `AddGameMode`) and suppress vanilla survival spawners (`hounded`, `shadowcreaturespawner`, `deerclopsspawner`, `beargerspawner`).
 - **Test Harness:**

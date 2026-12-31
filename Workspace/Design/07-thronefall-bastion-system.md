@@ -6,7 +6,7 @@ This document replaces generic free-placement defense with a cohesive, **Thronef
 
 ## 1. Core Thronefall Pillars Adapted for Don't Starve
 
-| Thronefall Mechanic | Adaptation in *Bastion Survivors* | Why It Works in DST |
+| Thronefall Mechanic | Adaptation in *Survive Together* | Why It Works in DST |
 | :--- | :--- | :--- |
 | **Predefined Build Pads** | Fixed stone sockets placed during worldgen in Ring 0 (Keep) and Ring 1 (Outposts) | Eliminates clunky pixel-placement & misclicks in DST's 2.5D camera; works smoothly with keyboard/mouse/controller. |
 | **Stand-on-Pad / Hold-to-Build** | Walk onto a pad and hold `[E]` (or auto-channel 0.6s) to stream Gold Coins into it | Fast, tactile, zero menu clutter during Day/Dusk skirmishes. |

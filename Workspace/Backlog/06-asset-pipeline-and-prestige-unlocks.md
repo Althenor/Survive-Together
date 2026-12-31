@@ -61,7 +61,7 @@ You **can** safely support **DST: Starter Pack 2027** as a highlight feature usi
 
 1. **Track A — Official Entitlement Bonus (Cosmetic + Instant Prestige Access):**
    - Legally query `TheInventory:CheckOwnership(official_item_id)` on the client/server (or read equipped lobby skin via `skinner`).
-   - If the player **legitimately owns** *Wanda*, *Wilson's Triumphant*, *Willow's Roseate*, or *Wigfrid's Winged Victory* from **Starter Pack 2027** (or individually), they **immediately unlock** the matching **Prestige Variant Loadout** in *Bastion Survivors* on Day 1 with full official Klei skin visuals!
+   - If the player **legitimately owns** *Wanda*, *Wilson's Triumphant*, *Willow's Roseate*, or *Wigfrid's Winged Victory* from **Starter Pack 2027** (or individually), they **immediately unlock** the matching **Prestige Variant Loadout** in *Survive Together* on Day 1 with full official Klei skin visuals!
 2. **Track B — In-Mod Meta-Progression Unlock (Fair Play for Everyone):**
    - Players who do *not* own the Starter Pack 2027 skins can still earn the **mechanical Prestige Variants** (with **mod-custom** `bastion_prestige_*` custom-drawn/recolored builds, never using Klei's locked skin IDs!) by completing in-mod challenges (e.g., *Clear Hazard 2*, *Deal 100k Fire Damage*, *Survive Night 3 with Zero Wall Losses*) and spending **Thulecite Crowns**.
    - **Result:** Zero pay-to-win complaints, 100% Klei-policy compliant, and *Starter Pack 2027* owners get instant prestige bragging rights + seamless skin synergy!

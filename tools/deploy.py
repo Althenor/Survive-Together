@@ -13,7 +13,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--dst", required=True, type=Path)
 ap.add_argument("--apply", action="store_true")
 a = ap.parse_args()
-src, link = active_sandbox() / "bastion_survivors", a.dst / "mods" / "bastion_survivors"
+src, link = active_sandbox() / "survive_together", a.dst / "mods" / "survive_together"
 if not link.parent.is_dir():
     sys.exit(f"no mods folder at {link.parent}")
 if link.exists():

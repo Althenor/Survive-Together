@@ -1,6 +1,6 @@
-name = "Bastion Survivors (Dev)"
+name = "Survive Together (Dev)"
 description = "Total conversion prototype: Vampire Survivors + DRG: Survivor + Megabonk + Thronefall Castle Defense for DST multiplayer."
-author = "BastionSurvivors"
+author = "SurviveTogether"
 version = "0.1.0-dev"
 
 forumthread = ""
@@ -15,8 +15,8 @@ server_filter_only = false
 
 game_modes = {
     {
-        name = "bastion_survivors",
-        label = "Bastion Survivors",
+        name = "survive_together",
+        label = "Survive Together",
         settings = {
             level_type = "SURVIVAL",
             spawn_mode = "fixed",

@@ -17,7 +17,7 @@
 ## 2. Mod Directory & File Structure
 
 ```text
-bastion_survivors/
+survive_together/
 ├── modinfo.lua                     -- Metadata, API v10, DST flags, config options
 ├── modmain.lua                     -- Entry point: assets, prefabs, GameMode, HUD, RPCs
 ├── modworldgenmain.lua             -- Custom TaskSet, Rooms, Bastion arena worldgen
@@ -69,7 +69,7 @@ bastion_survivors/
 
 ### `modinfo.lua`
 ```lua
-name = "Bastion Survivors"
+name = "Survive Together"
 description = "Total conversion: Vampire Survivors + DRG: Survivor + Castle Defense."
 author = "YourName"
 version = "0.1.0"
@@ -127,7 +127,7 @@ configuration_options = {
 ```
 
 ### `modmain.lua` Initialization Hooks
-1. **Register Custom Game Mode:** Define `game_modes = { { name = "bastion_survivors", ... } }` in `modinfo.lua` (replacing the removed `AddGameMode` hook) so vanilla survival expectations (ghost drain, starvation, freezing) are cleanly bypassed.
+1. **Register Custom Game Mode:** Define `game_modes = { { name = "survive_together", ... } }` in `modinfo.lua` (replacing the removed `AddGameMode` hook) so vanilla survival expectations (ghost drain, starvation, freezing) are cleanly bypassed.
 2. **Override Player Initialization (`AddPlayerPostInit`):**
    - Attach `survivor_loadout`, `auto_attacker`, `proc_engine`, `xp_collector`.
    - Disable or repurpose vanilla components:

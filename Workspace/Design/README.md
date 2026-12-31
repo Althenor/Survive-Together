@@ -1,4 +1,4 @@
-# Don't Starve Together: Bastion Survivors — Total Conversion Design & Technical Bible
+# Don't Starve Together: Survive Together — Total Conversion Design & Technical Bible
 
 > **Locked Target:** **Don't Starve Together** (`app/322330`), built for **2–6 player co-op horde defense** (and fully playable solo via local host). Combines **Vampire Survivors / Diablo 2 Survivors** auto-combat hordes, **Deep Rock Galactic: Survivor** mining & weapon overclocks, **Megabonk** unhinged funny powerups, physics & overcrit scaling, and **Thronefall** socketed tower/economy defense.
 

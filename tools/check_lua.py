@@ -12,7 +12,7 @@ from bench_lua import ENV_FILE, Scanner, active_sandbox, lua51
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--target", type=Path)
-mod = (ap.parse_args().target or active_sandbox()).resolve() / "bastion_survivors"
+mod = (ap.parse_args().target or active_sandbox()).resolve() / "survive_together"
 names = json.loads(ENV_FILE.read_text(encoding="utf-8"))
 mod_env, script_globals = set(names["mod_env"]), set(names["script_globals"])
 errors = []

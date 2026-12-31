@@ -6,7 +6,7 @@
 
 ## Part 1: DST Multiplayer Co-op Horde Mechanics
 
-Rather than 4 players playing separate solo games on one map, *Bastion Survivors* rewards active teamwork:
+Rather than 4 players playing separate solo games on one map, *Survive Together* rewards active teamwork:
 
 1. **Natural Co-op Roles:**
    - **Ring-2 Runner / Miner** (Walter, Wheeler, Wortox, Woodie): Ventures outside to mine Nitra/Gold, charge Shrines, and drag elites away from walls.

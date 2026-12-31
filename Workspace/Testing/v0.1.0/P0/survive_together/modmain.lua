@@ -1,5 +1,5 @@
 -- modmain.lua
--- Entry point for Bastion Survivors (DST Total Conversion Prototype v0.2)
+-- Entry point for Survive Together (DST Total Conversion Prototype v0.2)
 -- Includes all 7 prototype bugfixes + Castle Story starter keep + Day/Dusk/Night pacing.
 
 -- GLOBAL comes from Klei's mod environment (mods.lua); that environment has no _G.
@@ -66,7 +66,7 @@ local function ResolveDraft(player, index, was_auto)
     ApplyDraftChoice(player, chosen, was_auto)
 
     if player.userid then
-        local close_rpc = GLOBAL.GetClientModRPC("BastionSurvivors", "DraftState")
+        local close_rpc = GLOBAL.GetClientModRPC("SurviveTogether", "DraftState")
         if close_rpc then
             GLOBAL.SendModRPCToClient(close_rpc, player.userid, false, "", "", "", 0)
         end
@@ -101,7 +101,7 @@ local function StartPlayerDraft(player)
     }
 
     if player.userid then
-        local open_rpc = GLOBAL.GetClientModRPC("BastionSurvivors", "DraftState")
+        local open_rpc = GLOBAL.GetClientModRPC("SurviveTogether", "DraftState")
         if open_rpc then
             GLOBAL.SendModRPCToClient(
                 open_rpc,
@@ -119,7 +119,7 @@ end
 --------------------------------------------------------------------------------
 -- 1. Client-Only Batched Tracer FX (BUGFIX #4: 10 Hz proximity-filtered batch)
 --------------------------------------------------------------------------------
-AddClientModRPCHandler("BastionSurvivors", "TracerBatchFX", function(packed)
+AddClientModRPCHandler("SurviveTogether", "TracerBatchFX", function(packed)
     if type(packed) ~= "string" then return end
     for x, z, r, g, b in string.gmatch(packed, "([^,;]+),([^,;]+),([^,;]+),([^,;]+),([^,;]+);?") do
         local nx, nz = tonumber(x), tonumber(z)
@@ -140,7 +140,7 @@ AddClientModRPCHandler("BastionSurvivors", "TracerBatchFX", function(packed)
     end
 end)
 
-AddClientModRPCHandler("BastionSurvivors", "DraftState", function(is_open, l1, l2, l3, timeout)
+AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, l1, l2, l3, timeout)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
     p._bastion_draft_open = is_open == true
@@ -158,14 +158,14 @@ end)
 --------------------------------------------------------------------------------
 -- 2. Client -> Server RPCs (5s Draft Pick + Thronefall Build Pad Interaction)
 --------------------------------------------------------------------------------
-AddModRPCHandler("BastionSurvivors", "PickDraftChoice", function(player, index)
+AddModRPCHandler("SurviveTogether", "PickDraftChoice", function(player, index)
     if player == nil or not player:IsValid() then return end
     if player._bastion_draft ~= nil then
         ResolveDraft(player, index, false)
     end
 end)
 
-AddModRPCHandler("BastionSurvivors", "BuildNearestPad", function(player, branch_id)
+AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player, branch_id)
     if player == nil or not player:IsValid() then return end
     local world = GLOBAL.TheWorld
     if world == nil or not world.ismastersim or world.bastion_pads == nil then return end
@@ -205,7 +205,7 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
             local player = GLOBAL.ThePlayer
             local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
             if player ~= nil and player._bastion_draft_open and screen ~= nil and screen.name == "HUD" then
-                SendModRPCToServer(GetModRPC("BastionSurvivors", "PickDraftChoice"), idx)
+                SendModRPCToServer(GetModRPC("SurviveTogether", "PickDraftChoice"), idx)
             end
         end)
     end
@@ -214,7 +214,7 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
         local player = GLOBAL.ThePlayer
         local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
         if player ~= nil and screen ~= nil and screen.name == "HUD" then
-            SendModRPCToServer(GetModRPC("BastionSurvivors", "BuildNearestPad"), "ballista")
+            SendModRPCToServer(GetModRPC("SurviveTogether", "BuildNearestPad"), "ballista")
         end
     end)
 end
@@ -336,7 +336,7 @@ local function InitializeBastionArena(world)
 
     world:DoPeriodicTask(0.10, function()
         if #world._tracer_queue == 0 then return end
-        local rpc = GLOBAL.GetClientModRPC("BastionSurvivors", "TracerBatchFX")
+        local rpc = GLOBAL.GetClientModRPC("SurviveTogether", "TracerBatchFX")
         if rpc == nil then
             world._tracer_queue = {}
             return
@@ -470,7 +470,7 @@ AddPlayerPostInit(function(inst)
         player:DoTaskInTime(0.6, function(p)
             if p:IsValid() and p.components.talker then
                 local tag = prestige_def and (" [" .. prestige_def.title .. " — " .. (prestige_def.sidegrade_note or "Sidegrade") .. "]") or ""
-                p.components.talker:Say("Bastion Survivors" .. tag .. ": Prepare during Day, press [E] on Build Pads!")
+                p.components.talker:Say("Survive Together" .. tag .. ": Prepare during Day, press [E] on Build Pads!")
             end
         end)
     end)

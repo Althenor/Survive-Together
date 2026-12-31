@@ -18,7 +18,7 @@ if not files:
 bad = total = 0
 for f in files:
     rt = lua51.LuaRuntime()
-    rt.globals().SCRIPTS = (box / "bastion_survivors/scripts").as_posix()
+    rt.globals().SCRIPTS = (box / "survive_together/scripts").as_posix()
     rt.globals().TESTS = (box / "tests").as_posix()
     rt.execute("package.path = SCRIPTS..'/?.lua;'..TESTS..'/?.lua;'..package.path; RESULTS = {}; require('stubs')")
     rt.execute(f.read_text(encoding="utf-8"))

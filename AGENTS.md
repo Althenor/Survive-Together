@@ -1,4 +1,4 @@
-# Bastion Survivors: rulebook
+# Survive Together: rulebook
 
 A Don't Starve Together (DST) mod. This is a slim version of Software Bench, adapted to Lua and to a prototype.
 Start each session with `PROJECT-MEMORY.md` and `Workspace/todo-tracker.md`. The map is in `index.md`.

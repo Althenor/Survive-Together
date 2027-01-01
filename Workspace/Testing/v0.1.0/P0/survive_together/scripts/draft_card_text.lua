@@ -11,6 +11,8 @@ local CHARACTERS = require("defs/characters")
 local FORMS = require("defs/forms")
 local Materials = require("materials")
 local Rarity = require("rarity")
+local Damage = require("damage")
+local RESISTS = require("defs/damage_types")
 
 local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) end
 local function Num(x) return tostring(math.floor(x + 0.5)) end
@@ -97,6 +99,8 @@ local POWERUP_TEXT = {
     best_friend_bracelets = function(d) return string.format("+%s damage and +%s crit chance for each teammate who also has these.", Pct(d.coop_might_per_ally), Pct(d.coop_crit_per_ally)) end,
 }
 
+local COOKED = require("defs/player").SURVIVAL.cooked_heal
+
 local function GearBody(d, level)
     if d.armor_per_level then
         return string.format("You take %s less damage.", Pct(1 - 100 / (100 + d.armor_per_level * level)))
@@ -115,13 +119,25 @@ local function GearBody(d, level)
     elseif d.bonus_cards then
         return "Everyone in the team picks a card, with the Butcher Mole's good chances. Once a day."
     end
-    local piece = ARMOUR[d.gives]
+    if d.places then
+        if d.tower_weakness then
+            return string.format("Place it anywhere. It lights the night, and towers deal %s more damage to monsters in its light. Some monsters try to put it out.", Pct(d.tower_weakness))
+        end
+        return string.format("Place it anywhere and cook on it: cooked food heals %s as much. Burns whoever walks over it, you too. Some monsters try to put it out.",
+            COOKED == 2 and "twice" or string.format("%.3g times", COOKED))
+    end
+    local piece, resists = ARMOUR[d.gives], Damage.ResistText(RESISTS.ARMOUR[d.gives])
     if piece then
         return string.format("Wear it on your %s to take %s less damage.%s It never breaks.", piece.slot, Pct(1 - 100 / (100 + piece.worn_armor)),
             piece.worn_speed and string.format(" You walk %s slower.", Pct(1 - piece.worn_speed)) or "")
-            .. (Rarity.IsUnique("gear", d.id) and " Only one for the whole team." or "")
+            .. (resists and " Also " .. resists .. "." or "") .. (Rarity.IsUnique("gear", d.id) and " Only one for the whole team." or "")
     end
     return d.gathers .. " It goes in your free hand, and your weapon keeps fighting."
+end
+
+local function Resists(who)
+    local text = Damage.ResistText(RESISTS.CHARACTERS[who])
+    return text and " You take " .. text .. "." or ""
 end
 
 local PASSIVE_TEXT = {
@@ -130,11 +146,11 @@ local PASSIVE_TEXT = {
             d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels, d.jam_less_per_team_level * 100)
     end,
     willow = function(d)
-        return string.format("Enemies you kill with fire explode for %s of the hit's damage. Fire hurts you %s less.", Pct(d.blast_share), Pct(d.fire_resistance))
+        return string.format("Enemies you kill with fire explode for %s of the hit's damage. Fire hurts you %s less.", Pct(d.blast_share), Pct(RESISTS.CHARACTERS.willow.fire))
     end,
     wolfgang = function(d)
         return string.format("Kills and a heavy backpack, %s the size, make you stronger but slower: up to +%s damage, %s slower. Kills fade after %d seconds. Badly hurt: werewolf form.",
-            d.backpack_times == 2 and "twice" or string.format("%.3g times", d.backpack_times), Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
+            d.backpack_times == 2 and "twice" or string.format("%.3g times", d.backpack_times), Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after) .. Resists("wolfgang")
     end,
     werewolf = function(d)
         return string.format("Each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Drops your backpack, hurts teammates and the fort.",
@@ -144,7 +160,7 @@ local PASSIVE_TEXT = {
         local armor = 0
         for _, piece in ipairs(d.outfit) do armor = armor + ARMOUR[piece].worn_armor end
         return string.format("Every %d kills heal you and teammates nearby for %d. Your chest plate and helm stop %s of the damage you take.",
-            d.kills_per_heal, d.oath_heal, Pct(1 - 100 / (100 + armor)))
+            d.kills_per_heal, d.oath_heal, Pct(1 - 100 / (100 + armor))) .. Resists("wurt")
     end,
 }
 
@@ -213,7 +229,7 @@ function M.Describe(kind, id, owned, slots_full, current)
     end
     if kind == "weapon" and WEAPONS[id] then
         local d = WEAPONS[id]
-        local card = { icon = d.icon, title = d.name, tag = string.format("%s %s weapon", Rarity.NAME[Rarity.Of("weapon", id)], string.lower(d.school)), colour = Rarity.COLOUR[Rarity.Of("weapon", id)] }
+        local card = { icon = d.icon, title = d.name, tag = string.format("%s %s: %s", Rarity.NAME[Rarity.Of("weapon", id)], string.lower(d.school), Damage.TypeText(id) or "weapon"), colour = Rarity.COLOUR[Rarity.Of("weapon", id)] }
         if slots_full then
             card.title, card.tag = "Veteran", "Every weapon slot is fully upgraded"
             card.body = string.format("+%s damage with everything you have.", Pct(WEAPON_DATA.SLOTS_FULL_MIGHT))
@@ -225,7 +241,7 @@ function M.Describe(kind, id, owned, slots_full, current)
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
         if d.school == "Gun" then card.body = card.body .. string.format(" %s of shots jam it for %ds.", Pct(WEAPON_DATA.JAM_CHANCE + (d.extra_jam_chance or 0)), WEAPON_DATA.JAM_SECONDS) end
-        if d.burn_chance then card.body = card.body .. string.format(" %s of attacks fail: they burn you for %s and take %ds longer.", Pct(d.burn_chance), Num(d.burn_damage), d.burn_seconds) end
+        if d.burn_chance then card.body = card.body .. string.format(" %s of attacks fail: you catch fire, and the next one takes %ds longer.", Pct(d.burn_chance), d.burn_seconds) end
         if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end
         if d.mine_power then card.body = card.body .. string.format(" It also mines rocks, %s faster with a pickaxe.", Pct(d.pickaxe_bonus)) end
         card.status = owned == 0 and "New. Click its icon to use it."
@@ -245,7 +261,7 @@ function M.Describe(kind, id, owned, slots_full, current)
             status = string.format(d.group and "Team has %d, this one counts double!" or "You have %d, this one counts double!", owned)
         end
         return {
-            icon = d.icon, title = d.name, tag = Rarity.NAME[tier] .. (d.group and " fortress upgrade" or " skill"), colour = Rarity.COLOUR[tier],
+            icon = d.icon, title = d.name, tag = Rarity.NAME[tier] .. (d.group and " fortress upgrade" or " skill") .. (Damage.TypeText(id) and ": " .. Damage.TypeText(id) or ""), colour = Rarity.COLOUR[tier],
             body = POWERUP_TEXT[id](d, math.min(owned + 1, d.max_copies or math.huge)), status = status,
         }
     end

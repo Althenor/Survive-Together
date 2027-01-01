@@ -35,7 +35,6 @@ Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 9
 |---|---|---|---|
 | Blast radius `blast_radius` | 2.6 units |  | Around the enemy |
 | Blast damage `blast_share` | 35% |  | Share of the killing hit's damage |
-| Less damage from fire `fire_resistance` | 90% |  | From a staff that burns its user and from a teammate's wall of fire. DST's ordinary fire does not hurt Willow at all |
 
 ### Berserk
 
@@ -43,7 +42,7 @@ Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 9
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="64">
 
-Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form.
+Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -61,7 +60,7 @@ Kills and a heavy backpack, twice the size, make you stronger but slower: up to 
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="110">
 
-Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take.
+Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

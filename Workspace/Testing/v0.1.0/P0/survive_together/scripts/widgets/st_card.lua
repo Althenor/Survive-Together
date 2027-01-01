@@ -68,7 +68,7 @@ function M.Card(parent, info, key, on_click)
     M.Icon(face, info.icon, 60, -82, 44)
     M.Label(face, HEADERFONT, 21, info.title, M.CREAM, 36, 58, 162, 46, ANCHOR_LEFT)
     M.Label(face, CHATFONT, 18, info.tag, info.colour, 36, 25, 162, 20, ANCHOR_LEFT)
-    M.Label(face, CHATFONT, #info.body > 125 and 18 or 20, info.body, M.CREAM, 0, -29, M.W - 22, 84, ANCHOR_LEFT, ANCHOR_TOP)
+    M.Label(face, CHATFONT, #info.body > 165 and 16 or #info.body > 125 and 18 or 20, info.body, M.CREAM, 0, -29, M.W - 22, 84, ANCHOR_LEFT, ANCHOR_TOP)
     card.status = M.Label(face, CHATFONT, 18, info.status, M.GOLD, 0, -77, M.W - 22, 20, ANCHOR_LEFT)
     if key then
         local x, y = -M.W / 2 + 13, M.H / 2 - 13

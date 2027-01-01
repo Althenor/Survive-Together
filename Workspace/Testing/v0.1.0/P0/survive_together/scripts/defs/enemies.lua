@@ -99,5 +99,6 @@ return {
         rage_below = 0.5,
         rage_speed = 1.3,
     },
+    FIRES = { fire_aggro_from_wave = 2, fire_aggro_per_wave = 0.01, fire_aggro_max = 0.1 },
     LOOT = { mole_cards = 0.5, gift_chance = 0.005 },
 }

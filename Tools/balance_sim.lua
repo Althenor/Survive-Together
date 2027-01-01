@@ -1,6 +1,9 @@
 -- A simulated fight for Tools/balance.py. It runs the mod's own attack, skill and trait code; only the engine and the
 -- way monsters walk and bite are stand-ins. The player stands still in the open, and starts again with full health after falling.
 
+TheNet.IsDedicated = function() return true end -- no flames to draw
+local Burning, Damage = require("components/bastion_burning"), require("damage")
+local MOST_PUSH = require("defs/effects").most_push
 local AutoAttacker, ProcEngine = require("components/auto_attacker"), require("components/proc_engine")
 local CHARACTERS, FORMS, GEAR = require("defs/characters"), require("defs/forms"), require("defs/gear").GEAR
 
@@ -42,6 +45,7 @@ local function Player(who, max_health)
             p:PushEvent("healthdelta", { oldpercent = old, newpercent = self:GetPercent(), overtime = overtime })
         end,
     }
+    p.components.bastion_burning = Burning(p)
     p.components.locomotor = { SetExternalSpeedMultiplier = function() end }
     p.components.mightiness = { now = 50, Pause = function() end, GetCurrent = function(self) return self.now end, IsNormal = function() return true end,
         DoDelta = function(self, d) self.now = math.max(0, math.min(100, self.now + d)); p:PushEvent("mightinessdelta") end }
@@ -57,7 +61,7 @@ local function Player(who, max_health)
     return p
 end
 
--- kinds: { { health, speed, weight, bite damage, seconds between bites, reach }, ... }
+-- kinds: { { health, speed, weight, bite damage, seconds between bites, reach, id }, ... }
 local function Crowd(kinds, size)
     local mobs, total = {}, 0
     for _, k in ipairs(kinds) do total = total + k[3] end
@@ -70,13 +74,14 @@ local function Crowd(kinds, size)
         local angle, dist = math.random() * 2 * math.pi, 3 + 13 * math.random()
         m.x, m.z, m.hp, m.speed = math.cos(angle) * dist, math.sin(angle) * dist, kind[1], kind[2]
         m.bite, m.every, m.reach, m.ready = kind[4], kind[5], kind[6], 0
+        m.components.horde_unit.id = kind[7]
+        m.components.bastion_burning:Stop()
         m.stop = 1.6 + 3.4 * math.random() -- they stand in each other's way
         m.push, m.stun, m.slow, m.slow_until, m.bastion_vuln, m.bastion_vuln_until = 0, 0, 1, 0, nil, nil
     end
     for i = 1, size do
         local m = Entity(0, 0)
         mobs[i] = m
-        Place(m)
         m.components.health = { IsDead = function() return m.hp <= 0 end, DoDelta = function(_, d)
             rt.damage = rt.damage + math.min(m.hp, -d)
             m.hp = m.hp + d
@@ -84,12 +89,14 @@ local function Crowd(kinds, size)
         end }
         m.components.horde_unit = { TriggerHitFlash = function() end,
             ApplyKnockback = function(_, dx, dz, speed) 
-                speed = math.min(22, math.max(0, speed))
+                speed = math.min(MOST_PUSH, math.max(0, speed)) * Damage.PushFactor(m.components.horde_unit.id)
                 if m.push > 0 and speed < m.strength then return end
                 m.push, m.strength, m.px, m.pz = KNOCKBACK_TIME, speed, dx * speed, dz * speed
             end,
             ApplyStun = function(_, s) m.stun = math.max(m.stun, now + s) end,
             ApplySlow = function(_, mult, s) m.slow, m.slow_until = math.min(m.slow_until > now and m.slow or 1, mult), math.max(m.slow_until, now + s) end }
+        m.components.bastion_burning = Burning(m)
+        Place(m)
     end
     return mobs, function(dt, player)
         for _, m in ipairs(mobs) do
@@ -106,17 +113,20 @@ local function Crowd(kinds, size)
                 m.ready = m.ready - dt
                 if d <= m.reach and m.ready <= 0 then
                     m.ready = m.every
-                    player.components.health:DoDelta(-player.components.proc_engine:DamageTaken(m.bite))
+                    player.components.health:DoDelta(-player.components.proc_engine:DamageTaken(m.bite, m.components.horde_unit.id))
                 end
             end
         end
     end
 end
 
--- One monster that cannot die, two steps away
+-- One monster that cannot die, two steps away. It resists nothing, so it stands for all of them.
 local function Dummy()
     local m = Entity(2, 0)
     m.components.health = { IsDead = function() return false end, DoDelta = function(_, d) rt.damage = rt.damage - d end }
+    local function nothing() end
+    m.components.horde_unit = { TriggerHitFlash = nothing, ApplyKnockback = nothing, ApplyStun = nothing, ApplySlow = nothing }
+    m.components.bastion_burning = Burning(m)
     return { m }, function() end
 end
 
@@ -159,7 +169,7 @@ function Fight(o)
     procs.armor = procs.armor + (o.armour or 0)
     for id, n in pairs(o.powerups or {}) do if n > 0 then procs:AddPowerup(id, n) end end
     for _ = 1, o.level do attacker:AddWeapon(o.weapon) end
-    p.components.bastion_worn = { WearsOutfit = function() return true end } -- balance.py picks the armour
+    p.components.bastion_worn = { WearsOutfit = function() return true end, pieces = o.pieces } -- balance.py picks the armour
     if p.components.bastion_paladin then p.components.bastion_paladin.UpdateEffects = function() end end
     TheWorld.bastion_level = 1
     for _, n in pairs(o.powerups or {}) do TheWorld.bastion_level = TheWorld.bastion_level + n end -- one card for each level-up

@@ -10,6 +10,7 @@
 | [Workspace/conflict-tracker.md](Workspace/conflict-tracker.md) | Every decision of the owner, and contradictions still open |
 | [Workspace/version-tracker.md](Workspace/version-tracker.md) | Versions and what each contains |
 | [Workspace/Testing/](Workspace/Testing/) | Sandboxes: mod code and its tests |
+| [Game rules](Workspace/Testing/v0.1.0/P0/review/game-rules.md) | How a run works: the day, waves, experience, gold and materials |
 | [Balance review](Workspace/Testing/v0.1.0/P0/review/README.md) | Every skill, effect and multiplier, and how to change one; also how the [characters compare](Workspace/Testing/v0.1.0/P0/review/character-balance.md) |
 | [Workspace/Production/](Workspace/Production/README.md) | The last approved build (none yet) |
 | [Workspace/Design/](Workspace/Design/README.md) | Design docs 01, 02, 04, 05, 07 (older than the playtests), 09 rarity, 10 skill ideas, 11 damage types and effects |

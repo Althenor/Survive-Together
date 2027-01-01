@@ -1,0 +1,97 @@
+-- scripts/damage.lua
+-- How an attack's type meets a resistance, and what sets things on fire. The numbers are in defs/damage_types.lua and
+-- defs/effects.lua. An attack is named by its id: a weapon, a skill, a part of the fort, or a kind of monster.
+
+local TYPES = require("defs/damage_types")
+local EFFECTS = require("defs/effects")
+local Fires = require("fires")
+
+local M = {}
+
+-- 1 without resistances, 0.7 with 30%, 1.25 with a weakness of 25%. An attack of two types does half of its damage with each.
+local function Factor(id, lists)
+    local types = id and TYPES.TYPES[id]
+    if types == nil then return 1 end
+    local total = 0
+    for _, kind in ipairs(types) do
+        local sum = 0
+        for _, list in ipairs(lists) do sum = sum + (list[kind] or 0) end
+        total = total + 1 - math.max(-TYPES.most_weakness, math.min(TYPES.most_resistance, sum))
+    end
+    return total / #types
+end
+
+function M.EnemyFactor(target, id)
+    local unit = target.components.horde_unit
+    return Factor(id, { unit and TYPES.MONSTERS[unit.id] or {} })
+end
+
+-- The character and everything they wear
+function M.PlayerFactor(player, id)
+    local lists, worn = { TYPES.CHARACTERS[player.prefab] or {} }, player.components.bastion_worn
+    for _, piece in pairs(worn and worn.pieces or {}) do lists[#lists + 1] = TYPES.ARMOUR[piece] or {} end
+    return Factor(id, lists)
+end
+
+-- Walls, gates and towers are hay, wood or stone by their level. Nothing else in the fort resists anything.
+function M.FortFactor(pad_type, tier, id)
+    if pad_type ~= "WALL" and pad_type ~= "GATE" and pad_type ~= "TOWER" then return 1 end
+    return Factor(id, { TYPES.WALLS[tier] or {} })
+end
+
+-- Extra damage an enemy takes from Weaponized Wet Goop, until it wears off
+function M.Vulnerability(target)
+    return (target.bastion_vuln_until or 0) > GetTime() and target.bastion_vuln or 0
+end
+
+-- hit: the damage before resistances. source: the player who gets the kill, or nil.
+function M.TryBurn(target, id, hit, source, roll)
+    local chance, burning = EFFECTS.BURN_ON_HIT[id], target.components.bastion_burning
+    if chance == nil or burning == nil or (roll or math.random()) >= chance then return false end
+    return burning:Ignite(hit * EFFECTS.burning_enemy_share, source)
+end
+
+-- Damage from the fort: towers, thorns, spikes and rubble. cause: the name in DST's damage events.
+function M.HitEnemy(target, amount, id, source, cause, is_tower)
+    local health = target.components.health
+    if health == nil or health:IsDead() then return 0 end
+    local damage = amount * M.EnemyFactor(target, id) * (1 + M.Vulnerability(target)) * (is_tower and 1 + Fires.TowerWeakness(target) or 1)
+    health:DoDelta(-damage, nil, cause, false, source, true)
+    if not health:IsDead() then M.TryBurn(target, id, amount) end
+    return damage
+end
+
+-- How far a push moves this monster: 0.4 when it withstands 60%
+function M.PushFactor(monster)
+    return math.max(0, 1 - ((EFFECTS.MONSTERS[monster] or {}).knockback or 0))
+end
+
+function M.BurnFactor(monster)
+    return math.max(0, 1 - ((EFFECTS.MONSTERS[monster] or {}).burning or 0))
+end
+
+-- "piercing + fire", or nil
+function M.TypeText(id)
+    return TYPES.TYPES[id] and table.concat(TYPES.TYPES[id], " + ")
+end
+
+-- "20% less from blade and piercing, 15% more from blunt", or nil
+local ORDER = { "blade", "blunt", "piercing", "fire", "arcane" }
+function M.ResistText(list)
+    local by, sizes = {}, {}
+    for _, kind in ipairs(ORDER) do
+        local n = math.floor((list and list[kind] or 0) * 100 + 0.5)
+        if n ~= 0 then
+            if by[n] == nil then by[n] = {}; sizes[#sizes + 1] = n end
+            table.insert(by[n], kind)
+        end
+    end
+    table.sort(sizes, function(a, b) return a > b end)
+    local parts = {}
+    for _, n in ipairs(sizes) do
+        parts[#parts + 1] = string.format("%d%% %s from %s", math.abs(n), n > 0 and "less" or "more", table.concat(by[n], " and "))
+    end
+    return #parts > 0 and table.concat(parts, ", ") or nil
+end
+
+return M

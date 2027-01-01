@@ -27,10 +27,10 @@ PARTS = {
     "fight": "upgrade fight siege dawn",
     "waves": "waves mole",
     "crowd": "crowd keep_weapons",
-    "characters": "cards firestarter berserk paladin",
+    "characters": "cards firestarter berserk paladin damage_types",
     "new": "new_weapons firewall werewolf knockback",
     "skills": "new_skills fort_upgrades",
-    "screens": "dst_skills interface frog respawn",
+    "screens": "dst_skills interface frog fires respawn",
 }
 
 

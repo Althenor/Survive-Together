@@ -185,6 +185,8 @@
     "healing_salve": { "tier": "common" },
     "axe": { "tier": "common" },
     "pickaxe": { "tier": "common" },
+    "torch_stand": { "tier": "common" },
+    "campfire": { "tier": "common" },
     "houndskull": { "tier": "unique", "note": "Once per team" },
     "curiosity_trade_in": { "tier": "rare", "note": "Once a day for the team" }
   },

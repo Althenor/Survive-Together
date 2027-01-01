@@ -30,4 +30,5 @@ Each round passed G0 and G1 when it was pushed. Numbers as they were then; the c
 | `0a2d5c5` | Sledgehammer +35% and Halberd +25% attack speed per level. 90 tests, 238 bot steps |
 | `ac47a92` | Proposal for damage types, burning and knockback; documents brought up to date |
 | `30dec3e` | Our own Morning Star; Willow resists 90% of fire; the drawing scripts and four project skills in the repo; `tools` renamed to `Tools`. 90 tests, 238 bot steps |
-| `NEXT` | The Hand Cannon becomes the Hook Gun: 180 damage every 4 seconds, wider blast, a hook on the drawing. 90 tests, 238 bot steps |
+| `2a6a578` | The Hand Cannon becomes the Hook Gun: 180 damage every 4 seconds, wider blast, a hook on the drawing. 90 tests, 238 bot steps |
+| `NEXT` | Damage types, resistances, burning and weight against knockback in the game; Torch Stand and Campfire in the Forge; cooked food; a page with the game rules; six own skill pictures. 101 tests, 248 bot steps |

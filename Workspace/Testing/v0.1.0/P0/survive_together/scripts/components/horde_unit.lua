@@ -7,6 +7,10 @@
 local NEXT_UNIT_ID = 0
 local RULES = require("defs/fortress").RULES
 local ENEMIES = require("defs/enemies").ENEMIES
+local Damage = require("damage")
+local Fires = require("fires")
+local MOST_PUSH = require("defs/effects").most_push
+local DAY_AGGRO = 16      -- by day enemies only notice what is this close
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
 local CHEST_AGGRO = RULES.chest_rob_range
@@ -20,7 +24,7 @@ local HordeUnit = Class(function(self, inst)
 
     self.role = "HUNTER" -- "HUNTER" | "SIEGER"
     self.attack_timer = 0
-    self:Setup(ENEMIES.swarmer, { idle = "idle", walk = "walk_loop", bite = { "atk" }, bite_length = 1.43 })
+    self:Setup(ENEMIES.swarmer, { idle = "idle", walk = "walk_loop", bite = { "atk" }, bite_length = 1.43 }, "swarmer")
 
     self.knockback_timer = 0
     self.kb_vx = 0
@@ -37,8 +41,9 @@ local HordeUnit = Class(function(self, inst)
 end)
 
 -- stats: one entry of defs/enemies.lua. anims: idle, walk, bite (played one after the other) and their total length.
-function HordeUnit:Setup(stats, anims)
-    self.stats, self.anims = stats, anims
+-- id: its name in defs/, for its resistances
+function HordeUnit:Setup(stats, anims, id)
+    self.stats, self.anims, self.id = stats, anims, id
     self.move_speed = stats.move_speed
     self.attack_damage = stats.attack_damage
     self.attack_range = stats.attack_range
@@ -83,10 +88,10 @@ function HordeUnit:Halt()
     self.inst.Physics:Stop()
 end
 
--- A weaker push does not cut a stronger one short
+-- A weaker push does not cut a stronger one short. Heavy monsters move less: defs/effects.lua
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
     if self.burrower then return end -- sits in its hole
-    local clamped = math.min(22, math.max(0, speed))
+    local clamped = math.min(MOST_PUSH, math.max(0, speed)) * Damage.PushFactor(self.id)
     if self.knockback_timer > 0 and clamped < self.kb_speed then return end
     self.knockback_timer, self.kb_speed = 0.14, clamped
     self.kb_vx = dir_x * clamped
@@ -129,7 +134,7 @@ end
 
 function HordeUnit:Hurt(player, damage)
     local procs = player.components.proc_engine
-    if procs then damage = procs:DamageTaken(damage) end
+    if procs then damage = procs:DamageTaken(damage, self.id) end
     player.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst, true)
     player:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
 end
@@ -139,6 +144,12 @@ function HordeUnit:PickTarget()
     local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
     local cx = (TheWorld and TheWorld.bastion_anchor_x) or 0
     local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
+
+    -- A few would rather put out the lights (waves of defs/enemies.lua FIRES; modmain.lua picks them)
+    if self.goes_for_fires then
+        local fire, dist = Fires.Nearest(ux, uz, not is_night and DAY_AGGRO or nil)
+        if fire then return fire, dist end
+    end
 
     -- Besiegers head for the Citadel, and rob treasure chests on the way
     if self.role == "SIEGER" and TheWorld and TheWorld.bastion_pads then
@@ -157,7 +168,7 @@ function HordeUnit:PickTarget()
     end
 
     -- Target nearest alive player (during Day, ignore players resting safely inside Ring-0 Sanctuary!)
-    local max_aggro_d2 = is_night and 1e12 or (16 * 16) -- Calm/low-aggro during Day!
+    local max_aggro_d2 = is_night and 1e12 or DAY_AGGRO ^ 2 -- Calm/low-aggro during Day!
     local best_player, best_d2 = nil, max_aggro_d2
     for _, p in ipairs(AllPlayers) do
         if p:IsValid() and p.components.health and not p.components.health:IsDead() then
@@ -268,7 +279,9 @@ function HordeUnit:OnUpdate(dt)
                     self:PlayBite()
                     if target.components.bastion_pad then
                         local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
-                        target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
+                        target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst, self.id)
+                    elseif target.components.bastion_fire then
+                        target.components.bastion_fire:TakeDamage(self.attack_damage)
                     elseif target.components.health then
                         self:Hurt(target, self.attack_damage)
                     end

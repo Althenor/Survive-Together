@@ -3,6 +3,7 @@
 -- Supports pre-built starter defenses (Gates, Walls, Watchtowers), Night build lockout,
 -- Dawn free rebuilds, Economy payouts, Illegal Gate Spikes thorns, & Unionized Wrench RoF.
 
+local Damage = require("damage")
 local FortUpgrades = require("fort_upgrades")
 local FortView = require("fort_view")
 local PadArt = require("defs/pad_art")
@@ -162,16 +163,17 @@ function BastionPad:TryBuildOrUpgrade(player, chosen_branch)
     return true
 end
 
-function BastionPad:TakeDamage(dmg, attacker)
+-- id: what it comes from, for its damage type
+function BastionPad:TakeDamage(dmg, attacker, id)
     if not TheWorld.ismastersim or self.tier == 0 or self.is_destroyed then return end
-    self.hp = math.max(0, self.hp - dmg)
+    self.hp = math.max(0, self.hp - dmg * Damage.FortFactor(self.pad_type, self.tier, id))
 
     -- Illegal Gate Spikes: Reflect thorns damage onto attackers hitting Gates/Walls
     if attacker ~= nil and attacker:IsValid() and attacker.components.health and not attacker.components.health:IsDead() then
         if self.pad_type == "GATE" or self.pad_type == "WALL" then
             local thorns = (self.tier >= RULES.thorns_from_level and RULES.thorns or 0) + FortUpgrades.Thorns()
             if thorns > 0 then
-                attacker.components.health:DoDelta(-thorns, nil, "gate_thorns", false, self.inst, true)
+                Damage.HitEnemy(attacker, thorns, "GATE", self.inst, "gate_thorns")
             end
             FortUpgrades.Kick(attacker)
         end
@@ -240,7 +242,8 @@ function BastionPad:OnUpdate(dt)
     local grid = TheWorld and TheWorld.components.spatial_grid
     if grid == nil then return end
 
-    local spec = TOWER_BRANCHES[self.branch_id] or TOWER_BRANCHES.ballista
+    local attack = TOWER_BRANCHES[self.branch_id] and self.branch_id or "ballista"
+    local spec = TOWER_BRANCHES[attack]
     self.attack_timer = self.attack_timer - dt
     if self.attack_timer <= 0 then
         local px, _, pz = self.inst.Transform:GetWorldPosition()
@@ -256,18 +259,17 @@ function BastionPad:OnUpdate(dt)
                 for i = 1, #hits do
                     if hits[i].components.health and not hits[i].components.health:IsDead() then
                         FortUpgrades.OnTowerHit(hits[i])
-                        hits[i].components.health:DoDelta(-dmg, nil, "bastion_tower", false, self.inst, true)
+                        Damage.HitEnemy(hits[i], dmg, attack, self.inst, "bastion_tower", true)
                     end
                 end
             else
                 if target.components.health and not target.components.health:IsDead() then
                     FortUpgrades.OnTowerHit(target)
-                    target.components.health:DoDelta(-dmg, nil, "bastion_tower", false, self.inst, true)
+                    Damage.HitEnemy(target, dmg, attack, self.inst, "bastion_tower", true)
                 end
             end
             if TheWorld.QueueBastionAttack then
-                local fx_id = TOWER_BRANCHES[self.branch_id] and self.branch_id or "ballista"
-                TheWorld:QueueBastionAttack(fx_id, px, pz, tx, tz)
+                TheWorld:QueueBastionAttack(attack, px, pz, tx, tz)
             end
         else
             self.attack_timer = 0.25

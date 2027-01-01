@@ -19,7 +19,6 @@ return {
         icon = "lighter",
         colour = { 1, 0.45, 0.15, 1 },
         skin = "willow_survivor",
-        fire_resistance = 0.9,
     },
     wolfgang = {
         calm_after = 4,

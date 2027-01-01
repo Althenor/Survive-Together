@@ -15,6 +15,7 @@
     "survival": {
       "name": "Food and death",
       "heal_per_hunger": 0.5,
+      "cooked_heal": 2,
       "respawn_seconds": 60,
       "respawn_hunger": 0.5
     },
@@ -30,6 +31,11 @@
       "xp_per_level": 15,
       "xp_curve": 3.2,
       "xp_power": 1.65
+    },
+    "economy": {
+      "name": "Gold",
+      "about": "One treasury for the whole team. Where gold comes from and what it pays for: [game rules](game-rules.md).",
+      "start_gold": 12
     },
     "frog": {
       "name": "Kissing a frog",

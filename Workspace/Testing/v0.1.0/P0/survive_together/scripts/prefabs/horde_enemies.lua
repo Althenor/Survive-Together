@@ -70,6 +70,8 @@ local function MakeEnemy(id)
         inst:AddTag("monster")
         inst:AddTag("NOCLICK") -- Never intercept click-to-move!
 
+        inst:AddComponent("bastion_burning") -- clients draw the flames
+
         inst.entity:SetPristine()
         if not TheWorld.ismastersim then
             return inst
@@ -79,7 +81,7 @@ local function MakeEnemy(id)
         inst.components.health:SetMaxHealth(stats.health)
 
         inst:AddComponent("horde_unit")
-        inst.components.horde_unit:Setup(stats, look.anims)
+        inst.components.horde_unit:Setup(stats, look.anims, id)
         inst:ListenForEvent("death", OnDeath)
 
         if look.burrows then

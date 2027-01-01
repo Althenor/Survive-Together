@@ -4,8 +4,9 @@
 
 local POWERUPS = require("defs/powerups")
 local Rarity = require("rarity")
+local Damage = require("damage")
 local WALL_LINE = require("defs/pads").FORTRESS.wall
-local MAX_KICK = 22   -- horde_unit applies no more than this
+local MAX_KICK = require("defs/effects").most_push
 local SPIKE_REACH = 2.5 -- from the line of the walls; enemies bite from 1.6 away
 local HALF_PIECE = 3      -- half the length of a wall piece
 local SLOWEST = 0.4   -- however many copies, enemies keep this share of their speed
@@ -63,7 +64,7 @@ function M.OnBreak(pad)
     local x, _, z = pad.Transform:GetWorldPosition()
     for _, enemy in ipairs(grid:QueryRadius(x, z, def.rubble_radius)) do
         if enemy.components.health and not enemy.components.health:IsDead() then
-            enemy.components.health:DoDelta(-stacks * def.rubble_damage, nil, "bastion_tower", false, pad, true)
+            Damage.HitEnemy(enemy, stacks * def.rubble_damage, "explosive_rubble", pad, "bastion_tower")
         end
     end
     if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("explosive_rubble", x, z, x, z) end
@@ -84,7 +85,7 @@ function M.Spikes(world)
                 local off = along_x and z - pz or x - px
                 if math.abs(off) <= SPIKE_REACH and not hit[enemy] and not enemy.components.health:IsDead() then
                     hit[enemy], side = true, off < 0 and -1 or 1
-                    enemy.components.health:DoDelta(-damage, nil, "gate_thorns", false, pad, true)
+                    Damage.HitEnemy(enemy, damage, "pop_up_spikes", pad, "gate_thorns")
                 end
             end
             if side and world.QueueBastionAttack then -- from the foot of the wall, and the direction it runs in

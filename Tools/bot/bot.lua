@@ -213,7 +213,8 @@ function steps.tool_fight()
     stock("twigs", 2); stock("flint", 2)
     rpc("CraftGear", "pickaxe")
     local pick = bot.components.inventory:FindItem(function(i) return i.prefab == "pickaxe" end)
-    check("a second tool waits in the inventory", pick ~= nil)
+    local function state() return string.format("free hand %s, weapon %s, doing %s, %s", tostring(free_hand(bot)), tostring(bot.components.auto_attacker.held), bot.sg.currentstate.name, bot.components.health:IsDead() and "dead" or "alive") end
+    check("a second tool waits in the inventory", pick ~= nil, state())
     if pick then bot.components.inventory:Equip(pick) end
     local x, _, z = bot.Transform:GetWorldPosition()
     local mob = SpawnPrefab("horde_swarmer")
@@ -222,7 +223,7 @@ function steps.tool_fight()
     mob.Transform:SetPosition(x + 2, 0, z)
     seen.dart = nil
     local hit = wait_until(function() return mob.components.health.currenthealth < 5000 and seen.dart end, 6)
-    check("the gun fights while a pickaxe is in the free hand", hit and free_hand(bot).prefab == "pickaxe", string.format("%d damage dealt", 5000 - mob.components.health.currenthealth))
+    check("the gun fights while a pickaxe is in the free hand", hit and free_hand(bot) and free_hand(bot).prefab == "pickaxe", string.format("%d damage dealt, %s", 5000 - mob.components.health.currenthealth, state()))
     mob:Remove()
 end
 
@@ -245,11 +246,18 @@ end
 function steps.craft()
     for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do stock(item, 60) end
     stock("marble", 1); stock("minotaurhorn", 2)
-    give("berries", 4)
+    give("berries", 5) -- one is for the Healing Salve
     for _, id in ipairs({ "armour_padding", "stone_helmet", "honed_edge", "quickdraw_rig" }) do
         rpc("CraftGear", id)
         check("forge makes " .. id, bot.components.bastion_gear:GetLevel(id) == 1)
     end
+    bot.components.health:SetCurrentHealth(50)
+    local _, fruit = bot.components.inventory:Has("berries", 1)
+    give("red_cap", 1)
+    rpc("CraftGear", "healing_salve")
+    check("the Healing Salve takes a mushroom and a berry", bot.components.health.currenthealth >= 90 and carried("red_cap") == 0 and carried("berries") == fruit - 1,
+        string.format("%.0f health, %d of %d berries left", bot.components.health.currenthealth, carried("berries"), fruit))
+    bot.components.health:SetCurrentHealth(bot.components.health.maxhealth)
     local inv, procs, before = bot.components.inventory, bot.components.proc_engine, bot.components.proc_engine.armor
     local ARMOUR = require("defs/equipment").ARMOUR
     for _, id in ipairs({ "football_helmet", "log_suit", "marble_suit" }) do rpc("CraftGear", id) end
@@ -1134,19 +1142,141 @@ function steps.new_weapons()
         local arms, health, lost = h.components.auto_attacker, h.components.health, 0
         h:StopUpdatingComponent(arms)
         arms:AddWeapon("ember_staff"); arms:HoldWeapon("ember_staff")
-        h:ListenForEvent("healthdelta", function(_, d) if d.cause == "ember_staff" then lost = lost - d.amount end end)
+        h:ListenForEvent("healthdelta", function(_, d) if d.cause == "burning" then lost = lost - d.amount end end)
         mob.Transform:SetPosition(ax + 8, 0, az - 4)
         Sleep(0.2)
         arms.random = function() return 0 end
         shots = {}
         local wait
         for _, slot in ipairs(arms.slots) do if slot.id == "ember_staff" then _, wait = arms:FireWeapon(slot) end end
-        local want = require("defs/weapons").WEAPONS.ember_staff.burn_damage * share
-        check("the Ember Fire Staff can burn " .. who .. ", and then casts nothing", math.abs(lost - want) < 0.01 and wait == 1 and #shots == 1 and shots[1] == "staff_burn", string.format("%.2f health", lost))
+        local RULES = require("defs/effects")
+        local want = RULES.burning_player_damage * RULES.burning_seconds * share
+        local cast = #shots == 1 and shots[1] -- the towers fire too while it burns
+        Sleep(RULES.burning_seconds + 0.5)
+        check("the Ember Fire Staff can set " .. who .. " on fire, and then casts nothing", math.abs(lost - want) < 0.01 and wait == 1 and cast == "staff_burn", string.format("%.2f health", lost))
         h:Remove()
     end
     world.QueueBastionAttack = real
     mob:Remove()
+end
+
+function steps.damage_types()
+    local ox, oz = open_ground(30, 5)
+    local RULES, Damage = require("defs/effects"), require("damage")
+    local function spawn(id, off)
+        local mob = SpawnPrefab("horde_" .. id)
+        mob.components.health:SetMaxHealth(1000000)
+        mob.Transform:SetPosition(ax + ox * 30 + off, 0, az + oz * 30)
+        mob.components.horde_unit:ApplyStun(60)
+        mob.lost = {}
+        mob:ListenForEvent("healthdelta", function(_, d) mob.lost[d.cause or "none"] = (mob.lost[d.cause or "none"] or 0) - (d.amount or 0) end)
+        return mob
+    end
+    local procs, knight = bot.components.proc_engine, spawn("clockwork_knight", 0)
+    local crit = procs.crit_chance
+    procs.crit_chance = -100
+    Sleep(0.2)
+    local blade = procs:DealDamage(knight, { base_damage = 100, weapon_id = "halberd" })
+    local blunt = procs:DealDamage(knight, { base_damage = 100, weapon_id = "sledgehammer" })
+    procs.crit_chance = crit
+    check("a hammer hurts the Clockwork Knight more than a blade", math.abs(blunt / blade - Damage.EnemyFactor(knight, "sledgehammer") / Damage.EnemyFactor(knight, "halberd")) < 0.05, string.format("%.0f against %.0f", blunt, blade))
+    local spider, hound = spawn("swarmer", 2), spawn("hound", -2)
+    Sleep(0.1)
+    local lit = spider.components.bastion_burning:Ignite(10, bot) and hound.components.bastion_burning:Ignite(10, bot)
+    local metal = knight.components.bastion_burning:Ignite(10, bot)
+    local shown = spider.components.bastion_burning._on:value()
+    Sleep(RULES.burning_seconds + 0.6)
+    check("monsters burn for a while, spiders worse, and metal does not", lit and shown and not metal and math.abs((spider.lost.burning or 0) - 10 * RULES.burning_seconds * 1.2) < 0.1
+        and math.abs((hound.lost.burning or 0) - 10 * RULES.burning_seconds * Damage.EnemyFactor(hound, "burning")) < 0.1 and knight.lost.burning == nil
+        and not spider.components.bastion_burning:IsBurning(), string.format("%.1f to the spider, %.1f to the hound", spider.lost.burning or 0, hound.lost.burning or 0))
+    for _, m in ipairs({ spider, hound, knight }) do m:Remove() end
+    local function pushed(id)
+        local best = 0
+        for _ = 1, 2 do -- an animal or a plant can be in the way, but not twice
+            local mob = spawn(id, 0)
+            Sleep(0.1)
+            local x, _, z = mob.Transform:GetWorldPosition()
+            mob.components.horde_unit:ApplyKnockback(0.6, 0.8, 14)
+            Sleep(0.5)
+            best = math.max(best, math.sqrt(mob:GetDistanceSqToPoint(x, 0, z)))
+            mob:Remove()
+        end
+        return best
+    end
+    local light, heavy = pushed("swarmer"), pushed("clockwork_knight")
+    check("a heavy monster is pushed less far", heavy > 0.1 and heavy < light * 0.6, string.format("spider %.1f, knight %.1f units", light, heavy))
+end
+
+function steps.fires()
+    local GEAR, Damage, Fires = require("defs/gear").GEAR, require("damage"), require("fires")
+    local ox, oz = open_ground(30, 6)
+    local fx, fz = ax + ox * 30, az + oz * 30
+    for _, item in ipairs({ "log", "twigs", "cutgrass" }) do stock(item, 30) end
+    local function place(id, x, z)
+        rpc("CraftGear", id)
+        local item = bot.components.inventory:FindItem(function(i) return i.prefab == GEAR[id].places .. "_item" end)
+        if item == nil then return end
+        bot.Transform:SetPosition(x + 2, 0, z)
+        local done = BufferedAction(bot, nil, ACTIONS.DEPLOY, item, Vector3(x, 0, z)):Do()
+        for _, e in ipairs(world.bastion_fires or {}) do
+            if e.prefab == GEAR[id].places and e:GetDistanceSqToPoint(x, 0, z) < 0.1 then
+                e.entity:SetCanSleep(false)
+                return done and not item:IsValid() and e or nil
+            end
+        end
+    end
+    local torch = place("torch_stand", fx, fz)
+    check("the Forge makes a Torch Stand you can place", torch ~= nil and torch.Light:IsEnabled() and torch.st_flame ~= nil)
+    if torch == nil then return end
+    local home = function() bot.Transform:SetPosition(ax + 4, 0, az + 4) end
+    home()
+    local mob = SpawnPrefab("horde_hound")
+    mob.components.health:SetMaxHealth(1000000)
+    mob.components.horde_unit:ApplyStun(5)
+    mob.Transform:SetPosition(fx + 4, 0, fz)
+    Sleep(0.1)
+    local near = Damage.HitEnemy(mob, 100, "ballista", nil, "bastion_tower", true)
+    mob.Transform:SetPosition(fx + GEAR.torch_stand.light_radius + 3, 0, fz)
+    local far = Damage.HitEnemy(mob, 100, "ballista", nil, "bastion_tower", true)
+    check("towers hit harder in its light", math.abs(near / far - 1 - GEAR.torch_stand.tower_weakness) < 0.001, string.format("%.0f against %.0f", near, far))
+    mob:Remove()
+    local biter = SpawnPrefab("horde_swarmer")
+    biter.components.health:SetMaxHealth(1000000)
+    biter.Transform:SetPosition(fx - 5, 0, fz)
+    biter.components.horde_unit.goes_for_fires = true
+    torch.components.bastion_fire.hp = 15
+    check("a monster can destroy it", wait_until(function() return not torch:IsValid() end, 20) and Fires.Nearest(fx, fz, 5) == nil, torch:IsValid() and torch.components.bastion_fire.hp or "gone")
+    biter:Remove()
+
+    local camp = place("campfire", fx, fz)
+    check("the Forge makes a Campfire you can place", camp ~= nil and camp.Light:IsEnabled())
+    if camp == nil then return end
+    local walker, guest = SpawnPrefab("horde_hound"), SpawnPrefab("wilson")
+    guest.entity:SetCanSleep(false)
+    guest:StopUpdatingComponent(guest.components.auto_attacker)
+    walker.components.health:SetMaxHealth(1000000)
+    walker.components.horde_unit:ApplyStun(10)
+    walker.Transform:SetPosition(fx + 0.3, 0, fz)
+    guest.Transform:SetPosition(fx - 0.3, 0, fz)
+    check("it burns a monster and a player who walk over it", wait_until(function() return walker.components.bastion_burning:IsBurning() and guest.components.bastion_burning:IsBurning() end, 3)
+        and not bot.components.bastion_burning:IsBurning(), "monster " .. tostring(walker.components.bastion_burning:IsBurning()) .. ", player " .. tostring(guest.components.bastion_burning:IsBurning()))
+    walker:Remove(); guest:Remove()
+    local function meal(name)
+        local food = bot.components.inventory:FindItem(function(i) return i.prefab == name end)
+        if food == nil then return -1 end
+        bot.components.health:SetCurrentHealth(40); bot.components.hunger:SetPercent(0.3)
+        bot.components.eater:Eat(food)
+        return bot.components.health.currenthealth - 40
+    end
+    give("berries", 2)
+    local raw = bot.components.inventory:FindItem(function(i) return i.prefab == "berries" end)
+    bot.Transform:SetPosition(fx + 2, 0, fz)
+    local cooked = BufferedAction(bot, camp, ACTIONS.COOK, raw):Do()
+    local plain, warm = meal("berries"), meal("berries_cooked")
+    check("food cooked on it heals more", cooked and plain > 0 and warm > plain * 2, string.format("%.1f raw, %.1f cooked", plain, warm))
+    bot.components.health:SetCurrentHealth(bot.components.health.maxhealth)
+    camp:Remove()
+    home()
 end
 
 function steps.firewall()

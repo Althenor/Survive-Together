@@ -20,6 +20,7 @@ PrefabFiles = {
     "bastion_box",
     "st_gift",
     "st_aura",
+    "st_fires",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -45,16 +46,23 @@ local Ambush = require("ambush")
 local Draft = require("draft")
 local FortUpgrades = require("fort_upgrades")
 local Frog = require("frog")
+local Fires = require("fires")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
+end
+for _, def in pairs(GEAR_DATA.GEAR) do
+    if def.places then
+        GLOBAL.STRINGS.NAMES[string.upper(def.places)] = def.name
+        GLOBAL.STRINGS.NAMES[string.upper(def.places .. "_item")] = def.name
+    end
 end
 GLOBAL.STRINGS.NAMES.ST_KNIGHT_PLATE = "Knight's Plate"
 GLOBAL.STRINGS.NAMES.ST_BASCINET = "Bascinet"
@@ -172,11 +180,11 @@ local function CheckRespawn(player)
     end
 end
 
--- Food fills the stomach as usual, and heals on top
+-- Food fills the stomach as usual, and heals on top. DST calls everything cooked over a fire "..cooked.."
 local function OnEat(player, data)
     local edible = data and data.food and data.food.components.edible
     if edible and player.components.health and not player.components.health:IsDead() then
-        local heal = edible:GetHunger(player) * PLAYER_DEFS.SURVIVAL.heal_per_hunger
+        local heal = edible:GetHunger(player) * PLAYER_DEFS.SURVIVAL.heal_per_hunger * (string.find(data.food.prefab, "cooked", 1, true) and PLAYER_DEFS.SURVIVAL.cooked_heal or 1)
         if heal > 0 then player.components.health:DoDelta(heal, nil, data.food.prefab) end
     end
 end
@@ -624,7 +632,7 @@ local function InitializeBastionArena(world)
     world.bastion_anchor_x = cx
     world.bastion_anchor_z = cz
 
-    world.bastion_gold = 12
+    world.bastion_gold = PLAYER_DEFS.ECONOMY.start_gold
     world.bastion_xp = 0
     world.bastion_level = 1
     world.bastion_xp_next = XPForLevel(1)
@@ -773,6 +781,7 @@ local function InitializeBastionArena(world)
                     mob.Transform:SetPosition(sx, 0, sz)
                     mob.components.horde_unit.role = is_night and Waves.Role(id, i) or "HUNTER"
                     mob.components.horde_unit:SetStrength(Waves.Strength(progress))
+                    mob.components.horde_unit.goes_for_fires = math.random() < Fires.Chance(world.bastion_wave)
                 end
             end
         end
@@ -836,6 +845,7 @@ end)
 --------------------------------------------------------------------------------
 AddPlayerPostInit(function(inst)
     require("dst_skills_off").Apply(inst) -- on the server and on every client
+    inst:AddComponent("bastion_burning") -- here too: clients draw the flames
     inst._st_frog_kissed = GLOBAL.net_bool(inst.GUID, "st.frog_kissed")
 
     if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then

@@ -32,7 +32,7 @@ function M.Cast(player, copies, x, z, ux, uz)
             end
         end
         if player.components.proc_engine:GetPower("friendly_fire_department") <= 0 then
-            FriendlyFire.Hit(player, Inside, DEF.player_damage * TICK, DEF.fort_damage * TICK, "unlicensed_firewall", true)
+            FriendlyFire.Hit(player, Inside, DEF.player_damage * TICK, DEF.fort_damage * TICK, "unlicensed_firewall")
         end
         left = left - 1
         if left <= 0 then task:Cancel() end

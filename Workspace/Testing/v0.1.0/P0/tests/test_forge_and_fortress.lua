@@ -68,6 +68,20 @@ test("forge: crafting takes materials, and refuses without them", function()
     eq((gear:Craft("no_such_thing")), false)
 end)
 
+test("forge: the salve takes grass from storage, and fruits or mushrooms from whoever makes it, the worst first", function()
+    local p, gear = crafter({ cutgrass = 4 })
+    local health, items, stored = p.components.health, { berries = 2, red_cap = 1, berries_cooked = 5 }, TheWorld.components.bastion_storage.counts
+    eq(require("materials").Text(GEAR_DATA.GEAR.healing_salve.costs[1]), "3 grass, 2 fruits or mushrooms")
+    p.components.inventory.items = { berries_cooked = 5, carrot = 3 }
+    local _, msg = gear:Craft("healing_salve"); eq(msg, "I must carry 2 more fruits or mushrooms.")
+    p.components.inventory.items = items
+    local before = health.currenthealth
+    eq((gear:Craft("healing_salve")), true); eq(health.currenthealth, before + 40)
+    eq(items.red_cap, 0); eq(items.berries, 1); eq(items.berries_cooked, 5); eq(stored.cutgrass, 1)
+    _, msg = gear:Craft("healing_salve"); eq(msg, "We still need 2 grass in storage. I must carry 1 more fruit or mushroom.")
+    eq(items.berries, 1); eq(stored.cutgrass, 1) -- nothing is taken when something is missing
+end)
+
 test("forge: armour, health, damage and speed do what their cards say, and stop at the top level", function()
     local p, gear = crafter(plenty())
     local procs, health = p.components.proc_engine, p.components.health
@@ -78,6 +92,7 @@ test("forge: armour, health, damage and speed do what their cards say, and stop 
     eq(health.maxhealth, 175); eq(health.currenthealth, 125) -- not a free full heal
     gear:Craft("honed_edge"); eq(procs.might_bonus, 0.10)
     gear:Craft("quickdraw_rig"); eq(procs.attack_speed_bonus, 0.10)
+    p.components.inventory.items = { berries = 2 }
     gear:Craft("healing_salve"); eq(health.currenthealth, 165)
     gear:Craft("armour_padding"); gear:Craft("armour_padding")
     eq((gear:Craft("armour_padding")), false)
@@ -96,7 +111,7 @@ test("forge: bought armour is put on if the slot is free, and nobody buys the sa
         eq(ok, false); eq(msg, "I already have one.")
     end
     eq(TheWorld.components.bastion_storage.counts.rocks, rocks)
-    eq(CardText.Describe("gear", "marble_suit", 0).body, "Wear it on your body to take 29% less damage. You walk 15% slower. It never breaks.")
+    eq(CardText.Describe("gear", "marble_suit", 0).body, "Wear it on your body to take 29% less damage. You walk 15% slower. It never breaks. Also 20% less from blade and piercing, 15% more from blunt.")
 end)
 
 test("unlocks: gathering the set unlocks a powerup, and using the items later does not lock it again", function()
@@ -404,7 +419,7 @@ test("wall of fire: burns enemies, teammates and the fort on its line, but not i
     eq(stopped, nil); burn(); eq(stopped, true)
     eq(#mobs[1].hits, 10); eq(mobs[1].hits[1], 12.5); eq(#mobs[2].hits, 10); eq(#mobs[3].hits, 0); eq(#mobs[4].hits, 0)
     eq(friend.components.health.lost, 30); eq(far.components.health.lost, 0); eq(p.components.health.lost, 0)
-    eq(hp - wall.hp, 100)
+    eq(hp - wall.hp, 150) -- hay burns well
     procs:AddPowerup("unlicensed_firewall", 9)
     eq(Firewall.Chance(procs:GetPower("unlicensed_firewall")), 0.2)
     procs:AddPowerup("friendly_fire_department") -- spares friends and the fort from now on
@@ -549,21 +564,19 @@ test("werewolf bonuses lift everything he deals, on-hit skills too, and nothing 
     eq(deals("spontaneous_muffin"), 38)
 end)
 
-test("ember staff: one attack in ten fails and burns its user a little, Willow less, and never to death", function()
+test("ember staff: one attack in ten fails and sets its user on fire", function()
     local p, mobs, shots, attacker, procs = Range("ember_staff", { { 5, 0 } })
     local roll, health = 0.1, NewHealth()
     p.components.health = health
+    local lit = 0
+    p.components.bastion_burning = { Ignite = function(_, dps) lit = lit + 1; return true end }
     attacker.random = function() return roll end
-    local function fire() attacker:FireWeapon(attacker.slots[1]) return string.format("%.2f", health.lost) end
-    eq(fire(), "0.00"); eq(#shots, 1)
+    local function fire() attacker:FireWeapon(attacker.slots[1]) return lit end
+    eq(fire(), 0); eq(#shots, 1)
     roll = 0.0999
     procs:AddPowerup("echoing_fire_alarm", 2)
     local hits = #mobs[1].hits
-    eq(fire(), "5.00"); eq(#shots, 2); eq(shots[2].id, "staff_burn"); eq(#mobs[1].hits, hits) -- once, whatever the number of fireballs, and nothing is cast
-    procs.armor = 100; eq(fire(), "7.50")
-    procs.armor = 0; p.prefab = "willow"; eq(fire(), "8.00")
-    p.prefab = "wilson"; health.currenthealth = 1.5; eq(fire(), "8.50")
-    health.currenthealth = 1; eq(fire(), "8.50")
+    eq(fire(), 1); eq(#shots, 2); eq(shots[2].id, "staff_burn"); eq(#mobs[1].hits, hits) -- once, whatever the number of fireballs, and nothing is cast
     local slot = attacker.slots[1]
     slot.cooldown = 0; attacker:OnUpdate(0)
     eq(string.format("%.2f", slot.cooldown - attacker:WaitAfter(slot)), "1.00")
@@ -572,11 +585,12 @@ test("ember staff: one attack in ten fails and burns its user a little, Willow l
     for _, id in ipairs({ "fire_brigade_whistle", "halberd", "crossbow" }) do
         local q, _, _, arms = Range(id, { { 3, 0 } })
         q.components.health = NewHealth()
+        q.components.bastion_burning = { Ignite = function() error("burns") end }
         arms.random = function() return 0 end
         arms:FireWeapon(arms.slots[1]); eq(q.components.health.lost, 0)
     end
     local text = CardText.Describe("weapon", "ember_staff", 0).body
-    if not string.find(text, "10% of attacks fail: they burn you for 5 and take 1s longer.", 1, true) then error(text) end
+    if not string.find(text, "10% of attacks fail: you catch fire, and the next one takes 1s longer.", 1, true) then error(text) end
 end)
 
 test("fire: Willow takes a tenth of the damage from a teammate's wall of fire, but all of it from claws", function()
@@ -588,7 +602,7 @@ test("fire: Willow takes a tenth of the damage from a teammate's wall of fire, b
         friend.prefab, friend.components.health = who, NewHealth()
         friend.components.proc_engine = ProcEngine(friend)
         AllPlayers = { source, friend }
-        FriendlyFire.Hit(source, function() return true end, 4, 0, "unlicensed_firewall", true); near(friend.components.health.lost, want[1])
+        FriendlyFire.Hit(source, function() return true end, 4, 0, "unlicensed_firewall"); near(friend.components.health.lost, want[1])
         FriendlyFire.Hit(source, function() return true end, 4, 0, "werewolf"); near(friend.components.health.lost, want[2])
     end
 end)

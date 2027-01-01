@@ -35,6 +35,9 @@ RED = ((178, 50, 44), (150, 38, 36), (98, 24, 28))
 BLUE = ((190, 228, 246), (98, 156, 212), (52, 88, 146))
 LEATHER = ((126, 80, 56), (102, 64, 44), (68, 42, 32))
 BLACK = ((34, 28, 30),) * 3
+DARKWOOD = ((104, 74, 56), (76, 53, 42), (50, 35, 30))
+SOOT = ((84, 80, 84), (58, 54, 60), (38, 35, 41))
+EMBER = ((150, 62, 32), (122, 46, 28), (92, 34, 26))
 
 
 class Scene:
@@ -518,12 +521,42 @@ def ruins(s):
     s.tufts(1.2, 1.2, 14)
 
 
+def torch(s):
+    """A Torch Stand: three poles tied together, with a bowl of embers on top. The game adds the flames."""
+    lay, half = Image.new("RGBA", (s.w, s.h)), .78
+    p = s.screen(s.turn([(half * math.cos(t), 0, half * math.sin(t)) for t in (i * math.pi / 12 for i in range(24))]))
+    ImageDraw.Draw(lay).polygon([tuple(q) for q in p], fill=(*INK, 70)); s.rgb[:] = np.array(lay)
+    knot, cloth = 1.42, ((214, 196, 158), (180, 160, 122), (128, 110, 84))
+    for i, t in enumerate((.35, .35 + 2 * math.pi / 3, .35 + 4 * math.pi / 3)):
+        c, n, off = math.cos(t), math.sin(t), .07
+        at = lambda y, r=0: (c * (.74 * (1 - y / knot)) - n * off, y, n * (.74 * (1 - y / knot)) + c * off) # they cross at the knot
+        s.round(at(0), at(2.02), .115, .1, DARKWOOD, 12, ink=2.5)
+        low = (.5, .62, .42)[i]
+        s.round(at(low), at(low + .36), .165, .158, cloth, 12, ink=2.3)
+        for k in range(1, 4): s.round(at(low + .09 * k - .012), at(low + .09 * k + .012), .17, .17, ((150, 130, 98),) * 3, 12, ink=0)
+        s.line([at(low + .02), (at(low)[0] + c * .1, low - .2, at(low)[2] + n * .1)], 5, 2, (196, 178, 140), .2) # a loose end
+        s.round(at(0), at(.08), .13, .13, IRON, 12, ink=2.2)
+    for y in (1.3, 1.4, 1.5): s.round((0, y - .045, 0), (0, y + .045, 0), .225, .225, PALE, 14, ink=1.9)
+    s.round((0, 1.74, 0), (0, 2.1, 0), .25, .44, SOOT, 16, ink=3.2)
+    s.round((0, 2.08, 0), (0, 2.16, 0), .47, .47, IRON, 16, ink=2.6)
+    s.round((0, 2.15, 0), (0, 2.17, 0), .38, .38, EMBER, 16, ink=2)
+    for k in range(14): # holes that glow
+        t = 2 * math.pi * (k + .5) / 14
+        for y, r in ((1.86, .315), (1.98, .378)):
+            q = (math.cos(t + y) * r * 1.03, y, math.sin(t + y) * r * 1.03); s.line([q, q], 6, 6, (236, 150, 52), .05)
+    for _ in range(6): 
+        t, r = s.r.uniform(0, 6.3), s.r.uniform(.05, .28); q = (r * math.cos(t), 2.19, r * math.sin(t)); s.line([q, q], 6, 6, (250, 214, 110), .04)
+    s.tufts(.62, .62, 9)
+
+
 WALL_BOX, TOWER_BOX = (-1.3, -3.1, 1.3, .95), (-2.35, -5.2, 2.35, 1.75)
 JOBS = {}
 for m, (mat, fn) in enumerate((("hay", wall_hay), ("wood", wall_wood), ("stone", wall_stone))):
     for k, kind in enumerate(("full", "hurt", "broken", "post", "gate", "open")):
         JOBS[f"wall_{mat}_{kind}"] = (fn, (kind,), WALL_BOX, 4, 10 * m + k + 1) # the same from both sides: 4 views are enough
 for k, fn in enumerate((ballista, bombard, pylon, sawkeep, ruins)): JOBS["tower_" + fn.__name__] = (fn, (), TOWER_BOX, 8, 40 + k)
+
+JOBS["torch"] = (torch, (), (-1.05, -2.25, 1.05, .8), 8, 50)
 
 
 def draw(job):

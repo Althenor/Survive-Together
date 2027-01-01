@@ -46,4 +46,6 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `claw_marks.png` | Drawn for this mod with a script; the werewolf's attack |
 | `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
 | `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `Tools/draw_fort.py`: walls, gates, the four towers and their ruins. Change the shapes there, not the PNGs |
+| `torch.png` | Drawn for this mod from simple 3D shapes by `Tools/draw_fort.py`: the Torch Stand |
+| `torch_icon.png`, `magnifying_glass.png`, `maxwell_dice.png`, `bee_jar.png`, `worn_shoes.png`, `hearth.png`, `flame_wall.png` | Drawn for this mod with a script; icons of the Torch Stand, Comically Large Magnifying Glass, Loaded Maxwell Dice, Angry Bee in a Mason Jar, Coward's Running Shoes, Cosy Hearth and Unlicensed Firewall |
 | `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: the sign of an empty treasure plot, and the Citadel's paving |

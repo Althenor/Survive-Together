@@ -23,7 +23,8 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 | A 30-item backpack (60 for Wolfgang) that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
 | A character screen with only the ready characters lit up, and a skill plan that puts a star on the cards you want, and a minimap that points to the fort | |
 | Frogs you can kiss once a day to get health back | |
-| A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
+| A Forge for armour, weapon upgrades, tools, healing, torches and campfires. Towers hit harder in torchlight, and food cooked on a campfire heals more | Saving what you built |
+| Five damage types: every attack has one or two, and characters, armour, monsters and walls resist some and are weak to others. Fire can set monsters and players alight | |
 | Wilson, Willow, Wolfgang and Wurt, who is a paladin, each with a passive and a starting weapon that only they can have. Badly hurt, Wolfgang may turn into a werewolf whose claws also hurt friends | Passives for the other characters |
 | 5 enemy types; every wave brings more of them, each very slightly stronger, with new kinds from wave 3. Some drop building materials. The Butcher Mole tunnels under the walls to ambush a player; killing it gives cards or a rare material. Now and then a monster drops a gift box with cards for everyone | Bosses, attack patterns that change from night to night |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
@@ -46,7 +47,7 @@ python Tools/playtest_bot.py # a simulated player on a private server (needs the
 
 Tests marked `KNOWN-BUG` are expected to fail.
 
-Every skill, effect and multiplier is listed in the [balance review](Workspace/Testing/v0.1.0/P0/review/README.md), which also explains how to change one. [Character balance](Workspace/Testing/v0.1.0/P0/review/character-balance.md) compares the best builds.
+How a run works, from the waves to where gold comes from, is in the [game rules](Workspace/Testing/v0.1.0/P0/review/game-rules.md). Every skill, effect and multiplier is listed in the [balance review](Workspace/Testing/v0.1.0/P0/review/README.md), which also explains how to change one. [Character balance](Workspace/Testing/v0.1.0/P0/review/character-balance.md) compares the best builds.
 
 To try the mod in your own copy of the game, link it into the `mods` folder. On Windows this needs Developer Mode or an administrator terminal. Without `--apply` the command only shows what it would do:
 

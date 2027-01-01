@@ -83,6 +83,8 @@ return {
             healing_salve = "common",
             axe = "common",
             pickaxe = "common",
+            torch_stand = "common",
+            campfire = "common",
             houndskull = "unique",
             curiosity_trade_in = "rare",
         },

@@ -1,6 +1,6 @@
 {
   "title": "Forge",
-  "about": "Made with gathered materials, key C.",
+  "about": "Made with gathered materials, key C. The materials come from the team's storage. Fruits and mushrooms never go there, so they come from the inventory of whoever makes the item, raw ones only.",
   "gear": {
     "armour_padding": {
       "name": "Armour Padding",
@@ -79,7 +79,7 @@
       "icon": "healingsalve",
       "group": "Supply",
       "heal": 40,
-      "costs": [{ "cutgrass": 3 }]
+      "costs": [{ "cutgrass": 3, "fruit_or_mushroom": 2 }]
     },
     "curiosity_trade_in": {
       "name": "Curiosity Trade-In",
@@ -104,6 +104,27 @@
       "gathers": "Mines boulders for rocks and flint.",
       "gives": "pickaxe",
       "costs": [{ "twigs": 2, "flint": 2 }]
+    },
+    "torch_stand": {
+      "name": "Torch Stand",
+      "icon": "st_torch_stand",
+      "group": "Utility",
+      "places": "st_torch_stand",
+      "light_radius": 6,
+      "tower_weakness": 0.1,
+      "stand_health": 120,
+      "costs": [{ "log": 3, "twigs": 2, "cutgrass": 2 }]
+    },
+    "campfire": {
+      "name": "Campfire",
+      "icon": "campfire",
+      "group": "Utility",
+      "places": "st_campfire",
+      "light_radius": 5,
+      "walk_burn": 4,
+      "walk_burn_radius": 0.8,
+      "stand_health": 80,
+      "costs": [{ "log": 2, "cutgrass": 3 }]
     }
   }
 }

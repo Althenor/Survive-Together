@@ -1,6 +1,6 @@
 {
   "title": "Damage types and resistances",
-  "about": "**Proposal: the game does not use this page yet.** One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.",
+  "about": "One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.",
   "damage_kinds": {
     "blade": {
       "name": "Blade",
@@ -78,7 +78,7 @@
     },
     "willow": {
       "resists": { "fire": 0.9 },
-      "note": "In the game today, but only against a burning staff and a teammate's wall of fire"
+      "note": "Used to it. DST's ordinary fire does not hurt her at all"
     },
     "wolfgang": {
       "resists": { "blunt": 0.2 },
@@ -113,11 +113,11 @@
   },
   "monster_resists": {
     "swarmer": {
-      "resists": { "fire": -0.25 },
+      "resists": { "fire": -0.2 },
       "note": "Burns easily"
     },
     "spider_warrior": {
-      "resists": { "blunt": 0.2, "fire": -0.25 },
+      "resists": { "blunt": 0.2, "fire": -0.2 },
       "note": "A harder shell, but it burns too"
     },
     "hound": {

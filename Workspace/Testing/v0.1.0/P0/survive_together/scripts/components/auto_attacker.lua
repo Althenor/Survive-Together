@@ -213,8 +213,7 @@ end
 function AutoAttacker:Burn(def, px, pz)
     local health = self.inst.components.health
     if health == nil or health:IsDead() then return end
-    local damage = math.min(self.inst.components.proc_engine:FireDamageTaken(def.burn_damage), health.currenthealth - 1)
-    if damage > 0 then health:DoDelta(-damage, true, def.id) end
+    if self.inst.components.bastion_burning then self.inst.components.bastion_burning:Ignite(0) end
     if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("staff_burn", px, pz, px, pz) end
     if self.inst.components.talker and GetTime() >= (self.next_moan or 0) then
         self.next_moan = GetTime() + 10

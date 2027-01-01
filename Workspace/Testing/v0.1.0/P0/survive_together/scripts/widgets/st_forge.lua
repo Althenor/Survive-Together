@@ -7,7 +7,7 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local GEAR_DATA = require("defs/gear")
 
-local COLUMNS = #GEAR_DATA.ORDER > 12 and 5 or 4
+local COLUMNS = #GEAR_DATA.ORDER > 15 and 6 or #GEAR_DATA.ORDER > 12 and 5 or 4
 -- What this player can make: a few things are for one character only
 local function Offered(owner)
     local out = {}
@@ -17,7 +17,7 @@ local function Offered(owner)
     return out
 end
 local ROWS = math.ceil(#GEAR_DATA.ORDER / COLUMNS)
-local SCALE = COLUMNS > 4 and 0.8 or ROWS > 2 and 0.85 or 1 -- three rows still leave the top bar, the sides and the inventory free
+local SCALE = COLUMNS > 5 and 0.69 or COLUMNS > 4 and 0.8 or ROWS > 2 and 0.85 or 1 -- three rows still leave the top bar, the sides and the inventory free
 local PANEL_W = COLUMNS * (Card.W + Card.GAP) + 26
 local PANEL_H = ROWS * (Card.H + Card.GAP) + 74
 

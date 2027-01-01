@@ -4,7 +4,7 @@
 
 local POWERUPS = require("defs/powerups")
 local COMBAT = require("defs/player").COMBAT
-local CHARACTERS = require("defs/characters")
+local Damage = require("damage")
 local Rarity = require("rarity")
 local Auras = require("auras")
 local MAX_PROC_DEPTH = 2
@@ -140,14 +140,15 @@ function ProcEngine:GetKnockbackMultiplier()
     return math.max(0.2, 1.0 + self.knockback_bonus + stacks_boot * POWERUPS.beefalo_boot.knockback_per_stack)
 end
 
-function ProcEngine:DamageTaken(damage)
-    return damage * 100 / (100 + math.max(0, self.armor)) * Auras.DamageShare(self.inst)
+-- id: what it comes from, for its damage type. DST's ordinary fire follows DST's rules.
+function ProcEngine:DamageTaken(damage, id)
+    return damage * 100 / (100 + math.max(0, self.armor)) * Auras.DamageShare(self.inst) * Damage.PlayerFactor(self.inst, id)
 end
 
--- From the mod's own fires. DST's ordinary fire follows DST's rules.
-function ProcEngine:FireDamageTaken(damage)
-    local trait = CHARACTERS[self.inst.prefab]
-    return self:DamageTaken(damage) * (1 - (trait and trait.fire_resistance or 0))
+-- Counts a kill. depth: above 0 when it was not a direct hit
+function ProcEngine:Killed(target, school, base_damage, depth)
+    self:AddFrenzy()
+    self.inst:PushEvent("bastion_kill", { target = target, school = school, base_damage = base_damage, depth = depth })
 end
 
 function ProcEngine:RollOvercrit(crit_chance)
@@ -181,11 +182,6 @@ function ProcEngine:TryMandrakeShriek()
     end
 end
 
--- Extra damage an enemy takes from Weaponized Wet Goop, until it wears off
-function ProcEngine:GetVulnerability(target)
-    return (target.bastion_vuln_until or 0) > GetTime() and target.bastion_vuln or 0
-end
-
 function ProcEngine:DealDamage(target, opts)
     if target == nil or not target:IsValid() or target.components.health == nil or target.components.health:IsDead() then
         return 0, 0
@@ -203,17 +199,19 @@ function ProcEngine:DealDamage(target, opts)
     local m_school = math.max(0.25, 1.0 + (school and self.school_bonus[school] or 0))
     local m_elem = 1.0 + (opts.elem_bonus or 0)
     local crit_tier, m_crit = self:RollOvercrit(self:GetTotalCritChance(opts.bonus_crit_chance))
-    local m_vuln = 1.0 + self:GetVulnerability(target)
+    local m_vuln = 1.0 + Damage.Vulnerability(target)
 
     local armor = target.bastion_armor or 0
     local m_armor = 100 / (100 + math.max(0, armor - (opts.armor_pierce or 0)))
 
-    local final_dmg = math.max(1, math.floor(base_dmg * m_might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult * m_school * m_elem * m_crit * m_vuln * m_armor + 0.5))
+    local hit = base_dmg * m_might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult * m_school * m_elem * m_crit * m_armor
+    local final_dmg = math.max(1, math.floor(hit * m_vuln * Damage.EnemyFactor(target, opts.weapon_id) + 0.5))
 
     target.components.health:DoDelta(-final_dmg, nil, opts.weapon_id or "bastion_weapon", false, self.inst, true)
     if target.components.health:IsDead() then
-        self:AddFrenzy()
-        self.inst:PushEvent("bastion_kill", { target = target, school = school, base_damage = base_dmg, depth = proc_depth })
+        self:Killed(target, school, base_dmg, proc_depth)
+    else
+        Damage.TryBurn(target, opts.weapon_id, hit, self.inst)
     end
 
     -- Visual hit-flash juice
@@ -324,7 +322,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
         local p = math.min(1.0, POWERUPS.weaponized_wet_goop.base_proc_chance * goop_stacks * proc_coeff * luck_mult)
         if math.random() < p then
             local goop = POWERUPS.weaponized_wet_goop
-            target.bastion_vuln = math.min(goop.vuln_max, self:GetVulnerability(target) + goop.vuln_bonus)
+            target.bastion_vuln = math.min(goop.vuln_max, Damage.Vulnerability(target) + goop.vuln_bonus)
             target.bastion_vuln_until = GetTime() + goop.duration
             if target.components.horde_unit then
                 target.components.horde_unit:ApplySlow(POWERUPS.weaponized_wet_goop.slow_mult, POWERUPS.weaponized_wet_goop.duration)

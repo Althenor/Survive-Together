@@ -1,15 +1,19 @@
 -- scripts/materials.lua
 -- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else comes from the team's storage box.
--- "any_unique" is a unique material of any kind.
+-- "any_unique" is a unique material of any kind. "fruit_or_mushroom" is raw food from the inventory of the player who pays:
+-- food never goes into storage.
 
-local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique" }
+local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique" }
 local NAMES = {
     log = { "log", "logs" }, rocks = { "rock", "rocks" }, flint = { "flint", "flint" },
     twigs = { "twig", "twigs" }, cutgrass = { "grass", "grass" }, gold = { "gold", "gold" },
     berries = { "berry", "berries" }, carrot = { "carrot", "carrots" }, petals = { "petal", "petals" },
     marble = { "marble", "marble" }, minotaurhorn = { "Guardian's Horn", "Guardian's Horns" },
-    any_unique = { "unique material", "unique materials" },
+    any_unique = { "unique material", "unique materials" }, fruit_or_mushroom = { "fruit or mushroom", "fruits or mushrooms" },
 }
+
+-- Taken in this order: first what is bad to eat, last what is worth cooking
+local FRUIT = { "red_cap", "durian", "green_cap", "blue_cap", "moon_cap", "berries", "berries_juicy", "fig", "cave_banana", "watermelon", "pomegranate", "dragonfruit" }
 
 local WEIGHT = require("defs/materials")
 local UNIQUE = require("defs/rarity").UNIQUE_MATERIALS
@@ -75,6 +79,18 @@ function M.GetBackpack(player)
     return backpack and backpack.counts or player._bastion_backpack or {}
 end
 
+-- How many of an item are in the player's inventory. Clients only have DST's copy of it.
+local function Carried(player, item)
+    local inv = player.components.inventory or player.replica and player.replica.inventory
+    return inv and select(2, inv:Has(item, 1)) or 0
+end
+
+local function CarriedFruit(player)
+    local total = 0
+    for _, item in ipairs(FRUIT) do total = total + Carried(player, item) end
+    return total
+end
+
 -- Everything the player can call theirs: the team's storage, their backpack and their inventory
 function M.Owned(player, item)
     local inv = player.components.inventory
@@ -90,25 +106,40 @@ local function Stored(storage, item)
     return total
 end
 
--- Only storage counts. nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
-function M.Missing(cost, player, gold)
+local function Short(cost, player, gold)
     local short, storage = {}, M.GetStorage(player)
     for _, item in ipairs(ORDER) do
         if cost[item] then
-            local have = item == "gold" and (gold or 0) or Stored(storage, item)
+            local have = item == "gold" and (gold or 0) or item == "fruit_or_mushroom" and CarriedFruit(player) or Stored(storage, item)
             if have < cost[item] then short[item] = cost[item] - have end
         end
     end
+    return short
+end
+
+-- Only storage counts, and the inventory for fruits. nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
+function M.Missing(cost, player, gold)
+    local short = Short(cost, player, gold)
     return next(short) ~= nil and M.Text(short) or nil
 end
 
 -- Server only. Takes everything or nothing; returns ok, message.
 function M.Pay(cost, player)
-    local missing = M.Missing(cost, player, TheWorld.bastion_gold)
-    if missing then return false, "We still need " .. missing .. " in storage." end
+    local short, lines = Short(cost, player, TheWorld.bastion_gold), {}
+    local fruit = short.fruit_or_mushroom
+    short.fruit_or_mushroom = nil
+    if next(short) then lines[1] = "We still need " .. M.Text(short) .. " in storage." end
+    if fruit then lines[#lines + 1] = "I must carry " .. fruit .. " more " .. NAMES.fruit_or_mushroom[fruit == 1 and 1 or 2] .. "." end
+    if #lines > 0 then return false, table.concat(lines, " ") end
     for item, n in pairs(cost) do
         if item == "gold" then
             TheWorld:AddBastionGold(-n)
+        elseif item == "fruit_or_mushroom" then
+            for _, food in ipairs(FRUIT) do
+                local taken = math.min(n, Carried(player, food))
+                if taken > 0 then player.components.inventory:ConsumeByName(food, taken) end
+                n = n - taken
+            end
         elseif item == "any_unique" then -- what the team has most of
             local storage = TheWorld.components.bastion_storage
             for _ = 1, n do

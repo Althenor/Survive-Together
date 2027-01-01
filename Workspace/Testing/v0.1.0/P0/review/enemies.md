@@ -18,20 +18,20 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 
 At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.
 
-| Wave | Monsters every 1.8s | Numbers | Strength of each | New monsters | Who comes, and how strong |
-|---|---|---|---|---|---|
-| 1 | 5 | x1.53 | x1.01 | None | Spider 45 health, 8 damage |
-| 2 | 7 | x2.14 | x1.02 | None | Spider 46 health, 8 damage |
-| 3 | 9 | x2.74 | x1.03 | 5% | Spider 46 health, 8 damage; Spider Warrior 93 health, 12 damage |
-| 4 | 11 | x3.35 | x1.04 | 6% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage |
-| 5 | 13 | x3.95 | x1.05 | 8% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage |
-| 6 | 15 | x4.56 | x1.06 | 9% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage |
-| 7 | 17 | x5.17 | x1.07 | 10% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage |
-| 8 | 19 | x5.77 | x1.08 | 11% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage |
-| 9 | 21 | x6.38 | x1.09 | 12% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage |
-| 10 | 23 | x6.98 | x1.10 | 14% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage |
-| 11 | 25 | x7.59 | x1.11 | 15% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage |
-| 12 | 27 | x8.20 | x1.12 | 15% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage |
+| Wave | Monsters every 1.8s | Numbers | Strength of each | New monsters | Go for torches and campfires | Who comes, and how strong |
+|---|---|---|---|---|---|---|
+| 1 | 5 | x1.53 | x1.01 | None | None | Spider 45 health, 8 damage |
+| 2 | 7 | x2.14 | x1.02 | None | 1% | Spider 46 health, 8 damage |
+| 3 | 9 | x2.74 | x1.03 | 5% | 2% | Spider 46 health, 8 damage; Spider Warrior 93 health, 12 damage |
+| 4 | 11 | x3.35 | x1.04 | 6% | 3% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage |
+| 5 | 13 | x3.95 | x1.05 | 8% | 4% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage |
+| 6 | 15 | x4.56 | x1.06 | 9% | 5% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage |
+| 7 | 17 | x5.17 | x1.07 | 10% | 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage |
+| 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage |
+| 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage |
+| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage |
+| 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage |
+| 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage |
 
 ### Spider
 
@@ -127,6 +127,18 @@ Hunts one player at a random time, day or night, and is not part of the waves. V
 | Bite range `attack_range` | 3.4 units |  |  |
 | XP per kill `xp` | 80 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
+
+### Going for torches and campfires
+
+`rules.fires`
+
+Every monster except the Butcher Mole rolls once, when it arrives. If it goes for fires, it heads for the nearest Torch Stand or Campfire and bites until nothing burns any more, and only then does what the others do. Walls stop it as usual. By day it only notices a fire close to it.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `fire_aggro_from_wave` | 2 |  |  |
+| Chance in that wave `fire_aggro_per_wave` | 1% |  | And as much again for every wave after it |
+| Highest chance `fire_aggro_max` | 10% |  |  |
 
 ### Waves
 

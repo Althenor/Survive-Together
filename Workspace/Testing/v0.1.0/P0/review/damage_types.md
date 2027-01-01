@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/damage_types.json. Only the "Change to" column is yours to edit. -->
 
-**Proposal: the game does not use this page yet.** One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
+One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
@@ -37,8 +37,8 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 | Log Suit |  |  | +15% | -25% |  |
 | Marble Suit | +20% | -15% | +20% |  |  |
 | **Monsters** |  |  |  |  |  |
-| Spider |  |  |  | -25% |  |
-| Spider Warrior |  | +20% |  | -25% |  |
+| Spider |  |  |  | -20% |  |
+| Spider Warrior |  | +20% |  | -20% |  |
 | Hound |  |  |  |  |  |
 | Clockwork Knight | +30% | -30% | +30% | +30% | -30% |
 | Butcher Mole |  | +25% |  | -20% |  |
@@ -60,16 +60,16 @@ Example: Willow in a Log Suit resists 65% of fire, because the wood burns.
 
 **Nothing extra is added per wave.** This table only adds up the monsters' own resistances from above, weighted by how many of each come. They stay the same in every wave; the totals change because other monsters join.
 
-Example: every spider always takes 25% more from fire. Wave 1 is only spiders, so the whole wave takes 25% more. Later the Clockwork Knight joins, which takes 30% less from fire, so the total gets smaller.
+Example: every spider always takes 20% more from fire. Wave 1 is only spiders, so the whole wave takes 20% more. Later the Clockwork Knight joins, which takes 30% less from fire, so the total gets smaller.
 
-It compares with today's game, if only one type of damage is used. Each monster counts by its health, and wasted damage is ignored.
+It compares with monsters without resistances, if only one type of damage is used. Each monster counts by its health, and wasted damage is ignored.
 
 |  | Blade | Blunt | Piercing | Fire | Arcane |
 |---|---|---|---|---|---|
-| Wave 1 | +0% | +0% | +0% | +25% | +0% |
-| Wave 3 | +0% | -2% | +0% | +25% | +0% |
-| Wave 7 | -4% | +0% | -4% | +15% | +2% |
-| Wave 11 | -5% | +0% | -5% | +11% | +3% |
+| Wave 1 | +0% | +0% | +0% | +20% | +0% |
+| Wave 3 | +0% | -2% | +0% | +20% | +0% |
+| Wave 7 | -4% | +0% | -4% | +11% | +2% |
+| Wave 11 | -5% | +0% | -5% | +8% | +3% |
 | Clockwork Knight | -30% | +30% | -30% | -30% | +30% |
 | Butcher Mole | +0% | -25% | +0% | +20% | +0% |
 
@@ -108,9 +108,9 @@ All resistances of a target to one type are added up first, for example from the
 | Item | Look | Type | Change to | Note |
 |---|---|---|---|---|
 | Spontaneous Combustion Muffin `skill_types.spontaneous_muffin.type` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | Fire |  |  |
-| Unlicensed Firewall `skill_types.unlicensed_firewall.type` | <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="48"> | Fire |  |  |
+| Unlicensed Firewall `skill_types.unlicensed_firewall.type` | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | Fire |  |  |
 | Firestarter (Willow's explosions) `skill_types.willow.type` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | Fire |  |  |
-| Angry Bee in a Mason Jar `skill_types.angry_bee_jar.type` | <img src="https://dontstarve.wiki.gg/images/Bee.png?8dd5f9" alt="bee" height="48"> | Piercing |  |  |
+| Angry Bee in a Mason Jar `skill_types.angry_bee_jar.type` | <img src="../art/bee_jar.png" alt="st_bee_jar" height="48"> | Piercing |  |  |
 | Volt Goat Static Socks `skill_types.volt_goat_socks.type` | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="48"> | Arcane |  |  |
 | Holy Smackdown `skill_types.holy_smackdown.type` | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="48"> | Arcane |  |  |
 
@@ -141,7 +141,7 @@ All resistances of a target to one type are added up first, for example from the
 | Item | Look | Resists | Change to | Note |
 |---|---|---|---|---|
 | Wilson `character_resists.wilson.resists` | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | None |  | The yardstick. His beard already protects him from everything |
-| Willow `character_resists.willow.resists` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 90% fire |  | In the game today, but only against a burning staff and a teammate's wall of fire |
+| Willow `character_resists.willow.resists` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 90% fire |  | Used to it. DST's ordinary fire does not hurt her at all |
 | Wolfgang `character_resists.wolfgang.resists` | <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | 20% blunt |  | Built like a wall |
 | Wurt `character_resists.wurt.resists` | <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | 20% arcane, -20% fire |  | Used to magic from the swamp, but dries out quickly |
 
@@ -160,8 +160,8 @@ All resistances of a target to one type are added up first, for example from the
 
 | Item | Look | Resists | Change to | Note |
 |---|---|---|---|---|
-| Spider `monster_resists.swarmer.resists` | <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="48"> | -25% fire |  | Burns easily |
-| Spider Warrior `monster_resists.spider_warrior.resists` | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="48"> | 20% blunt, -25% fire |  | A harder shell, but it burns too |
+| Spider `monster_resists.swarmer.resists` | <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="48"> | -20% fire |  | Burns easily |
+| Spider Warrior `monster_resists.spider_warrior.resists` | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="48"> | 20% blunt, -20% fire |  | A harder shell, but it burns too |
 | Hound `monster_resists.hound.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | None |  | Fast instead of tough |
 | Clockwork Knight `monster_resists.clockwork_knight.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 30% blade, 30% piercing, 30% fire, -30% blunt, -30% arcane |  | Metal: smash it or shock it |
 | Butcher Mole `monster_resists.butcher_mole.resists` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | 25% blunt, -20% fire |  | Thick fat under dry fur |

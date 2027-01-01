@@ -1,19 +1,22 @@
 -- scripts/friendly_fire.lua
 -- Attacks that also hurt teammates and the fortress: the werewolf's claws and the wall of fire.
 
+local Damage = require("damage")
+
 local M = {}
 
--- Inside(x, z): true for the places that are hit. source is never hurt by it. fire: Willow resists it
-function M.Hit(source, Inside, player_damage, fort_damage, cause, fire)
+-- Inside(x, z): true for the places that are hit. source is never hurt by it. cause: its id, which also gives the damage type
+function M.Hit(source, Inside, player_damage, fort_damage, cause)
     for _, player in ipairs(AllPlayers) do
         local health = player:IsValid() and player.components.health
         if player ~= source and health and not health:IsDead() then
             local x, _, z = player.Transform:GetWorldPosition()
             if Inside(x, z) then
                 local procs = player.components.proc_engine
-                local damage = procs and (fire and procs:FireDamageTaken(player_damage) or procs:DamageTaken(player_damage)) or player_damage
+                local damage = procs and procs:DamageTaken(player_damage, cause) or player_damage
                 health:DoDelta(-damage, nil, cause, false, source, true)
                 player:PushEvent("bastion_hurt")
+                Damage.TryBurn(player, cause, 0, source)
             end
         end
     end
@@ -27,7 +30,7 @@ function M.Hit(source, Inside, player_damage, fort_damage, cause, fire)
                 x, _, z = piece.Transform:GetWorldPosition()
                 hit = Inside(x, z)
             end)
-            if hit then bp:TakeDamage(fort_damage) end
+            if hit then bp:TakeDamage(fort_damage, nil, cause) end
         end
     end
 end

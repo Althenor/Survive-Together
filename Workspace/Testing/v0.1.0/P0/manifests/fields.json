@@ -1,4 +1,14 @@
 {
+  "start_gold": {"label": "Gold at the start", "kind": "number", "text": "", "min": 0, "max": 65535},
+  "light_radius": {"label": "Light", "kind": "units", "text": "How far it shines; one ground tile is 4 units", "min": 1, "max": 20},
+  "tower_weakness": {"label": "Weakness to towers", "kind": "percent", "text": "More damage that monsters inside the light take from towers. Several lights do not add up", "min": 0, "max": 2},
+  "stand_health": {"label": "Health", "kind": "number", "text": "Once it is gone, so is the fire. It is not repaired", "min": 1, "max": 100000},
+  "walk_burn": {"label": "Burns monsters for", "kind": "number", "text": "Fire damage per second to a monster that walks over it. How long it burns, and the damage to players: see [effects](effects.md)", "min": 0, "max": 1000},
+  "walk_burn_radius": {"label": "Size of the fire", "kind": "units", "text": "Closer to its middle than this burns", "min": 0.1, "max": 10},
+  "cooked_heal": {"label": "Cooked food heals", "kind": "mult", "text": "Times as much for every point of hunger. Players cook on the Forge's Campfire", "min": 0, "max": 20},
+  "fire_aggro_from_wave": {"label": "First wave", "kind": "number", "text": "", "min": 1, "max": 1000},
+  "fire_aggro_per_wave": {"label": "Chance in that wave", "kind": "percent", "text": "And as much again for every wave after it", "min": 0, "max": 1},
+  "fire_aggro_max": {"label": "Highest chance", "kind": "percent", "text": "", "min": 0, "max": 1},
   "MAX_SLOTS": {"label": "Weapon slots", "kind": "number", "text": "Different weapons a player can own", "min": 1, "max": 8},
   "LEVEL_DAMAGE_BONUS": {"label": "Damage per weapon level", "kind": "percent", "text": "Added for each level after the first", "min": 0, "max": 2},
   "SLOTS_FULL_MIGHT": {"label": "Consolation bonus", "kind": "percent", "text": "Damage instead of a weapon, once every slot is fully upgraded", "min": 0, "max": 1},
@@ -206,9 +216,7 @@
   "JAM_SECONDS": {"label": "A jam takes", "kind": "seconds", "text": "On top of the normal time between shots. Attack speed does not shorten it", "min": 0, "max": 30},
   "slow_per_extra_shot": {"label": "Slower with split shots", "kind": "percent", "text": "Longer wait between shots, for each extra bullet of Buy One Bullet, Get Two Free", "min": 0, "max": 5},
   "burn_chance": {"label": "Burns its user", "kind": "percent", "text": "Chance with every attack, which then does nothing else. Once per attack, however many fireballs would fly", "min": 0, "max": 1},
-  "burn_damage": {"label": "Burn damage", "kind": "number", "text": "To the user, before armour. It never kills, and does not count as a hit", "min": 0, "max": 100},
   "burn_seconds": {"label": "A burn takes", "kind": "seconds", "text": "On top of the normal time between attacks. Attack speed does not shorten it", "min": 0, "max": 30},
-  "fire_resistance": {"label": "Less damage from fire", "kind": "percent", "text": "From a staff that burns its user and from a teammate's wall of fire. DST's ordinary fire does not hurt Willow at all", "min": 0, "max": 1},
   "extra_jam_chance": {"label": "Jams more", "kind": "percent", "text": "Added to the chance that a gun jams, for this gun only", "min": 0, "max": 1},
   "jam_less_per_level": {"label": "Guns jam less", "kind": "percent", "text": "Taken off the chance to jam", "min": 0, "max": 1, "stacks": true},
   "swipes": {"label": "Claw swipes in a row", "kind": "number", "text": "", "min": 1, "max": 20},
@@ -232,6 +240,6 @@
   "burning_enemy_share": {"label": "Damage per second to monsters", "kind": "percent", "text": "Of the hit that lit the fire, so it grows with the weapon", "min": 0, "max": 5},
   "burning_player_damage": {"label": "Damage per second to players", "kind": "number", "text": "Before armour and fire resistance", "min": 0, "max": 100},
   "burn_on_hit": {"label": "Sets on fire", "kind": "percent", "text": "Chance for every enemy it hits", "min": 0, "max": 1},
-  "most_push": {"label": "Strongest push", "kind": "number", "text": "However many bonuses. In the game today, but written in the code", "min": 0, "max": 50},
+  "most_push": {"label": "Strongest push", "kind": "number", "text": "However many bonuses. However hard the hit", "min": 0, "max": 50},
   "most_weakness": {"label": "Most weakness", "kind": "percent", "text": "Extra damage taken, at most", "min": 0, "max": 2}
 }

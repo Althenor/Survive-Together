@@ -38,7 +38,7 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Flint `materials.flint.weight` | <img src="https://dontstarve.wiki.gg/images/Flint.png?aadd11" alt="flint" height="48"> | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Weapon Cleaning Oil, Studded Collar, Axe, Pickaxe, unlocking Illegal Gate Spikes |
 | Boards `materials.boards.weight` | <img src="https://dontstarve.wiki.gg/images/Boards.png?79a528" alt="boards" height="48"> | 6 | 24% |  | Nothing yet |
 | Deerclops Eyeball `materials.deerclops_eyeball.weight` | <img src="https://dontstarve.wiki.gg/images/Deerclops_Eyeball.png?ef9ac6" alt="deerclops_eyeball" height="48"> | 6 | 24% |  | Nothing yet |
-| Log `materials.log.weight` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit |
+| Log `materials.log.weight` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit, Torch Stand, Campfire |
 | Living Log `materials.livinglog.weight` | <img src="https://dontstarve.wiki.gg/images/Living_Log.png?bdc25f" alt="livinglog" height="48"> | 5 | 20% |  | Nothing yet |
 | Driftwood Piece `materials.driftwood_log.weight` | <img src="https://dontstarve.wiki.gg/images/Driftwood_Piece.png?4006fa" alt="driftwood_log" height="48"> | 4 | 16% |  | Nothing yet |
 | Scales `materials.dragon_scales.weight` | <img src="https://dontstarve.wiki.gg/images/Scales.png?e8adf4" alt="dragon_scales" height="48"> | 4 | 16% |  | Nothing yet |
@@ -49,12 +49,12 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Electrical Doodad `materials.transistor.weight` | <img src="https://dontstarve.wiki.gg/images/Electrical_Doodad.png?d7bfec" alt="transistor" height="48"> | 3 | 12% |  | Nothing yet |
 | Manure `materials.poop.weight` | <img src="https://dontstarve.wiki.gg/images/Manure.png?f3cf48" alt="poop" height="48"> | 3 | 12% |  | Nothing yet |
 | Iridescent Gem `materials.opalpreciousgem.weight` | <img src="https://dontstarve.wiki.gg/images/Iridescent_Gem.png?d67b6f" alt="opalpreciousgem" height="48"> | 3 | 12% |  | Nothing yet |
-| Twigs `materials.twigs.weight` | <img src="https://dontstarve.wiki.gg/images/Twigs.png?2fb15c" alt="twigs" height="48"> | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |
+| Twigs `materials.twigs.weight` | <img src="https://dontstarve.wiki.gg/images/Twigs.png?2fb15c" alt="twigs" height="48"> | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, Torch Stand, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |
 | Rope `materials.rope.weight` | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="48"> | 2 | 8% |  | Nothing yet |
 | Hound's Tooth `materials.houndstooth.weight` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | 2 | 8% |  | Nothing yet |
 | Tentacle Spots `materials.tentaclespots.weight` | <img src="https://dontstarve.wiki.gg/images/Tentacle_Spots.png?49ca00" alt="tentaclespots" height="48"> | 2 | 8% |  | Nothing yet |
 | Pine Cone `materials.pinecone.weight` | <img src="https://dontstarve.wiki.gg/images/Pine_Cone.png?572e0c" alt="pinecone" height="48"> | 2 | 8% |  | Nothing yet |
-| Cut Grass `materials.cutgrass.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="48"> | 1 | 4% |  | Wall, Gate, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, unlocking Weaponized Wet Goop |
+| Cut Grass `materials.cutgrass.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="48"> | 1 | 4% |  | Wall, Gate, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Torch Stand, Campfire, unlocking Weaponized Wet Goop |
 | Cut Reeds `materials.cutreeds.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Reeds.png?1ce430" alt="cutreeds" height="48"> | 1 | 4% |  | Nothing yet |
 | Papyrus `materials.papyrus.weight` | <img src="https://dontstarve.wiki.gg/images/Papyrus.png?5e1602" alt="papyrus" height="48"> | 1 | 4% |  | Nothing yet |
 | Silk `materials.silk.weight` | <img src="https://dontstarve.wiki.gg/images/Silk.png?22ef7f" alt="silk" height="48"> | 1 | 4% |  | Nothing yet |

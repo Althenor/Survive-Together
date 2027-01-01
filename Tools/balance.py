@@ -54,7 +54,7 @@ def monsters():
     share = min(rules["new_share_max"], rules["new_share"] + rules["new_share_per_wave"] * (WAVE - 3))
     new = [k for k in kinds.values() if k.get("appears_wave", 99) <= WAVE]
     total = sum(k["mix"] for k in new)
-    return [[k["health"] * strength, k["move_speed"], part, k["attack_damage"] * strength, k["attack_cd"], k["attack_range"]]
+    return [[k["health"] * strength, k["move_speed"], part, k["attack_damage"] * strength, k["attack_cd"], k["attack_range"], next(i for i, x in kinds.items() if x is k)]
             for k, part in [(kinds["swarmer"], 1 - share)] + [(k, share * k["mix"] / total) for k in new]]
 
 
@@ -69,9 +69,10 @@ def most(skill):
 def fight(who, weapon, build, seeds, maxed=True, form=None, trait=True, loaded=True):
     """Average damage and kills per second in the crowd, and damage per second to one tough monster."""
     gear = {k: len(g["costs"]) for k, g in D["forge"]["gear"].items() if "might_per_level" in g or "attack_speed_per_level" in g or "armor_per_level" in g or "max_health_per_level" in g or "jam_less_per_level" in g or "claw_damage_per_level" in g}
+    pieces = list(D["characters"]["passives"][who].get("outfit", []) if not maxed or any("needs_outfit" in D["powerups"]["powerups"][k] for k in build) else armour(who))
     o = {"who": who if trait else "nobody", "health": HEALTH[who], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
          "gear": gear if maxed else {}, "traits_grown": maxed, "loaded": loaded and maxed and not form, "size": CROWD,
-         "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in (D["characters"]["passives"][who].get("outfit", []) if not maxed or any("needs_outfit" in D["powerups"]["powerups"][k] for k in build) else armour(who)))}
+         "pieces": pieces, "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in pieces)}
     if form:
         o["form"] = form
     out = {"crowd": 0, "kills": 0, "boss": 0, "healed": 0, "taken": 0}
@@ -255,13 +256,13 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
            else f"- **No single skill decides it for everyone.** The biggest is {skill(main_skill)}: up to {max(lost):.0f}% of the damage of a strongest build that uses it.",
            "- **There is no true maximum:** common and rare skills stack without a limit.", "",
            "## Each character with their own weapon", "", "Damage per second. *Start* is the weapon at level 1 with nothing else. The other columns have it at its top level, with that many skill cards and everything from the Forge.", ""]
-    out += table_of("crowd", "To a crowd") + [""] + table_of("boss", "To one tough enemy")
+    out += table_of("crowd", "To a crowd") + [""] + table_of("boss", "To one tough enemy") + ["", "The tough enemy resists nothing. Against a Clockwork Knight or the Butcher Mole the type of the weapon counts as well: [damage types](damage_types.md)."]
     longest = {k: most(k) for k in ("anger_mismanagement", "moonlight_savings_time", "full_moon_subscription")}
     out += ["", f"*Playing for the werewolf* is the average of both forms: he is changed for up to {wolf_share({}) * 100:.0f}% of the time, or {wolf_share(longest) * 100:.0f}% with {listed(longest)}.", "", f"In spiders, {level_note()} for the whole team.", "", "## How much they survive", "",
             "| | Start | With everything from the Forge | What the character adds |", "|---|---|---|---|"]
     oath = p["passives"]["wurt"]
     adds = {"wilson": f"The beard, already included. Beard Insurance survives one deadly hit per beard with {D['powerups']['powerups']['beard_insurance']['survive_health'] * 100:.0f}% health",
-            "willow": f"Takes {p['passives']['willow']['fire_resistance'] * 100:.0f}% less damage from a burning staff and a teammate's wall of fire", "wolfgang": f"More health from the start. As a werewolf he runs {p['forms']['werewolf']['speed_bonus'] * 100:.0f}% faster",
+            "willow": f"Takes {D['damage_types']['character_resists']['willow']['resists']['fire'] * 100:.0f}% less fire damage", "wolfgang": f"More health from the start. As a werewolf he runs {p['forms']['werewolf']['speed_bonus'] * 100:.0f}% faster",
             "wurt": f"Heals {oath['oath_heal']} for every {oath['kills_per_heal']} kills, teammates close by too. His Halberd skills are under Staying alive"}
     out += [f"| **{NAME[h]}** | {start_toughness(h):.0f} | {toughness(stage[h, last][2]):.0f} | {adds[h]} |" for h in sorted(four, key=lambda h: -toughness(stage[h, last][2]))]
     out += ["", "This is the damage that kills them from full health: health and armour together, without healing.", "", "## Staying alive in a crowd", "", "Health lost to bites and healed again, per second, standing in the middle of the crowd.", "",

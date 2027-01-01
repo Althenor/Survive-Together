@@ -4,9 +4,10 @@
 
 Every skill, effect and multiplier in the mod, one page per manifest, with a picture of each item:
 
+- [Game rules](game-rules.md): **Start here.** How a run works: the day, the waves, experience, gold and materials.
 - [Weapons and tools](weapons.md): The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
 - [Powerups](powerups.md): Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. Copies of the muffin, the socks and the bee jar only raise the chance; the card stops coming up once that is 100% with every weapon you have. A unique one can be had once. See Rarity.
-- [Forge](forge.md): Made with gathered materials, key C.
+- [Forge](forge.md): Made with gathered materials, key C. The materials come from the team's storage. Fruits and mushrooms never go there, so they come from the inventory of whoever makes the item, raw ones only.
 - [Characters](characters.md): Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.
@@ -14,8 +15,8 @@ Every skill, effect and multiplier in the mod, one page per manifest, with a pic
 - [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 - [Player rules](player.md): These apply to every character.
 - [Rarity](rarity.md): How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
-- [Damage types and resistances](damage_types.md): **Proposal: the game does not use this page yet.** One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
-- [Status effects](effects.md): **Proposal: the game does not use this page yet.** One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
+- [Damage types and resistances](damage_types.md): One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
+- [Status effects](effects.md): One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
 - [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python Tools/balance.py`; run it again after changing numbers.
 
 ## Changing a number

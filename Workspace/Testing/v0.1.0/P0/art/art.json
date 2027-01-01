@@ -202,6 +202,19 @@
   },
   "st_cleaning_oil": { "icon": "cleaning_oil.png" },
   "st_studded_collar": { "icon": "studded_collar.png" },
+  "st_torch_stand": { "icon": "torch_icon.png" },
+  "st_magnifying_glass": { "icon": "magnifying_glass.png" },
+  "st_maxwell_dice": { "icon": "maxwell_dice.png" },
+  "st_bee_jar": { "icon": "bee_jar.png" },
+  "st_worn_shoes": { "icon": "worn_shoes.png" },
+  "st_hearth": { "icon": "hearth.png" },
+  "st_flame_wall": { "icon": "flame_wall.png" },
+  "st_torch": {
+    "scale": 2,
+    "anims": {
+      "torch": { "image": "torch.png", "foot": [78.75, 168.75], "views": 8 }
+    }
+  },
   "st_aura": { "scale": 1, "anims": {
     "emblem": { "image": "aura_emblem.png", "foot": [130, 130] },
     "mark": { "image": "aura_mark.png", "foot": [90, 44] },

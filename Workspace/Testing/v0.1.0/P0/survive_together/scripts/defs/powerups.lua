@@ -10,7 +10,7 @@ return {
     magnifying_glass = {
         id = "magnifying_glass",
         name = "Comically Large Magnifying Glass",
-        icon = "scrap_monoclehat",
+        icon = "st_magnifying_glass",
         flavor = "Look closely at their misery.",
         crit_damage_per_stack = 0.15,
         crit_chance_per_stack = 0.1,
@@ -18,7 +18,7 @@ return {
     loaded_maxwell_dice = {
         id = "loaded_maxwell_dice",
         name = "Loaded Maxwell Dice",
-        icon = "trinket_1",
+        icon = "st_maxwell_dice",
         flavor = "Definitely fair. Do not inspect the corners.",
         crit_chance_per_stack = 0.15,
         overcrit_gold_chance = 0.15,
@@ -49,7 +49,7 @@ return {
     angry_bee_jar = {
         id = "angry_bee_jar",
         name = "Angry Bee in a Mason Jar",
-        icon = "bee",
+        icon = "st_bee_jar",
         flavor = "Shake vigorously before throwing.",
         slow_mult = 0.75,
         sting_damage = 24,
@@ -82,7 +82,7 @@ return {
     cowards_shoes = {
         id = "cowards_shoes",
         name = "Coward's Running Shoes",
-        icon = "cane",
+        icon = "st_worn_shoes",
         flavor = "Strategic advancement in the opposite direction.",
         move_speed_per_stack = 0.12,
     },
@@ -138,7 +138,7 @@ return {
     unlicensed_firewall = {
         id = "unlicensed_firewall",
         name = "Unlicensed Firewall",
-        icon = "campfire",
+        icon = "st_flame_wall",
         flavor = "Blocks all incoming traffic. And some friends.",
         needs = "Magic",
         cast_chance = 0.05,
@@ -407,7 +407,7 @@ return {
     cosy_hearth = {
         id = "cosy_hearth",
         name = "Cosy Hearth",
-        icon = "campfire",
+        icon = "st_hearth",
         group = "fortress",
         flavor = "Home is where the healing is.",
         hearth_heal_per_stack = 1,

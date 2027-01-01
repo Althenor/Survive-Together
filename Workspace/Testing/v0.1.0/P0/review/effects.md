@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/effects.json. Only the "Change to" column is yours to edit. -->
 
-**Proposal: the game does not use this page yet.** One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
+One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
@@ -10,15 +10,15 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 | Effect | What it does | State |
 |---|---|---|
-| Burning | Fire damage every second for a short time | New. Today only the Ember Fire Staff burns someone: its own user, all at once |
-| Knockback | Pushed away from the attack | Works today, but pushes every monster equally far |
-| Slowed | Walks slower | Later. Works today with its own numbers: Angry Bee Jar, Wet Goop, Frozen Cannon Grease |
-| Stunned | Cannot move or attack | Later. Works today with its own numbers: Screaming Mandrake |
-| Weakened | Takes more damage | Later. Works today with its own numbers: Weaponized Wet Goop |
+| Burning | Fire damage every second for a short time | In the game, for monsters and players |
+| Knockback | Pushed away from the attack | In the game. Heavy monsters move less |
+| Slowed | Walks slower | In the game with its own numbers, to be moved here later: Angry Bee Jar, Wet Goop, Frozen Cannon Grease |
+| Stunned | Cannot move or attack | In the game with its own numbers, to be moved here later: Screaming Mandrake |
+| Weakened | Takes more damage | In the game with its own numbers, to be moved here later: Weaponized Wet Goop |
 
 ## How far each weapon pushes
 
-In units; a wall piece is 1 unit wide. Today every monster moves as far as the spider does here. Monsters hit while walking in their hole do not move.
+In units; a wall piece is 1 unit wide. The Butcher Mole only moves while it is out of its hole.
 
 | Weapon | Look | Strength | Spider | Hound | Clockwork Knight | Butcher Mole |
 |---|---|---|---|---|---|---|
@@ -39,13 +39,13 @@ In units; a wall piece is 1 unit wide. Today every monster moves as far as the s
 
 ## Burning and the Ember Fire Staff
 
-The staff still fails on 10% of attacks and burns its user. Instead of 5 damage at once, the user would catch fire: 2 per second for 3 seconds, 6 in all. Teammates who touch a wall of fire would catch fire the same way.
+The staff fails on 10% of attacks, and the user catches fire: 2 per second for 3 seconds, 6 in all. Teammates who touch a wall of fire, and everyone who walks over a [Campfire](forge.md), catch fire the same way.
 
 ### Burning
 
 `rules.burning`
 
-The same for every source. Burning is fire damage, so fire resistance lowers it. It never crits and never triggers on-hit skills. A target burns once at a time: another hit starts the time again, and the stronger fire counts.
+The same for every source. Burning is fire damage, so fire resistance lowers it. It never crits, never triggers on-hit skills and never kills a player. A target burns once at a time: another hit starts the time again, and the stronger fire counts.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -57,11 +57,11 @@ The same for every source. Burning is fire damage, so fire resistance lowers it.
 
 `rules.knockback`
 
-How hard each weapon pushes stays on the weapons page. The stronger of two pushes wins, as today.
+How hard each weapon pushes stays on the weapons page. The stronger of two pushes wins.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Strongest push `most_push` | 22 |  | However many bonuses. In the game today, but written in the code |
+| Strongest push `most_push` | 22 |  | However many bonuses. However hard the hit |
 
 ## What sets monsters on fire
 
@@ -73,7 +73,7 @@ How hard each weapon pushes stays on the weapons page. The stronger of two pushe
 | Spontaneous Combustion Muffin `burning_sources.spontaneous_muffin.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | 20% |  | up to +6% |  |
 | Firestarter (Willow's explosions) `burning_sources.willow.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 20% |  | up to +6% |  |
 | Bombard Cannon `burning_sources.bombard.burn_on_hit` | <img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="48"> | 30% |  | up to +9% |  |
-| Unlicensed Firewall `burning_sources.unlicensed_firewall.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="48"> | 100% |  | up to +30% |  |
+| Unlicensed Firewall `burning_sources.unlicensed_firewall.burn_on_hit` | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | 100% |  | up to +30% |  |
 
 ## What monsters withstand
 
@@ -84,5 +84,5 @@ Burning lasts shorter and pushes are weaker by this much; 100% is immune, below 
 | Spider `effect_resists.swarmer.withstands` | <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="48"> | None |  |  |
 | Spider Warrior `effect_resists.spider_warrior.withstands` | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="48"> | 20% knockback |  |  |
 | Hound `effect_resists.hound.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | -25% knockback |  | Light |
-| Clockwork Knight `effect_resists.clockwork_knight.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 100% burning, 60% knockback |  | Metal does not burn, and it is heavy. Today a gun can hold one off for 6 to 9 seconds |
+| Clockwork Knight `effect_resists.clockwork_knight.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 100% burning, 60% knockback |  | Metal does not burn, and it is heavy |
 | Butcher Mole `effect_resists.butcher_mole.withstands` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | 50% burning, 50% knockback |  | Diving into wet soil puts the fire out |

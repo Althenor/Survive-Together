@@ -31,6 +31,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Healing from food `heal_per_hunger` | 0.5 |  | Health for each point of hunger the food restores |
+| Cooked food heals `cooked_heal` | x2 |  | Times as much for every point of hunger. Players cook on the Forge's Campfire |
 | Time until you return `respawn_seconds` | 60s |  |  |
 | Hunger on return `respawn_hunger` | 50% |  | At least this much |
 
@@ -54,6 +55,16 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | XP for a level, per level `xp_per_level` | 15 |  |  |
 | XP for a level, curve `xp_curve` | 3.2 |  |  |
 | XP for a level, power `xp_power` | 1.65 |  |  |
+
+### Gold
+
+`rules.economy`
+
+One treasury for the whole team. Where gold comes from and what it pays for: [game rules](game-rules.md).
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Gold at the start `start_gold` | 12 |  |  |
 
 ### Kissing a frog
 

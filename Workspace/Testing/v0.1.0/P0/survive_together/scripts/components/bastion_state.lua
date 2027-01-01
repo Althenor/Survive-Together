@@ -17,7 +17,7 @@ local BastionState = Class(function(self, inst)
     self._wave        = net_byte(inst.GUID,      "bastion.wave", "bastionstatedirty")
 
     if TheWorld.ismastersim then
-        self._gold:set(12)
+        self._gold:set(require("defs/player").ECONOMY.start_gold)
         self._xp:set(0)
         self._xp_next:set(43)
         self._level:set(1)

@@ -12,6 +12,7 @@ manifests/fields.json describes every setting: label, unit, meaning and allowed 
 import argparse
 import json
 import hashlib
+import math
 import re
 import sys
 from pathlib import Path
@@ -20,8 +21,8 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
-MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
+PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
+MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
 TYPES = ("blade", "blunt", "piercing", "fire", "arcane")  # of damage
@@ -32,7 +33,7 @@ HEAVIEST = 10  # top of the weight scale
 
 def stamp(box):
     """Changes with every number that matters in a fight. Tools/balance.py writes it into review/character-balance.md."""
-    names = ("weapons", "powerups", "characters", "forge", "enemies", "equipment", "player", "rarity")
+    names = ("weapons", "powerups", "characters", "forge", "enemies", "equipment", "player", "rarity", "damage_types", "effects")
     return hashlib.sha256(b"".join((box / "manifests" / f"{n}.json").read_bytes().replace(b"\r\n", b"\n") for n in names)).hexdigest()[:10]
 
 
@@ -196,7 +197,7 @@ def lua_modules(d):
     """What each scripts/defs module returns."""
     gear = clean(d["forge"]["gear"])
     for g in gear.values():
-        if not ("heal" in g or "gives" in g or "bonus_cards" in g):
+        if not ("heal" in g or "gives" in g or "places" in g or "bonus_cards" in g):
             g["levels"] = len(g["costs"])  # absent means it never runs out
     fort, enemies, player = d["fortress"], d["enemies"], d["player"]["rules"]
     return {
@@ -210,10 +211,26 @@ def lua_modules(d):
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"name": v["name"], "slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
-        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"]), "LOOT": rules(enemies["rules"]["loot"])},
+        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"]), "FIRES": rules(enemies["rules"]["fires"]), "LOOT": rules(enemies["rules"]["loot"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
         "rarity": rarity_module(d),
+        "damage_types": damage_module(d),
+        "effects": {**rules(d["effects"]["rules"]["burning"]), **rules(d["effects"]["rules"]["knockback"]), "BURN_ON_HIT": blasts({k: x["burn_on_hit"] for k, x in d["effects"]["burning_sources"].items()}),
+                    "MONSTERS": {k: x["withstands"] for k, x in d["effects"]["effect_resists"].items()}},
     }
+
+
+def blasts(by_attack):
+    """The attack of Willow's trait has a name of its own in the game."""
+    return {"willow_blast" if k == "willow" else k: v for k, v in by_attack.items()}
+
+
+def damage_module(d):
+    t = d["damage_types"]
+    resists = lambda group: {k: x["resists"] for k, x in t[group].items()}
+    types = {k: x["type"].split(" and ") for g in ("weapon_types", "skill_types", "fortress_types", "monster_types") for k, x in t[g].items()}
+    return {**rules(t["rules"]["rules"]), "TYPES": {**blasts(types), "burning": ["fire"]}, "CHARACTERS": resists("character_resists"), "ARMOUR": resists("armour_resists"),
+            "MONSTERS": resists("monster_resists"), "WALLS": list(resists("wall_resists").values())}  # by level
 
 
 def rarity_module(d):
@@ -243,7 +260,7 @@ def lua_files(d):
 def show(field, value):
     kind = field["kind"]
     if kind == "cost":
-        return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value).replace("any_unique", "unique material of any kind") or "free"
+        return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value).replace("any_unique", "unique material of any kind").replace("fruit_or_mushroom", "fruits or mushrooms") or "free"
     if kind == "resists":
         return ", ".join(f"{value[t] * 100:.6g}% {t}" for t in value if value[t]) or "none"
     if kind == "percent":
@@ -518,8 +535,8 @@ def damage_lists(d):
         return sum(health.values()) / sum(h / (1 - t["monster_resists"][k]["resists"].get(kind, 0)) for k, h in health.items()) - 1
     out += ["## What that means for a whole wave", "",
             "**Nothing extra is added per wave.** This table only adds up the monsters' own resistances from above, weighted by how many of each come. They stay the same in every wave; the totals change because other monsters join.", "",
-            "Example: every spider always takes 25% more from fire. Wave 1 is only spiders, so the whole wave takes 25% more. Later the Clockwork Knight joins, which takes 30% less from fire, so the total gets smaller.", "",
-            "It compares with today's game, if only one type of damage is used. Each monster counts by its health, and wasted damage is ignored.", ""]
+            f"Example: every spider always takes {-t['monster_resists']['swarmer']['resists'].get('fire', 0) * 100:.6g}% more from fire. Wave 1 is only spiders, so the whole wave takes {-t['monster_resists']['swarmer']['resists'].get('fire', 0) * 100:.6g}% more. Later the Clockwork Knight joins, which takes {t['monster_resists']['clockwork_knight']['resists'].get('fire', 0) * 100:.6g}% less from fire, so the total gets smaller.", "",
+            "It compares with monsters without resistances, if only one type of damage is used. Each monster counts by its health, and wasted damage is ignored.", ""]
     out += table(["", *(x["name"] for x in t["damage_kinds"].values())], [[f"Wave {w}", *(f"{worth(y, w) * 100:+.0f}%" for y in TYPES)] for w in (1, 3, 7, 11)]
                  + [[monsters[k]["name"], *(f"{-t['monster_resists'][k]['resists'].get(y, 0) * 100:+.0f}%" for y in TYPES)] for k in ("clockwork_knight", "butcher_mole")])
     lists = {"damage types": out, "damage_kinds": []}
@@ -542,13 +559,13 @@ def effect_lists(d):
     out = ["## The effects", ""] + table(["Effect", "What it does", "State"], [[k["name"], k["about"], k["role"]] for k in x["effect_kinds"].values()])
     weapons = {**{k: w for k, w in d["weapons"]["weapons"].items()}, "werewolf": kinds["burning_sources"][1]["werewolf"]}
     some = ("swarmer", "hound", "clockwork_knight", "butcher_mole")
-    out += ["## How far each weapon pushes", "", "In units; a wall piece is 1 unit wide. Today every monster moves as far as the spider does here. Monsters hit while walking in their hole do not move.", ""]
+    out += ["## How far each weapon pushes", "", "In units; a wall piece is 1 unit wide. The Butcher Mole only moves while it is out of its hole.", ""]
     out += table(["Weapon", "Look", "Strength", *(monsters[k]["name"] for k in some)], [
         [w["name"], look(k, w), f"{w['knockback']:.6g}", *(f"{min(w['knockback'], x['rules']['knockback']['most_push']) * PUSH_TIME * (1 - x['effect_resists'][m]['withstands'].get('knockback', 0)):.1f}" for m in some)]
         for k, w in sorted(weapons.items(), key=lambda kv: -kv[1]["knockback"])])
     out += ["## Burning and the Ember Fire Staff", "",
-            f"The staff still fails on {d['weapons']['weapons']['ember_staff']['burn_chance'] * 100:.6g}% of attacks and burns its user. Instead of {d['weapons']['weapons']['ember_staff']['burn_damage']} damage at once, the user would catch fire: "
-            f"{burn['burning_player_damage']} per second for {burn['burning_seconds']} seconds, {burn['burning_player_damage'] * burn['burning_seconds']} in all. Teammates who touch a wall of fire would catch fire the same way.", ""]
+            f"The staff fails on {d['weapons']['weapons']['ember_staff']['burn_chance'] * 100:.6g}% of attacks, and the user catches fire: "
+            f"{burn['burning_player_damage']} per second for {burn['burning_seconds']} seconds, {burn['burning_player_damage'] * burn['burning_seconds']} in all. Teammates who touch a wall of fire, and everyone who walks over a [Campfire](forge.md), catch fire the same way.", ""]
     lists = {"effects": out, "effect_kinds": []}
     def row(g, k, setting, kind, *more):
         item = x[g][k]
@@ -565,7 +582,7 @@ NIGHTFALL = 0.875  # night starts after this part of an autumn day
 
 def wave_table(d):
     monsters, w = {k: m for k, m in d["enemies"]["enemies"].items() if m.get("role") != "ambusher"}, d["enemies"]["rules"]["waves"]
-    spawning, rows, wave = d["enemies"]["rules"]["spawning"], [], 0
+    spawning, aggro, rows, wave = d["enemies"]["rules"]["spawning"], d["enemies"]["rules"]["fires"], [], 0
     while True:
         wave += 1
         days = wave - 1 + NIGHTFALL
@@ -574,12 +591,13 @@ def wave_table(d):
         first = min((m["appears_wave"] for m in monsters.values() if "appears_wave" in m), default=1e9)
         share = min(w["new_share_max"], w["new_share"] + w["new_share_per_wave"] * (wave - first)) if wave >= first else 0
         group = spawning["night_group"] + spawning["night_group_per_wave"] * days
-        rows.append([str(wave), f"{group:.0f}", f"x{group / spawning['night_group']:.2f}", f"x{strength:.2f}", f"{share * 100:.0f}%" if share else "None",
+        fires = min(aggro["fire_aggro_max"], aggro["fire_aggro_per_wave"] * max(0, wave - aggro["fire_aggro_from_wave"] + 1))
+        rows.append([str(wave), f"{group:.0f}", f"x{group / spawning['night_group']:.2f}", f"x{strength:.2f}", f"{share * 100:.0f}%" if share else "None", f"{fires * 100:.6g}%" if fires else "None",
                      "; ".join(f"{m['name']} {m['health'] * strength:.0f} health, {m['attack_damage'] * strength:.0f} damage" for m in here)])
         if (share >= w["new_share_max"] or w["new_share_per_wave"] <= 0) and wave >= 12 or wave >= 60:
             break
     return ["## Night by night", "", "At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.", ""] \
-        + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Who comes, and how strong"], rows)
+        + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Go for torches and campfires", "Who comes, and how strong"], rows)
 
 
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive", "forms": "passive"}
@@ -635,11 +653,101 @@ def page(name, manifest, fields, body, lists, every=0):
     return "\n".join(out).rstrip("\n") + "\n"
 
 
+DAY = {"Day": 240, "Dusk": 180, "Night": 60}  # seconds, in autumn, when every run starts (DST's components/seasons.lua)
+
+
+def mod_option(box, name):
+    """The default of a setting on DST's mod screen."""
+    return int(re.search(r'name = "%s".*?default = (\d+)' % name, (box / "survive_together/modinfo.lua").read_text(encoding="utf-8"), re.S).group(1))
+
+
+def game_rules(box, d, counts, start):
+    p, e, f, pw = d["player"]["rules"], d["enemies"], d["fortress"], d["powerups"]["powerups"]
+    s, fr, er, lv, rar = f["structures"], f["rules"]["rules"], e["rules"], p["levelling"], d["rarity"]["chances"]
+    spawn, waves, monsters, gear = er["spawning"], er["waves"], e["enemies"], d["forge"]["gear"]
+    pct = lambda v: show({"kind": "percent"}, v)
+    cap_alive, seconds = mod_option(box, "horde_cap"), mod_option(box, "card_seconds")
+    later = sorted((m for m in monsters.values() if "appears_wave" in m), key=lambda m: m["appears_wave"])
+    need = lambda level: int(lv["xp_base"] + lv["xp_per_level"] * level + lv["xp_curve"] * level ** lv["xp_power"] + 0.5)
+    spider, chest = monsters["swarmer"], s["ECONOMY"]
+    minutes = lambda sec: f"{sec / 60:.6g} min"
+
+    def per_monster(wave, key):  # on average, for one monster of that night
+        new = [m for m in later if m["appears_wave"] <= wave]
+        share = min(waves["new_share_max"], waves["new_share"] + waves["new_share_per_wave"] * (wave - later[0]["appears_wave"])) if new else 0
+        return (1 - share) * spider[key] + (share * sum(m["mix"] * m[key] for m in new) / sum(m["mix"] for m in new) if new else 0)
+    calm = (DAY["Day"] + DAY["Dusk"]) / spawn["interval"]
+    nights, xp, level = [], 0, 1
+    for wave in range(1, 11):
+        count = DAY["Night"] / spawn["interval"] * (spawn["night_group"] + spawn["night_group_per_wave"] * (wave - 1 + (1 + NIGHTFALL) / 2))
+        xp += calm * spider["xp"] + count * per_monster(wave, "xp")
+        while xp >= need(level):
+            xp, level = xp - need(level), level + 1
+        nights.append([str(wave), f"{count:.0f}", f"{calm * spider['gold_chance']:.0f}", f"{count * per_monster(wave, 'gold_chance'):.0f}", str(level)])
+
+    costs, total = [], 0
+    for kind, x in s.items():
+        n = 1 if kind == "CITADEL" else counts[kind]
+        first = 1 if kind == "CITADEL" else 0 if kind == "ECONOMY" else start
+        gold = [c.get("gold", 0) for c in x["costs"][first:]]
+        total += n * sum(gold)
+        costs.append([cap(x["name"]), str(n), ", then ".join(str(g) for g in gold), str(n * sum(gold))])
+    paid = [(c["gold"], chest["gold_per_dawn"][i] - (chest["gold_per_dawn"][i - 1] if i else 0)) for i, c in enumerate(chest["costs"])]
+    fallen = p["fallen"]
+    L = lambda text, name: f"[{text}]({name}.md)"
+    return "\n".join(["# Game rules", "", "<!-- GENERATED by Tools/build_defs.py. Do not edit. -->", "",
+        "How a run works: the day, the waves, and where experience, gold and materials come from and go. The numbers come from the manifests; each part links to the page where you can change them.", "",
+        "## In short", "",
+        "You defend the Citadel together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. A run has no end yet: nobody wins or loses.", "",
+        "## One day", "", *table(["Part", "Length in autumn", "Monsters", "What you can do"], [
+            ["Day", minutes(DAY["Day"]), f"Spiders, one every {spawn['interval']}s, up to {spawn['day_cap']} at a time. They leave you alone within {fr['safe_radius']} units of the Citadel", "Gather, build, craft"],
+            ["Dusk", minutes(DAY["Dusk"]), f"The same, up to {spawn['dusk_cap']} at a time", "Last chance to build"],
+            ["Night", minutes(DAY["Night"]), f"The wave: a group every {spawn['interval']}s, up to {cap_alive} monsters at a time (a setting of the mod)", "Fight and use the Forge. Nothing can be built"],
+            ["Dawn", "A moment", "The next wave number begins", f"The fortress is repaired, treasure chests pay, and every player can {L('kiss a frog', 'player')} again"]]),
+        "The lengths are DST's own and change with the season: winter nights last three times as long.", "",
+        "## Waves", "",
+        f"- **Numbers:** a group starts at {spawn['night_group']} monsters and grows by {spawn['night_group_per_wave']} every day, without a limit.",
+        f"- **Strength:** health and bite damage grow by {pct(waves['growth_per_wave'])} a day, up to x{waves['max_strength']}.",
+        "- **New monsters:** " + ", ".join(f"{m['name']} from wave {m['appears_wave']}" for m in later) + f". Together they are {pct(waves['new_share'])} of a night at first and {pct(waves['new_share_max'])} at most.",
+        f"- **Targets:** every second spider heads for the Citadel, the others for the players. Walls and gates stop them until they break. From wave {er['fires']['fire_aggro_from_wave']}, a few go for torches and campfires first.",
+        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. Walls do not stop it.", "",
+        f"Night by night: {L('enemies', 'enemies')}. Who is weak to what: {L('damage types', 'damage_types')}.", "",
+        "## Experience and cards", "",
+        "Killed monsters drop gems. Whoever walks over one collects it for the whole team. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. " + f"There are {seconds} seconds to choose (a setting of the mod), then one is picked at random.", "",
+        *table(["Team level", *map(str, (1, 2, 5, 10, 15, 20))], [["Experience for the next level", *(str(need(n)) for n in (1, 2, 5, 10, 15, 20))], ["That many spiders", *(f"{need(n) / spider['xp']:.0f}" for n in (1, 2, 5, 10, 15, 20))]]),
+        f"More cards come from the Butcher Mole ({pct(er['loot']['mole_cards'])} of kills) and from gift boxes ({pct(er['loot']['gift_chance'])} of all kills). How common, rare and unique cards are: {L('rarity', 'rarity')}. What they do: {L('weapons', 'weapons')} and {L('powerups', 'powerups')}.", "",
+        "## Gold", "", f"The team shares one treasury, which starts with {p['economy']['start_gold']} gold.", "",
+        "### Where it comes from", "", *table(["Source", "Gold"], [
+            *[[f"Killing a {m['name']}", "1, always" if m["gold_chance"] >= 1 else f"1, in {pct(m['gold_chance'])} of kills"] for m in monsters.values()],
+            ["Treasure chest, at dawn", ", ".join(map(str, chest["gold_per_dawn"])) + " at level 1, 2, 3, if it survived the night"],
+            ["Loaded Maxwell Dice", f"1, in {pct(pw['loaded_maxwell_dice']['overcrit_gold_chance'])} of double critical hits for each copy"]]),
+        "### What it pays for", "", *table(["Element", "In the fortress", "Gold for each step that is left", "Gold for all of them"], [*costs, ["**Together**", "", "", f"**{total}**"]]),
+        f"Most steps also need materials: {L('fortress', 'fortress')}. The Forge takes no gold.", "",
+        "### How much there can be", "", "If the team killed every monster of a wave and collected every gem. Real runs stay below this.", "",
+        *table(["Wave", "Monsters at night", "Gold by day and dusk", "Gold at night", "Team level by dawn"], nights),
+        "Treasure chests earn back their price like this: " + ", ".join(f"level {i + 1} costs {cost} and pays {more} more each dawn ({math.ceil(cost / more)} nights)" for i, (cost, more) in enumerate(paid)) + ".", "",
+        "## Materials", "",
+        f"1. **Gather.** A backpack holds {p['gathering']['backpack_size']} pieces, for Wolfgang {p['gathering']['backpack_size'] * d['characters']['passives']['wolfgang']['backpack_times']}. The heavier it is, the slower you walk: {L('materials', 'materials')}.",
+        f"2. **Store.** Within {p['gathering']['drop_off_range']} units of the storage box it empties by itself. The storage belongs to the team and has no limit.",
+        f"3. **Spend.** The {L('fortress', 'fortress')} and the {L('Forge', 'forge')} only take what is in storage. Fruits and mushrooms for the Healing Salve are the exception: whoever makes it has to carry them.", "",
+        f"Monsters can drop materials too: a common one in {pct(rar['monster_drops']['common_drop'])} of kills, a rare one in {pct(rar['monster_drops']['rare_drop'])}, a unique one in {pct(rar['monster_drops']['unique_drop'])}. The rest is under {L('rarity', 'rarity')}.", "",
+        "## Health, food and death", "",
+        f"- **Food** heals {p['survival']['heal_per_hunger']:.6g} health for each point of hunger it restores. Cooked food heals {p['survival']['cooked_heal']:.6g} times as much; cook it on a Campfire from the {L('Forge', 'forge')}.",
+        f"- **Dead players** return at the Citadel after {p['survival']['respawn_seconds']} seconds.",
+        f"- **When the Citadel falls,** nobody loses, but until dawn everyone deals {pct(1 - fallen['damage'])} less damage, walks {pct(1 - fallen['speed'])} slower and gets hungry {pct(fallen['hunger'] - 1)} faster.",
+        f"- **Fires** from the Forge light the night. Towers deal {pct(gear['torch_stand']['tower_weakness'])} more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: {L('effects', 'effects')}.", "",
+        "## Not settled yet", "",
+        "- **Gold nuggets have no use.** Mining gives them, but they go into the backpack and the storage as a material, not into the treasury.",
+        "- **Nothing ends a run,** and nothing is saved: the fortress and your build are gone when the world is left.", "",
+        "## All pages", "", *[f"- {L(m['title'], n)}" for n, m in d.items()], "- [Character balance](character-balance.md)", ""])
+
+
 def overview(d, body):
     w, r, p = d["weapons"], d["weapons"]["rules"]["rules"], d["player"]["rules"]
     wolf = d["characters"]["passives"]["wolfgang"]
     out = ["# Balance review", "", "<!-- GENERATED by Tools/build_defs.py. Do not edit. -->", "",
            "Every skill, effect and multiplier in the mod, one page per manifest, with a picture of each item:", ""]
+    out += ["- [Game rules](game-rules.md): **Start here.** How a run works: the day, the waves, experience, gold and materials."]
     out += [f"- [{m['title']}]({n}.md): {m['about']}" for n, m in d.items()]
     out += ["- [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python Tools/balance.py`; run it again after changing numbers."]
     out += ["", "## Changing a number", "",
@@ -680,6 +788,7 @@ def outputs(box, data, fields):
     body, counts, start = card_texts(box, files)
     lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data)}
     files["review/README.md"] = overview(data, body)
+    files["review/game-rules.md"] = game_rules(box, data, counts, start)
     for name, manifest in data.items():
         tiers = {k: x["tier"] for g in ("weapon_tiers", "skill_tiers", "fortress_tiers", "forge_tiers") for k, x in data["rarity"][g].items()} if name in ("weapons", "powerups", "forge") else {}
         shown = {g: {k: {**x, "rarity": tiers[k].capitalize()} if k in tiers else x for k, x in items.items()} if isinstance(items, dict) else items for g, items in manifest.items()}

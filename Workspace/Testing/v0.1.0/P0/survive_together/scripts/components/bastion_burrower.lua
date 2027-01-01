@@ -38,6 +38,7 @@ function Burrower:SetBelow(below)
     if self.below == below then return end
     self.below = below
     self.inst.components.health:SetInvincible(below)
+    if below and self.inst.components.bastion_burning then self.inst.components.bastion_burning:Stop() end -- earth puts it out
     local grid = TheWorld.components.spatial_grid
     if grid and below then grid:Unregister(self.inst) elseif grid then grid:Register(self.inst) end
 end

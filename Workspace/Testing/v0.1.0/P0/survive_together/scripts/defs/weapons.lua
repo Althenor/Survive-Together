@@ -215,7 +215,6 @@ return {
             knockback = 3.5,
             proc_coeff = 0.6,
             burn_chance = 0.1,
-            burn_damage = 5,
             burn_seconds = 1,
             max_level = 7,
         },

@@ -1,6 +1,6 @@
 # 11: Damage types and effects
 
-**Status:** proposal from 2027-01-01, waiting for the owner. The game does not use it yet.
+**Status:** built on 2027-01-01 with the owner's change: spiders take 20% more from fire, not 25% (C60). Slowed, stunned and weakened do not follow these rules yet.
 **Numbers and lists:** [damage types](../Testing/v0.1.0/P0/review/damage_types.md) ([JSON](../Testing/v0.1.0/P0/manifests/damage_types.json)) and [effects](../Testing/v0.1.0/P0/review/effects.md) ([JSON](../Testing/v0.1.0/P0/manifests/effects.json)).
 
 ## Why
@@ -21,7 +21,7 @@
 
 "Knock off" in the owner's request is read as knockback: being pushed away.
 
-## Measured
+## Measured before building
 
 On copies of the mod, 2027-01-01, with each character's own weapon and the same cards in every version. Differences below 5% are noise. "Milder fire" is the proposal with spiders taking 10% more from fire instead of 25%.
 
@@ -46,18 +46,18 @@ On copies of the mod, 2027-01-01, with each character's own weapon and the same 
 
 **With 5, 10 or 20 cards** everyone stays within 5% of today against the wave 11 crowd, and within 3% against one tough enemy without resistances.
 
-**Weapons at level 1 against a crowd:** Ember Fire Staff +25%, all others within 4%. The Hook Gun (then called Hand Cannon) was measured as a blunt weapon; since C62 it is piercing and fire, which has not been measured.
+**Weapons at level 1 against a crowd:** Ember Fire Staff +25%, all others within 4%. The Hook Gun (then called Hand Cannon) was measured as a blunt weapon; since C62 it is piercing and fire.
 
 **Bites** hurt the same at the start, except that Wurt takes 25% less from the Butcher Mole and Wolfgang 20% less from the Clockwork Knight. With the Marble Suit and the Houndskull, bites of spiders, hounds and the mole hurt about 35% less than today, and the Clockwork Knight's kick 15% more (Wolfgang: 5% less).
 
-## How it would be built
+## How it is built
 
 1. One function for all damage to monsters, and one for all damage to players. Towers, spikes and rubble use them too.
 2. Cards, Forge and skill plan show the type, and Forge armour shows what it resists.
 3. Willow's `fire_resistance` moves from `characters.json` into `damage_types.json`, and the staff's `burn_damage` into the burning rules, so that every number keeps one home.
 4. Slowed, stunned and weakened move to the same rules later.
 
-## Risks
+## Risks to watch
 
 - **Fire gets stronger** against early waves, and Willow with it: up to +44% at the start. With spiders 10% weak to fire instead of 25%, it is at most +21%.
 - **The Clockwork Knight gets harder** for Wilson's gun in two ways: less damage and less pushing. Wilson may need an answer, such as the hammer tower or a blunt weapon.

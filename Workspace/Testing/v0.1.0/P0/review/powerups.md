@@ -10,13 +10,13 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
 
-| <img src="https://dontstarve.wiki.gg/images/Saddle.png?af2973" alt="saddle_basic" height="64"> | <img src="https://dontstarve.wiki.gg/images/Horizon_Expandinator.png?bcc4f8" alt="scrap_monoclehat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Melty_Marbles.png?a18044" alt="trinket_1" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="64"> | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bee.png?8dd5f9" alt="bee" height="64"> |
+| <img src="https://dontstarve.wiki.gg/images/Saddle.png?af2973" alt="saddle_basic" height="64"> | <img src="../art/magnifying_glass.png" alt="st_magnifying_glass" height="64"> | <img src="../art/maxwell_dice.png" alt="st_maxwell_dice" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="64"> | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="64"> | <img src="../art/bee_jar.png" alt="st_bee_jar" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| Beefalo Boot of Yeeting | Comically Large Magnifying Glass | Loaded Maxwell Dice | Volt Goat Static Socks | Spontaneous Combustion Muffin | Angry Bee in a Mason Jar |
-| <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="https://dontstarve.wiki.gg/images/Walking_Cane.png?d454dc" alt="cane" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> |
-| Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans | Impatient War Horn |
-| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64"> | <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> |
-| Buy One Bullet, Get Two Free | Echoing Fire Alarm | Unlicensed Firewall | Unnecessary Spin | Arrow with Commitment Issues | Beard Insurance |
+| Beefalo Boot of Yeeting | Comically Large Magnifying Glass (ours) | Loaded Maxwell Dice (ours) | Volt Goat Static Socks | Spontaneous Combustion Muffin | Angry Bee in a Mason Jar (ours) |
+| <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> |
+| Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes (ours) | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans | Impatient War Horn |
+| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> |
+| Buy One Bullet, Get Two Free | Echoing Fire Alarm | Unlicensed Firewall (ours) | Unnecessary Spin | Arrow with Commitment Issues | Beard Insurance |
 | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> |
 | Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure | Who's a Good Boy? | Paws for Applause |
 | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> | <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64"> |
@@ -25,8 +25,8 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes | Trampoline Battlements |
 | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> |
 | Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease | Explosive Rubble |
-| <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |  |
-| Cosy Hearth | Pop-Up Spikes |  |  |  |  |
+| <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |  |
+| Cosy Hearth (ours) | Pop-Up Spikes |  |  |  |  |
 
 ### Beefalo Boot of Yeeting
 
@@ -44,7 +44,7 @@ Hits knock enemies back 25% further.
 
 `powerups.magnifying_glass` (Common)
 
-<img src="https://dontstarve.wiki.gg/images/Horizon_Expandinator.png?bcc4f8" alt="scrap_monoclehat" height="64">
+<img src="../art/magnifying_glass.png" alt="st_magnifying_glass" height="110">
 
 +10% crit chance and +15% crit damage.
 
@@ -57,7 +57,7 @@ Hits knock enemies back 25% further.
 
 `powerups.loaded_maxwell_dice` (Rare)
 
-<img src="https://dontstarve.wiki.gg/images/Melty_Marbles.png?a18044" alt="trinket_1" height="64">
+<img src="../art/maxwell_dice.png" alt="st_maxwell_dice" height="110">
 
 +15% crit chance. Double crits have a 15% chance to drop 1 gold.
 
@@ -101,7 +101,7 @@ Hits have up to a 16% chance to explode for 28 damage.
 
 `powerups.angry_bee_jar` (Common)
 
-<img src="https://dontstarve.wiki.gg/images/Bee.png?8dd5f9" alt="bee" height="64">
+<img src="../art/bee_jar.png" alt="st_bee_jar" height="110">
 
 Hits have up to a 12% chance to sting for 24 and slow the enemy.
 
@@ -148,7 +148,7 @@ Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, 
 
 `powerups.cowards_shoes` (Common)
 
-<img src="https://dontstarve.wiki.gg/images/Walking_Cane.png?d454dc" alt="cane" height="64">
+<img src="../art/worn_shoes.png" alt="st_worn_shoes" height="110">
 
 You move 12% faster.
 
@@ -231,7 +231,7 @@ Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 
 `powerups.unlicensed_firewall` (Rare)
 
-<img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64">
+<img src="../art/flame_wall.png" alt="st_flame_wall" height="110">
 
 Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort!
 
@@ -598,7 +598,7 @@ A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearb
 
 `powerups.cosy_hearth` (Unique, fortress)
 
-<img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64">
+<img src="../art/hearth.png" alt="st_hearth" height="110">
 
 Players inside the walls heal 1.0 health every second.
 

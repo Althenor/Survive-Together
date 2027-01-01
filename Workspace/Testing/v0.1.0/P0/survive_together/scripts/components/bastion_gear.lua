@@ -73,6 +73,11 @@ function BastionGear:Apply(def)
     end
     if def.bonus_cards then TheWorld:PushEvent("bastion_bonus_cards", def.bonus_cards) end
     if def.heal then health:DoDelta(def.heal, false, def.id) end
+    if def.places then
+        local item = SpawnPrefab(def.places .. "_item")
+        self.inst.components.inventory:GiveItem(item, nil, self.inst:GetPosition())
+        if self.inst.components.talker then self.inst.components.talker:Say("Pick it up with the mouse, then right-click where it goes.", 5) end
+    end
     if def.gives then
         local inventory, item, piece = self.inst.components.inventory, SpawnPrefab(def.gives), ARMOUR[def.gives]
         local slot = piece and EQUIPSLOTS[string.upper(piece.slot)] or EQUIPSLOTS.HANDS

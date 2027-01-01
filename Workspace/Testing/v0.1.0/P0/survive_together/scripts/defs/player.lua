@@ -2,8 +2,9 @@
 return {
     COMBAT = { crit_chance = 0.1, crit_damage = 1 },
     GATHERING = { backpack_size = 30, drop_off_range = 4 },
-    SURVIVAL = { heal_per_hunger = 0.5, respawn_seconds = 60, respawn_hunger = 0.5 },
+    SURVIVAL = { heal_per_hunger = 0.5, cooked_heal = 2, respawn_seconds = 60, respawn_hunger = 0.5 },
     FALLEN = { speed = 0.85, hunger = 1.5, damage = 0.75 },
     LEVELLING = { xp_base = 25, xp_per_level = 15, xp_curve = 3.2, xp_power = 1.65 },
+    ECONOMY = { start_gold = 12 },
     FROG = { frog_heal = 0.5, frog_run_seconds = 4, frog_run_speed = 1.5 },
 }

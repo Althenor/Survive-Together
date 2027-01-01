@@ -19,7 +19,7 @@ net_tinybyte, net_bool, net_string = netvar, netvar, netvar
 
 function GetTime() return 0 end
 AllPlayers = {}
-TheNet = { Announce = noop }
+TheNet = { Announce = noop, IsDedicated = function() return false end }
 
 function NewWorld()
     AllPlayers = {}

@@ -281,6 +281,97 @@ function steps.doors()
     wall:OnDawn()
 end
 
+-- Every fortress upgrade at work
+function steps.fort_upgrades()
+    local procs, wall, tower = bot.components.proc_engine, find_pad("WALL", 5, 12), find_pad("TOWER", 10, 10)
+    bot.components.health:SetInvincible(false)
+    bot.Transform:SetPosition(ax, 0, az + 4)
+    local function monster(dx, dz)
+        local mob = SpawnPrefab("horde_swarmer")
+        mob.components.health:SetMaxHealth(5000)
+        mob.components.horde_unit:ApplyStun(30)
+        mob.Transform:SetPosition(ax + dx, 0, az + dz)
+        return mob
+    end
+    for _, id in ipairs({ "trampoline_battlements", "beefalo_wool_insulation", "night_shift_masons", "pointier_ammunition", "frozen_cannon_grease", "explosive_rubble", "cosy_hearth", "pop_up_spikes" }) do
+        procs:AddPowerup(id, 1)
+    end
+    Sleep(1.2)
+    check("insulation: more health", math.abs(wall.max_hp - 450 * 1.25) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
+    local mob = monster(5, 14)
+    wall:TakeDamage(200, mob)
+    local low = wall.hp
+    Sleep(0.3)
+    local _, _, z = mob.Transform:GetWorldPosition()
+    check("trampoline: the wall kicks a biter away", z - az > 14.8, string.format("%.1f units", z - az - 14))
+    mob.Transform:SetPosition(ax + 5, 0, az + 13.6)
+    local spikes = {} -- only what the spikes do: towers shoot this monster too
+    mob:ListenForEvent("healthdelta", function(_, data)
+        if data.cause == "gate_thorns" then spikes[#spikes + 1] = { at = GetTime(), damage = -data.amount } end
+    end)
+    bot.components.health:SetPercent(0.5)
+    local before = bot.components.health.currenthealth
+    Sleep(2.2)
+    check("masons: a damaged wall repairs itself", wall.hp > low + 4, string.format("+%.1f", wall.hp - low))
+    check("hearth: players inside heal", bot.components.health.currenthealth >= before + 0.9, string.format("+%.1f", bot.components.health.currenthealth - before))
+    local _, _, pushed = mob.Transform:GetWorldPosition()
+    mob.components.horde_unit.ApplyKnockback = function() end -- or the bot's gun pushes it out of reach
+    mob.Transform:SetPosition(ax + 5, 0, az + 13.6)
+    wait_until(function() return #spikes >= 2 end, 7)
+    local gap = #spikes >= 2 and spikes[2].at - spikes[1].at or 0
+    check("spikes: 18 damage every 3 seconds, without a bite", #spikes == 2 and spikes[1].damage == 18 and spikes[2].damage == 18 and math.abs(gap - 3) < 0.3,
+        string.format("%d hits, %.1fs apart; gunfire had pushed it %.1f units", #spikes, gap, pushed - az - 13.6))
+    mob:Remove()
+    mob = monster(16, 10)
+    local hit = wait_until(function() return mob.components.health.currenthealth < 5000 end, 4)
+    local shot = require("defs/fortress").TOWERS[tower.branch_id].base_damage * 1.2
+    local shots = (5000 - mob.components.health.currenthealth) / shot
+    check("ammunition: towers hit 20% harder", hit and math.abs(shots - math.floor(shots + 0.5)) < 0.01, string.format("%.1f shots of %.0f", shots, shot))
+    check("grease: and slow their target", mob.components.horde_unit.slow_mult < 1, mob.components.horde_unit.slow_mult)
+    mob:Remove()
+    mob = monster(5, 14)
+    Sleep(0.3)
+    before = mob.components.health.currenthealth
+    wall:TakeDamage(99999)
+    check("rubble: a breaking wall explodes", before - mob.components.health.currenthealth >= 90, before - mob.components.health.currenthealth)
+    mob:Remove()
+    procs.powerups = {}
+    wall:OnDawn(); tower:OnDawn()
+    Sleep(1.2)
+    check("without them everything is as before", wall.max_hp == 450 and wall.hp == 450, wall.hp)
+end
+
+-- "Kiss Frog": heals once a day, and the frog runs
+function steps.frog()
+    local Frog, health, kissed = require("frog"), bot.components.health, nil
+    health:SetMinHealth(0); health:SetInvincible(false); health:SetMaxHealth(150)
+    local x, z = ax, az + 4
+    local frog = SpawnPrefab("frog")
+    frog.entity:SetCanSleep(false)
+    bot.Transform:SetPosition(x, 0, z)
+    frog.Transform:SetPosition(x + 2, 0, z)
+    local Queue = world.QueueBastionAttack
+    world.QueueBastionAttack = function(w, id, ...) if id == "frog_kiss" then kissed = true end return Queue(w, id, ...) end
+    check("frogs do not attack first", not frog:HasTag("hostile") and frog.components.combat.targetfn == nil)
+    check("a kiss at full health is saved", Frog.Kiss(bot, frog) and Frog.CanKiss(bot, frog))
+    health:SetPercent(0.5)
+    bot.components.locomotor:PushAction(BufferedAction(bot, frog, ACTIONS.ST_KISSFROG), true)
+    check("kissing a frog heals from half to full", wait_until(function() return health:GetPercent() > 0.99 end, 8), health.currenthealth)
+    check("with glowing hearts", kissed)
+    local fx, _, fz = frog.Transform:GetWorldPosition()
+    check("the player blows a kiss", wait_until(function() return bot.AnimState:IsCurrentAnimation("emoteXL_kiss") end, 3))
+    Sleep(2.5)
+    local far = math.sqrt(frog:GetDistanceSqToPoint(fx, 0, fz))
+    check("the frog runs away", far > 8, string.format("%.1f units in about 3 seconds", far))
+    health:SetPercent(0.5)
+    check("only once a day", not Frog.CanKiss(bot, frog) and not Frog.Kiss(bot, frog) and health:GetPercent() < 0.55)
+    world:PushEvent("ms_setphase", "night"); Sleep(0.5)
+    world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    check("dawn brings a new kiss", Frog.CanKiss(bot, frog))
+    world.QueueBastionAttack = Queue
+    frog:Remove()
+end
+
 -- Runs once around the fort, close along the inside of the walls
 function steps.ring()
     local corner, side = 8.3, 10.7
@@ -488,6 +579,38 @@ function steps.mole()
     check("it gives up in the end", wait_until(function() return not mole:IsValid() end, 20))
 end
 
+-- Every weapon pushes enemies as far as its knockback says, and no further
+function steps.knockback()
+    local WEAPONS = require("defs/weapons").WEAPONS
+    local short = {}
+    for id, def in pairs(WEAPONS) do
+        local mob = SpawnPrefab("horde_swarmer")
+        mob.components.health:SetMaxHealth(100000)
+        mob.Transform:SetPosition(ax, 0, az + 30)
+        Sleep(0.1)
+        mob.components.horde_unit:ApplyStun(30)
+        local x, _, z = mob.Transform:GetWorldPosition()
+        mob.components.horde_unit:ApplyKnockback(0.6, 0.8, def.knockback)
+        Sleep(0.4)
+        local far = math.sqrt(mob:GetDistanceSqToPoint(x, 0, z))
+        short[#short + 1] = string.format("%s %.1f", id, far)
+        if far < def.knockback * 0.1 or far > def.knockback * 0.2 then short.bad = true end
+        mob:Remove()
+    end
+    local mob = SpawnPrefab("horde_swarmer")
+    mob.Transform:SetPosition(ax, 0, az + 30)
+    mob.Physics:SetMotorVelOverride(5, 0, 0)
+    Sleep(0.1)
+    mob.components.horde_unit:ApplyStun(30)
+    Sleep(0.1)
+    local sx, _, sz = mob.Transform:GetWorldPosition()
+    Sleep(1)
+    check("a stunned monster stays where it is", mob:GetDistanceSqToPoint(sx, 0, sz) < 0.01, string.format("moved %.2f", math.sqrt(mob:GetDistanceSqToPoint(sx, 0, sz))))
+    mob:Remove()
+    table.sort(short)
+    check("every weapon pushes enemies, and the push ends", not short.bad, table.concat(short, ", "))
+end
+
 function steps.waves()
     local ENEMIES, wave = require("defs/enemies").ENEMIES, world.bastion_wave
     bot.components.health:SetMaxHealth(50000)
@@ -524,13 +647,14 @@ function steps.waves()
     end
     world.bastion_wave = 11
     world:PushEvent("ms_setphase", "night")
-    local seen_kinds, strongest = {}, require("waves").Strength(11)
+    local Waves = require("waves")
+    local seen_kinds = {}
     local function look()
         for _, mob in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do
             local id = mob.prefab:sub(7)
             if not mob.bot_checked and not mob.components.health:IsDead() then
                 mob.bot_checked = true
-                if math.abs(mob.components.health.maxhealth - ENEMIES[id].health * strongest) < 1 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
+                if math.abs(mob.components.health.maxhealth / ENEMIES[id].health - Waves.Strength(Waves.Progress(11))) < 0.02 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
             end
         end
         for id, def in pairs(ENEMIES) do if def.role ~= "ambusher" and not seen_kinds[id] then return false end end
@@ -564,6 +688,17 @@ end
 function steps.cards()
     -- Two level-ups at once: the second set of cards must wait for the first
     while bot._bastion_draft do rpc("PickDraftChoice", 1) end
+    local Fort, wrong = require("fort_upgrades"), nil
+    for i = 1, 30 do
+        world:AddBastionXP(world.bastion_xp_next)
+        local c = bot._bastion_draft.choices
+        if #c ~= 3 or c[1].kind ~= "weapon" or c[2].kind ~= "powerup" or Fort.Is(c[2].id) or not Fort.Is(c[3].id) then wrong = i end
+        rpc("PickDraftChoice", i % 3 + 1)
+    end
+    bot.components.proc_engine.powerups = {}
+    local levels = {}
+    for _, slot in ipairs(bot.components.auto_attacker:GetWeapons()) do levels[#levels + 1] = slot.id .. " " .. slot.level end
+    check("30 level-ups each offer a weapon, a skill and a fortress upgrade", wrong == nil, table.concat(levels, ", "))
     world:AddBastionXP(world.bastion_xp_next)
     world:AddBastionXP(world.bastion_xp_next)
     local first = bot._bastion_draft
@@ -680,6 +815,20 @@ function steps.paladin()
     local act = controller:GetActionButtonAction(tree)
     check("the action button finds the tree", act ~= nil and act.action == ACTIONS.CHOP and act.target == tree, act)
     tree:Remove()
+    -- What pointing at a frog offers, also with an axe in hand
+    local frog = SpawnPrefab("frog")
+    frog.Transform:SetPosition(ax + 6, 0, az - 2)
+    inv:Equip(SpawnPrefab("axe"))
+    local function offer()
+        local list = w.components.playeractionpicker:GetLeftClickActions(frog:GetPosition(), frog)
+        return list[1] and list[1]:GetActionString() .. " " .. frog:GetDisplayName() or "nothing"
+    end
+    local first = offer()
+    w._st_frog_kissed:set(true)
+    local second = offer()
+    w._st_frog_kissed:set(false)
+    check("pointing at a frog says Kiss Frog, once a day", first == "Kiss Frog" and second ~= first, first .. ", then " .. second)
+    frog:Remove()
     -- The Forge's tools have no wear left, and show no percentage in the inventory
     for _, id in ipairs({ "axe", "pickaxe" }) do
         local tool = SpawnPrefab(id)

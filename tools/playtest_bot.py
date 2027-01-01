@@ -21,13 +21,13 @@ SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
 LIMIT = 150  # seconds for one part
 PARTS = {
-    "fort": "fortress fort_art doors ring",
+    "fort": "fortress fort_art doors ring fort_upgrades",
     "gather": "gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
-    "waves": "waves mole",
+    "waves": "waves mole knockback",
     "crowd": "crowd keep_weapons",
     "characters": "cards firestarter berserk paladin",
-    "screens": "dst_skills interface respawn",
+    "screens": "dst_skills interface frog respawn",
 }
 
 
@@ -51,8 +51,8 @@ def write_cluster(root, index):
         "[MISC]\nconsole_enabled = true\n\n[SHARD]\nshard_enabled = false\nbind_ip = 127.0.0.1\n")
     (shard / "server.ini").write_text(
         f"[NETWORK]\nserver_port = {11010 + index}\n\n[STEAM]\nmaster_server_port = {27116 + index}\nauthentication_port = {8866 + index}\n\n[SHARD]\nis_master = true\n")
-    # A small world is ready sooner; the fortress is the same in every world
-    (shard / "worldgenoverride.lua").write_text('return { override_enabled = true, worldgen_preset = "SURVIVAL_TOGETHER", overrides = { world_size = "small" } }\n')
+    # A medium world is ready sooner than a full one; DST often fails to make a small one and starts over
+    (shard / "worldgenoverride.lua").write_text('return { override_enabled = true, worldgen_preset = "SURVIVAL_TOGETHER", overrides = { world_size = "medium" } }\n')
     (shard / "modoverrides.lua").write_text(f'return {{ ["{MOD}"] = {{ enabled = true }} }}\n')
 
 

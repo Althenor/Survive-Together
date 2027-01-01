@@ -3,7 +3,7 @@
 -- Supports pre-built starter defenses (Gates, Walls, Watchtowers), Night build lockout,
 -- Dawn free rebuilds, Economy payouts, Illegal Gate Spikes thorns, & Unionized Wrench RoF.
 
-local POWERUPS = require("defs/powerups")
+local FortUpgrades = require("fort_upgrades")
 local PadArt = require("defs/pad_art")
 local Materials = require("materials")
 local PadBody = require("pad_body")
@@ -19,16 +19,6 @@ local function OnTierDirty(inst)
     if bp then
         bp:RefreshVisuals()
     end
-end
-
-local function GetTeamPowerupStacks(powerup_id)
-    local total = 0
-    for _, p in ipairs(AllPlayers) do
-        if p:IsValid() and p.components.proc_engine then
-            total = total + p.components.proc_engine:GetStacks(powerup_id)
-        end
-    end
-    return total
 end
 
 local function SetFallen(fallen)
@@ -63,7 +53,21 @@ end)
 function BastionPad:ComputeMaxHP(tier)
     if tier <= 0 then return 0 end
     local def = STRUCTURES[self.pad_type]
-    return def.hp + def.hp_per_level * (tier - 1)
+    return (def.hp + def.hp_per_level * (tier - 1)) * (REPAIRED[self.pad_type] and FortUpgrades.HealthMult() or 1)
+end
+
+-- Once a second (fort_upgrades.lua). repair: share of the full health that comes back
+function BastionPad:Maintain(repair)
+    if not REPAIRED[self.pad_type] or self.tier == 0 then return end
+    local max_hp, hp = self:ComputeMaxHP(self.tier), self.hp
+    if not self.is_destroyed then
+        hp = math.max(1, hp + max_hp - self.max_hp)
+        hp = math.min(max_hp, hp + max_hp * repair)
+    end
+    if max_hp == self.max_hp and hp == self.hp then return end
+    self.max_hp, self.hp = max_hp, hp
+    self:SyncNetVars()
+    self:RefreshVisuals()
 end
 
 function BastionPad:Setup(pad_id, pad_type, default_branch, start_tier)
@@ -164,11 +168,11 @@ function BastionPad:TakeDamage(dmg, attacker)
     -- Illegal Gate Spikes: Reflect thorns damage onto attackers hitting Gates/Walls
     if attacker ~= nil and attacker:IsValid() and attacker.components.health and not attacker.components.health:IsDead() then
         if self.pad_type == "GATE" or self.pad_type == "WALL" then
-            local spike_stacks = GetTeamPowerupStacks("illegal_gate_spikes")
-            local thorns = (self.tier >= RULES.thorns_from_level and RULES.thorns or 0) + spike_stacks * POWERUPS.illegal_gate_spikes.gate_thorns_per_stack
+            local thorns = (self.tier >= RULES.thorns_from_level and RULES.thorns or 0) + FortUpgrades.Thorns()
             if thorns > 0 then
                 attacker.components.health:DoDelta(-thorns, nil, "gate_thorns", false, self.inst, true)
             end
+            FortUpgrades.Kick(attacker)
         end
     end
 
@@ -177,6 +181,8 @@ function BastionPad:TakeDamage(dmg, attacker)
         if self.pad_type == "CITADEL" then
             SetFallen(true)
             TheNet:Announce("The fortress has fallen! Everyone is weaker, slower and hungrier until dawn.")
+        elseif REPAIRED[self.pad_type] then
+            FortUpgrades.OnBreak(self.inst)
         end
     end
     self:SyncNetVars()
@@ -237,23 +243,24 @@ function BastionPad:OnUpdate(dt)
     self.attack_timer = self.attack_timer - dt
     if self.attack_timer <= 0 then
         local px, _, pz = self.inst.Transform:GetWorldPosition()
-        local target = grid:FindNearest(px, pz, spec.range)
+        local target = grid:FindNearest(px, pz, spec.range * FortUpgrades.TowerRange())
         if target ~= nil then
-            local wrench_stacks = GetTeamPowerupStacks("unionized_wrench")
-            local rof_mult = 1.0 + RULES.tower_speed_per_level * (self.tier - 1) + wrench_stacks * POWERUPS.unionized_wrench.turret_rof_per_stack
+            local rof_mult = 1.0 + RULES.tower_speed_per_level * (self.tier - 1) + FortUpgrades.TowerSpeed()
             self.attack_timer = spec.base_cd / rof_mult
-            local dmg = spec.base_damage * (1.0 + RULES.tower_damage_per_level * (self.tier - 1))
+            local dmg = spec.base_damage * (1.0 + RULES.tower_damage_per_level * (self.tier - 1)) * FortUpgrades.TowerDamage()
 
             local tx, _, tz = target.Transform:GetWorldPosition()
             if spec.aoe then
                 local hits = grid:QueryRadius(tx, tz, spec.aoe)
                 for i = 1, #hits do
                     if hits[i].components.health and not hits[i].components.health:IsDead() then
+                        FortUpgrades.OnTowerHit(hits[i])
                         hits[i].components.health:DoDelta(-dmg, nil, "bastion_tower", false, self.inst, true)
                     end
                 end
             else
                 if target.components.health and not target.components.health:IsDead() then
+                    FortUpgrades.OnTowerHit(target)
                     target.components.health:DoDelta(-dmg, nil, "bastion_tower", false, self.inst, true)
                 end
             end

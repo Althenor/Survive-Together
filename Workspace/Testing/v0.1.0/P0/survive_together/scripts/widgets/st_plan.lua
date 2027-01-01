@@ -12,16 +12,16 @@ local CHARACTERS = require("defs/characters")
 local WEAPON_DATA = require("defs/weapons")
 local POWERUPS = require("defs/powerups")
 
-local COLUMNS, TILE, STEP = 8, 58, 64
+local COLUMNS, TILE, STEP = 12, 40, 43
 local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
 local RARITY = { Common = 1, Uncommon = 2, Rare = 3 }
 
--- Leaves out what belongs to another character
-local function Sorted(defs, character, rank)
+-- Leaves out what belongs to another character or another row
+local function Sorted(defs, character, rank, group)
     local ids = {}
     for id, def in pairs(defs) do
-        if def.only == nil or def.only == character then ids[#ids + 1] = id end
+        if (def.only == nil or def.only == character) and def.group == group then ids[#ids + 1] = id end
     end
     table.sort(ids, function(a, b)
         local ra, rb = rank(defs[a]), rank(defs[b])
@@ -44,9 +44,11 @@ local Plan = Class(Widget, function(self, character)
             Card.CREAM, -(Card.W + Card.GAP) / 2, CARD_Y, Card.W - 20, Card.H)
     end
 
-    self:AddRow("weapon", "Weapons", Sorted(WEAPON_DATA.WEAPONS, character, function() return 0 end), 52)
-    self:AddRow("powerup", "Powerups", Sorted(POWERUPS, character, function(d) return RARITY[d.rarity] or 9 end), -50)
-    self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -222, WIDTH, 48)
+    self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function() return 0 end), 54)
+    local function ByRarity(d) return RARITY[d.rarity] or 9 end
+    self:AddRow("powerup", "Skills: the second card", Sorted(POWERUPS, character, ByRarity), -32)
+    self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), -118)
+    self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -206, WIDTH, 48)
     self:LinkTiles()
     self:ShowSummary()
     self:ShowDetail(self.tiles[1])
@@ -60,11 +62,11 @@ function Plan:AddRow(kind, title, ids, y)
         local tile = { kind = kind, id = id }
         local info = CardText.Describe(kind, id, 0, false)
         tile.root = Card.Button(self, TILE, TILE, info.colour, function() self:Toggle(tile) end)
-        tile.root:SetPosition((column - (COLUMNS - 1) / 2) * STEP, y - 48 - row * STEP)
-        Card.Icon(tile.root.button, info.icon, TILE - 8)
+        tile.root:SetPosition((column - (COLUMNS - 1) / 2) * STEP, y - 37 - row * STEP)
+        Card.Icon(tile.root.button, info.icon, TILE - 4)
         tile.star = tile.root.button:AddChild(Image("images/global_redux.xml", "star_checked.tex"))
-        tile.star:SetSize(28, 28)
-        tile.star:SetPosition(TILE / 2 - 8, TILE / 2 - 8)
+        tile.star:SetSize(22, 22)
+        tile.star:SetPosition(TILE / 2 - 5, TILE / 2 - 5)
         tile.star:SetClickable(false)
         local OnFocus = tile.root.button.ongainfocusfn
         tile.root.button:SetOnGainFocus(function()

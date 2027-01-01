@@ -15,14 +15,31 @@ end)
 
 local M = {}
 
--- 1 for the first wave. Multiplies health and bite damage.
-function M.Strength(wave)
-    return math.min(WAVES.max_strength, 1 + WAVES.growth_per_wave * (wave - 1))
+-- Days since the run began, with the part of the present day: 0 on the first morning, 1 on the second.
+-- Strength and numbers grow with it all the time, not in steps at dawn.
+function M.Progress(wave)
+    return wave - 1 + math.max(0, math.min(1, TheWorld.state.time or 0))
 end
 
--- How many monsters come at once at night. Most of the growth is here.
-function M.Group(wave)
-    return SPAWNING.night_group + SPAWNING.night_group_per_wave * wave
+-- 1 on the first morning. Multiplies health and bite damage.
+function M.Strength(progress)
+    return math.min(WAVES.max_strength, 1 + WAVES.growth_per_wave * progress)
+end
+
+-- How many monsters come at once at night, with a fraction. Most of the growth is here.
+function M.Group(progress)
+    return SPAWNING.night_group + SPAWNING.night_group_per_wave * progress
+end
+
+-- The same as a multiple of the first morning
+function M.Numbers(progress)
+    return M.Group(progress) / M.Group(0)
+end
+
+-- A whole number of monsters. A group of 5.3 is 6 in 3 of 10 cases. roll: 0 to 1, random unless given
+function M.Count(progress, roll)
+    local group = M.Group(progress)
+    return math.floor(group) + ((roll or math.random()) < group % 1 and 1 or 0)
 end
 
 -- The part of a night's monsters that are not spiders

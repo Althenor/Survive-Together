@@ -81,6 +81,7 @@ function HUD:ShowBuild()
     if self.slots then self.slots:Kill() end
     self.slots = self.build:AddChild(Widget("st_slots"))
     self.details, self.hovered, self.icons = nil, nil, {}
+    self.columns = #build > 24 and 4 or 3 -- more rows would reach the minimap
     for i, entry in ipairs(build) do
         local info = CardText.Describe(entry.kind, entry.id, entry.owned, false, true)
         if info then
@@ -89,7 +90,7 @@ function HUD:ShowBuild()
             local slot = Card.Button(self.slots, SLOT, SLOT, edge, entry.kind == "weapon" and function()
                 SendModRPCToServer(GetModRPC("SurviveTogether", "HoldWeapon"), entry.id)
             end or nil)
-            slot:SetPosition(((i - 1) % 3) * STEP, -math.floor((i - 1) / 3) * STEP)
+            slot:SetPosition(((i - 1) % self.columns) * STEP, -math.floor((i - 1) / self.columns) * STEP)
             slot.icon = Card.Icon(slot.button, info.icon, SLOT - 4)
             slot.wash = Card.Box(slot.button, SLOT, SLOT, GREY_WASH)
             Card.Label(slot.button, HEADERFONT, 20, tostring(entry.owned), Card.GOLD, 0, -13, SLOT - 6, 20, ANCHOR_RIGHT)
@@ -209,7 +210,7 @@ function HUD:ShowDetails(info, why)
             self.details.status:SetString(why)
             self.details.status:SetColour(unpack(Card.RED))
         end
-        self.details:SetPosition(3 * STEP + Card.W / 2 + 6, -40)
+        self.details:SetPosition(self.columns * STEP + Card.W / 2 + 6, -40)
         self.details:SetClickable(false)
     end
 end
@@ -230,8 +231,9 @@ function HUD:OnUpdate(dt)
     local state = TheWorld and TheWorld.net and TheWorld.net.components.bastion_state
     if state == nil or not self.owner:IsValid() then return end
 
-    self.title:SetString(string.format("Level %d      Gold %d      Wave %d      Monsters %d%%",
-        state:GetLevel(), state:GetGold(), state:GetWave(), math.floor(Waves.Strength(state:GetWave()) * 100 + 0.5)))
+    local progress = Waves.Progress(state:GetWave())
+    self.title:SetString(string.format("Level %d     Gold %d     Wave %d     Monsters: strength x%.2f, numbers x%.2f",
+        state:GetLevel(), state:GetGold(), state:GetWave(), Waves.Strength(progress), Waves.Numbers(progress)))
     self.set_xp(state:GetXP() / math.max(1, state:GetXPNext()))
     local hp, max_hp = state:GetCitadelHP()
     self.set_citadel(hp / math.max(1, max_hp))

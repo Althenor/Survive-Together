@@ -54,3 +54,15 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | XP for a level, per level `xp_per_level` | 15 |  |  |
 | XP for a level, curve `xp_curve` | 3.2 |  |  |
 | XP for a level, power `xp_power` | 1.65 |  |  |
+
+### Kissing a frog
+
+`rules.frog`
+
+Once a day for each player, ready again at dawn.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Heals `frog_heal` | 50% |  | Of maximum health |
+| Runs for `frog_run_seconds` | 4s |  | Away in a random direction |
+| Running speed `frog_run_speed` | x1.5 |  | Of a frog's fastest hop |

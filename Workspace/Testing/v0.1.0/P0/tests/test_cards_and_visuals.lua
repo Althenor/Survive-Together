@@ -33,9 +33,9 @@ test("cards: a weapon shows new, then its next level with the damage it will rea
     has(c.body, "31 damage")
 end)
 
-test("cards: a new weapon with full slots says what you get instead", function()
-    has(CardText.Describe("weapon", "ember_staff", 0, true).body, "+10% damage")
-    has(CardText.Describe("weapon", "ember_staff", 2, true).body, "fireball") -- owned weapons still level up
+test("cards: with nothing left to upgrade, the card says what you get instead", function()
+    has(CardText.Describe("weapon", "ember_staff", 5, true).body, "+10% damage")
+    has(CardText.Describe("weapon", "ember_staff", 2, false).body, "fireball")
 end)
 
 test("cards: choices survive the trip to the client", function()

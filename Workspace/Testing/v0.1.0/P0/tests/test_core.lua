@@ -207,8 +207,15 @@ end)
 test("waves: more monsters each night, each only a little stronger, and new kinds from wave 3 at 5% to 15%", function()
     local Waves = require("waves")
     local function near(a, b) eq(math.abs(a - b) < 1e-6, true) end
-    near(Waves.Strength(1), 1); near(Waves.Strength(2), 1.03); near(Waves.Strength(11), 1.3); near(Waves.Strength(40), 1.3)
-    eq(Waves.Group(1), 5); eq(Waves.Group(11), 25)
+    near(Waves.Strength(0), 1); near(Waves.Strength(1), 1.01); near(Waves.Strength(10.5), 1.105); near(Waves.Strength(40), 1.3)
+    near(Waves.Group(0), 3.3); near(Waves.Group(0.85), 5); near(Waves.Group(10), 23.3); near(Waves.Numbers(0), 1); near(Waves.Numbers(3.3), 3)
+    eq(Waves.Count(0, 0.29), 4); eq(Waves.Count(0, 0.31), 3)
+    -- Both grow all the time, and dawn is not a step
+    local state = TheWorld.state
+    TheWorld.state = { time = 0.5 }; near(Waves.Progress(3), 2.5)
+    TheWorld.state.time = 1; local evening = Waves.Progress(3)
+    TheWorld.state.time = 0; near(Waves.Progress(4), evening)
+    TheWorld.state = state
     near(Waves.NewShare(2), 0); near(Waves.NewShare(3), 0.05); near(Waves.NewShare(11), 0.15); near(Waves.NewShare(40), 0.15)
     local function count(wave)
         local seen = {}
@@ -242,4 +249,29 @@ test("ambush: a mole comes from wave 2, at random, and never soon after the last
     eq(Ambush.Comes(2, RULES.quiet_time - 1, 0), false)
     eq(Ambush.Comes(2, RULES.quiet_time, 0), true); eq(Ambush.Comes(2, RULES.quiet_time, RULES.ambush_chance), false)
     for i = 0, 99 do eq(require("waves").Pick(20, i / 100) ~= "butcher_mole", true) end
+end)
+
+test("knockback: pushes in the right direction whichever way the enemy faces, but never through a wall", function()
+    local world = TheWorld
+    local function push(x, z, facing, dx, dz)
+        local mob, move = NewEntity(x, z), nil
+        mob.Transform.GetRotation = function() return facing end
+        mob.Physics = { SetMotorVelOverride = function(_, a, _, b) move = { a, b } end, ClearMotorVelOverride = function() end, Stop = function() move = nil end }
+        local unit = HordeUnit(mob)
+        unit:ApplyKnockback(dx, dz, 10)
+        if move == nil then return "stopped" end
+        -- Back from its own directions to the world's: forward is (cos, -sin), sideways (sin, cos)
+        local a = math.rad(facing)
+        return string.format("%.0f %.0f", move[1] * math.cos(a) + move[2] * math.sin(a) + 0.001, -move[1] * math.sin(a) + move[2] * math.cos(a) + 0.001)
+    end
+    for _, facing in ipairs({ 0, 37, 90, 180, -90 }) do
+        eq(push(30, 30, facing, 1, 0), "10 0"); eq(push(30, 30, facing, 0, 1), "0 10")
+    end
+    local wall = NewEntity(0, 12)
+    wall.components.bastion_pad = { pad_type = "WALL", tier = 1, is_destroyed = false }
+    TheWorld = setmetatable({ bastion_anchor_x = 0, bastion_anchor_z = 0, bastion_pads = { wall } }, { __index = world })
+    eq(push(0, 13, 0, 0, -1), "stopped"); eq(push(0, 13, 0, 0, 1), "0 10")
+    wall.components.bastion_pad.is_destroyed = true
+    eq(push(0, 13, 0, 0, -1), "0 -10")
+    TheWorld = world
 end)

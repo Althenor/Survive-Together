@@ -112,5 +112,18 @@
     "anims": {
       "idle": { "image": "plaza.png", "foot": [210, 210] }
     }
+  },
+  "st_kiss": {
+    "scale": 1,
+    "anims": {
+      "heart": { "image": "kiss_heart.png", "foot": [60, 110] },
+      "star": { "image": "kiss_star.png", "foot": [60, 110] }
+    }
+  },
+  "st_spikes": {
+    "scale": 1,
+    "anims": {
+      "spikes": { "image": "wall_spikes.png", "foot": [130, 150] }
+    }
   }
 }

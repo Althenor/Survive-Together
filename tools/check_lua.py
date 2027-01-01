@@ -41,6 +41,7 @@ LOAD = r"""
 return function(src, name, scripts, env_names)
   package.path = scripts .. "/?.lua;" .. package.path
   local function noop() end
+  local function new() return {} end
   function Class(ctor)
     local c = {}; c.__index = c
     return setmetatable(c, {__call = function(_, ...) local o = setmetatable({}, c); ctor(o, ...); return o end})
@@ -48,7 +49,7 @@ return function(src, name, scripts, env_names)
   TheNet = {IsDedicated = function() return false end}
   TheInput = {AddKeyDownHandler = noop}
   TheSim, AllPlayers, SpawnPrefab, STRINGS = {}, {}, noop, {NAMES = {}}
-  State, EventHandler = noop, noop -- stategraph.lua
+  State, EventHandler, ActionHandler = noop, noop, noop -- stategraph.lua
   package.preload["widgets/redux/characterselect"] = function() return {} end -- a Klei file that modmain changes
   WORLD_TILES = setmetatable({}, {__index = function() return 1 end})
   local env = {}
@@ -57,7 +58,7 @@ return function(src, name, scripts, env_names)
     if g == nil then g = noop end
     env[n] = g
   end
-  env.GLOBAL, env.env = _G, env
+  env.GLOBAL, env.env, env.AddAction = _G, env, new
   local f, e = loadstring(src, "@" .. name)
   if not f then return e end
   setfenv(f, env)

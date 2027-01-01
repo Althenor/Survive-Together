@@ -5,13 +5,13 @@
 Every skill, effect and multiplier in the mod, one page per manifest:
 
 - [Weapons and tools](weapons.md): The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
-- [Powerups](powerups.md): Picked from level-up cards. Copies stack without a limit.
+- [Powerups](powerups.md): Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Copies stack without a limit.
 - [Forge](forge.md): Made with gathered materials, key C.
 - [Characters](characters.md): Passives and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
-- [Enemies](enemies.md): Every wave is stronger than the one before, and new monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
+- [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 - [Player rules](player.md): These apply to every character.
 
 ## Changing a number

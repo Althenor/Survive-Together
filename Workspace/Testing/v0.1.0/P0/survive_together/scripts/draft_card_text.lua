@@ -34,6 +34,15 @@ local POWERUP_TEXT = {
     weaponized_wet_goop = function(d) return string.format("Hits have up to a %s chance to slow an enemy and make it take %s more damage, for %ds.", Pct(d.base_proc_chance), Pct(d.vuln_bonus), d.duration) end,
     unionized_wrench = function(d) return string.format("All towers fire %s faster.", Pct(d.turret_rof_per_stack)) end,
     illegal_gate_spikes = function(d) return string.format("Gates and walls deal %d damage to enemies that hit them.", d.gate_thorns_per_stack) end,
+    trampoline_battlements = function() return "Gates and walls kick back every enemy that hits them. More copies kick harder." end,
+    pop_up_spikes = function(d) return string.format("Every %d seconds, spikes shoot out of gates and walls and deal %d damage to enemies close by.", d.spike_seconds, d.spike_damage) end,
+    beefalo_wool_insulation = function(d) return string.format("Walls, gates and towers have %s more health.", Pct(d.fort_health_per_stack)) end,
+    night_shift_masons = function(d) return string.format("Walls, gates and towers that still stand repair %.1f%% of their health every second.", d.fort_repair_per_stack * 100) end,
+    pointier_ammunition = function(d) return string.format("All towers deal %s more damage.", Pct(d.turret_damage_per_stack)) end,
+    nosy_lookout = function(d) return string.format("All towers reach %s further.", Pct(d.turret_range_per_stack)) end,
+    frozen_cannon_grease = function(d) return string.format("Enemies hit by a tower are %s slower for %ds.", Pct(d.chill_per_stack), d.slow_duration) end,
+    explosive_rubble = function(d) return string.format("A wall, gate or tower that breaks explodes and deals %d damage to enemies nearby.", d.rubble_damage) end,
+    cosy_hearth = function(d) return string.format("Players inside the walls heal %.1f health every second.", d.hearth_heal_per_stack) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
     overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,
     impatient_war_horn = function(d)
@@ -135,7 +144,7 @@ function M.Describe(kind, id, owned, slots_full, current)
     end
     if current then
         local card = M.Describe(kind, id, math.max(0, owned - 1), false)
-        if card then card.status = (kind == "powerup" and "You have " or "Level ") .. owned end
+        if card then card.status = (kind ~= "powerup" and "Level " or POWERUPS[id].group and "The team has " or "You have ") .. owned end
         return card
     end
     if kind == "gear" and GEAR[id] then
@@ -154,10 +163,10 @@ function M.Describe(kind, id, owned, slots_full, current)
     if kind == "weapon" and WEAPONS[id] then
         local d = WEAPONS[id]
         local card = { icon = d.icon, title = d.name, tag = d.school .. " weapon", colour = d.color }
-        if owned == 0 and slots_full then
-            card.body = string.format("Your %d weapon slots are full. You get +%s damage with everything instead.",
-                WEAPON_DATA.MAX_SLOTS, Pct(WEAPON_DATA.SLOTS_FULL_MIGHT))
-            card.status = "Slots full"
+        if slots_full then
+            card.title, card.tag = "Veteran", "Every weapon slot is fully upgraded"
+            card.body = string.format("+%s damage with everything you have.", Pct(WEAPON_DATA.SLOTS_FULL_MIGHT))
+            card.status = "Adds up each time"
             return card
         end
         card.body = string.format("%s %s damage every %.2fs.", WEAPON_ACTION[d.pattern](d), Num(M.WeaponDamage(d, owned + 1)), M.WeaponTime(d, owned + 1))
@@ -172,9 +181,9 @@ function M.Describe(kind, id, owned, slots_full, current)
     elseif kind == "powerup" and POWERUPS[id] then
         local d = POWERUPS[id]
         return {
-            icon = d.icon, title = d.name, tag = d.rarity .. " powerup", colour = RARITY_COLOUR[d.rarity],
+            icon = d.icon, title = d.name, tag = d.rarity .. (d.group and " fortress upgrade" or " skill"), colour = RARITY_COLOUR[d.rarity],
             body = POWERUP_TEXT[id](d),
-            status = owned == 0 and "New" or string.format("You have %d, this adds 1 more", owned),
+            status = owned == 0 and "New" or string.format(d.group and "The team has %d, this adds 1 more" or "You have %d, this adds 1 more", owned),
         }
     end
 end

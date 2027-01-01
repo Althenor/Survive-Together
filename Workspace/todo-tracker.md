@@ -4,7 +4,7 @@ Open items only, in working order. Closed items move to the [version tracker](ve
 
 | ID | Item | Done when | Finding |
 |---|---|---|---|
-| TODO-10 | Fourth playtest: weapons from the icons with a tool in the free hand, attack speed per level, the larger fortress with our own art and see-through walls, the new character screen, and the Butcher Mole | The owner has seen each of them work on screen, and the client log shows no Lua error | R7, R11 |
+| TODO-10 | Fourth playtest: weapons from the icons with a tool in the free hand, attack speed per level, the larger fortress with our own art and see-through walls, the new character screen, and the Butcher Mole. Also: kissing a frog, the weapon/skill/fortress cards, both factors at the top of the screen, Pop-Up Spikes, and knockback, which never worked before (R13) | The owner has seen each of them work on screen, and the client log shows no Lua error | R7, R11 |
 | TODO-11 | Balance Wilson, Willow, Wolfgang and Wurt (the paladin, added for testing). The other characters keep DST's abilities until then; their designs wait in [Backlog doc 03](Backlog/03-character-loadouts-and-weapons.md) | The owner is happy with all four; then the rest are planned | Owner, second playtest |
 | TODO-02 | Stress test 100, 200 and 300 enemies. The bot's crowd step ran at full speed (30 updates per second) with all three, on a server without connected players; still open: the same with real players and their screens | Server tick time is recorded for each, and the enemy cap is set from it | R9 |
 | TODO-03 | Static arena. Intact walls already stop enemies (test, bot run) | No vanilla set pieces appear; the log shows the arena task set in use | R6, R12 |

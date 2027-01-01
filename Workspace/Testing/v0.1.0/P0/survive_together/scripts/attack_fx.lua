@@ -27,6 +27,9 @@ local FX = {
     ballista = With(DART, { scale = 1.8 }),
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
     pylon    = With(GUNSHOT, { colour = { 0.45, 0.70, 1.0 }, scale = 0.9 }),
+    explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
+    pop_up_spikes = { spikes = true }, -- from a point at the foot of a wall, along the direction to the target
+    frog_kiss = { kiss = true }, -- hearts and a warm glow around a player
     sawkeep  = { slash = true, scale = 2.0, colour = { 1.0, 0.90, 0.70 } },
 }
 
@@ -34,7 +37,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -92,9 +95,72 @@ local function PlaySweep(spec, sx, sz, tx, tz)
     end)
 end
 
+-- Hearts and stars circle upwards and fade, in a light that goes out with them
+local KISS_TIME, KISS_PIECES = 1.8, 11
+
+local function PlayKiss(x, z)
+    local glow = CreateEntity()
+    glow.entity:AddTransform()
+    glow.entity:AddLight()
+    glow.entity:SetCanSleep(false)
+    glow.persists = false
+    glow:AddTag("FX")
+    glow:AddTag("NOCLICK")
+    glow.Transform:SetPosition(x, 0, z)
+    glow.Light:SetFalloff(0.6)
+    glow.Light:SetColour(1.0, 0.72, 0.5)
+    glow.Light:Enable(true)
+    local pieces, elapsed = {}, 0
+    for i = 1, KISS_PIECES do
+        pieces[i] = NewFX("st_kiss", "st_kiss", i % 3 == 0 and "star" or "heart", false, 1)
+        pieces[i].AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    end
+    local function Place()
+        local t = elapsed / KISS_TIME
+        glow.Light:SetRadius(5 * (1 - t) + 0.1)
+        glow.Light:SetIntensity(0.85 * (1 - t))
+        for i, fx in ipairs(pieces) do
+            local own = math.max(0, math.min(1, t * 1.5 - 0.5 * (i - 1) / KISS_PIECES)) -- they start one after the other
+            local angle = 2 * math.pi * (i * 0.382 + own * 0.6)
+            local radius, scale = 0.5 + 0.7 * own, (0.35 + 0.3 * ((i * 7) % 5) / 4) * math.min(1, own * 6)
+            fx.Transform:SetPosition(x + math.cos(angle) * radius, 0.3 + 3 * own, z + math.sin(angle) * radius)
+            fx.Transform:SetScale(scale, scale, scale)
+            fx.AnimState:SetMultColour(1, 1, 1, math.min(1, 2.5 * (1 - own)))
+        end
+    end
+    Place()
+    glow:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed < KISS_TIME then return Place() end
+        for _, fx in ipairs(pieces) do fx:Remove() end
+        glow:Remove()
+    end)
+end
+
+-- A row of spikes that shoots out of the ground and sinks back
+local SPIKE_TIME, SPIKE_ROW = 0.5, { -2, 0, 2 }
+
+local function PlaySpikes(sx, sz, tx, tz)
+    for _, at in ipairs(SPIKE_ROW) do
+        local fx, elapsed = NewFX("st_spikes", "st_spikes", "spikes", false, 1), 0
+        fx.Transform:SetPosition(sx + (tx - sx) * at, 0, sz + (tz - sz) * at)
+        local function Place()
+            local t = elapsed / SPIKE_TIME
+            fx.Transform:SetScale(1, math.max(0.05, math.min(1, t * 6, (1 - t) * 2.5)), 1)
+        end
+        Place()
+        fx:DoPeriodicTask(0, function()
+            elapsed = elapsed + FRAMES
+            if elapsed < SPIKE_TIME then Place() else fx:Remove() end
+        end)
+    end
+end
+
 function M.Play(id, sx, sz, tx, tz)
     local spec = FX[id]
     if spec == nil then return end
+    if spec.kiss then return PlayKiss(sx, sz) end
+    if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
 
     if spec.sweep then PlaySweep(spec, sx, sz, tx, tz) end
     if spec.slash then

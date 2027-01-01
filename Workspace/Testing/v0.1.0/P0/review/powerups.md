@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/powerups.json. Only the "Change to" column is yours to edit. -->
 
-Picked from level-up cards. Copies stack without a limit.
+Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Copies stack without a limit.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
@@ -108,27 +108,6 @@ Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, 
 | Most extra damage taken `vuln_max` | 100% |  |  |  | However often it triggers |
 | Gather to unlock `unlock` | 2 rocks, 5 cutgrass, 4 berries |  |  |  | The card appears only after gathering these |
 
-### Unionized Catapult Wrench
-
-`powerups.unionized_wrench` (Common)
-
-All towers fire 15% faster.
-
-| Setting | Value | 2 copies | 3 copies | Change to | What it does |
-|---|---|---|---|---|---|
-| Tower attack speed `turret_rof_per_stack` | 15% | 30% | 45% |  | Counts the copies of the whole team |
-
-### Illegal Gate Spikes
-
-`powerups.illegal_gate_spikes` (Rare)
-
-Gates and walls deal 30 damage to enemies that hit them.
-
-| Setting | Value | 2 copies | 3 copies | Change to | What it does |
-|---|---|---|---|---|---|
-| Damage to attackers `gate_thorns_per_stack` | 30 | 60 | 90 |  | Per bite on a gate or wall; counts the copies of the whole team |
-| Gather to unlock `unlock` | 3 flint, 6 twigs |  |  |  | The card appears only after gathering these |
-
 ### Coward's Running Shoes
 
 `powerups.cowards_shoes` (Common)
@@ -171,3 +150,117 @@ Each kill makes you attack 5% faster for 4s, up to 5 kills in a row.
 | Attack speed per kill `frenzy_speed_per_stack` | 5% | 10% | 15% |  | All weapons |
 | Kills that count `frenzy_kills` | 5 |  |  |  | More kills in a row add nothing |
 | Lasts `frenzy_duration` | 4s |  |  |  | Restarts with every kill |
+
+### Unionized Catapult Wrench
+
+`powerups.unionized_wrench` (Common, fortress)
+
+All towers fire 15% faster.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Tower attack speed `turret_rof_per_stack` | 15% | 30% | 45% |  | Counts the copies of the whole team |
+
+### Illegal Gate Spikes
+
+`powerups.illegal_gate_spikes` (Rare, fortress)
+
+Gates and walls deal 30 damage to enemies that hit them.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Damage to attackers `gate_thorns_per_stack` | 30 | 60 | 90 |  | Per bite on a gate or wall; counts the copies of the whole team |
+| Gather to unlock `unlock` | 3 flint, 6 twigs |  |  |  | The card appears only after gathering these |
+
+### Trampoline Battlements
+
+`powerups.trampoline_battlements` (Common, fortress)
+
+Gates and walls kick back every enemy that hits them. More copies kick harder.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Kick `wall_kick_per_stack` | 9 | 18 | 27 |  | Push strength; 22 is the most the game applies |
+
+### Beefalo-Wool Insulation
+
+`powerups.beefalo_wool_insulation` (Common, fortress)
+
+Walls, gates and towers have 25% more health.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Health `fort_health_per_stack` | 25% | 50% | 75% |  | Walls, gates and towers |
+
+### Night-Shift Masons
+
+`powerups.night_shift_masons` (Uncommon, fortress)
+
+Walls, gates and towers that still stand repair 0.5% of their health every second.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Repair per second `fort_repair_per_stack` | 0.5% | 1% | 1.5% |  | Of the full health, while it stands |
+
+### Pointier Ammunition
+
+`powerups.pointier_ammunition` (Common, fortress)
+
+All towers deal 20% more damage.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Tower damage `turret_damage_per_stack` | 20% | 40% | 60% |  | All towers |
+
+### Nosy Lookout
+
+`powerups.nosy_lookout` (Common, fortress)
+
+All towers reach 15% further.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Tower range `turret_range_per_stack` | 15% | 30% | 45% |  | All towers |
+
+### Frozen Cannon Grease
+
+`powerups.frozen_cannon_grease` (Uncommon, fortress)
+
+Enemies hit by a tower are 20% slower for 2s.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Slows by `chill_per_stack` | 20% | 40% | 60% |  | Enemies keep at least 40% of their speed |
+| Slow lasts `slow_duration` | 2s |  |  |  | Restarts with every trigger |
+
+### Explosive Rubble
+
+`powerups.explosive_rubble` (Uncommon, fortress)
+
+A wall, gate or tower that breaks explodes and deals 90 damage to enemies nearby.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Blast damage `rubble_damage` | 90 | 180 | 270 |  | To every enemy close by |
+| Blast radius `rubble_radius` | 5 units |  |  |  | Around the middle of the piece |
+
+### Cosy Hearth
+
+`powerups.cosy_hearth` (Rare, fortress)
+
+Players inside the walls heal 0.5 health every second.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Healing per second `hearth_heal_per_stack` | 0.5 | 1.0 | 1.5 |  | Health, for players inside the walls |
+
+### Pop-Up Spikes
+
+`powerups.pop_up_spikes` (Uncommon, fortress)
+
+Every 3 seconds, spikes shoot out of gates and walls and deal 18 damage to enemies close by.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Spike damage `spike_damage` | 18 | 36 | 54 |  | To every enemy close to a standing wall or gate |
+| Time between spikes `spike_seconds` | 3s |  |  |  | Whole seconds |

@@ -251,7 +251,8 @@ def fortress_list(d, counts, start):
                   "- A destroyed element comes back at dawn for free, at the level it had.",
                   f"- Damaged walls, gates and towers get back {r['dawn_repair'] * 100:.6g}% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.",
                   "- A damaged Citadel or treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.",
-                  f"- Two powerups help: each Illegal Gate Spikes adds {pw['illegal_gate_spikes']['gate_thorns_per_stack']} damage to enemies that bite a gate or wall, "
+                  "- Level-up cards bring [fortress upgrades](powerups.md) for the whole team, such as more health, walls that kick and towers that slow.",
+                  f"- For example, each Illegal Gate Spikes adds {pw['illegal_gate_spikes']['gate_thorns_per_stack']} damage to enemies that bite a gate or wall, "
                   f"at any level, and each Unionized Wrench makes towers fire {pw['unionized_wrench']['turret_rof_per_stack'] * 100:.0f}% faster.", "", "# Settings", ""]
 
 
@@ -290,24 +291,26 @@ def equipment_lists(d):
     }
 
 
+NIGHTFALL = 0.875  # night starts after this part of an autumn day
+
+
 def wave_table(d):
     monsters, w = {k: m for k, m in d["enemies"]["enemies"].items() if m.get("role") != "ambusher"}, d["enemies"]["rules"]["waves"]
     spawning, rows, wave = d["enemies"]["rules"]["spawning"], [], 0
-    base = None
     while True:
         wave += 1
-        strength = min(w["max_strength"], 1 + w["growth_per_wave"] * (wave - 1))
+        days = wave - 1 + NIGHTFALL
+        strength = min(w["max_strength"], 1 + w["growth_per_wave"] * days)
         here = [m for m in monsters.values() if m.get("appears_wave", 1) <= wave]
         first = min((m["appears_wave"] for m in monsters.values() if "appears_wave" in m), default=1e9)
         share = min(w["new_share_max"], w["new_share"] + w["new_share_per_wave"] * (wave - first)) if wave >= first else 0
-        group = spawning["night_group"] + spawning["night_group_per_wave"] * wave
-        base = base or group
-        rows.append([str(wave), str(group), f"{strength * 100:.0f}%", f"{group * strength / base:.1f}x", f"{share * 100:.0f}%" if share else "None",
+        group = spawning["night_group"] + spawning["night_group_per_wave"] * days
+        rows.append([str(wave), f"{group:.0f}", f"x{group / spawning['night_group']:.2f}", f"x{strength:.2f}", f"{share * 100:.0f}%" if share else "None",
                      "; ".join(f"{m['name']} {m['health'] * strength:.0f} health, {m['attack_damage'] * strength:.0f} damage" for m in here)])
-        if (strength >= w["max_strength"] or w["growth_per_wave"] <= 0) and (share >= w["new_share_max"] or w["new_share_per_wave"] <= 0) and wave >= 11 or wave >= 60:
+        if (share >= w["new_share_max"] or w["new_share_per_wave"] <= 0) and wave >= 12 or wave >= 60:
             break
-    return ["## Night by night", "", "Worked out from the settings further down. After the last row the strength and the share of new monsters stay the same, but the groups keep growing.", ""] \
-        + table(["Wave", f"Monsters every {spawning['interval']}s", "Strength of each", "Whole wave against wave 1", "New monsters", "Who comes, and how strong"], rows)
+    return ["## Night by night", "", "At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.", ""] \
+        + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Who comes, and how strong"], rows)
 
 
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}

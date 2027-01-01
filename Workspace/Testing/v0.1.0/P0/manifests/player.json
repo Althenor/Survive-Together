@@ -30,6 +30,13 @@
       "xp_per_level": 15,
       "xp_curve": 3.2,
       "xp_power": 1.65
+    },
+    "frog": {
+      "name": "Kissing a frog",
+      "about": "Once a day for each player, ready again at dawn.",
+      "frog_heal": 0.5,
+      "frog_run_seconds": 4,
+      "frog_run_speed": 1.5
     }
   }
 }

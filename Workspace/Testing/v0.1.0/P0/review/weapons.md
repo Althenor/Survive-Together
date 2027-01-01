@@ -14,7 +14,9 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 |---|---|---|---|
 | Weapon slots `MAX_SLOTS` | 4 |  | Different weapons a player can own |
 | Damage per weapon level `LEVEL_DAMAGE_BONUS` | 18% |  | Added for each level after the first |
-| Consolation bonus `SLOTS_FULL_MIGHT` | 10% |  | Damage given instead of a new weapon when every slot is used |
+| Consolation bonus `SLOTS_FULL_MIGHT` | 10% |  | Damage instead of a weapon, once every slot is fully upgraded |
+| Highest weapon level `MAX_LEVEL` | 5 |  | After that, cards offer a new weapon |
+| Chance of a new weapon `NEW_WEAPON_CHANCE` | 25% |  | On the first card, while a slot is free. Otherwise the card upgrades a weapon the player has |
 
 ## Weapons
 

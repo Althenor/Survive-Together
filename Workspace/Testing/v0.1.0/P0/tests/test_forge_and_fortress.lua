@@ -450,3 +450,63 @@ test("wolfgang: every kill adds damage and a little weight, and calming down tak
     for t = 4, 60 do now = t; b:Tick() end
     eq(strength, 50); eq(speed, 1); eq(hit(), 100)
 end)
+
+test("cards: the first is a weapon, the second a skill, the third a fortress upgrade", function()
+    local Draft, Fort = require("draft"), require("fort_upgrades")
+    local DATA = require("defs/weapons")
+    local function open() return true end
+    local upgrades, new = 0, 0
+    for i = 0, 999 do
+        local n = 0
+        local cards = Draft.Roll({ halberd = 2 }, "wurt", open, function() n = n + 1 return ((i * 7 + n * 311) % 1000) / 1000 end)
+        eq(#cards, 3)
+        eq(cards[1].kind, "weapon"); eq(cards[2].kind, "powerup"); eq(cards[3].kind, "powerup")
+        eq(Fort.Is(cards[2].id), false); eq(Fort.Is(cards[3].id), true)
+        if cards[1].id == "halberd" then upgrades = upgrades + 1 else new = new + 1 end
+    end
+    eq(upgrades, 750); eq(new, 250)
+
+    local function low() return 0 end
+    eq(Draft.Weapon({ halberd = DATA.MAX_LEVEL }, "wurt", low).id ~= "halberd", true) -- fully upgraded, so a new one
+    for i = 0, 99 do eq(Draft.Weapon({ ham_bat = DATA.MAX_LEVEL }, "wilson", function() return i / 100 end).id ~= "halberd", true) end -- only Wurt's
+    local four = { halberd = DATA.MAX_LEVEL, ham_bat = DATA.MAX_LEVEL, battle_spear = DATA.MAX_LEVEL, morning_star = 1 }
+    eq(Draft.Weapon(four, "wurt", low).id, "morning_star") -- no free slot, so the last upgrade
+    four.morning_star = DATA.MAX_LEVEL
+    eq(Draft.Weapon(four, "wurt", low).full, true)
+    eq(CardText.Describe("weapon", "halberd", 5, true).body, "+10% damage with everything you have.")
+    for i = 0, 99 do eq(Draft.Powerup(true, function(id) return id ~= "illegal_gate_spikes" end, function() return i / 100 end).id ~= "illegal_gate_spikes", true) end
+end)
+
+test("weapons stop at the highest level", function()
+    local attacker = AutoAttacker(GivePack(NewEntity(0, 0)))
+    for _ = 1, 5 do eq(attacker:AddWeapon("halberd"), true) end
+    eq(attacker:AddWeapon("halberd"), false); eq(attacker:GetLevel("halberd"), 5)
+end)
+
+test("fortress upgrades: the team's copies add up, and enemies are kicked straight away from the wall", function()
+    local Fort = require("fort_upgrades")
+    local players, world = AllPlayers, { bastion_anchor_x = 0, bastion_anchor_z = 0 }
+    local real = TheWorld
+    local function Owner(id, n)
+        local p = NewEntity(0, 0)
+        p.components.proc_engine = { GetStacks = function(_, asked) return asked == id and n or 0 end }
+        return p
+    end
+    local function near(a, b) eq(math.abs(a - b) < 1e-6, true) end
+    AllPlayers = { Owner("pointier_ammunition", 1), Owner("pointier_ammunition", 2) }
+    near(Fort.TowerDamage(), 1.6); near(Fort.HealthMult(), 1); near(Fort.TowerRange(), 1)
+
+    AllPlayers, TheWorld = { Owner("trampoline_battlements", 1) }, world
+    local function kicked(x, z)
+        local mob, kick = NewEntity(x, z), nil
+        mob.components.health = { IsDead = function() return false end }
+        mob.components.horde_unit = { ApplyKnockback = function(_, dx, dz, n) kick = string.format("%d %d %d", dx, dz, n) end }
+        Fort.Kick(mob)
+        return kick
+    end
+    eq(kicked(5, 13), "0 1 9"); eq(kicked(5, -13), "0 -1 9"); eq(kicked(-13, 2), "-1 0 9"); eq(kicked(13, 2), "1 0 9")
+    eq(kicked(5, 10), "0 -1 9"); eq(kicked(-10, 2), "1 0 9") -- from the inside
+    AllPlayers = {}
+    eq(kicked(5, 13), nil)
+    AllPlayers, TheWorld = players, real
+end)

@@ -1,7 +1,6 @@
 -- scripts/components/horde_unit.lua
 -- Lightweight Brain-free enemy steering in 4 staggered round-robin buckets.
--- BUGFIX #1: Uses local-forward SetMotorVelOverride(speed, 0, 0) after FacePoint,
---            and world-space Physics:SetVel(dx, 0, dz) for knockback impulses!
+-- MOVING:    Only the motor velocity moves an enemy; DST ignores Physics:SetVel on them (measured 2027-01-01, finding R13).
 -- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
 -- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way.
 
@@ -78,24 +77,36 @@ function HordeUnit:PlayDeath()
     self.inst.AnimState:PlayAnimation("death")
 end
 
+-- Clearing the override alone leaves the last speed running (measured)
+function HordeUnit:Halt()
+    self.inst.Physics:ClearMotorVelOverride()
+    self.inst.Physics:Stop()
+end
+
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
     if self.burrower then return end -- sits in its hole
     self.knockback_timer = 0.14
     local clamped = math.min(22, math.max(0, speed))
     self.kb_vx = dir_x * clamped
     self.kb_vz = dir_z * clamped
-    if self.inst.Physics then
-        self.inst.Physics:ClearMotorVelOverride()
-        self.inst.Physics:SetVel(self.kb_vx, 0, self.kb_vz)
-    end
+    self:Push()
+end
+
+-- One step of a knockback. Nobody is knocked through a standing wall.
+function HordeUnit:Push()
+    local x, _, z = self.inst.Transform:GetWorldPosition()
+    if self:GetBarrier(x, z, x + self.kb_vx, z + self.kb_vz) then self.knockback_timer = 0 end
+    if self.knockback_timer <= 0 then return self:Halt() end
+    -- The motor works in the enemy's own directions, and it keeps facing its target
+    local facing = math.rad(self.inst.Transform:GetRotation())
+    local cos, sin = math.cos(facing), math.sin(facing)
+    self.inst.Physics:SetMotorVelOverride(self.kb_vx * cos - self.kb_vz * sin, 0, self.kb_vx * sin + self.kb_vz * cos)
 end
 
 function HordeUnit:ApplyStun(duration)
     self.stun_timer = math.max(self.stun_timer, duration or 1.0)
     self.moving_forward = false
-    if self.inst.Physics then
-        self.inst.Physics:ClearMotorVelOverride()
-    end
+    if self.inst.Physics then self:Halt() end
 end
 
 function HordeUnit:ApplySlow(mult, duration)
@@ -193,9 +204,7 @@ end
 
 function HordeUnit:OnUpdate(dt)
     if self.inst.components.health and self.inst.components.health:IsDead() then
-        if self.inst.Physics then
-            self.inst.Physics:ClearMotorVelOverride()
-        end
+        if self.inst.Physics then self:Halt() end
         return
     end
 
@@ -209,12 +218,7 @@ function HordeUnit:OnUpdate(dt)
     -- Active world-space knockback impulse
     if self.knockback_timer > 0 then
         self.knockback_timer = self.knockback_timer - dt
-        if self.inst.Physics then
-            self.inst.Physics:SetVel(self.kb_vx, 0, self.kb_vz)
-        end
-        if self.knockback_timer <= 0 and self.inst.Physics then
-            self.inst.Physics:SetVel(0, 0, 0)
-        end
+        self:Push()
         return
     end
 
@@ -286,7 +290,7 @@ function HordeUnit:OnUpdate(dt)
             -- Local-forward velocity along FacePoint rotation!
             self.inst.Physics:SetMotorVelOverride(self.current_speed, 0, 0)
         else
-            self.inst.Physics:ClearMotorVelOverride()
+            self:Halt()
         end
     end
 end

@@ -49,7 +49,8 @@ Worked out from the settings further down; change the numbers there.
 - A destroyed element comes back at dawn for free, at the level it had.
 - Damaged walls, gates and towers get back 100% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.
 - A damaged Citadel or treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.
-- Two powerups help: each Illegal Gate Spikes adds 30 damage to enemies that bite a gate or wall, at any level, and each Unionized Wrench makes towers fire 15% faster.
+- Level-up cards bring [fortress upgrades](powerups.md) for the whole team, such as more health, walls that kick and towers that slow.
+- For example, each Illegal Gate Spikes adds 30 damage to enemies that bite a gate or wall, at any level, and each Unionized Wrench makes towers fire 15% faster.
 
 # Settings
 

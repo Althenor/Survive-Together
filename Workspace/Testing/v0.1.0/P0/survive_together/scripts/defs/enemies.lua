@@ -70,7 +70,7 @@ return {
         },
     },
     WAVES = {
-        growth_per_wave = 0.03,
+        growth_per_wave = 0.01,
         max_strength = 1.3,
         new_share = 0.05,
         new_share_per_wave = 0.0125,
@@ -80,7 +80,7 @@ return {
         interval = 1.8,
         day_cap = 14,
         dusk_cap = 28,
-        night_group = 3,
+        night_group = 3.3,
         night_group_per_wave = 2,
         min_distance = 24,
         max_distance = 36,

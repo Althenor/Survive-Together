@@ -3,6 +3,8 @@ return {
     MAX_SLOTS = 4,
     LEVEL_DAMAGE_BONUS = 0.18,
     SLOTS_FULL_MIGHT = 0.1,
+    MAX_LEVEL = 5,
+    NEW_WEAPON_CHANCE = 0.25,
     WEAPONS = {
         iron_broadsword = {
             id = "iron_broadsword",

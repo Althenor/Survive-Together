@@ -1,6 +1,6 @@
 {
   "title": "Powerups",
-  "about": "Picked from level-up cards. Copies stack without a limit.",
+  "about": "Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Copies stack without a limit.",
   "powerups": {
     "beefalo_boot": {
       "name": "Beefalo Boot of Yeeting",
@@ -80,21 +80,6 @@
       "vuln_max": 1,
       "unlock": { "cutgrass": 5, "berries": 4, "rocks": 2 }
     },
-    "unionized_wrench": {
-      "name": "Unionized Catapult Wrench",
-      "icon": "winona_catapult_item",
-      "rarity": "Common",
-      "flavor": "Turrets demand lunch breaks, but fire faster.",
-      "turret_rof_per_stack": 0.15
-    },
-    "illegal_gate_spikes": {
-      "name": "Illegal Gate Spikes",
-      "icon": "trap_teeth",
-      "rarity": "Rare",
-      "flavor": "Not up to Pig Village building code.",
-      "gate_thorns_per_stack": 30,
-      "unlock": { "twigs": 6, "flint": 3 }
-    },
     "cowards_shoes": {
       "name": "Coward's Running Shoes",
       "icon": "cane",
@@ -125,6 +110,98 @@
       "frenzy_speed_per_stack": 0.05,
       "frenzy_kills": 5,
       "frenzy_duration": 4
+    },
+    "unionized_wrench": {
+      "name": "Unionized Catapult Wrench",
+      "icon": "winona_catapult_item",
+      "rarity": "Common",
+      "group": "fortress",
+      "flavor": "Turrets demand lunch breaks, but fire faster.",
+      "turret_rof_per_stack": 0.15
+    },
+    "illegal_gate_spikes": {
+      "name": "Illegal Gate Spikes",
+      "icon": "trap_teeth",
+      "rarity": "Rare",
+      "group": "fortress",
+      "flavor": "Not up to Pig Village building code.",
+      "gate_thorns_per_stack": 30,
+      "unlock": { "twigs": 6, "flint": 3 }
+    },
+    "trampoline_battlements": {
+      "name": "Trampoline Battlements",
+      "icon": "bedroll_straw",
+      "rarity": "Common",
+      "group": "fortress",
+      "flavor": "Bouncy castle, hostile edition.",
+      "wall_kick_per_stack": 9
+    },
+    "beefalo_wool_insulation": {
+      "name": "Beefalo-Wool Insulation",
+      "icon": "beefalowool",
+      "rarity": "Common",
+      "group": "fortress",
+      "flavor": "Warm in winter, chewy all year.",
+      "fort_health_per_stack": 0.25
+    },
+    "night_shift_masons": {
+      "name": "Night-Shift Masons",
+      "icon": "hammer",
+      "rarity": "Uncommon",
+      "group": "fortress",
+      "flavor": "Paid by the brick, in the dark.",
+      "fort_repair_per_stack": 0.005
+    },
+    "pointier_ammunition": {
+      "name": "Pointier Ammunition",
+      "icon": "stinger",
+      "rarity": "Common",
+      "group": "fortress",
+      "flavor": "The pointy end got a pointy end.",
+      "turret_damage_per_stack": 0.2
+    },
+    "nosy_lookout": {
+      "name": "Nosy Lookout",
+      "icon": "compass",
+      "rarity": "Common",
+      "group": "fortress",
+      "flavor": "Sees everything. Tells everyone.",
+      "turret_range_per_stack": 0.15
+    },
+    "frozen_cannon_grease": {
+      "name": "Frozen Cannon Grease",
+      "icon": "ice",
+      "rarity": "Uncommon",
+      "group": "fortress",
+      "flavor": "Best before: the next ice age.",
+      "chill_per_stack": 0.2,
+      "slow_duration": 2
+    },
+    "explosive_rubble": {
+      "name": "Explosive Rubble",
+      "icon": "gunpowder",
+      "rarity": "Uncommon",
+      "group": "fortress",
+      "flavor": "Structurally unsound on purpose.",
+      "rubble_damage": 90,
+      "rubble_radius": 5
+    },
+    "cosy_hearth": {
+      "name": "Cosy Hearth",
+      "icon": "campfire",
+      "rarity": "Rare",
+      "group": "fortress",
+      "flavor": "Home is where the healing is.",
+      "hearth_heal_per_stack": 0.5
+    },
+    "pop_up_spikes": {
+      "name": "Pop-Up Spikes",
+      "icon": "trap_bramble",
+      "rarity": "Uncommon",
+      "group": "fortress",
+      "flavor": "A pop-up book, but worse.",
+      "spike_damage": 18,
+      "spike_seconds": 3
     }
   }
 }

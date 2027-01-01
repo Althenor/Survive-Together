@@ -2,27 +2,28 @@
 
 <!-- GENERATED from manifests/enemies.json. Only the "Change to" column is yours to edit. -->
 
-Every wave is stronger than the one before, and new monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
+Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
 ## Night by night
 
-Worked out from the settings further down. After the last row the strength and the share of new monsters stay the same, but the groups keep growing.
+At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.
 
-| Wave | Monsters every 1.8s | Strength of each | Whole wave against wave 1 | New monsters | Who comes, and how strong |
+| Wave | Monsters every 1.8s | Numbers | Strength of each | New monsters | Who comes, and how strong |
 |---|---|---|---|---|---|
-| 1 | 5 | 100% | 1.0x | None | Spider 45 health, 8 damage |
-| 2 | 7 | 103% | 1.4x | None | Spider 46 health, 8 damage |
-| 3 | 9 | 106% | 1.9x | 5% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage |
-| 4 | 11 | 109% | 2.4x | 6% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage |
-| 5 | 13 | 112% | 2.9x | 8% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage |
-| 6 | 15 | 115% | 3.5x | 9% | Spider 52 health, 9 damage; Spider Warrior 103 health, 14 damage; Hound 69 health, 12 damage |
-| 7 | 17 | 118% | 4.0x | 10% | Spider 53 health, 9 damage; Spider Warrior 106 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 413 health, 30 damage |
-| 8 | 19 | 121% | 4.6x | 11% | Spider 54 health, 10 damage; Spider Warrior 109 health, 15 damage; Hound 73 health, 12 damage; Clockwork Knight 424 health, 30 damage |
-| 9 | 21 | 124% | 5.2x | 12% | Spider 56 health, 10 damage; Spider Warrior 112 health, 15 damage; Hound 74 health, 12 damage; Clockwork Knight 434 health, 31 damage |
-| 10 | 23 | 127% | 5.8x | 14% | Spider 57 health, 10 damage; Spider Warrior 114 health, 15 damage; Hound 76 health, 13 damage; Clockwork Knight 444 health, 32 damage |
-| 11 | 25 | 130% | 6.5x | 15% | Spider 58 health, 10 damage; Spider Warrior 117 health, 16 damage; Hound 78 health, 13 damage; Clockwork Knight 455 health, 32 damage |
+| 1 | 5 | x1.53 | x1.01 | None | Spider 45 health, 8 damage |
+| 2 | 7 | x2.14 | x1.02 | None | Spider 46 health, 8 damage |
+| 3 | 9 | x2.74 | x1.03 | 5% | Spider 46 health, 8 damage; Spider Warrior 93 health, 12 damage |
+| 4 | 11 | x3.35 | x1.04 | 6% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage |
+| 5 | 13 | x3.95 | x1.05 | 8% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage |
+| 6 | 15 | x4.56 | x1.06 | 9% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage |
+| 7 | 17 | x5.17 | x1.07 | 10% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage |
+| 8 | 19 | x5.77 | x1.08 | 11% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage |
+| 9 | 21 | x6.38 | x1.09 | 12% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage |
+| 10 | 23 | x6.98 | x1.10 | 14% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage |
+| 11 | 25 | x7.59 | x1.11 | 15% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage |
+| 12 | 27 | x8.20 | x1.12 | 15% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage |
 
 ### Spider
 
@@ -113,11 +114,11 @@ Hunts one player at a random time, day or night, and is not part of the waves. H
 
 `rules.waves`
 
-Waves grow mostly in numbers (see Spawning); each monster gets only a little tougher. Strength multiplies health and bite damage. Set the growth to 0 for monsters that never change.
+Waves grow in numbers (see Spawning); each monster gets only a little tougher. Strength multiplies health and bite damage. Set the growth to 0 for monsters that never change.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Growth per wave `growth_per_wave` | 3% |  | Of the first wave's strength |
+| Growth per wave `growth_per_wave` | 1% |  | Added bit by bit over each day and night |
 | Strongest `max_strength` | 130% |  | Waves stop growing here |
 | New monsters at first `new_share` | 5% |  | Of all monsters at night, in the first wave that has any; spiders are the rest |
 | New monsters, added per wave `new_share_per_wave` | 1.25% |  |  |
@@ -132,8 +133,8 @@ Waves grow mostly in numbers (see Spawning); each monster gets only a little tou
 | Time between groups `interval` | 1.8s |  |  |
 | Most enemies by day `day_cap` | 14 |  |  |
 | Most enemies at dusk `dusk_cap` | 28 |  | At night the mod option decides, 250 by default |
-| Night group size `night_group` | 3 |  | Plus the next line for each wave |
-| Group growth per wave `night_group_per_wave` | 2 |  |  |
+| Night group size `night_group` | 3.3 |  | Monsters at once, before the growth below |
+| Group growth per wave `night_group_per_wave` | 2 |  | Added bit by bit over each day and night |
 | Nearest spawn `min_distance` | 24 units |  | From the Citadel; the walls are at 12, the corners at 17 |
 | Furthest spawn `max_distance` | 36 units |  | From the Citadel |
 

@@ -33,4 +33,5 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `houndskull_*.png` | Drawn for this mod with a script; the same helmet with a closed visor. It works in the game, but nobody gets it yet |
 | `knight_sword.png` | Drawn for this mod with a script; used by the Iron Broadsword |
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
+| `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
 | `wall_*.png`, `tower_*.png`, `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: hay, wooden and stone walls and gates, the four towers and their ruins, the sign of an empty treasure plot, and the Citadel's paving |

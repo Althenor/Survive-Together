@@ -37,6 +37,9 @@ local SPAWNING = require("defs/enemies").SPAWNING
 local AMBUSH = require("defs/enemies").AMBUSH
 local Waves = require("waves")
 local Ambush = require("ambush")
+local Draft = require("draft")
+local FortUpgrades = require("fort_upgrades")
+local Frog = require("frog")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
@@ -55,16 +58,27 @@ AddStategraphState("wilson", WeaponPose.MakeState())
 AddComponentAction("SCENE", "workable", Chopping.SceneAction)
 AddComponentPostInit("playercontroller", Chopping.PatchController)
 
+-- "Kiss Frog"
+local KISS = AddAction("ST_KISSFROG", "Kiss", function(act) return Frog.Kiss(act.doer, act.target) end)
+KISS.priority = 4
+for _, graph in ipairs({ "wilson", "wilson_client" }) do
+    AddStategraphActionHandler(graph, GLOBAL.ActionHandler(KISS, "doshortaction"))
+end
+AddComponentAction("SCENE", "inspectable", Frog.SceneAction)
+AddComponentPostInit("playeractionpicker", Frog.PatchPicker)
+AddPrefabPostInit("frog", Frog.Calm)
+
 local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
 
--- Build flat pool of draftable choices (weapons and powerups)
-local DRAFT_POOL = {}
+-- Every weapon and powerup. Which of them come up as cards: draft.lua
+local DRAFT_POOL, LABELS = {}, {}
 for id, w in pairs(WEAPON_DEFS) do
     DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "weapon", id = id, label = "[Weapon] " .. w.name, only = w.only }
 end
 for id, p in pairs(POWERUP_DEFS) do
     DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "powerup", id = id, label = p.name }
 end
+for _, entry in ipairs(DRAFT_POOL) do LABELS[entry.id] = entry.label end
 
 -- Tells one client everything its player owns, for the HUD and the Forge
 local function SendBuild(player)
@@ -83,8 +97,9 @@ local function SendBuild(player)
         if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id) } end
     end
     for _, choice in ipairs(DRAFT_POOL) do
-        if choice.kind == "powerup" and procs:GetStacks(choice.id) > 0 then
-            list[#list + 1] = { kind = "powerup", id = choice.id, owned = procs:GetStacks(choice.id),
+        local stacks = choice.kind == "powerup" and (FortUpgrades.Is(choice.id) and FortUpgrades.Stacks(choice.id) or procs:GetStacks(choice.id)) or 0
+        if stacks > 0 then
+            list[#list + 1] = { kind = "powerup", id = choice.id, owned = stacks,
                 inactive = choice.id == "best_friend_bracelets" and player._bastion_allies == 0 }
         end
     end
@@ -153,8 +168,8 @@ end
 local function ApplyDraftChoice(player, choice, was_auto)
     if player == nil or not player:IsValid() or choice == nil then return end
     if choice.kind == "weapon" and player.components.auto_attacker then
-        if not player.components.auto_attacker:AddWeapon(choice.id) then
-            -- Fallback if every weapon slot is full: grant Might instead
+        if choice.full or not player.components.auto_attacker:AddWeapon(choice.id) then
+            -- Nothing left to upgrade: grant Might instead
             if player.components.proc_engine then
                 player.components.proc_engine.might_bonus = player.components.proc_engine.might_bonus + WEAPON_DATA.SLOTS_FULL_MIGHT
             end
@@ -164,9 +179,14 @@ local function ApplyDraftChoice(player, choice, was_auto)
     end
     if player.components.talker then
         local prefix = was_auto and "Auto-picked: " or "Picked: "
-        player.components.talker:Say(prefix .. choice.label)
+        player.components.talker:Say(prefix .. (choice.full and "Veteran" or LABELS[choice.id]))
     end
     SendBuild(player)
+    if FortUpgrades.Is(choice.id) then -- counts for everyone
+        for _, p in ipairs(AllPlayers) do
+            if p ~= player and p:IsValid() then SendBuild(p) end
+        end
+    end
 end
 
 local StartPlayerDraft
@@ -204,9 +224,9 @@ local function DescribeOwned(player, choices)
         local card = { kind = c.kind, id = c.id, owned = 0, slots_full = false }
         if c.kind == "weapon" and attacker then
             card.owned = attacker:GetLevel(c.id)
-            card.slots_full = #attacker:GetWeapons() >= attacker.max_slots
+            card.slots_full = c.full == true
         elseif c.kind == "powerup" and procs then
-            card.owned = procs:GetStacks(c.id)
+            card.owned = FortUpgrades.Is(c.id) and FortUpgrades.Stacks(c.id) or procs:GetStacks(c.id)
         end
         out[i] = card
     end
@@ -221,21 +241,10 @@ function StartPlayerDraft(player)
         return
     end
 
-    -- Roll 3 distinct options. Powerups that are still locked never come up.
-    local chosen, used = {}, {}
-    local unlocks = player.components.bastion_unlocks
-    local attempts = 0
-    while #chosen < 3 and attempts < 40 do
-        attempts = attempts + 1
-        local pick = DRAFT_POOL[math.random(1, #DRAFT_POOL)]
-        local locked = pick.kind == "powerup" and unlocks ~= nil and not unlocks:IsUnlocked(pick.id)
-        local others = pick.only ~= nil and pick.only ~= player.prefab
-        if not locked and not others and not used[pick.id] then
-            used[pick.id] = true
-            chosen[#chosen + 1] = pick
-        end
-    end
-    if #chosen == 0 then return end
+    -- A weapon, a skill and a fortress upgrade (draft.lua)
+    local unlocks, levels = player.components.bastion_unlocks, {}
+    for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do levels[slot.id] = slot.level end
+    local chosen = Draft.Roll(levels, player.prefab, function(id) return unlocks == nil or unlocks:IsUnlocked(id) end)
 
     player._bastion_draft = {
         choices = chosen,
@@ -672,6 +681,7 @@ local function InitializeBastionArena(world)
                 end
             end
             world:PushEvent("bastion_dawn")
+            for _, p in ipairs(AllPlayers) do Frog.Ready(p) end
             SyncState()
             TheNet:Announce(string.format("Dawn (Day %d)! The fortress is repaired. Treasury: %dg", world.bastion_wave, world.bastion_gold))
         elseif phase == "dusk" then
@@ -695,7 +705,8 @@ local function InitializeBastionArena(world)
         local target_cap = is_night and horde_cap or (is_dusk and SPAWNING.dusk_cap or SPAWNING.day_cap) -- Small calm count during Day!
         if active >= target_cap then return end
 
-        local count = is_night and (Waves.Group(world.bastion_wave)) or 1
+        local progress = Waves.Progress(world.bastion_wave)
+        local count = is_night and Waves.Count(progress) or 1
         for i = 1, count do
             local sx, sz = FindPassableSpawnNear(world, cx, cz, SPAWNING.min_distance, SPAWNING.max_distance)
             if sx and sz then
@@ -704,11 +715,13 @@ local function InitializeBastionArena(world)
                 if mob then
                     mob.Transform:SetPosition(sx, 0, sz)
                     mob.components.horde_unit.role = is_night and Waves.Role(id, i) or "HUNTER"
-                    mob.components.horde_unit:SetStrength(Waves.Strength(world.bastion_wave))
+                    mob.components.horde_unit:SetStrength(Waves.Strength(progress))
                 end
             end
         end
     end)
+
+    world:DoPeriodicTask(1, function() FortUpgrades.Tick(world) end)
 
     -- The Butcher Mole: at random times, day or night, one at a time
     local calm = 0
@@ -721,7 +734,7 @@ local function InitializeBastionArena(world)
         end
         calm = calm + AMBUSH.check_every
         if Ambush.Comes(world.bastion_wave, calm) then
-            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(world.bastion_wave))
+            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)))
         end
     end)
 end
@@ -766,6 +779,7 @@ end)
 --------------------------------------------------------------------------------
 AddPlayerPostInit(function(inst)
     require("dst_skills_off").Apply(inst) -- on the server and on every client
+    inst._st_frog_kissed = GLOBAL.net_bool(inst.GUID, "st.frog_kissed")
 
     if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then
         return

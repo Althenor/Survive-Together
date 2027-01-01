@@ -1,6 +1,6 @@
 {
   "title": "Enemies",
-  "about": "Every wave is stronger than the one before, and new monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.",
+  "about": "Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.",
   "enemies": {
     "swarmer": {
       "name": "Spider",
@@ -74,8 +74,8 @@
   "rules": {
     "waves": {
       "name": "Waves",
-      "about": "Waves grow mostly in numbers (see Spawning); each monster gets only a little tougher. Strength multiplies health and bite damage. Set the growth to 0 for monsters that never change.",
-      "growth_per_wave": 0.03,
+      "about": "Waves grow in numbers (see Spawning); each monster gets only a little tougher. Strength multiplies health and bite damage. Set the growth to 0 for monsters that never change.",
+      "growth_per_wave": 0.01,
       "max_strength": 1.3,
       "new_share": 0.05,
       "new_share_per_wave": 0.0125,
@@ -86,7 +86,7 @@
       "interval": 1.8,
       "day_cap": 14,
       "dusk_cap": 28,
-      "night_group": 3,
+      "night_group": 3.3,
       "night_group_per_wave": 2,
       "min_distance": 24,
       "max_distance": 36

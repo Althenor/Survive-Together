@@ -83,10 +83,12 @@ function HordeUnit:Halt()
     self.inst.Physics:Stop()
 end
 
+-- A weaker push does not cut a stronger one short
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
     if self.burrower then return end -- sits in its hole
-    self.knockback_timer = 0.14
     local clamped = math.min(22, math.max(0, speed))
+    if self.knockback_timer > 0 and clamped < self.kb_speed then return end
+    self.knockback_timer, self.kb_speed = 0.14, clamped
     self.kb_vx = dir_x * clamped
     self.kb_vz = dir_z * clamped
     self:Push()

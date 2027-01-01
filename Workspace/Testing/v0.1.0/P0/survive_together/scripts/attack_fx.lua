@@ -38,6 +38,7 @@ local FX = {
     explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
     commitment_issues = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.1, delay = 0.3 }, -- once the arrow has landed
     holy_smackdown = { smite = true }, -- a golden ring and a flash of light
+    staff_burn = { slam = true, bank = "fireball_fx", build = "fireball_2_fx", hit = "blast", hit_scale = 0.6 }, -- a flare at the player
     gun_jam = { jam = true, build = "smoke_puff_small" }, -- a click and a puff of smoke, no shot
     lay_on_fins = { heal = "heal", build = "st_aura" }, -- green signs rise around the healed player
     generous_tithe = { heal = "blessing", build = "st_aura" }, -- golden crosses

@@ -262,6 +262,20 @@ test("ambush: a mole comes from wave 2, at random, and never soon after the last
     for i = 0, 99 do eq(require("waves").Pick(20, i / 100) ~= "butcher_mole", true) end
 end)
 
+test("knockback: a weaker push does not cut a stronger one short, a stronger or equal one takes over", function()
+    local mob = NewEntity(30, 30)
+    mob.Transform.GetRotation = function() return 0 end
+    mob.Physics = { SetMotorVelOverride = function() end, ClearMotorVelOverride = function() end, Stop = function() end }
+    local unit = HordeUnit(mob)
+    unit:ApplyKnockback(1, 0, 9)
+    unit.knockback_timer = 0.05
+    unit:ApplyKnockback(0, 1, 5); eq(unit.kb_vx, 9); eq(unit.kb_vz, 0); eq(unit.knockback_timer, 0.05)
+    unit:ApplyKnockback(0, 1, 9); eq(unit.kb_vz, 9); eq(unit.knockback_timer, 0.14)
+    unit:ApplyKnockback(1, 0, 20); eq(unit.kb_vx, 20)
+    unit.knockback_timer = 0
+    unit:ApplyKnockback(0, 1, 5); eq(unit.kb_vz, 5) -- the strong one is over
+end)
+
 test("knockback: pushes in the right direction whichever way the enemy faces, but never through a wall", function()
     local world = TheWorld
     local function push(x, z, facing, dx, dz)

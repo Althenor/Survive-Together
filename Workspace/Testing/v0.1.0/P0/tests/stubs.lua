@@ -105,7 +105,7 @@ function NewEntity(x, z)
 end
 
 function NewHealth()
-    return { IsDead = function() return false end, lost = 0,
+    return { IsDead = function() return false end, lost = 0, currenthealth = 100,
         DoDelta = function(self, d) self.lost = self.lost - d end }
 end
 

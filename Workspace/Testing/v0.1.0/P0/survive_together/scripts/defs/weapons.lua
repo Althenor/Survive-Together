@@ -214,6 +214,8 @@ return {
             aoe_radius = 2.6,
             knockback = 3.5,
             proc_coeff = 0.6,
+            burn_chance = 0.1,
+            burn_damage = 5,
             max_level = 7,
         },
         fire_brigade_whistle = {

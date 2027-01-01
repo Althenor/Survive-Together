@@ -209,6 +209,20 @@ function AutoAttacker:Jam(px, pz)
     end
 end
 
+-- A staff that flares up in the hand. It is a slow loss like hunger, not a hit: no werewolf, no holy shield. It never kills.
+function AutoAttacker:Burn(def, px, pz)
+    local health = self.inst.components.health
+    if health == nil or health:IsDead() then return end
+    local damage = math.min(self.inst.components.proc_engine:FireDamageTaken(def.burn_damage), health.currenthealth - 1)
+    if damage <= 0 then return end
+    health:DoDelta(-damage, true, def.id)
+    if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("staff_burn", px, pz, px, pz) end
+    if self.inst.components.talker and GetTime() >= (self.next_moan or 0) then
+        self.next_moan = GetTime() + 10
+        self.inst.components.talker:Say("Ow! Hot!")
+    end
+end
+
 -- Seconds until the next attack with this weapon
 function AutoAttacker:WaitAfter(slot)
     local def, proc = WEAPON_DEFS[slot.id], self.inst.components.proc_engine
@@ -235,6 +249,7 @@ function AutoAttacker:FireWeapon(slot, form)
         self:Jam(px, pz)
         return true, true
     end
+    if def.burn_chance and self.random() < def.burn_chance then self:Burn(def, px, pz) end -- once per attack, however many fireballs
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
     local dmg = CardText.WeaponDamage(def, form and 1 or slot.level)

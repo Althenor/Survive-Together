@@ -251,7 +251,7 @@ A cannonball that blows up everything near its target. 58 damage every 2.10s. 10
 
 <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64">
 
-A fireball that hits everything near its target. 24 damage every 1.10s.
+A fireball that hits everything near its target. 24 damage every 1.10s. 10% of attacks burn you for 5.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -262,6 +262,8 @@ A fireball that hits everything near its target. 24 damage every 1.10s.
 | Blast radius `aoe_radius` | 2.6 units |  | Around the target |
 | Knockback `knockback` | 3.5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 60% |  | Multiplies the chance of on-hit powerups |
+| Burns its user `burn_chance` | 10% |  | Chance with every attack. Once per attack, however many fireballs fly |
+| Burn damage `burn_damage` | 5 |  | To the user, before armour. It never kills, and does not count as a hit |
 
 ### Fire Brigade Whistle
 

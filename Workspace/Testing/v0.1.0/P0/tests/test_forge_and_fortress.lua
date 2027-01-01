@@ -549,6 +549,44 @@ test("werewolf bonuses lift everything he deals, on-hit skills too, and nothing 
     eq(deals("spontaneous_muffin"), 38)
 end)
 
+test("ember staff: one attack in ten burns its user a little, Willow less, and never to death", function()
+    local p, mobs, shots, attacker, procs = Range("ember_staff", { { 5, 0 } })
+    local roll, health = 0.1, NewHealth()
+    p.components.health = health
+    attacker.random = function() return roll end
+    local function fire() attacker:FireWeapon(attacker.slots[1]) return string.format("%.2f", health.lost) end
+    eq(fire(), "0.00"); eq(#shots, 1)
+    roll = 0.0999
+    procs:AddPowerup("echoing_fire_alarm", 2)
+    local hits = #mobs[1].hits
+    eq(fire(), "5.00"); eq(shots[2].id, "staff_burn"); eq(#mobs[1].hits > hits, true) -- once, whatever the number of fireballs, and the attack still lands
+    procs.armor = 100; eq(fire(), "7.50")
+    procs.armor = 0; p.prefab = "willow"; eq(fire(), "8.75")
+    p.prefab = "wilson"; health.currenthealth = 1.5; eq(fire(), "9.25")
+    health.currenthealth = 1; eq(fire(), "9.25")
+    for _, id in ipairs({ "fire_brigade_whistle", "halberd", "crossbow" }) do
+        local q, _, _, arms = Range(id, { { 3, 0 } })
+        q.components.health = NewHealth()
+        arms.random = function() return 0 end
+        arms:FireWeapon(arms.slots[1]); eq(q.components.health.lost, 0)
+    end
+    local text = CardText.Describe("weapon", "ember_staff", 0).body
+    if not string.find(text, "10% of attacks burn you for 5.", 1, true) then error(text) end
+end)
+
+test("fire: Willow takes a quarter of the damage from a teammate's wall of fire, but all of it from claws", function()
+    local FriendlyFire = require("friendly_fire")
+    local source = NewEntity(0, 0)
+    for who, want in pairs({ wilson = { 4, 8 }, willow = { 1, 5 } }) do
+        local friend = NewEntity(1, 0)
+        friend.prefab, friend.components.health = who, NewHealth()
+        friend.components.proc_engine = ProcEngine(friend)
+        AllPlayers = { source, friend }
+        FriendlyFire.Hit(source, function() return true end, 4, 0, "unlicensed_firewall", true); eq(friend.components.health.lost, want[1])
+        FriendlyFire.Hit(source, function() return true end, 4, 0, "werewolf"); eq(friend.components.health.lost, want[2])
+    end
+end)
+
 test("wilson: his guns jam a tenth of a percent less for every team level, others' do not", function()
     local p, _, _, attacker, procs = Range("black_powder_revolver", { { 5, 0 } })
     local function chance(gun) return string.format("%.3f", attacker:JamChance(require("defs/weapons").WEAPONS[gun or "flintlock_repeater"])) end

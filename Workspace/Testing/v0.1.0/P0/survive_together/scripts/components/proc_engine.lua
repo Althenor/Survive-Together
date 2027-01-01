@@ -4,6 +4,7 @@
 
 local POWERUPS = require("defs/powerups")
 local COMBAT = require("defs/player").COMBAT
+local CHARACTERS = require("defs/characters")
 local Rarity = require("rarity")
 local Auras = require("auras")
 local MAX_PROC_DEPTH = 2
@@ -141,6 +142,12 @@ end
 
 function ProcEngine:DamageTaken(damage)
     return damage * 100 / (100 + math.max(0, self.armor)) * Auras.DamageShare(self.inst)
+end
+
+-- From the mod's own fires. DST's ordinary fire follows DST's rules.
+function ProcEngine:FireDamageTaken(damage)
+    local trait = CHARACTERS[self.inst.prefab]
+    return self:DamageTaken(damage) * (1 - (trait and trait.fire_resistance or 0))
 end
 
 function ProcEngine:RollOvercrit(crit_chance)

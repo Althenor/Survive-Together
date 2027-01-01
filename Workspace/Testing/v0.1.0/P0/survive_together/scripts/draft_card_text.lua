@@ -130,7 +130,7 @@ local PASSIVE_TEXT = {
             d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels, d.jam_less_per_team_level * 100)
     end,
     willow = function(d)
-        return string.format("Enemies you kill with fire explode for %s of the hit's damage.", Pct(d.blast_share))
+        return string.format("Enemies you kill with fire explode for %s of the hit's damage. Fire hurts you %s less.", Pct(d.blast_share), Pct(d.fire_resistance))
     end,
     wolfgang = function(d)
         return string.format("Kills make you stronger but heavier: up to +%s damage, %s slower. It fades %d seconds after your last kill. Badly hurt: werewolf form.",
@@ -225,6 +225,7 @@ function M.Describe(kind, id, owned, slots_full, current)
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
         if d.school == "Gun" then card.body = card.body .. string.format(" %s of shots jam it for %ds.", Pct(WEAPON_DATA.JAM_CHANCE + (d.extra_jam_chance or 0)), WEAPON_DATA.JAM_SECONDS) end
+        if d.burn_chance then card.body = card.body .. string.format(" %s of attacks burn you for %s.", Pct(d.burn_chance), Num(d.burn_damage)) end
         if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end
         if d.mine_power then card.body = card.body .. string.format(" It also mines rocks, %s faster with a pickaxe.", Pct(d.pickaxe_bonus)) end
         card.status = owned == 0 and "New. Click its icon to use it."

@@ -83,7 +83,11 @@ local function Crowd(kinds, size)
             if m.hp <= 0 then rt.kills = rt.kills + 1 end
         end }
         m.components.horde_unit = { TriggerHitFlash = function() end,
-            ApplyKnockback = function(_, dx, dz, speed) speed = math.min(22, math.max(0, speed)); m.push, m.px, m.pz = KNOCKBACK_TIME, dx * speed, dz * speed end,
+            ApplyKnockback = function(_, dx, dz, speed) 
+                speed = math.min(22, math.max(0, speed))
+                if m.push > 0 and speed < m.strength then return end
+                m.push, m.strength, m.px, m.pz = KNOCKBACK_TIME, speed, dx * speed, dz * speed
+            end,
             ApplyStun = function(_, s) m.stun = math.max(m.stun, now + s) end,
             ApplySlow = function(_, mult, s) m.slow, m.slow_until = math.min(m.slow_until > now and m.slow or 1, mult), math.max(m.slow_until, now + s) end }
     end

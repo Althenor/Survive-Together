@@ -729,7 +729,7 @@ end
 function steps.knockback()
     local WEAPONS = require("defs/weapons").WEAPONS
     local short, ox, oz = {}, open_ground(30, 5)
-    local function push(def)
+    local function push(def, weaker)
         local mob = SpawnPrefab("horde_swarmer")
         mob.components.health:SetMaxHealth(100000)
         mob.Transform:SetPosition(ax + ox * 30, 0, az + oz * 30)
@@ -737,11 +737,15 @@ function steps.knockback()
         mob.components.horde_unit:ApplyStun(30)
         local x, _, z = mob.Transform:GetWorldPosition()
         mob.components.horde_unit:ApplyKnockback(0.6, 0.8, def.knockback)
+        if weaker then Sleep(0.05); mob.components.horde_unit:ApplyKnockback(-0.8, 0.6, weaker) end
         Sleep(0.4)
         local far = math.sqrt(mob:GetDistanceSqToPoint(x, 0, z))
         mob:Remove()
         return far, far >= def.knockback * 0.1 and far <= def.knockback * 0.2
     end
+    local both, whole = push(WEAPONS.sledgehammer, WEAPONS.flintlock_repeater.knockback)
+    if not whole then both, whole = push(WEAPONS.sledgehammer, WEAPONS.flintlock_repeater.knockback) end
+    check("a weaker push does not cut a stronger one short", whole, string.format("%.1f units", both))
     for id, def in pairs(WEAPONS) do
         local far, good = push(def)
         if not good then -- an animal or a plant can be in the way, but not twice
@@ -1121,9 +1125,27 @@ function steps.new_weapons()
     local hp, _, jammed = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
     check("a gun can jam, and then hits nothing", jammed == true and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
     attacker.random = math.random
+    w:Remove()
+    for who, share in pairs({ wilson = 1, willow = 0.25 }) do
+        local h = SpawnPrefab(who)
+        h.entity:SetCanSleep(false)
+        h.Transform:SetPosition(ax + 4, 0, az - 4)
+        Sleep(0.3)
+        local arms, health, lost = h.components.auto_attacker, h.components.health, 0
+        h:StopUpdatingComponent(arms)
+        arms:AddWeapon("ember_staff"); arms:HoldWeapon("ember_staff")
+        h:ListenForEvent("healthdelta", function(_, d) if d.cause == "ember_staff" then lost = lost - d.amount end end)
+        mob.Transform:SetPosition(ax + 8, 0, az - 4)
+        Sleep(0.2)
+        arms.random = function() return 0 end
+        shots = {}
+        for _, slot in ipairs(arms.slots) do if slot.id == "ember_staff" then arms:FireWeapon(slot) end end
+        local want = require("defs/weapons").WEAPONS.ember_staff.burn_damage * share
+        check("the Ember Fire Staff can burn " .. who, math.abs(lost - want) < 0.01 and shots[1] == "staff_burn" and shots[2] == "ember_staff", string.format("%.2f health", lost))
+        h:Remove()
+    end
     world.QueueBastionAttack = real
     mob:Remove()
-    w:Remove()
 end
 
 function steps.firewall()
@@ -1148,9 +1170,13 @@ function steps.firewall()
         and friend.components.health.currenthealth < hp and wall.hp < wall.max_hp and w.components.health.currenthealth >= own - 1,
         string.format("%.0f to the enemy, %.0f to the teammate, %.0f to the wall", 1000000 - mob.components.health.currenthealth, hp - friend.components.health.currenthealth, wall.max_hp - wall.hp))
     Sleep(3.3)
-    local after = mob.components.health.currenthealth
+    local burnt, others = 0, {} -- a tower or the bot may still hit this monster
+    local function count(e) e:ListenForEvent("healthdelta", function(_, d)
+        if d.cause == "unlicensed_firewall" then burnt = burnt + 1 elseif d.amount < 0 then others[#others + 1] = string.format("%s %.0f", tostring(d.cause), -d.amount) end
+    end) end
+    count(mob); count(friend)
     Sleep(1)
-    check("and goes out", mob.components.health.currenthealth == after)
+    check("and goes out", burnt == 0, string.format("%d burns; other damage: %s", burnt, table.concat(others, ", ")))
     for _, e in ipairs({ mob, w, friend }) do e:Remove() end
 end
 

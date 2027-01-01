@@ -310,7 +310,7 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
             "- **Tough enemy:** one monster two steps away that does not die. So close, all shots of a split gun hit it. Nothing that needs kills works here: Wolfgang's strength, the Impatient War Horn, and Willow's explosions.",
             f"- **Werewolf:** he takes a hit every {BITE_EVERY} seconds while he waits for the change.",
             f"- **Best build:** the highest crowd damage times tough-enemy damage. From {mid} cards on, one card goes to Beard Insurance, and to Friendly Fire Department if Willow has the Unlicensed Firewall. They add safety, not damage.",
-            "- **Left out:** towers, teammates and the Best-Friend Bracelets, dodging, food and the daily frog. The player stands still, so a real player with a short-range weapon does better by walking towards the monsters.",
+            "- **Left out:** towers, teammates and the Best-Friend Bracelets, dodging, food and the daily frog. The Ember Fire Staff burning its user costs health, not damage, so it does not show in these tables. The player stands still, so a real player with a short-range weapon does better by walking towards the monsters.",
             "- **Luck:** these players always get the card they want. Real ones get three random cards, so they end up well below this.",
             "- **Accuracy:** the results vary by a few percent, so treat differences below 5% as equal.", ""]
     (BOX / "review/character-balance.md").write_text("\n".join(out), encoding="utf-8", newline="\n")

@@ -68,7 +68,7 @@ end)
 test("attack fx: every weapon and tower has a visual, and its anim file is loaded", function()
     local files = {}
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
-    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "gun_jam", "lay_on_fins", "generous_tithe", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
+    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "gun_jam", "staff_burn", "lay_on_fins", "generous_tithe", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]

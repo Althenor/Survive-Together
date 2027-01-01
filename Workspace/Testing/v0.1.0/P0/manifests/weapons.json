@@ -196,7 +196,9 @@
       "range": 12,
       "aoe_radius": 2.6,
       "knockback": 3.5,
-      "proc_coeff": 0.6
+      "proc_coeff": 0.6,
+      "burn_chance": 0.1,
+      "burn_damage": 5
     },
     "fire_brigade_whistle": {
       "name": "Fire Brigade Whistle",

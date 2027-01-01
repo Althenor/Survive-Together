@@ -12,25 +12,25 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 `passives.wilson`
 
-Every night you survive grows your beard: +15 maximum health and 5% less damage taken, up to 3 times.
+Every night you survive grows your beard: +15 health and 5% less damage taken, up to 3 times. Your guns jam 0.1% less often for every team level.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
 |---|---|---|---|---|---|
 | Levels `levels` | 3 |  |  |  | DST draws three beard sizes |
 | Armour `armor_per_level` | 5 | 10 | 15 |  | Damage taken is multiplied by 100 / (100 + armour) |
 | Maximum health `max_health_per_level` | 15 | 30 | 45 |  |  |
+| Guns jam less `jam_less_per_team_level` | 0.1% |  |  |  | Taken off the chance to jam, for each team level |
 
 ### Firestarter
 
 `passives.willow`
 
-Enemies you kill with fire explode for 35% of the hit's damage. Your guns jam 0.1% less often for every team level.
+Enemies you kill with fire explode for 35% of the hit's damage.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Blast radius `blast_radius` | 2.6 units |  | Around the enemy |
 | Blast damage `blast_share` | 35% |  | Share of the killing hit's damage |
-| Guns jam less `jam_less_per_team_level` | 0.1% |  | Taken off the chance to jam, for each team level |
 
 ### Berserk
 

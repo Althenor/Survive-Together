@@ -123,11 +123,11 @@ end
 
 local PASSIVE_TEXT = {
     wilson = function(d)
-        return string.format("Every night you survive grows your beard: +%d maximum health and %s less damage taken, up to %d times.",
-            d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels)
+        return string.format("Every night you survive grows your beard: +%d health and %s less damage taken, up to %d times. Your guns jam %.1f%% less often for every team level.",
+            d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels, d.jam_less_per_team_level * 100)
     end,
     willow = function(d)
-        return string.format("Enemies you kill with fire explode for %s of the hit's damage. Your guns jam %.1f%% less often for every team level.", Pct(d.blast_share), d.jam_less_per_team_level * 100)
+        return string.format("Enemies you kill with fire explode for %s of the hit's damage.", Pct(d.blast_share))
     end,
     wolfgang = function(d)
         return string.format("Kills make you stronger but heavier: up to +%s damage, %s slower. It fades %d seconds after your last kill. Badly hurt: werewolf form.",
@@ -248,7 +248,7 @@ function M.Describe(kind, id, owned, slots_full, current)
 end
 
 -- The school of weapon that something needs to work. Everything else works with any weapon, and one is always held.
-local NEEDS = { passive = { willow = "Magic or Gun" }, gear = { cleaning_oil = "Gun" } }
+local NEEDS = { passive = { willow = "Magic" }, gear = { cleaning_oil = "Gun" } }
 
 -- What the server reports as doing nothing right now (SendBuild in modmain.lua)
 local INACTIVE = {

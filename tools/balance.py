@@ -21,6 +21,8 @@ BITE_EVERY = 2  # seconds between the hits a wounded Wolfgang takes: how long he
 HEALTH = {"wilson": 150, "willow": 150, "wolfgang": 200, "wurt": 150}  # DST's own (tuning.lua)
 NAME = {"wilson": "Wilson", "willow": "Willow", "wolfgang": "Wolfgang", "wurt": "Wurt"}
 WOLF = "wolfgang, werewolf"
+WIKI = "https://dontstarve.wiki.gg/images/thumb/{0}_Head.png/50px-{0}_Head.png?{1}"  # linked, not copied: the art is Klei's
+HEADS = {"wilson": "e312e4", "willow": "9d8150", "wolfgang": "614698", "wurt": "27e9f4"}
 ALWAYS = {"wilson": "beard_insurance", "willow": "friendly_fire_department"}  # worth a card although they add no damage
 HALBERD = {"aura_of_personal_space": 3, "more_the_mermier": 3, "lay_on_fins": 3, "divine_snooze_button": 1}  # ten cards for a paladin who stays alive
 ALONE = {"best_friend_bracelets"}  # does nothing without a teammate
@@ -274,11 +276,11 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
         gain = a["crowd"] / b["crowd"] - 1
         return "No difference" if abs(gain) < 0.03 else f"{gain * 100:+.0f}%"
     out += [f"| {NAME[h]} | {p['passives'][h]['name']} | {more(start[h], plain[h])} | {more(stage[h, mid][2], without[h])} |" for h in four]
-    out += ["", "Wilson's beard and Wurt's healing keep them alive instead; see the table above. Wolfgang's werewolf is not part of this.", "", "## The best cards for each character", ""]
+    out += ["", "Wilson's beard and Wurt's healing keep them alive instead; see the table above. Wolfgang's werewolf is not part of this.", "", "## The best cards for each character", "", "Pictures: [Don't Starve Wiki](https://dontstarve.wiki.gg/wiki/Characters), art by Klei Entertainment.", ""]
     for h in ranked:
         who, (weapon, build, r) = h.split(",")[0], stage[h, last]
         worn = armour(who)
-        out += [f"### {title(h)}", "", f"- **Weapon:** {weapon_name(weapon)}, level {top_level(weapon)}",
+        out += [f"### {title(h)}", "", f"![{NAME[who]}]({WIKI.format(NAME[who], HEADS[who])})", "", f"- **Weapon:** {weapon_name(weapon)}, level {top_level(weapon)}",
                 f"- **Armour:** {' and '.join(D['equipment']['armour'][x]['name'] for x in worn)}" + (" (the helmet can be made only once per team; the next best is the Football Helmet)" if "st_houndskull" in worn else ""),
                 "- **Forge:** Armour Padding, Stone Helmet, Honed Edge and Quickdraw Rig, all at level 3" + (", and the Studded Collar" if who == "wolfgang" else "")]
         out += [f"- **First {n} cards:** {listed(stage[h, n][1])}" for n in STAGES[:-1]]

@@ -516,13 +516,13 @@ test("werewolf bonuses lift everything he deals, on-hit skills too, and nothing 
     eq(deals("spontaneous_muffin"), 38)
 end)
 
-test("willow: her guns jam a tenth of a percent less for every team level, others' do not", function()
+test("wilson: his guns jam a tenth of a percent less for every team level, others' do not", function()
     local p, _, _, attacker, procs = Range("black_powder_revolver", { { 5, 0 } })
     local function chance(gun) return string.format("%.3f", attacker:JamChance(require("defs/weapons").WEAPONS[gun or "flintlock_repeater"])) end
     TheWorld.bastion_level = 10
-    p.prefab = "wilson"; eq(chance(), "0.100")
+    p.prefab = "willow"; eq(chance(), "0.100")
     eq(chance("black_powder_revolver"), "0.200"); eq(chance("handcannon"), "0.100")
-    p.prefab = "willow"; eq(chance(), "0.090"); eq(chance("black_powder_revolver"), "0.190")
+    p.prefab = "wilson"; eq(chance(), "0.090"); eq(chance("black_powder_revolver"), "0.190")
     procs.jam_less = 0.03; eq(chance(), "0.060")
     TheWorld.bastion_level = 1; eq(chance(), "0.069")
 end)

@@ -53,7 +53,8 @@ def tex(image):
 def views(spec):
     """[(picture, joint, first frame, number of frames)]. Armour has one picture per side, some of them leaning a little."""
     if "hand" in spec:
-        return [(Image.open(BOX / "art" / spec["image"]).convert("RGBA"), spec["hand"], 0, FRAMES)]
+        return [(Image.open(BOX / "art" / spec["image"]).convert("RGBA"), spec["hand"], 0, FRAMES)] + [
+            (Image.open(BOX / "art" / v["image"]).convert("RGBA"), v["hand"], v["frame"], 1) for v in spec.get("more", [])]
     out = []
     for view in spec["views"]:
         image, (jx, jy) = Image.open(BOX / "art" / view["image"]).convert("RGBA"), spec["joint"]

@@ -14,7 +14,7 @@ end
 -- Keyed by weapon id (defs/weapons.lua), tower branch (components/bastion_pad.lua) or Willow's passive
 local FX = {
     flintlock_repeater = With(GUNSHOT, { colour = { 1.0, 0.85, 0.35 } }),
-    hunters_longbow    = DART,
+    hunters_longbow    = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.3, delay = 0.1 }, -- leaves when the string does
     ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
     willow_blast       = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.6 },
     -- sweep: the hand-held art to swing
@@ -37,7 +37,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -156,9 +156,12 @@ local function PlaySpikes(sx, sz, tx, tz)
     end
 end
 
-function M.Play(id, sx, sz, tx, tz)
+function M.Play(id, sx, sz, tx, tz, now)
     local spec = FX[id]
     if spec == nil then return end
+    if spec.delay and not now then
+        return TheWorld:DoTaskInTime(spec.delay, function() M.Play(id, sx, sz, tx, tz, true) end)
+    end
     if spec.kiss then return PlayKiss(sx, sz) end
     if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
 
@@ -177,7 +180,11 @@ function M.Play(id, sx, sz, tx, tz)
         fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     end
     fx.Transform:SetPosition(sx, SHOT_HEIGHT, sz)
-    fx:ForceFacePoint(tx, SHOT_HEIGHT, tz)
+    if spec.upright then -- drawn pointing up, like the hand-held art
+        fx.Transform:SetRotation(-math.deg(math.atan2(tz - sz, tx - sx)) - 90)
+    else
+        fx:ForceFacePoint(tx, SHOT_HEIGHT, tz)
+    end
 
     local dx, dz = tx - sx, tz - sz
     local flight = math.max(FRAMES, math.min(MAX_FLIGHT, math.sqrt(dx * dx + dz * dz) / SHOT_SPEED))

@@ -160,7 +160,23 @@ test("pose: standing still plays the weapon's attack; walking, or an attack in p
         GoToState = function(_, s, a) state, anims = s, a end,
     }
     WeaponPose.Attack(p, "hunters_longbow", 5, 0)
-    eq(state, WeaponPose.STATE); eq(anims[1], "dart")
+    eq(state, WeaponPose.STATE); eq(anims[1], "slingshot")
+    -- The bow is drawn first, then the string goes back; only the gun hides the cheeks
+    local calls, made, real_state = {}, nil, State
+    State = function(t) return t end
+    local real_frames, real_handler = FRAMES, EventHandler
+    FRAMES, EventHandler = 1 / 30, function() end
+    made = WeaponPose.MakeState()
+    local function Note(name) return function(_, v) calls[#calls + 1] = name .. tostring(v) end end
+    local who = { sg = { statemem = {}, SetTimeout = function(_, t) calls[#calls + 1] = string.format("wait%.1f", t / FRAMES) end },
+        components = { locomotor = { StopMoving = function() end } },
+        AnimState = { PlayAnimation = Note("play "), PushAnimation = Note("push "), SetFrame = Note("frame "), HideSymbol = Note("hide "), ShowSymbol = Note("show ") } }
+    made.onenter(who, anims); made.ontimeout(who); made.onexit(who)
+    eq(table.concat(calls, ","), "play slingshot,frame 2,wait3.0,frame 11,show cheeks")
+    calls = {}
+    made.onenter(who, WeaponPose.POSES.flintlock_repeater.anims)
+    eq(table.concat(calls, ","), "play dart,hide cheeks")
+    State, FRAMES, EventHandler = real_state, real_frames, real_handler
     state, moving = nil, true
     WeaponPose.Attack(p, "hunters_longbow", 5, 0)
     eq(state, nil)

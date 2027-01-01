@@ -5,6 +5,7 @@
 
 local SWING = { "atk_pre", "atk" }
 local SHOOT = { "dart" }
+local BOW = { "slingshot", from = 2, loose = 3, rest = 11 } -- starts with the string pulled; frame 11 is after the recoil
 
 local POSES = {
     iron_broadsword    = { build = "st_knight_sword", symbol = "st_knight_sword", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing: art/README.md
@@ -13,8 +14,8 @@ local POSES = {
     ham_bat            = { build = "swap_ham_bat", symbol = "swap_ham_bat", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     morning_star       = { build = "swap_nightstick", symbol = "swap_nightstick", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     ember_staff        = { build = "swap_staffs", symbol = "swap_redstaff", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" },
-    hunters_longbow    = { build = "swap_blowdart_pipe", symbol = "swap_blowdart_pipe", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" },
-    flintlock_repeater = { build = "swap_houndstooth_blowpipe", symbol = "swap_blowdart_pipe", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" },
+    hunters_longbow    = { build = "st_bow", symbol = "st_bow", anims = BOW, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing,
+    flintlock_repeater = { build = "st_black_powder_gun", symbol = "st_black_powder_gun", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing,
 }
 -- DST's own drawings of the tools, shown only while they work
 local TOOL_ART = { axe = "swap_axe", pickaxe = "swap_pickaxe" }
@@ -67,7 +68,15 @@ function M.MakeState()
             anims = anims or SWING
             inst.AnimState:PlayAnimation(anims[1])
             for i = 2, #anims do inst.AnimState:PushAnimation(anims[i], false) end
+            if anims == SHOOT then inst.AnimState:HideSymbol("cheeks") end -- DST puffs them up to blow a dart
+            if anims.from then
+                inst.AnimState:SetFrame(anims.from)
+                inst.sg.statemem.rest = anims.rest
+                inst.sg:SetTimeout(anims.loose * FRAMES)
+            end
         end,
+        ontimeout = function(inst) inst.AnimState:SetFrame(inst.sg.statemem.rest) end, -- the arrow is gone: string back
+        onexit = function(inst) inst.AnimState:ShowSymbol("cheeks") end,
         events = {
             EventHandler("animqueueover", function(inst)
                 if inst.AnimState:AnimDone() then inst.sg:GoToState("idle") end

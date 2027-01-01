@@ -2,7 +2,8 @@
 
 Each weapon is one PNG with a transparent background, drawn upright: blade up, cutting edge to the right.
 Armour and helmets need three: front, side (facing right) and back.
-Weapons are about 330 to 350 pixels tall, a helmet 240 by 256, body armour 128 by 140.
+Guns and crossbows point up, with the trigger on the left.
+Weapons are about 250 to 350 pixels tall, a helmet 240 by 256, body armour 128 by 140.
 Buildings are one PNG per look, and several looks share one game file.
 
 **Style:** realistic shapes, drawn the Don't Starve way: flat tones (light, middle, dark), uneven black ink outlines,
@@ -20,6 +21,7 @@ To change a drawing, replace the PNG and run `python tools/make_art.py` (needs P
 | `views` | Armour only: which PNG is used for which of DST's frames, and how many degrees it leans |
 | `icon` | Armour only: the PNG used as the inventory icon |
 | `hand` | The point the character holds, in pixels from the top left |
+| `more` | Weapons only: extra pictures for single DST frames. The bow uses one for frame 16, where the string is pulled |
 | `icon_cut` | Rows of shaft left out of the inventory icon, so the blade stays readable (optional) |
 | `scale` | Buildings only: game units per pixel, compared with DST's own art |
 | `anims` | Buildings only: each look's name, its PNG, and its `foot`: the point that stands on the ground, in pixels from the top left |
@@ -31,9 +33,11 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | Drawing | Source |
 |---|---|
 | `bascinet_*.png`, `knight_plate_*.png` | Drawn for this mod with a script; Wurt's open helmet and breastplate |
-| `houndskull_*.png` | Drawn for this mod with a script; the same helmet with a closed visor. It works in the game, but nobody gets it yet |
+| `houndskull_*.png` | Drawn for this mod with a script; the same helmet with a closed visor. Sold in the Forge, once per team |
 | `knight_sword.png` | Drawn for this mod with a script; used by the Iron Broadsword |
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
+| `bow.png`, `bow_drawn.png`, `arrow.png`, `black_powder_gun.png` | Drawn for this mod with a script; used by the Hunter's Longbow and the Flintlock Repeater |
+| `crossbow.png`, `sledgehammer.png`, `handcannon.png` | Drawn for this mod with a script; packed and ready, but no weapon uses them yet |
 | `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
 | `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `tools/draw_fort.py`: walls, gates, the four towers and their ruins. Change the shapes there, not the PNGs |
 | `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: the sign of an empty treasure plot, and the Citadel's paving |

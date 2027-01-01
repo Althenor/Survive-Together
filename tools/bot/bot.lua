@@ -131,13 +131,13 @@ end
 
 function steps.gather()
     local attacker = bot.components.auto_attacker
-    check("the starting weapon is held, and not an item", attacker.held == "flintlock_repeater" and free_hand(bot) == nil and shows(bot, "swap_houndstooth_blowpipe"))
+    check("the starting weapon is held, and not an item", attacker.held == "flintlock_repeater" and free_hand(bot) == nil and shows(bot, "st_black_powder_gun"))
     stock("twigs", 1); stock("flint", 1)
     rpc("CraftGear", "axe")
     local axe = free_hand(bot)
     check("the forge puts an axe in the free hand", axe ~= nil and axe.prefab == "axe")
     if axe == nil then return end
-    check("the weapon stays visible and in use", attacker.held == "flintlock_repeater" and shows(bot, "swap_houndstooth_blowpipe"))
+    check("the weapon stays visible and in use", attacker.held == "flintlock_repeater" and shows(bot, "st_black_powder_gun"))
     local x, _, z = bot.Transform:GetWorldPosition()
     local tree = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })[1]
     if tree == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
@@ -151,7 +151,7 @@ function steps.gather()
     end, 30)
     check("chop a tree", felled, kind)
     Sleep(1.5)
-    check("the axe is seen while it chops, then the weapon again", axe_seen and shows(bot, "swap_houndstooth_blowpipe"))
+    check("the axe is seen while it chops, then the weapon again", axe_seen and shows(bot, "st_black_powder_gun"))
     wait_until(function()
         if bot.bufferedaction ~= nil or not bot.sg:HasStateTag("idle") then return end
         x, _, z = bot.Transform:GetWorldPosition()
@@ -478,7 +478,7 @@ local function check_drawing(holder, weapon, name, step, worn_as, symbol)
     check(step, #wrong == 0, #wrong > 0 and "wrong: " .. table.concat(wrong, ", ") or nil)
 end
 function steps.fight()
-    bot.components.auto_attacker:AddWeapon("iron_broadsword")
+    bot.components.auto_attacker:AddWeapon("iron_broadsword"); bot.components.auto_attacker:AddWeapon("hunters_longbow")
     world:PushEvent("ms_setphase", "night")
     Sleep(0.5)
     local start_level, picks = world.bastion_level, 0
@@ -526,6 +526,24 @@ function steps.fight()
     bot.components.auto_attacker:HoldWeapon("iron_broadsword")
     Sleep(0.1)
     check_drawing(bot, nil, "st_knight_sword", "the broadsword shows our own drawing")
+    -- The other drawings: bow and gun in use, and three that no weapon uses yet
+    for id, art in pairs({ flintlock_repeater = "st_black_powder_gun", hunters_longbow = "st_bow" }) do
+        bot.components.auto_attacker:HoldWeapon(id)
+        Sleep(0.1)
+        check_drawing(bot, nil, art, id .. " shows our own drawing")
+    end
+    local bow_target = SpawnPrefab("horde_swarmer")
+    bow_target.components.health:SetMaxHealth(5000)
+    local bx, _, bz = bot.Transform:GetWorldPosition()
+    bow_target.Transform:SetPosition(bx + 5, 0, bz)
+    wait_until(function() return seen.slingshot end, 8)
+    check("the bow is drawn and loosed while standing", seen.slingshot and bow_target.components.health.currenthealth < 5000)
+    bow_target:Remove()
+    for _, art in ipairs({ "st_crossbow", "st_sledgehammer", "st_handcannon" }) do
+        bot.AnimState:OverrideSymbol("swap_object", art, art)
+        check_drawing(bot, nil, art, art .. " is ready to use")
+    end
+    bot.components.auto_attacker:HoldWeapon("iron_broadsword")
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
     check("level up and pick cards", world.bastion_level > start_level and picks > 0,
@@ -1254,7 +1272,7 @@ world:StartThread(function()
     bot.components.health:SetMinHealth(1) -- the bot must survive to finish the list
     bot:ListenForEvent("healthdelta", function(_, d) if d.amount and d.amount < 0 then damage_taken = damage_taken - d.amount end end)
     bot:DoPeriodicTask(0.05, function()
-        for _, a in ipairs({ "atk", "dart" }) do if bot.AnimState:IsCurrentAnimation(a) then seen[a] = true end end
+        for _, a in ipairs({ "atk", "dart", "slingshot" }) do if bot.AnimState:IsCurrentAnimation(a) then seen[a] = true end end
     end)
     world:ListenForEvent("entity_death", function(_, d) if d.inst and d.inst.prefab and d.inst.prefab:find("^horde_") then kills = kills + 1 end end)
     -- Without a real client nearby, DST puts everything to sleep and nothing would move

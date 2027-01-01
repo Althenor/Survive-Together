@@ -93,7 +93,7 @@ return {
         hunters_longbow = {
             id = "hunters_longbow",
             name = "Hunter's Longbow",
-            icon = "blowdart_pipe",
+            icon = "st_bow",
             school = "Bow",
             pattern = "pierce_line",
             color = { 0.45, 0.95, 0.55, 1 },
@@ -110,7 +110,7 @@ return {
         flintlock_repeater = {
             id = "flintlock_repeater",
             name = "Flintlock Repeater",
-            icon = "houndstooth_blowpipe",
+            icon = "st_black_powder_gun",
             school = "Gun",
             pattern = "bullet",
             color = { 1, 0.85, 0.35, 1 },

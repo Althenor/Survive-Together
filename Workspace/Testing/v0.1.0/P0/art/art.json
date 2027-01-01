@@ -9,6 +9,33 @@
     "hand": [ 69, 288 ],
     "icon_squeeze": [ 50, 236, 90 ]
   },
+  "st_bow": {
+    "image": "bow.png",
+    "hand": [64, 176],
+    "more": [ { "image": "bow_drawn.png", "hand": [160, 176], "frame": 16 } ]
+  },
+  "st_crossbow": {
+    "image": "crossbow.png",
+    "hand": [82, 209]
+  },
+  "st_sledgehammer": {
+    "image": "sledgehammer.png",
+    "hand": [76, 222]
+  },
+  "st_black_powder_gun": {
+    "image": "black_powder_gun.png",
+    "hand": [41, 224]
+  },
+  "st_handcannon": {
+    "image": "handcannon.png",
+    "hand": [49, 220]
+  },
+  "st_arrow": {
+    "scale": 1,
+    "anims": {
+      "arrow": { "image": "arrow.png", "foot": [18, 70] }
+    }
+  },
   "st_houndskull": {
     "symbol": "swap_hat",
     "joint": [ 100, 196 ],

@@ -13,20 +13,20 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | <img src="https://dontstarve.wiki.gg/images/Saddle.png?af2973" alt="saddle_basic" height="64"> | <img src="../art/magnifying_glass.png" alt="st_magnifying_glass" height="64"> | <img src="../art/maxwell_dice.png" alt="st_maxwell_dice" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="64"> | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="64"> | <img src="../art/bee_jar.png" alt="st_bee_jar" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | Beefalo Boot of Yeeting | Comically Large Magnifying Glass (ours) | Loaded Maxwell Dice (ours) | Volt Goat Static Socks | Spontaneous Combustion Muffin | Angry Bee in a Mason Jar (ours) |
-| <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> |
-| Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes (ours) | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans | Impatient War Horn |
-| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> |
-| Buy One Bullet, Get Two Free | Echoing Fire Alarm | Unlicensed Firewall (ours) | Unnecessary Spin | Arrow with Commitment Issues | Beard Insurance |
-| <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> |
-| Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure | Who's a Good Boy? | Paws for Applause |
-| <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> | <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64"> |
-| Off the Leash | Moonlight Savings Time | Holy Smackdown | Aura of Personal Space | The More the Mermier | Lay on Fins |
-| <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="64"> | <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="64"> | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64"> | <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> |
-| Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes | Trampoline Battlements |
-| <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> |
-| Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease | Explosive Rubble |
-| <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |  |
-| Cosy Hearth (ours) | Pop-Up Spikes |  |  |  |  |
+| <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jet_Feather.png?447c3b" alt="feather_crow" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> |
+| Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes (ours) | Light-Fingered Magpie | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans |
+| <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> |
+| Impatient War Horn | Buy One Bullet, Get Two Free | Echoing Fire Alarm | Unlicensed Firewall (ours) | Unnecessary Spin | Arrow with Commitment Issues |
+| <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> |
+| Beard Insurance | Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure | Who's a Good Boy? |
+| <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> |
+| Paws for Applause | Off the Leash | Moonlight Savings Time | Holy Smackdown | Aura of Personal Space | The More the Mermier |
+| <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64"> | <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="64"> | <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="64"> | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64"> | <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64"> |
+| Lay on Fins | Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes |
+| <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> |
+| Trampoline Battlements | Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease |
+| <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |
+| Explosive Rubble | Cosy Hearth (ours) | Sales Stall (ours) | Pop-Up Spikes |  |  |
 
 ### Beefalo Boot of Yeeting
 
@@ -156,6 +156,19 @@ You move 12% faster.
 |---|---|---|---|---|---|
 | Movement speed `move_speed_per_stack` | 12% | 24% | 48% |  |  |
 
+### Light-Fingered Magpie
+
+`powerups.light_fingered_magpie` (Common)
+
+<img src="https://dontstarve.wiki.gg/images/Jet_Feather.png?447c3b" alt="feather_crow" height="64">
+
+Experience gems come to you from 3.4 units away instead of 2.2.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Further reach `gem_range_per_stack` | 50% | 100% | 150% |  | For experience gems |
+| Most copies `max_copies` | 5 |  |  |  | How many copies one player can have. These never count double |
+
 ### Matching Best-Friend Bracelets
 
 `powerups.best_friend_bracelets` (Unique)
@@ -242,7 +255,7 @@ Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It a
 | Burning time `fire_seconds` | 5s |  |  |  |  |
 | Length `fire_length` | 9 units |  |  |  | Across the direction of the attack |
 | Damage to teammates `player_damage` | 6 |  |  |  | Claws: per hit. Fire: per second. 0 switches it off |
-| Damage to the fortress `fort_damage` | 20 |  |  |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off |
+| Damage to the fortress `fort_damage` | 20 |  |  |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Fortress. 0 switches it off |
 | Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
 
 ### Unnecessary Spin
@@ -372,11 +385,11 @@ Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than t
 
 <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64">
 
-Your werewolf rests 1.7s between rows of swipes instead of 2s.
+Your werewolf rests 0.85s between rows of swipes instead of 1s.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Shorter rest `claw_rest_less_per_stack` | 0.3s | 0.6s | 0.9s |  | Between two rows of swipes, before attack speed |
+| Shorter rest `claw_rest_less_per_stack` | 0.15s | 0.3s | 0.45s |  | Between two rows of swipes, before attack speed |
 | Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
 
 ### Moonlight Savings Time
@@ -600,11 +613,23 @@ A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearb
 
 <img src="../art/hearth.png" alt="st_hearth" height="110">
 
-Players inside the walls heal 1.0 health every second.
+Builds a hearth in the fort. Players inside the walls heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Healing per second `hearth_heal_per_stack` | 1 |  | Health, for players inside the walls |
+
+### Sales Stall
+
+`powerups.sales_stall` (Rare, fortress)
+
+<img src="../art/stall_icon.png" alt="st_stall" height="110">
+
+Opens a stall in the fort that sells logs, rocks and hay for gold. Every purchase raises the price until the next day.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Most copies `max_copies` | 3 |  | How many copies one player can have. These never count double |
 
 ### Pop-Up Spikes
 
@@ -612,9 +637,10 @@ Players inside the walls heal 1.0 health every second.
 
 <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64">
 
-Every 3 seconds, spikes shoot out of gates and walls and deal 18 damage to enemies close by.
+Every 4 seconds, spikes shoot out of gates and walls and deal 13.5 damage to enemies close by.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Spike damage `spike_damage` | 18 | 36 | 72 |  | To every enemy close to a standing wall or gate |
-| Time between spikes `spike_seconds` | 3s |  |  |  | Whole seconds |
+| Spike damage `spike_damage` | 13.5 | 27.0 | 54.0 |  | To every enemy close to a standing wall or gate |
+| Time between spikes `spike_seconds` | 4s |  |  |  | Whole seconds |
+| Time with 2 copies or more `spike_seconds_more` | 5s |  |  |  | Whole seconds |

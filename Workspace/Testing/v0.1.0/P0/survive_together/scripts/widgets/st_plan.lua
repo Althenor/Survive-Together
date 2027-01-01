@@ -53,7 +53,7 @@ local Plan = Class(Widget, function(self, character)
     local first = self.tiles[1]
     for _, tile in ipairs(self.tiles) do if tile.id == WEAPON_DATA.CHARACTER_STARTERS[character] then first = tile end end
     self:ShowDetail(first)
-    self.focus_forward = self.tiles[1].root.button
+    self.focus_forward = first.root.button -- whatever has the focus shows its card
 end)
 
 -- The default traits of the character. Wolfgang has two: click the card to read the other one.

@@ -86,6 +86,14 @@ return {
         flavor = "Strategic advancement in the opposite direction.",
         move_speed_per_stack = 0.12,
     },
+    light_fingered_magpie = {
+        id = "light_fingered_magpie",
+        name = "Light-Fingered Magpie",
+        icon = "feather_crow",
+        flavor = "If it glitters, it was yours all along.",
+        gem_range_per_stack = 0.5,
+        max_copies = 5,
+    },
     best_friend_bracelets = {
         id = "best_friend_bracelets",
         name = "Matching Best-Friend Bracelets",
@@ -243,7 +251,7 @@ return {
         icon = "coontail",
         flavor = "He only sits when he wants to.",
         only = "wolfgang",
-        claw_rest_less_per_stack = 0.3,
+        claw_rest_less_per_stack = 0.15,
         max_copies = 4,
     },
     moonlight_savings_time = {
@@ -412,13 +420,22 @@ return {
         flavor = "Home is where the healing is.",
         hearth_heal_per_stack = 1,
     },
+    sales_stall = {
+        id = "sales_stall",
+        name = "Sales Stall",
+        icon = "st_stall",
+        group = "fortress",
+        flavor = "Supply, demand, and a very smug pig.",
+        max_copies = 3,
+    },
     pop_up_spikes = {
         id = "pop_up_spikes",
         name = "Pop-Up Spikes",
         icon = "trap_bramble",
         group = "fortress",
         flavor = "A pop-up book, but worse.",
-        spike_damage = 18,
-        spike_seconds = 3,
+        spike_damage = 13.5,
+        spike_seconds = 4,
+        spike_seconds_more = 5,
     },
 }

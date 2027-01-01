@@ -1,5 +1,6 @@
 -- scripts/materials.lua
--- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else comes from the team's storage box.
+-- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else comes from the backpack of the player
+-- who pays, and then from the team's storage box.
 -- "any_unique" is a unique material of any kind. "fruit_or_mushroom" is raw food from the inventory of the player who pays:
 -- food never goes into storage.
 
@@ -99,7 +100,8 @@ function M.Owned(player, item)
     return (M.GetStorage(player)[item] or 0) + (M.GetBackpack(player)[item] or 0) + (carried or 0)
 end
 
-local function Stored(storage, item)
+-- item: also any_unique
+local function Count(storage, item)
     if item ~= "any_unique" then return storage[item] or 0 end
     local total = 0
     for _, id in ipairs(UNIQUE) do total = total + (storage[id] or 0) end
@@ -107,20 +109,27 @@ local function Stored(storage, item)
 end
 
 local function Short(cost, player, gold)
-    local short, storage = {}, M.GetStorage(player)
+    local short, storage, pack = {}, M.GetStorage(player), M.GetBackpack(player)
     for _, item in ipairs(ORDER) do
         if cost[item] then
-            local have = item == "gold" and (gold or 0) or item == "fruit_or_mushroom" and CarriedFruit(player) or Stored(storage, item)
+            local have = item == "gold" and (gold or 0) or item == "fruit_or_mushroom" and CarriedFruit(player) or Count(pack, item) + Count(storage, item)
             if have < cost[item] then short[item] = cost[item] - have end
         end
     end
     return short
 end
 
--- Only storage counts, and the inventory for fruits. nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
+-- The backpack and the storage count, and the inventory for fruits. nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
 function M.Missing(cost, player, gold)
     local short = Short(cost, player, gold)
     return next(short) ~= nil and M.Text(short) or nil
+end
+
+-- First from the player's own backpack, then from storage
+local function Take(player, item, n)
+    local pack, carried = player.components.bastion_backpack, math.min(n, M.GetBackpack(player)[item] or 0)
+    if pack and carried > 0 then pack:Add(item, -carried) else carried = 0 end
+    if n > carried then TheWorld.components.bastion_storage:Add(item, carried - n) end
 end
 
 -- Server only. Takes everything or nothing; returns ok, message.
@@ -128,7 +137,7 @@ function M.Pay(cost, player)
     local short, lines = Short(cost, player, TheWorld.bastion_gold), {}
     local fruit = short.fruit_or_mushroom
     short.fruit_or_mushroom = nil
-    if next(short) then lines[1] = "We still need " .. M.Text(short) .. " in storage." end
+    if next(short) then lines[1] = "We still need " .. M.Text(short) .. "." end
     if fruit then lines[#lines + 1] = "I must carry " .. fruit .. " more " .. NAMES.fruit_or_mushroom[fruit == 1 and 1 or 2] .. "." end
     if #lines > 0 then return false, table.concat(lines, " ") end
     for item, n in pairs(cost) do
@@ -140,15 +149,18 @@ function M.Pay(cost, player)
                 if taken > 0 then player.components.inventory:ConsumeByName(food, taken) end
                 n = n - taken
             end
-        elseif item == "any_unique" then -- what the team has most of
-            local storage = TheWorld.components.bastion_storage
+        elseif item == "any_unique" then -- what there is most of
+            local storage, pack = M.GetStorage(player), M.GetBackpack(player)
             for _ = 1, n do
-                local most = UNIQUE[1]
-                for _, id in ipairs(UNIQUE) do if (storage.counts[id] or 0) > (storage.counts[most] or 0) then most = id end end
-                storage:Add(most, -1)
+                local most, best = UNIQUE[1], -1
+                for _, id in ipairs(UNIQUE) do
+                    local have = (storage[id] or 0) + (pack[id] or 0)
+                    if have > best then most, best = id, have end
+                end
+                Take(player, most, 1)
             end
         else
-            TheWorld.components.bastion_storage:Add(item, -n)
+            Take(player, item, n)
         end
     end
     return true

@@ -147,8 +147,8 @@ configuration_options = {
 
 Instead of an enormous random continent, generate a **purpose-built concentric arena** (~180x180 to 240x240 tiles) with distinct tactical rings:
 
-1. **Ring 0 — The Citadel Keep (Radius 0–14 tiles, Daytime Sanctuary):**
-   - Central **Bastion Citadel** surrounded by **4 pre-built Lv 1 Gate Pads**, **4 pre-built Lv 1 Wall Pads**, **2 pre-built Lv 1 Watchtowers**, plus expandable empty **Tower Pads** and **Inner Economy Pads** (*Castle Story* / *Thronefall* hybrid; Barracks pads deferred post-v1.0 MVP).
+1. **Ring 0 — The Fortress Keep (Radius 0–14 tiles, Daytime Sanctuary):**
+   - Central **Fortress Keep** surrounded by **4 pre-built Lv 1 Gate Pads**, **4 pre-built Lv 1 Wall Pads**, **2 pre-built Lv 1 Watchtowers**, plus expandable empty **Tower Pads** and **Inner Economy Pads** (*Castle Story* / *Thronefall* hybrid; Barracks pads deferred post-v1.0 MVP).
 2. **Ring 1 — Contested Outskirts & Outpost Pads (Radius 14–55 tiles):**
    - Open combat lanes with **Forward Tower Pads** and **High-Yield Exposed Economy Pads** (Windmill Farms / Thulecite Mines), plus **minable Gold/Nitra resource veins** (no tilemap terrain carving—only Gates, Walls, and Towers are destructible).
    - Displays **Glowing Wave Preview Arrows & Threat Banners** before Night Siege showing exact incoming attack directions.
@@ -205,10 +205,10 @@ Inspired directly by *Megabonk* and *Risk of Rain* / *DRG: Survivor*:
 
 ### 6.1 Bastion Core, Build Pads & Economy (`bastion_core.lua`, `bastion_pad.lua`)
 *(Full Thronefall-inspired design in [07-thronefall-bastion-system.md](07-thronefall-bastion-system.md).)*
-- **Bastion Citadel:** Shared team objective with Lv 1–3 upgrades granting global **Citadel Perks** (*Builder's Guild*, *Commander's Aura*, *Royal Treasury*, etc.).
+- **Fortress Keep:** Shared team objective with Lv 1–3 upgrades granting global **Fortress Perks** (*Builder's Guild*, *Commander's Aura*, *Royal Treasury*, etc.).
 - **Predefined Build Pads:** Walk onto fixed sockets (`GATE`, `WALL`, `TOWER`, `BARRACKS`, `ECONOMY`) and hold `[E]` to stream Gold into upgrades.
-- **Thronefall Dawn Cycle:** Economy structures (*Pig Houses*, *Farms*, *Mines*) pay Gold at Dawn **only if undestroyed**, while any destroyed structures **auto-rebuild at Dawn for free** if the Citadel survives.
-- **Build Lockout & War Gong:** Construction locks once Night Siege starts; players can ring the Citadel War Gong during Day/Dusk to summon Night early for bonus Gold.
+- **Thronefall Dawn Cycle:** Economy structures (*Pig Houses*, *Farms*, *Mines*) pay Gold at Dawn **only if undestroyed**, while any destroyed structures **auto-rebuild at Dawn for free** if the Fortress survives.
+- **Build Lockout & War Gong:** Construction locks once Night Siege starts; players can ring the Fortress War Gong during Day/Dusk to summon Night early for bonus Gold.
 
 ### 6.2 Day / Dusk / Night Wave Pacing
 A full match lasts **15–20 minutes** (3–5 escalating Day/Dusk/Night cycles) or Endless mode:
@@ -237,7 +237,7 @@ To smoothly sustain **250–350+ enemies** in multiplayer:
    - Pool damage popups, hit sparks, and XP gems instead of constant `SpawnPrefab` / `Remove` churn.
    - For high-RoF Guns/Bows: compute hit detection server-side (swept line/capsule against `spatial_grid`), and broadcast a single compact event/net-event so **clients spawn non-networked (`local inst = CreateEntity()`) visual tracers**. This reduces network bandwidth by 80–90%.
 5. **5-Second Server-Authoritative Co-op Draft Window & Ultra-Simple HUD:**
-   - **Minimal HUD:** Keep the screen clean—just a slim top bar (**Wave / Phase · Citadel HP · Treasury Gold · Team Level & XP**) and a small floating Pad prompt only when standing on a socket.
+   - **Minimal HUD:** Keep the screen clean—just a slim top bar (**Wave / Phase · Fortress HP · Treasury Gold · Team Level & XP**) and a small floating Pad prompt only when standing on a socket.
    - **5-Second Auto-Pick Draft:** On team Level-Up, the server rolls 3 choices per player and starts an authoritative **`5.0s` countdown**. A compact 3-card strip slides in (`[1]`, `[2]`, `[3]` or click, taking strict input priority over Pad hotkeys). If a player selects nothing before `5.0s` expires, the **server automatically grants 1 of the 3 choices at random** so co-op flow never stalls or pauses.
    - **Experimental Floating Damage Numbers:** Keep hit-flash + audio as baseline; gate floating Overcrit popups behind a toggle (`off` / `overcrits` / `all`) to playtest visual clarity against DST's 2.5D art.
 

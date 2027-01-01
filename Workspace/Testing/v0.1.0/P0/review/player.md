@@ -23,6 +23,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 |---|---|---|---|
 | Backpack size `backpack_size` | 30 |  | Materials one player can carry, all kinds together. Food, weapons and tools are not counted |
 | Drop-off range `drop_off_range` | 4 units |  | How close to the storage box the backpack empties |
+| Gems come from `gem_range` | 2.25 units |  | How close an experience gem must be before it comes to a player |
 
 ### Food and death
 
@@ -32,10 +33,11 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 |---|---|---|---|
 | Healing from food `heal_per_hunger` | 0.5 |  | Health for each point of hunger the food restores |
 | Cooked food heals `cooked_heal` | x2 |  | Times as much for every point of hunger. Players cook on the Forge's Campfire |
+| Smoked food keeps `smoked_keeps` | x10 |  | As long as the same food when cooked |
 | Time until you return `respawn_seconds` | 60s |  |  |
 | Hunger on return `respawn_hunger` | 50% |  | At least this much |
 
-### While the Citadel is destroyed
+### While the Fortress is destroyed
 
 `rules.fallen`
 
@@ -77,3 +79,40 @@ Once a day for each player, ready again at dawn.
 | Heals `frog_heal` | 50% |  | Of maximum health |
 | Runs for `frog_run_seconds` | 4s |  | Away in a random direction |
 | Running speed `frog_run_speed` | x1.5 |  | Of a frog's fastest hop |
+
+### Emergency Pierogi
+
+`rules.heal_card`
+
+A card that heals at once, sometimes offered at a level-up or from a gift box.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Chance `heal_card_chance` | 5% |  | Per level-up or gift box. It takes the place of a random one of the three cards |
+| Heals `heal_card_share` | 100% |  | Of maximum health, right away |
+
+### Gem Vacuum
+
+`rules.gem_card`
+
+A card that pulls every experience gem on the ground to you, sometimes offered at a level-up or from a gift box.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Chance `gem_card_chance` | 5% |  | Per level-up or gift box. It takes the place of a random one of the three cards |
+| Fewest gems `gem_card_least` | 10 |  | Only offered while this many lie on the ground |
+
+### Supply drop
+
+`rules.supply_card`
+
+A card with a stack of logs, rocks, flint, twigs or grass, sometimes offered at a level-up or from a gift box. It goes straight into storage.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Chance `supply_chance` | 10% |  | Per level-up or gift box. It takes the place of a random one of the three cards |
+| Smallest stack `supply_least` | 10 |  |  |
+| Largest stack `supply_most` | 50 |  |  |
+| Steps `supply_step` | 5 |  | Stacks are a multiple of this |
+| Lean towards small stacks `supply_lean` | 3 |  | At wave 1. 1 makes every size equally likely; higher favours small ones |
+| Less lean per wave `supply_lean_less` | 0.2 |  | Until every size is equally likely |

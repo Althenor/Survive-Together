@@ -1,13 +1,13 @@
 # Survive Together
 
-A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Citadel, and your weapons fire on their own while you focus on moving and choosing upgrades.
+A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Fortress, and your weapons fire on their own while you focus on moving and choosing upgrades.
 
 > **Status: early prototype (v0.1.0).** The core loop runs in the game, but the fortress and your upgrades are not saved, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
 
 ## The idea
 
 - **Automatic combat:** pick your position and your build; swords, bows, guns and staves do the attacking.
-- **A keep to defend:** build and upgrade gates, walls, towers and an economy on fixed pads. Whatever falls is rebuilt at dawn, but while the Citadel is down everyone is weaker, slower and hungrier.
+- **A keep to defend:** build and upgrade gates, walls, towers and an economy on fixed pads. Whatever falls is rebuilt at dawn, the Keep for gold, and while the Fortress is down everyone is weaker, slower and hungrier.
 - **Level-up choices:** the team shares XP, and each player picks one of three cards per level: a weapon, a skill or a fortress upgrade.
 - **Silly, stackable powerups:** Beefalo Boot of Yeeting, Weaponized Wet Goop, Screaming Mandrake in a Pocket.
 - **Solo or co-op:** designed for up to 6 players.
@@ -18,15 +18,15 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 13 weapons to switch between, 32 skills (15 of them for one character only) and 12 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | Choosing which tower goes where |
-| A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone, drawn for this mod and shown solid from every camera direction. Walls that hide you turn see-through | |
-| A 30-item backpack (60 for Wolfgang) that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
+| 13 weapons to switch between, 33 skills (15 of them for one character only) and 13 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | Choosing which tower goes where |
+| A fortress whose walls and gates hold enemies back until they break, with 4 corner towers and a Keep in the middle that shoots arrows, upgraded with wood and stone, drawn for this mod and shown solid from every camera direction. Walls that hide you turn see-through | |
+| A 30-item backpack (60 for Wolfgang) that slows you down by the weight of what you carry, emptied into the team's storage box in the fort. Opposite it stands the treasure box: if monsters break it, the team's gold is gone. Cards can add a sales stall and a hearth that smokes food | |
 | A character screen with only the ready characters lit up, and a skill plan that puts a star on the cards you want, and a minimap that points to the fort | |
 | Frogs you can kiss once a day to get health back | |
 | A Forge for armour, weapon upgrades, tools, healing, torches and campfires. Towers hit harder in torchlight, and food cooked on a campfire heals more | Saving what you built |
 | Five damage types: every attack has one or two, and characters, armour, monsters and walls resist some and are weak to others. Fire can set monsters and players alight | |
 | Wilson, Willow, Wolfgang and Wurt, who is a paladin, each with a passive and a starting weapon that only they can have. Badly hurt, Wolfgang may turn into a werewolf whose claws also hurt friends | Passives for the other characters |
-| 5 enemy types; every wave brings more of them, each very slightly stronger, with new kinds from wave 3. Some drop building materials. The Butcher Mole tunnels under the walls to ambush a player; killing it gives cards or a rare material. Now and then a monster drops a gift box with cards for everyone | Bosses, attack patterns that change from night to night |
+| 6 enemy types; every wave brings more of them, each very slightly stronger, with new kinds from wave 3. Some drop building materials. The Butcher Mole tunnels up to players outside the fortress; killing it gives cards or a rare material. Now and then a monster drops a gift box with cards for everyone | Bosses, attack patterns that change from night to night |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |
 

@@ -1,6 +1,7 @@
 -- scripts/components/bastion_backpack.lua
 -- Carries a limited number of materials. Whatever the player picks up goes here instead of into an inventory slot,
--- unless they can equip it, eat it or use it. Standing at the storage box empties it. Its weight slows the player down.
+-- unless they can equip it, eat it or use it. Standing at the storage box empties it, and so does dying: everything falls to
+-- the ground. Its weight slows the player down.
 
 local Materials = require("materials")
 local GATHERING = require("defs/player").GATHERING
@@ -10,6 +11,7 @@ local BastionBackpack = Class(function(self, inst)
     self.counts = {}
     self.dirty = true
 
+    inst:ListenForEvent("death", function() self:DropAll() end)
     local inventory = inst.components.inventory
     if inventory == nil then return end
     local GiveItem = inventory.GiveItem
@@ -22,7 +24,7 @@ end)
 function BastionBackpack:Takes(item)
     if item == nil or not item:IsValid() or item.components.inventoryitem == nil then return false end
     if Materials.STASHED[item.prefab] then return true end
-    if item.components.stackable == nil or item.components.equippable or item.components.healer or item:HasTag("irreplaceable") then
+    if item.components.stackable == nil or item.components.equippable or item.components.healer or item:HasTag("irreplaceable") or item:HasTag("st_placeable") then
         return false
     end
     local eater = self.inst.components.eater

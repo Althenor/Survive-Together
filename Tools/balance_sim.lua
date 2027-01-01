@@ -136,6 +136,7 @@ function Fight(o)
     math.randomseed(o.seed)
     now, tasks, rt.damage, rt.kills, rt.taken, rt.healed, rt.falls = 0, {}, 0, 0, 0, 0, 0
     NewWorld()
+    TheWorld.state.isnight = true -- only then can Wolfgang change
     local mobs, Move
     if o.kinds then mobs, Move = Crowd(o.kinds, o.size) else mobs, Move = Dummy() end
     local grid = {}

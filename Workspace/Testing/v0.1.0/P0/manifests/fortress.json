@@ -11,7 +11,11 @@
       "safe_radius": 17,
       "chest_rob_range": 6,
       "gate_opens_at": 3,
-      "dawn_repair": 1
+      "dawn_repair": 1,
+      "treasury_rob_range": 10,
+      "restore_gold": 10,
+      "restore_gold_per_wave": 5,
+      "restore_least": 0.25
     }
   },
   "structures": {
@@ -50,10 +54,18 @@
       "gold_per_dawn": [ 2, 4, 7 ],
       "costs": [{ "gold": 3 }, { "gold": 5 }, { "gold": 8 }]
     },
-    "CITADEL": {
-      "name": "Citadel",
+    "TREASURY": {
+      "name": "treasure box",
       "active": "None",
-      "passive": "Lights the fort, and dead players return here. By day, enemies leave players within {safe_radius} units of it alone. When it is destroyed, everyone deals {less_damage} less damage, moves {slower} slower and gets hungry {hungrier} faster until dawn.",
+      "passive": "Holds the team's gold. If monsters break it, all of it is lost. It is rebuilt at dawn, empty. Besiegers who come within {treasury_rob_range} units turn aside for it.",
+      "hp": 800,
+      "hp_per_level": 400,
+      "costs": [{}, { "log": 6, "rocks": 4 }, { "gold": 8, "rocks": 12 }]
+    },
+    "CITADEL": {
+      "name": "Fortress Keep",
+      "active": "Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage).",
+      "passive": "Lights the fort, and dead players return here. By day, enemies leave players within {safe_radius} units of it alone. When it is destroyed, everyone deals {less_damage} less damage, moves {slower} slower and gets hungry {hungrier} faster until dawn. At dawn its health is restored with the team's gold: {restore_gold} gold for all of it after the first night, and {restore_gold_per_wave} more every night.",
       "hp": 1500,
       "hp_per_level": 750,
       "costs": [{}, { "gold": 10 }, { "gold": 18 }]
@@ -94,13 +106,31 @@
       "base_cd": 0.9,
       "range": 6,
       "aoe": 5.5
+    },
+    "keep": {
+      "name": "Fortress Keep",
+      "active": "Hits the nearest enemy within {range} units: {base_damage} damage every {base_cd}s at level 1.",
+      "passive": "See the Fortress Keep above.",
+      "base_damage": 30,
+      "base_cd": 1.2,
+      "range": 16
     }
   },
   "other": {
     "storage_box": {
       "name": "storage box",
       "active": "Empties the backpack of any player who comes within {drop_off_range} units.",
-      "passive": "Holds the team's materials without a limit. Building and the Forge take them from here."
+      "passive": "Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have."
+    },
+    "cosy_hearth": {
+      "name": "cosy hearth",
+      "active": "Food cooked on it is smoked: it heals like cooked food, and keeps {smoked_keeps} times as long.",
+      "passive": "Comes with the card of that name, which also heals everyone inside the walls."
+    },
+    "sales_stall": {
+      "name": "sales stall",
+      "active": "Sells materials for gold: see [Sales stall](market.md).",
+      "passive": "Comes with the card of that name. Two more copies of the card add more goods."
     }
   }
 }

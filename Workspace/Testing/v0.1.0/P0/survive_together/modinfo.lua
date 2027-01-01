@@ -22,6 +22,7 @@ game_modes = {
             spawn_mode = "fixed",
             resource_renewal = false,
             ghost_sanity_drain = false,
+            no_sanity = true, -- also after a revival, which would bring DST's shadow creatures
             ghost_enabled = false,
             revivable_corpse = true,
             spectator_corpse = true,

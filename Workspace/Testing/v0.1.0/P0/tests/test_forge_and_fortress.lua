@@ -63,7 +63,7 @@ test("forge: crafting takes materials, and refuses without them", function()
     eq(TheWorld.components.bastion_storage.counts.log, 1)
     local ok, msg = gear:Craft("armour_padding")
     eq(ok, false)
-    eq(msg, "We still need 7 logs, 6 rocks in storage.")
+    eq(msg, "We still need 7 logs, 6 rocks.")
     eq(gear:GetLevel("armour_padding"), 1)
     eq((gear:Craft("no_such_thing")), false)
 end)
@@ -78,7 +78,7 @@ test("forge: the salve takes grass from storage, and fruits or mushrooms from wh
     local before = health.currenthealth
     eq((gear:Craft("healing_salve")), true); eq(health.currenthealth, before + 40)
     eq(items.red_cap, 0); eq(items.berries, 1); eq(items.berries_cooked, 5); eq(stored.cutgrass, 1)
-    _, msg = gear:Craft("healing_salve"); eq(msg, "We still need 2 grass in storage. I must carry 1 more fruit or mushroom.")
+    _, msg = gear:Craft("healing_salve"); eq(msg, "We still need 2 grass. I must carry 1 more fruit or mushroom.")
     eq(items.berries, 1); eq(stored.cutgrass, 1) -- nothing is taken when something is missing
 end)
 
@@ -430,6 +430,7 @@ end)
 
 -- Wolfgang with his claws, an enemy on each side, and control over time and chance
 local function Wolf()
+    TheWorld.state.isnight = true
     local p, mobs, shots, attacker, procs = Range("sledgehammer", { { 3, 0 }, { -3, 0 } })
     local w = { p = p, mobs = mobs, shots = shots, attacker = attacker, procs = procs, now = 0, real = GetTime, roll = 0 }
     local on = {}
@@ -451,6 +452,7 @@ end
 test("werewolf: each hit below a quarter of his health has a 25% chance; fast, with claws, for half a minute, then a rest", function()
     local w = Wolf()
     local wolf, p, friend = w.wolf, w.p, NewEntity(2, 1)
+    TheWorld.state.isnight = false; w.hurt(0.24, 0.2); eq(wolf.active, false); TheWorld.state.isnight = true -- only at night
     w.hurt(0.5, 0.25); eq(wolf.active, false)
     w.hurt(0.1, 0.2); eq(wolf.active, false) -- healed
     w.hurt(0.3, 0); eq(wolf.active, false) -- dead
@@ -477,7 +479,7 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     GetTime = w.real
 end)
 
-test("werewolf claws: three swipes half a second apart, then two seconds of rest that attack speed shortens", function()
+test("werewolf claws: three swipes half a second apart, then a second of rest that attack speed shortens", function()
     local w = Wolf()
     w.hurt(0.3, 0.2)
     local function times(seconds)
@@ -489,11 +491,11 @@ test("werewolf claws: three swipes half a second apart, then two seconds of rest
         end
         return table.concat(out, " ")
     end
-    eq(times(5), "0.0 0.5 1.0 3.0 3.5 4.0")
+    eq(times(5), "0.0 0.5 1.0 2.0 2.5 3.0 4.0 4.5")
     w.attacker:SetForm(w.attacker.form); w.procs.attack_speed_bonus = 1
-    eq(times(4), "0.0 0.5 1.0 2.0 2.5 3.0")
+    eq(times(4), "0.0 0.5 1.0 1.5 2.0 2.5 3.0 3.5")
     w.attacker:SetForm(w.attacker.form); w.procs.attack_speed_bonus = 50
-    eq(times(2), "0.0 0.5 1.0 1.5")
+    eq(times(2), "0.0 0.5 1.0 1.2 1.8")
     GetTime = w.real
 end)
 
@@ -502,14 +504,14 @@ test("werewolf upgrades: more swipes, a shorter rest, and kills that make his cl
     local wolf, procs, DEF = w.wolf, w.procs, require("defs/forms").werewolf
     local function round(x) return string.format("%.2f", x) end
     for _, want in ipairs({ 3, 4, 5, 6, 6 }) do eq(procs:GetSwipes(DEF), want); procs:AddPowerup("paws_for_applause") end
-    for _, want in ipairs({ "2.00", "1.70", "1.40", "1.10", "0.80", "0.80" }) do eq(round(procs:GetSwipeRest(DEF)), want); procs:AddPowerup("off_the_leash") end
-    procs.attack_speed_bonus = 3; eq(round(procs:GetSwipeRest(DEF)), "0.50"); procs.attack_speed_bonus = 0
+    for _, want in ipairs({ "1.00", "0.85", "0.70", "0.55", "0.40", "0.40" }) do eq(round(procs:GetSwipeRest(DEF)), want); procs:AddPowerup("off_the_leash") end
+    procs.attack_speed_bonus = 3; eq(round(procs:GetSwipeRest(DEF)), "0.25"); procs.attack_speed_bonus = 0
     procs:AddPowerup("whos_a_good_boy", 2)
     w.kill(); eq(procs:GetClawMultiplier(), 1) -- not as himself
     w.hurt(0.3, 0.2); eq(wolf.active, true)
     local before = w.p.components.health.lost
     for _ = 1, 10 do w.kill() end
-    eq(round(procs:GetClawMultiplier()), "1.80"); eq(w.p.components.health.lost, before - 20)
+    eq(round(procs:GetClawMultiplier()), "1.80"); eq(w.p.components.health.lost, before - 20 - 15) -- and 15 for every tenth kill
     for _ = 1, 50 do w.kill() end
     eq(round(procs:GetClawMultiplier()), "3.00")
     for swipe, want in ipairs({ "3.00", "3.90", "4.80" }) do w.attacker.form_swipes = swipe - 1; eq(round(procs:GetClawMultiplier()), want) end -- each swipe in a row is stronger
@@ -517,7 +519,7 @@ test("werewolf upgrades: more swipes, a shorter rest, and kills that make his cl
     local gear = require("components/bastion_gear")(w.p)
     for _ = 1, 3 do gear:Apply(require("defs/gear").GEAR.studded_collar) end
     wolf.active, wolf.fed, w.attacker.form_swipes = true, 0, 0
-    eq(round(procs:GetClawMultiplier()), "3.25"); eq(round(procs:GetSwipeRest(DEF)), "0.50")
+    eq(round(procs:GetClawMultiplier()), "3.25"); eq(round(procs:GetSwipeRest(DEF)), "0.25")
     w.p.prefab = "wilson"; eq(gear:Craft("studded_collar"), false)
     GetTime = w.real
 end)
@@ -790,7 +792,7 @@ test("trade-in: takes the unique material the team has most of, gives everyone c
     TheWorld.st_today = nil
     gear:Craft("curiosity_trade_in"); TheWorld.st_today = nil; eq((gear:Craft("curiosity_trade_in")), true); TheWorld.st_today = nil
     ok, msg = gear:Craft("curiosity_trade_in")
-    eq(ok, false); eq(msg, "We still need 1 unique material in storage."); eq(TheWorld.st_today, nil); eq(told, 3)
+    eq(ok, false); eq(msg, "We still need 1 unique material."); eq(TheWorld.st_today, nil); eq(told, 3)
     eq(CardText.Describe("gear", "curiosity_trade_in", 0).status, "1 unique material")
 end)
 
@@ -863,7 +865,7 @@ test("weight: a full backpack of rocks slows by 40%, lighter loads by less, and 
     eq(p.components.locomotor.bastion_backpack, 1)
 end)
 
-test("storage: a backpack empties only next to the box, and only stored materials pay for things", function()
+test("storage: a backpack empties only next to the box, and pays first when its owner builds or crafts", function()
     TheWorld.bastion_gold = 0
     local p, x = NewEntity(0, 0), 20
     p.Transform.GetWorldPosition = function() return x, 0, 0 end
@@ -872,16 +874,41 @@ test("storage: a backpack empties only next to the box, and only stored material
     local pack, storage = p.components.bastion_backpack, TheWorld.components.bastion_storage
     pack:Add("log", 5)
     eq(pack:TryDropOff(), 0)
-    local ok, msg = Materials.Pay({ log = 4 }, p)
-    eq(ok, false); eq(msg, "We still need 1 log in storage.")
+    local ok, msg = Materials.Pay({ log = 9 }, p)
+    eq(ok, false); eq(msg, "We still need 1 log."); eq(pack.counts.log, 5); eq(storage.counts.log, 3)
     eq(Materials.Owned(p, "log"), 8)
-    x = 2
-    eq(pack:TryDropOff(), 5); eq(pack:GetTotal(), 0); eq(storage.counts.log, 8)
-    eq(Materials.Pay({ log = 4 }, p), true); eq(storage.counts.log, 4)
+    eq(Materials.Pay({ log = 4 }, p), true); eq(pack.counts.log, 1); eq(storage.counts.log, 3)
+    eq(Materials.Pay({ log = 2 }, p), true); eq(pack.counts.log, 0); eq(storage.counts.log, 2)
+    pack:Add("minotaurhorn", 1); storage:Add("deerclops_eyeball", 1)
+    eq(Materials.Missing({ any_unique = 2 }, p, 0), nil); eq(Materials.Pay({ any_unique = 2 }, p), true)
+    eq(pack.counts.minotaurhorn, 0); eq(storage.counts.deerclops_eyeball, 0)
+    pack:Add("log", 5); x = 2
+    eq(pack:TryDropOff(), 5); eq(pack:GetTotal(), 0); eq(storage.counts.log, 7)
     storage:OnLoad({ counts = { rocks = 7 } }); eq(storage.counts.rocks, 7)
 end)
 
-test("respawn: a dead player returns at the Citadel after 60 seconds, not before, and not starving", function()
+test("backpack: dying drops everything in it, and a torch never goes in", function()
+    local p, on, lying = NewEntity(0, 0), {}, 0
+    p.ListenForEvent = function(_, name, fn) on[name] = fn end
+    GivePack(p)
+    local pack, Spawn = p.components.bastion_backpack, SpawnPrefab
+    pack:Add("log", 7); pack:Add("rocks", 3)
+    SpawnPrefab = function(name)
+        local e = NewEntity(0, 0)
+        e.components.stackable = { maxsize = 40, SetStackSize = function(_, n) lying = lying + n end }
+        e.components.inventoryitem = { OnDropped = function() end }
+        return e
+    end
+    on.death()
+    SpawnPrefab = Spawn
+    eq(pack:GetTotal(), 0); eq(lying, 10)
+    local torch = NewEntity(0, 0)
+    torch.prefab, torch.components.stackable, torch.components.inventoryitem = "st_torch_stand_item", {}, {}
+    torch.HasTag = function(_, tag) return tag == "st_placeable" end
+    eq(pack:Takes(torch), false)
+end)
+
+test("respawn: a dead player returns at the Keep after 60 seconds, not before, and not starving", function()
     local p, dead, refill, hunger = NewEntity(0, 0), true, nil, 0
     p.HasTag = function() return dead end
     p.ListenForEvent = function(_, _, fn) refill = fn end

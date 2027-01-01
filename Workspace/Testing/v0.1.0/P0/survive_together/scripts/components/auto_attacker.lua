@@ -9,6 +9,7 @@ local CardText = require("draft_card_text")
 local WeaponPose = require("weapon_pose")
 local WeaponWork = require("weapon_work")
 local FriendlyFire = require("friendly_fire")
+local Walls = require("walls")
 local Firewall = require("firewall")
 local CHARACTERS = require("defs/characters")
 local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
@@ -111,10 +112,19 @@ function AutoAttacker:Hit(enemy, def, damage, origin)
     })
 end
 
+-- Melee weapons and claws do not reach through walls. nil for the others: arrows, shots and magic fly over them.
+local function Reach(def, px, pz)
+    if def.school ~= "Sword" then return end
+    return function(e)
+        local x, _, z = e.Transform:GetWorldPosition()
+        return Walls.Between(px, pz, x, z) == nil
+    end
+end
+
 -- One shot along the direction (ux, uz). Returns where it ends, and the enemies it hit.
 function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
     local hits = {}
-    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55)) do
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55, Reach(def, px, pz))) do
         local ex, _, ez = e.Transform:GetWorldPosition()
         local relx, relz = ex - px, ez - pz
         local proj = relx * ux + relz * uz
@@ -164,12 +174,12 @@ function AutoAttacker:Spin(def, damage, px, pz, tx, tz)
     self.swings = (self.swings or 0) + 1
     if self.swings % SPIN.spin_every ~= 0 then return end
     local share = SPIN.spin_damage + SPIN.spin_per_copy * (copies - 1)
-    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px, pz, SPIN.spin_radius)) do self:Hit(e, def, damage * share) end
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px, pz, SPIN.spin_radius, Reach(def, px, pz))) do self:Hit(e, def, damage * share) end
     TheWorld:QueueBastionAttack("spin_" .. def.id, px, pz, tx, tz)
 end
 
-function AutoAttacker:Blast(def, damage, x, z, origin)
-    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius)) do self:Hit(e, def, damage, origin) end
+function AutoAttacker:Blast(def, damage, x, z, origin, reach)
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius, reach)) do self:Hit(e, def, damage, origin) end
 end
 
 -- Where the extra shots of a gun or staff go: a gun fans them out, magic looks for other enemies first
@@ -238,7 +248,8 @@ function AutoAttacker:FireWeapon(slot, form)
     if def == nil or grid == nil or proc == nil then return false end
 
     local px, _, pz = self.inst.Transform:GetWorldPosition()
-    local nearest = grid:FindNearest(px, pz, def.range)
+    local reach = Reach(def, px, pz)
+    local nearest = grid:FindNearest(px, pz, def.range, reach)
     if nearest == nil then
         return false
     end
@@ -265,7 +276,7 @@ function AutoAttacker:FireWeapon(slot, form)
             return math.abs(math.atan2(math.sin(ang - aim_angle), math.cos(ang - aim_angle))) <= half_arc
         end
         local hits = 0
-        for _, e in ipairs(grid:QueryRadius(px, pz, def.range)) do
+        for _, e in ipairs(grid:QueryRadius(px, pz, def.range, reach)) do
             local ex, _, ez = e.Transform:GetWorldPosition()
             if InArc(ex, ez) then
                 self:Hit(e, def, dmg)
@@ -275,14 +286,14 @@ function AutoAttacker:FireWeapon(slot, form)
         self.inst:PushEvent("bastion_swing", { hits = hits })
         if def.player_damage then -- claws do not tell friend from foe
             FriendlyFire.Hit(self.inst, function(x, z) return (x - px) ^ 2 + (z - pz) ^ 2 <= def.range ^ 2 and InArc(x, z) end,
-                def.player_damage, def.fort_damage, def.id)
+                def.player_damage, def.fort_damage, def.id, reach)
         end
     elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
         local struck
         end_x, end_z, struck = self:Shoot(def, dmg, px, pz, ux, uz)
         if def.school == "Bow" then self:Jump(def, dmg, end_x, end_z, struck) end
     else -- "fireburst" and "slam" hit everything near the target
-        self:Blast(def, dmg, tx, tz, nearest)
+        self:Blast(def, dmg, tx, tz, nearest, reach)
     end
     WeaponPose.Attack(self.inst, def.id, tx, tz)
     self:Show(def, px, pz, end_x, end_z)

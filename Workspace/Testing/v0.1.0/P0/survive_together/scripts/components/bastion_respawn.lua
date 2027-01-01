@@ -1,5 +1,5 @@
 -- scripts/components/bastion_respawn.lua
--- Brings a dead player back at the Citadel after a fixed time. A teammate can still revive them sooner.
+-- Brings a dead player back at the Fortress after a fixed time. A teammate can still revive them sooner.
 
 local SURVIVAL = require("defs/player").SURVIVAL
 

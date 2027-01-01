@@ -87,7 +87,7 @@ Each **Cycle** lasts **5:00 minutes**: **Day (2:00)** → **Dusk (1:30)** → **
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **W10** | `15:00–17:00` | Day 4 | `26.0` | 30% Brightshade Thralls, 30% Fused Shadeling Swarms, 25% Bishops, 15% Depth Worms | Last major Ring 2 Shrine & Crock-Forge discount window (`-30%` Gold cost). |
 | **W11** | `17:00–18:30` | Dusk 4 | `32.0` | All-biome elite mix: 4-direction **Flank Rush** (`HUNTER` + `SIEGER` pairs) | **Turret Overcharge Beacon** activates in Ring 0 if Core HP > 50%. |
-| **W12** | `18:30–20:00` | **Final Night** | `40.0` | Endless Nightmare Tide (`Shadow` + `Lunar` + `Clockwork` siege units) | **Final Boss (19:00):** *Ancient Fuelweaver Siege Avatar* (summons Bone Walls & Shield Weavers while marching on the Citadel). |
+| **W12** | `18:30–20:00` | **Final Night** | `40.0` | Endless Nightmare Tide (`Shadow` + `Lunar` + `Clockwork` siege units) | **Final Boss (19:00):** *Ancient Fuelweaver Siege Avatar* (summons Bone Walls & Shield Weavers while marching on the Fortress). |
 
 **Victory Condition:** Defeat *Ancient Fuelweaver Siege Avatar* and survive until `20:00` → Players choose **Extract / Victory** (claims Meta-Progression *Thulecite Crowns* + Unlocks) OR **Enter Endless Overtime** (`t > 20:00`: HP/Spawn scale by `+25%` every 60s, Boss spawns every 90s).
 

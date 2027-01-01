@@ -85,7 +85,7 @@ return {
             group = "Werewolf upgrade",
             only = "wolfgang",
             claw_damage_per_level = 0.75,
-            claw_rest_less_per_level = 0.1,
+            claw_rest_less_per_level = 0.05,
             costs = { { cutgrass = 4, flint = 2 }, { cutgrass = 6, flint = 4 }, { cutgrass = 8, flint = 8 } },
             levels = 3,
         },

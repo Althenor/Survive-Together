@@ -7,7 +7,7 @@ local FortView = require("fort_view")
 
 local BOWL = 2.1 -- height of the torch's fire
 local LOOKS = {
-    torch_stand = { bank = "st_torch", build = "st_torch", item_anim = "torch_0", item_scale = 0.5, image = "st_torch_stand",
+    torch_stand = { bank = "st_torch", build = "st_torch", item_anim = "torch_0", item_scale = 0.5, image = "st_torch_stand", atlas = "images/st_torch_stand.xml",
                     files = { "st_torch", "campfire_fire" }, flame = "level2", flame_y = BOWL, flame_scale = 0.62 },
     campfire    = { bank = "campfire", build = "campfire", anim = "idle", item_anim = "idle", item_scale = 0.7, image = "campfire",
                     files = { "campfire", "campfire_fire" }, flame = "level3", flame_y = 0, flame_scale = 1 },
@@ -98,6 +98,7 @@ local function MakeItem(def, look, assets)
         inst.entity:AddAnimState()
         inst.entity:AddNetwork()
         MakeInventoryPhysics(inst)
+        inst:AddTag("st_placeable") -- stays out of the backpack for materials, and dropping it places it
         inst.AnimState:SetBank(look.bank)
         inst.AnimState:SetBuild(look.build)
         inst.AnimState:PlayAnimation(look.item_anim)
@@ -107,8 +108,11 @@ local function MakeItem(def, look, assets)
         if not TheWorld.ismastersim then return inst end
 
         inst:AddComponent("inspectable")
-        inst:AddComponent("inventoryitem") -- does not stack, so it stays out of the backpack for materials
+        inst:AddComponent("inventoryitem")
         inst.components.inventoryitem.imagename = look.image
+        if look.atlas then inst.components.inventoryitem.atlasname = look.atlas end -- only DST's own icons are found by name alone
+        inst:AddComponent("stackable")
+        inst.components.stackable.maxsize = TUNING.STACK_SIZE_LARGEITEM -- 10
         inst:AddComponent("deployable")
         inst.components.deployable:SetDeployMode(DEPLOYMODE.ANYWHERE)
         inst.components.deployable.ondeploy = function(item, pt)

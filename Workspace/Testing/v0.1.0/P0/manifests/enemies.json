@@ -1,6 +1,6 @@
 {
   "title": "Enemies",
-  "about": "Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.",
+  "about": "Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.",
   "enemies": {
     "swarmer": {
       "name": "Spider",
@@ -59,6 +59,24 @@
       "xp": 20,
       "gold_chance": 1
     },
+    "crawling_horror": {
+      "name": "Crawling Horror",
+      "role": "hunter",
+      "appears_wave": 4,
+      "mix": 4,
+      "about": "Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up.",
+      "health": 140,
+      "move_speed": 3,
+      "day_speed": 0.68,
+      "attack_damage": 14,
+      "attack_cd": 1.6,
+      "attack_range": 2.2,
+      "siege_damage": 1,
+      "dread_slow": 0.05,
+      "dread_radius": 7,
+      "xp": 9,
+      "gold_chance": 0.25
+    },
     "butcher_mole": {
       "name": "Butcher Mole",
       "role": "ambusher",
@@ -100,7 +118,7 @@
     },
     "ambush": {
       "name": "Ambush",
-      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
+      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It cannot get into the fortress: it digs around it, leaves everyone inside alone, and gives up when nobody comes out. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
       "ambush_from_wave": 2,
       "check_every": 30,
       "ambush_chance": 0.15,
@@ -112,13 +130,14 @@
       "surface_time": 5,
       "ambush_rounds": 6,
       "rage_below": 0.5,
-      "rage_speed": 1.3
+      "rage_speed": 1.3,
+      "wait_outside": 15
     },
     "loot": {
       "name": "Loot",
       "about": "A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.",
       "mole_cards": 0.5,
-      "gift_chance": 0.005
+      "gift_chance": 0.001
     }
   }
 }

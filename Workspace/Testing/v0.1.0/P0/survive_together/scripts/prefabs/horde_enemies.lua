@@ -13,6 +13,8 @@ local LOOKS = {
                          anims = { idle = "idle", walk = "run_loop", bite = { "atk_pre", "atk" }, bite_length = 0.77 } },
     clockwork_knight = { bank = "knight", build = "knight_build", files = { "knight", "knight_build" }, shadow = { 1.5, 0.75 },
                          anims = { idle = "idle_loop", walk = "walk_loop", bite = { "atk" }, bite_length = 1.0 } },
+    crawling_horror  = { bank = "shadowcreature1", build = "shadow_insanity1_basic", files = { "shadow_insanity1_basic" }, tint = { 1, 1, 1, 0.6 },
+                         anims = { idle = "idle_loop", walk = "walk_loop", bite = { "atk_pre", "atk" }, bite_length = 0.87, death = "disappear" } },
     -- Driven by bastion_burrower
     butcher_mole     = { bank = "mole", build = "mole_build", files = { "mole_basic", "mole_build" }, sound = "mole", scale = 1.9, tint = { 1, 0.62, 0.62, 1 }, burrows = true,
                          anims = { idle = "idle_under", walk = "walk_loop", bite = { "action" }, bite_length = 0.9 } },

@@ -1,6 +1,7 @@
 -- scripts/components/bastion_werewolf.lua
--- Wolfgang: every hit he takes while badly hurt may turn him into a werewolf for a while. He is much faster and fights with
+-- Wolfgang: at night, every hit he takes while badly hurt may turn him into a werewolf for a while. He is much faster and fights with
 -- claws, which also hurt teammates and the fortress. Afterwards he needs a rest before it can happen again.
+-- At dawn he is himself again. Kills in this form give him some health back.
 -- Everything in his backpack falls to the ground when he changes.
 -- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint.
 
@@ -17,6 +18,7 @@ local BastionWerewolf = Class(function(self, inst)
     inst:ListenForEvent("healthdelta", function(_, data) self:OnHealth(data) end)
     inst:ListenForEvent("bastion_kill", function() self:OnKill() end)
     inst:ListenForEvent("death", function() self:End() end)
+    inst:WatchWorldState("isnight", function(_, night) if not night then self:End() end end)
 end)
 
 function BastionWerewolf:Power(id) return self.inst.components.proc_engine:GetPower(id) end
@@ -35,13 +37,14 @@ end
 
 -- overtime: slow losses such as hunger are not hits
 function BastionWerewolf:OnHealth(data)
-    if self.active or data.overtime or GetTime() < self.ready_at or data.newpercent >= data.oldpercent then return end
+    if self.active or not TheWorld.state.isnight or data.overtime or GetTime() < self.ready_at or data.newpercent >= data.oldpercent then return end
     if data.newpercent > 0 and data.newpercent < self:Below() and self.random() < self:Chance() then self:Begin() end
 end
 
 function BastionWerewolf:OnKill()
     if not self.active then return end
     self.fed = self.fed + 1
+    if self.fed % DEF.kills_per_drain == 0 then self.inst.components.health:DoDelta(DEF.drain_heal, nil, "werewolf") end
     local copies = self:Power("whos_a_good_boy")
     if copies > 0 then self.inst.components.health:DoDelta(copies * POWERUPS.whos_a_good_boy.frenzy_heal, true, "whos_a_good_boy") end
     if self:Power("full_moon_subscription") <= 0 then return end

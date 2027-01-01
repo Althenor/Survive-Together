@@ -2,9 +2,11 @@
 -- Centralized XP gem magnet & MAX_GEMS = 100 consolidation manager (zero per-gem timers).
 
 local MAX_GROUND_GEMS = 100
-local BASE_MAGNET_RANGE_SQ = 20.25 -- 4.5 units squared
+local GEM_RANGE = require("defs/player").GATHERING.gem_range
+local MAGPIE = require("defs/powerups").light_fingered_magpie
 local PICKUP_RANGE_SQ = 1.44       -- 1.2 units squared
 local PULL_STEP = 0.85
+local FLY_STEP = 2.5               -- for gems that a card called
 
 local XPManager = Class(function(self, inst)
     self.inst = inst
@@ -21,6 +23,17 @@ function XPManager:SpawnGem(x, z, xp_value)
     gem:SetXPValue(xp_value or 3)
     self.gems[#self.gems + 1] = gem
     return gem
+end
+
+-- How close a gem has to be before it comes to this player
+function XPManager:Range(player)
+    local procs = player.components.proc_engine
+    return GEM_RANGE * (1 + (procs and procs:GetPower("light_fingered_magpie") or 0) * MAGPIE.gem_range_per_stack)
+end
+
+-- Every gem on the ground flies to this player
+function XPManager:CallAll(player)
+    for _, g in ipairs(self.gems) do g.called_by = player end
 end
 
 function XPManager:ConsolidateOldest()
@@ -77,7 +90,7 @@ function XPManager:OnUpdate(dt)
     for _, p in ipairs(AllPlayers) do
         if p:IsValid() and p.components.health and not p.components.health:IsDead() then
             local px, _, pz = p.Transform:GetWorldPosition()
-            players[#players + 1] = { x = px, z = pz }
+            players[#players + 1] = { x = px, z = pz, range2 = self:Range(p) ^ 2, who = p }
         end
     end
     if #players == 0 then return end
@@ -89,15 +102,17 @@ function XPManager:OnUpdate(dt)
             table.remove(self.gems, i)
         else
             local gx, _, gz = g.Transform:GetWorldPosition()
-            local best_px, best_pz, best_d2 = nil, nil, BASE_MAGNET_RANGE_SQ
+            local best_px, best_pz, best_d2, step = nil, nil, 1e12, PULL_STEP
             for j = 1, #players do
                 local dx = players[j].x - gx
                 local dz = players[j].z - gz
                 local d2 = dx * dx + dz * dz
-                if d2 < best_d2 then
+                local called = g.called_by ~= nil and g.called_by == players[j].who
+                if called or d2 < best_d2 and d2 < players[j].range2 then
                     best_d2 = d2
                     best_px = players[j].x
                     best_pz = players[j].z
+                    if called then step = FLY_STEP break end
                 end
             end
 
@@ -110,7 +125,7 @@ function XPManager:OnUpdate(dt)
                     table.remove(self.gems, i)
                 else
                     local d = math.sqrt(best_d2)
-                    local step = math.min(d, PULL_STEP)
+                    step = math.min(d, step)
                     g.Transform:SetPosition(gx + ((best_px - gx) / d) * step, 0, gz + ((best_pz - gz) / d) * step)
                     i = i + 1
                 end

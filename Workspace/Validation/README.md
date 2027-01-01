@@ -6,3 +6,4 @@ Performance runs and playtest reports, one file each: `YYYY-MM-DD-<version>-<wha
 - [First playtest, v0.1.0](2026-12-31-v0.1.0-first-playtest.md)
 - [Second playtest, v0.1.0](2026-12-31-v0.1.0-second-playtest.md)
 - [Third playtest, v0.1.0](2027-01-01-v0.1.0-third-playtest.md)
+- [Fourth playtest, v0.1.0](2027-01-01-v0.1.0-fourth-playtest.md)

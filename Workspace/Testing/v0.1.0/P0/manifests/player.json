@@ -10,17 +10,19 @@
     "gathering": {
       "name": "Gathering",
       "backpack_size": 30,
-      "drop_off_range": 4
+      "drop_off_range": 4,
+      "gem_range": 2.25
     },
     "survival": {
       "name": "Food and death",
       "heal_per_hunger": 0.5,
       "cooked_heal": 2,
+      "smoked_keeps": 10,
       "respawn_seconds": 60,
       "respawn_hunger": 0.5
     },
     "fallen": {
-      "name": "While the Citadel is destroyed",
+      "name": "While the Fortress is destroyed",
       "speed": 0.85,
       "hunger": 1.5,
       "damage": 0.75
@@ -43,6 +45,30 @@
       "frog_heal": 0.5,
       "frog_run_seconds": 4,
       "frog_run_speed": 1.5
+    },
+    "heal_card": {
+      "name": "Emergency Pierogi",
+      "icon": "perogies",
+      "about": "A card that heals at once, sometimes offered at a level-up or from a gift box.",
+      "heal_card_chance": 0.05,
+      "heal_card_share": 1
+    },
+    "gem_card": {
+      "name": "Gem Vacuum",
+      "icon": "greengem",
+      "about": "A card that pulls every experience gem on the ground to you, sometimes offered at a level-up or from a gift box.",
+      "gem_card_chance": 0.05,
+      "gem_card_least": 10
+    },
+    "supply_card": {
+      "name": "Supply drop",
+      "about": "A card with a stack of logs, rocks, flint, twigs or grass, sometimes offered at a level-up or from a gift box. It goes straight into storage.",
+      "supply_chance": 0.1,
+      "supply_least": 10,
+      "supply_most": 50,
+      "supply_step": 5,
+      "supply_lean": 3,
+      "supply_lean_less": 0.2
     }
   }
 }

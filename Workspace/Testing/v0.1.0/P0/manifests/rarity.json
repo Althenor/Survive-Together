@@ -36,12 +36,19 @@
       "rare_card": 0.5,
       "unique_card": 0.4
     },
+    "gift_cards": {
+      "name": "Gift box cards",
+      "about": "Gift boxes are mostly for common skills and upgrades.",
+      "common_card": 0.93,
+      "rare_card": 0.06,
+      "unique_card": 0.01
+    },
     "monster_drops": {
       "name": "Monster drops",
       "about": "One piece each time. Every monster but the Butcher Mole.",
-      "common_drop": 0.05,
-      "rare_drop": 0.02,
-      "unique_drop": 0.01
+      "common_drop": 0.025,
+      "rare_drop": 0.004,
+      "unique_drop": 0.001
     },
     "mole_drop": {
       "name": "Butcher Mole drop",
@@ -128,6 +135,7 @@
     "screaming_mandrake": { "tier": "unique" },
     "weaponized_wet_goop": { "tier": "rare" },
     "cowards_shoes": { "tier": "common" },
+    "light_fingered_magpie": { "tier": "common" },
     "best_friend_bracelets": { "tier": "unique", "note": "Only offered when you play with others" },
     "overcaffeinated_jellybeans": { "tier": "common" },
     "impatient_war_horn": { "tier": "unique" },
@@ -169,6 +177,7 @@
     "frozen_cannon_grease": { "tier": "rare" },
     "explosive_rubble": { "tier": "unique" },
     "cosy_hearth": { "tier": "unique" },
+    "sales_stall": { "tier": "rare" },
     "pop_up_spikes": { "tier": "rare" },
     "courier_pigeons": { "tier": "unique" }
   },

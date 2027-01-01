@@ -69,6 +69,10 @@
     "butcher_mole": {
       "withstands": { "burning": 0.5, "knockback": 0.5 },
       "note": "Diving into wet soil puts the fire out"
+    },
+    "crawling_horror": {
+      "withstands": { "burning": 0.5 },
+      "note": "A shadow does not burn well"
     }
   }
 }

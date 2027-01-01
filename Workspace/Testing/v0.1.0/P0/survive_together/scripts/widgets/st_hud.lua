@@ -1,5 +1,5 @@
 -- scripts/widgets/st_hud.lua
--- The in-run HUD: team level, gold, Citadel health, everything you own, and a hint for the nearest pad.
+-- The in-run HUD: team level, gold, Fortress health, everything you own, and a hint for the nearest pad.
 -- Replaces DST's sanity meter and its crafting menu; hunger and health stay where DST puts them.
 
 local Widget = require("widgets/widget")
@@ -10,6 +10,8 @@ local POWERUPS = require("defs/powerups")
 local Waves = require("waves")
 local SeeThrough = require("see_through")
 local FortView = require("fort_view")
+local Market = require("market")
+local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
 
 local BAR_W = 380
 local SLOT, STEP = 44, 54
@@ -241,7 +243,7 @@ function HUD:OnUpdate(dt)
     self.set_xp(state:GetXP() / math.max(1, state:GetXPNext()))
     local hp, max_hp = state:GetCitadelHP()
     self.set_citadel(hp / math.max(1, max_hp))
-    self.citadel_text:SetString(hp > 0 and string.format("Citadel %d / %d", hp, max_hp) or "Fallen: less damage, slower, hungrier until dawn")
+    self.citadel_text:SetString(hp > 0 and string.format("Fortress %d / %d", hp, max_hp) or "Fallen: less damage, slower, hungrier until dawn")
 
     self.hint:SetString(self:GetHint(state:GetGold()))
 end
@@ -249,10 +251,13 @@ end
 function HUD:GetHint(gold)
     local owner = self.owner
     if owner._bastion_respawn then
-        return string.format("You return at the Citadel in %d seconds.", owner._bastion_respawn)
+        return string.format("You return at the Fortress in %d seconds.", owner._bastion_respawn)
     elseif owner._bastion_draft_open then
         return ""
     end
+    if Market.Find(owner) then return "[E] Sales stall: buy materials for gold" end
+    local x, _, z = owner.Transform:GetWorldPosition()
+    if #TheSim:FindEntities(x, 0, z, 3, { "st_hearth" }) > 0 then return string.format("Cosy Hearth: smoke raw food here. It keeps %d times as long as cooked food.", SMOKED_KEEPS) end
     local pad = self:NearestPad()
     if pad then return pad:GetHint(owner, gold) end
     return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." or ""

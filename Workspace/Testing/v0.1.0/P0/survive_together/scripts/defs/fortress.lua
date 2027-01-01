@@ -9,6 +9,10 @@ return {
         chest_rob_range = 6,
         gate_opens_at = 3,
         dawn_repair = 1,
+        treasury_rob_range = 10,
+        restore_gold = 10,
+        restore_gold_per_wave = 5,
+        restore_least = 0.25,
     },
     STRUCTURES = {
         WALL = {
@@ -38,12 +42,24 @@ return {
             gold_per_dawn = { 2, 4, 7 },
             costs = { { gold = 3 }, { gold = 5 }, { gold = 8 } },
         },
-        CITADEL = { name = "Citadel", hp = 1500, hp_per_level = 750, costs = { {}, { gold = 10 }, { gold = 18 } } },
+        TREASURY = {
+            name = "treasure box",
+            hp = 800,
+            hp_per_level = 400,
+            costs = { {}, { log = 6, rocks = 4 }, { gold = 8, rocks = 12 } },
+        },
+        CITADEL = {
+            name = "Fortress Keep",
+            hp = 1500,
+            hp_per_level = 750,
+            costs = { {}, { gold = 10 }, { gold = 18 } },
+        },
     },
     TOWERS = {
         ballista = { name = "Ballista Spire", base_damage = 55, base_cd = 1.6, range = 18 },
         bombard = { name = "Bombard Cannon", base_damage = 42, base_cd = 2.0, range = 13, aoe = 3.2 },
         pylon = { name = "Arcane Moon Pylon", base_damage = 28, base_cd = 1.4, range = 12 },
         sawkeep = { name = "Blade-Whirl Bastion", base_damage = 30, base_cd = 0.9, range = 6, aoe = 5.5 },
+        keep = { name = "Fortress Keep", base_damage = 30, base_cd = 1.2, range = 16 },
     },
 }

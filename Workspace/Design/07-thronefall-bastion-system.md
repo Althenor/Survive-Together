@@ -15,9 +15,9 @@ This document replaces generic free-placement defense with a cohesive, **Thronef
 | **Economy vs. Defense Dilemma** | Economy pads (Pig Houses, Farms, Gold Mines) pay Gold at **Dawn** *only if they survive the Night* | Forces strategic trade-offs: greedily expand economy on safe flanks or reinforce threatened gates? |
 | **Free Dawn Rebuild** | Destroyed walls, towers, and economy buildings **automatically rebuild at Dawn for free** (if Core survives) | Eliminates tedious post-wave repair chores; losing a Farm hurts that night's income, not the whole run. |
 | **Wave Preview Paths** | Glowing **Spawn Banners & Ground Arrows** reveal next Night's attack lanes & unit types during Day/Dusk | Enables smart reactive building: fortify the North Gate, safely invest in South Economy, rally troops. |
-| **Castle Center Perks** | Upgrading the central **Citadel Core** grants global passive perks (*Builder's Guild*, *Tower Discounts*, etc.) | Mirrors Thronefall's strategic Castle Hall milestones. |
+| **Castle Center Perks** | Upgrading the central **Fortress Core** grants global passive perks (*Builder's Guild*, *Tower Discounts*, etc.) | Mirrors Thronefall's strategic Castle Hall milestones. |
 | **Troop Rallying** | Barracks pads spawn allied **Pig Knights / Merm Lancers / Clockwork Scouts** you can call/station at gates | Bridges hero kiting outside with gate-holding inside. |
-| **Call Wave Early (War Gong)** | Ringing the Citadel Gong skips remaining Day/Dusk prep timer for **Bonus Gold** | Rewards confident players and speeds up solo/co-op pacing. |
+| **Call Wave Early (War Gong)** | Ringing the Fortress Gong skips remaining Day/Dusk prep timer for **Bonus Gold** | Rewards confident players and speeds up solo/co-op pacing. |
 
 ---
 
@@ -35,7 +35,7 @@ Instead of an empty circle, the arena features **32–40 curated Build Pads** ar
         ═══════════[Wall Pad]══[N GATE PAD]══[Wall Pad]═══════════
         ║         [Tower Pad]               [Tower Pad]          ║
         ║   [Econ: House]                       [Barracks Pad]   ║
-   [W GATE]                 [BASTION CITADEL]                 [E GATE]
+   [W GATE]                 [FORTRESS KEEP  ]                 [E GATE]
         ║   [Barracks Pad]                      [Econ: House]    ║
         ║         [Tower Pad]               [Tower Pad]          ║
         ═══════════[Wall Pad]══[S GATE PAD]══[Wall Pad]═══════════
@@ -86,22 +86,22 @@ Players can press **`[G]` (Command/Rally)** while standing near a Barracks or Ga
 - **Pig Halberdiers (Sword):** Tanky frontline blockers who intercept `HUNTER` & `SIEGER` units in gates.
 - **Merm Blow-Archers (Bow):** Ranged volley squad ideal for standing safely behind Lv 2/3 Stone Walls.
 - **Clockwork Musketeers (Gun):** High single-target burst squad for sniping `ARTILLERY` Bishops & Elites.
-- **Shadow Acolytes (Magic):** Cast slowing hexes & splash bolts around the Citadel.
+- **Shadow Acolytes (Magic):** Cast slowing hexes & splash bolts around the Fortress.
 
 ---
 
-## 4. Citadel Core Upgrades (Thronefall Castle Hall Perks)
+## 4. Fortress Core Upgrades (Thronefall Castle Hall Perks)
 
-Upgrading the central **Bastion Citadel** unlocks a **3-card Citadel Perk choice** at each tier:
+Upgrading the central **Fortress Keep** unlocks a **3-card Fortress Perk choice** at each tier:
 
-- **Citadel Lv 2 (`10` Gold — Unlocks Cycle 2+):**
+- **Fortress Lv 2 (`10` Gold — Unlocks Cycle 2+):**
   - *Builder's Guild:* Automatically upgrades **1 random Economy building** for free at every Dawn.
   - *Commander's Aura:* Survivors inside Ring 0 gain `+25% Attack Speed`, `+20% Move Speed`, and passive HP regen.
   - *Castle Masonry:* All Towers & Walls gain `+40% Max HP` and `+20%` Range.
-- **Citadel Lv 3 (`18` Gold — Unlocks Cycle 3+):**
+- **Fortress Lv 3 (`18` Gold — Unlocks Cycle 3+):**
   - *Royal Treasury:* All Economy buildings yield `+35%` extra Dawn Gold.
   - *Overclocked Arsenal:* Every Guard Tower fires `30%` faster and inherits `25%` of nearby Survivors' **Overcrit Chance**.
-  - *Glass-Cannon Decree:* Citadel & Tower damage `+60%`, Wall HP `-25%` (high-skill speedclear perk).
+  - *Glass-Cannon Decree:* Fortress & Tower damage `+60%`, Wall HP `-25%` (high-skill speedclear perk).
 
 ---
 
@@ -116,7 +116,7 @@ How **Thronefall** pacing merges smoothly with **Survivor** action:
 2. **Day & Dusk (`3:30` Prep & Skirmish Window):**
    - Light/medium `HUNTER` waves still spawn continuously so the **Vampire Survivors** XP/auto-attack loop *never stops*!
    - Players roam out to **Ring 1–2** to mine Gold/Nitra, charge Shrines, and collect XP—while glancing at the **Wave Preview Arrows** to decide where to spend Gold on the way back through the Keep.
-   - **War Gong (`[B]` at Citadel):** If all players (or solo player) feel ready early, ringing the gong immediately starts Night Siege and grants **`+3 to +6` Bonus Gold**!
+   - **War Gong (`[B]` at Fortress):** If all players (or solo player) feel ready early, ringing the gong immediately starts Night Siege and grants **`+3 to +6` Bonus Gold**!
 3. **Night Siege (`1:30` Climax):**
    - **Build Lockout:** New construction is locked once Night begins (just like Thronefall—forcing preparation before sunset!).
    - Heavy `SIEGER` waves + Bosses surge down the previewed arrows. Players kite outside the gates to thin packs and intercept Bosses, or fall back behind Walls/Towers and rally Barracks squads to hold the line.

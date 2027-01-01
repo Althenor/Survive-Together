@@ -1,10 +1,13 @@
 -- scripts/draft.lua
 -- Which three cards a level-up brings: 1. a weapon, 2. a skill, 3. an upgrade for the fortress.
+-- Sometimes one of them makes way for a card that heals at once, one that collects all gems, or a stack of materials.
 
 local WEAPON_DATA = require("defs/weapons")
 local POWERUPS = require("defs/powerups")
 local FortUpgrades = require("fort_upgrades")
 local Rarity = require("rarity")
+local PLAYER = require("defs/player")
+local HEAL, GEMS, SUPPLY = PLAYER.HEAL_CARD, PLAYER.GEM_CARD, PLAYER.SUPPLY_CARD
 local ODDS, OWNED_CHANCE = require("defs/rarity").ODDS, require("defs/rarity").OWNED_CHANCE
 
 local M = {}
@@ -84,6 +87,26 @@ end
 function M.Roll(levels, character, unlocked, copies, odds, random)
     random = random or math.random
     return { M.Weapon(levels, character, random, odds), M.Powerup(false, unlocked, random, odds, copies), M.Powerup(true, unlocked, random, odds, copies) }
+end
+
+M.SUPPLIES = { "log", "rocks", "flint", "twigs", "cutgrass" }
+
+-- How many pieces a stack has. roll: 0 to 1. Small stacks are likelier, but less so with every wave.
+function M.SupplySize(wave, roll)
+    local lean = math.max(1, SUPPLY.supply_lean - SUPPLY.supply_lean_less * (wave - 1))
+    local steps = math.floor((SUPPLY.supply_most - SUPPLY.supply_least) / SUPPLY.supply_step)
+    return SUPPLY.supply_least + SUPPLY.supply_step * math.min(steps, math.floor(roll ^ lean * (steps + 1)))
+end
+
+-- Puts these cards in the place of random ones, each with its own chance. gems: how many lie on the ground
+function M.AddExtras(cards, wave, gems, random)
+    random = random or math.random
+    local free = { 1, 2, 3 }
+    local function Place(card) cards[table.remove(free, math.min(#free, 1 + math.floor(random() * #free)))] = card end
+    if random() < HEAL.heal_card_chance then Place({ kind = "heal", id = "heal_card" }) end
+    if gems >= GEMS.gem_card_least and random() < GEMS.gem_card_chance then Place({ kind = "gems", id = "gem_card" }) end
+    if random() < SUPPLY.supply_chance then Place({ kind = "supply", id = Any(M.SUPPLIES, random), amount = M.SupplySize(wave, random()) }) end
+    return cards
 end
 
 return M

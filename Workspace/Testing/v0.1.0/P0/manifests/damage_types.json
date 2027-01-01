@@ -62,14 +62,16 @@
     "sawkeep": { "type": "blade" },
     "GATE": { "type": "piercing" },
     "pop_up_spikes": { "type": "piercing" },
-    "explosive_rubble": { "type": "blunt" }
+    "explosive_rubble": { "type": "blunt" },
+    "keep": { "type": "piercing" }
   },
   "monster_types": {
     "swarmer": { "type": "piercing" },
     "spider_warrior": { "type": "piercing" },
     "hound": { "type": "piercing" },
     "clockwork_knight": { "type": "blunt" },
-    "butcher_mole": { "type": "blade" }
+    "butcher_mole": { "type": "blade" },
+    "crawling_horror": { "type": "arcane" }
   },
   "character_resists": {
     "wilson": {
@@ -131,6 +133,10 @@
     "butcher_mole": {
       "resists": { "blunt": 0.25, "fire": -0.2 },
       "note": "Thick fat under dry fur"
+    },
+    "crawling_horror": {
+      "resists": { "blade": 0.2, "arcane": -0.25 },
+      "note": "Hardly solid, and afraid of magic"
     }
   },
   "wall_resists": {

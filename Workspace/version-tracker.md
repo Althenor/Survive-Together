@@ -33,3 +33,4 @@ Each round passed G0 and G1 when it was pushed. Numbers as they were then; the c
 | `2a6a578` | The Hand Cannon becomes the Hook Gun: 180 damage every 4 seconds, wider blast, a hook on the drawing. 90 tests, 238 bot steps |
 | `e541639` | Damage types, resistances, burning and weight against knockback in the game; Torch Stand and Campfire in the Forge; cooked food; a page with the game rules; six own skill pictures. 101 tests, 248 bot steps |
 | `7c43498` | Wilson's beard grows for ten nights instead of three, in smaller steps, and is lost when he dies. 101 tests, 249 bot steps |
+| `NEXT` | Fourth playtest: the Keep shoots, a treasure box, gold for restoring the Keep, a sales stall, a hearth that smokes food, cards that heal, bring materials or collect gems, the Crawling Horror, no melee through walls, the mole stays outside, fewer drops. 114 tests, 274 bot steps |

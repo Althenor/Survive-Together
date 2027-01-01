@@ -212,7 +212,7 @@ Rather than 4 players playing separate solo games on one map, *Survive Together*
 66. **`[U]` Friendly-Fire Pep-Talk** — *"Stop missing!"*
     - Your Guns & Bows passing near a teammate speed up `+30%` and gain `+1` extra Pierce!
 67. **`[L]` Shared Meat Effigy Totem** — *"Wait, whose soul is in this?"*
-    - Once per Cycle, if the entire team would wipe—or the Bastion Core hits `1 HP`—triggers a team-wide resurrection + `5s` Citadel Shield (`1x` per team per run).
+    - Once per Cycle, if the entire team would wipe—or the Bastion Core hits `1 HP`—triggers a team-wide resurrection + `5s` Fortress Shield (`1x` per team per run).
 68. **`[C]` Matching Best-Friend Bracelets** — *"Wigfrid & Wes are unstoppable now."*
     - Grants `+10%` All Damage and `+5%` Crit Chance for every *other* player on the server who also holds a Best-Friend Bracelet.
 

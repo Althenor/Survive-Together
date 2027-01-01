@@ -14,7 +14,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="64">
 
-Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.1% less often for every team level.
+Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.1% less per team level.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
 |---|---|---|---|---|---|
@@ -76,7 +76,7 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="64">
 
-Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 2s rest. Drops your backpack, hurts teammates and the fort.
+At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -88,14 +88,16 @@ Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 sw
 | Damage `base_damage` | 38 |  | Per hit, before bonuses |
 | Claw swipes in a row `swipes` | 3 |  |  |
 | Time between swipes `swipe_gap` | 0.5s |  | Attack speed does not change it |
-| Rest after the last swipe `swipe_rest` | 2s |  | Attack speed from skills and the Forge shortens it |
-| Shortest rest `swipe_rest_min` | 0.5s |  | Attack speed cannot go below this |
+| Rest after the last swipe `swipe_rest` | 1s |  | Attack speed from skills and the Forge shortens it |
+| Shortest rest `swipe_rest_min` | 0.25s |  | Attack speed cannot go below this |
+| Kills for a heal `kills_per_drain` | 10 |  | Kills in this form |
+| Health for those kills `drain_heal` | 15 |  |  |
 | Range `range` | 4.5 units |  | One ground tile is 4 units |
 | Swing width `arc_deg` | 360 |  | Degrees; 360 would hit all around |
 | Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
 | Damage to teammates `player_damage` | 5 |  | Claws: per hit. Fire: per second. 0 switches it off |
-| Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off |
+| Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Fortress. 0 switches it off |
 
 ## Starting weapons
 

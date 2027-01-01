@@ -31,7 +31,7 @@ end
 local BastionPad = Class(function(self, inst)
     self.inst = inst
     self.pad_id = 0
-    self.pad_type = "TOWER" -- CITADEL | GATE | WALL | TOWER | ECONOMY
+    self.pad_type = "TOWER" -- CITADEL (the Keep) | TREASURY | GATE | WALL | TOWER | ECONOMY
     self.branch_id = "ballista"
     self.tier = 0
     self.max_tier = 3
@@ -82,7 +82,7 @@ function BastionPad:Setup(pad_id, pad_type, default_branch, start_tier)
 
     self:SyncNetVars()
     self:RefreshVisuals()
-    if TheWorld.ismastersim and (pad_type == "TOWER" or pad_type == "GATE") then
+    if TheWorld.ismastersim and (pad_type == "TOWER" or pad_type == "GATE" or pad_type == "CITADEL") then
         self.inst:StartUpdatingComponent(self)
     end
 end
@@ -151,7 +151,7 @@ function BastionPad:TryBuildOrUpgrade(player, chosen_branch)
     if not paid then return false, msg end
 
     self.tier = self.tier + 1
-    if chosen_branch and TOWER_BRANCHES[chosen_branch] then
+    if self.pad_type == "TOWER" and chosen_branch ~= "keep" and TOWER_BRANCHES[chosen_branch or ""] then
         self.branch_id = chosen_branch
     end
     self.is_destroyed = false
@@ -184,6 +184,9 @@ function BastionPad:TakeDamage(dmg, attacker, id)
         if self.pad_type == "CITADEL" then
             SetFallen(true)
             TheNet:Announce("The fortress has fallen! Everyone is weaker, slower and hungrier until dawn.")
+        elseif self.pad_type == "TREASURY" then
+            TheNet:Announce(string.format("The treasure box is broken! The team loses %d gold.", TheWorld.bastion_gold))
+            TheWorld:AddBastionGold(-TheWorld.bastion_gold)
         elseif REPAIRED[self.pad_type] then
             FortUpgrades.OnBreak(self.inst)
         end
@@ -192,16 +195,37 @@ function BastionPad:TakeDamage(dmg, attacker, id)
     self:RefreshVisuals()
 end
 
--- Thronefall Dawn Rule: Free rebuild of destroyed pads; surviving Economy pads pay Gold!
+-- What restoring the Keep costs at the dawn after this night, when it has lost everything
+function BastionPad.RestorePrice(night) return RULES.restore_gold + RULES.restore_gold_per_wave * (night - 1) end
+
+-- The Keep gets its health back for gold, as far as the treasury allows. Returns the gold and the share of its health.
+function BastionPad:Restore(night)
+    local missing, paid = 1 - self.hp / self.max_hp, 0
+    if missing > 0 then
+        local price = math.ceil(BastionPad.RestorePrice(night) * missing - 1e-6)
+        paid = math.min(price, TheWorld.bastion_gold)
+        if paid > 0 then TheWorld:AddBastionGold(-paid) end
+        self.hp = self.max_hp * (1 - missing * (1 - (price > 0 and paid / price or 1)))
+    end
+    if self.is_destroyed then
+        self.hp = math.max(self.hp, self.max_hp * RULES.restore_least)
+        self.is_destroyed = false
+        SetFallen(false)
+    end
+    self:SyncNetVars()
+    self:RefreshVisuals()
+    return paid, self.hp / self.max_hp
+end
+
+-- Thronefall Dawn Rule: Free rebuild of destroyed pads; surviving Economy pads pay Gold! The Keep: Restore
 function BastionPad:OnDawn()
-    if not TheWorld.ismastersim or self.tier == 0 then return end
+    if not TheWorld.ismastersim or self.tier == 0 or self.pad_type == "CITADEL" then return end
     if self.is_destroyed then
         self.is_destroyed = false
         self.hp = self.max_hp
-        if self.pad_type == "CITADEL" then SetFallen(false) end
         self:SyncNetVars()
         self:RefreshVisuals()
-    elseif REPAIRED[self.pad_type] then
+    elseif REPAIRED[self.pad_type] or self.pad_type == "TREASURY" then
         -- Free for now. Later this costs half of what building the piece from scratch costs (TODO-14).
         self.hp = self.hp + (self.max_hp - self.hp) * RULES.dawn_repair
         self:SyncNetVars()
@@ -238,11 +262,11 @@ end
 
 function BastionPad:OnUpdate(dt)
     if self.pad_type == "GATE" then return self:UpdateGate(dt) end
-    if self.pad_type ~= "TOWER" or self.tier == 0 or self.is_destroyed then return end
+    if self.pad_type ~= "TOWER" and self.pad_type ~= "CITADEL" or self.tier == 0 or self.is_destroyed then return end
     local grid = TheWorld and TheWorld.components.spatial_grid
     if grid == nil then return end
 
-    local attack = TOWER_BRANCHES[self.branch_id] and self.branch_id or "ballista"
+    local attack = self.pad_type == "CITADEL" and "keep" or TOWER_BRANCHES[self.branch_id] and self.branch_id or "ballista"
     local spec = TOWER_BRANCHES[attack]
     self.attack_timer = self.attack_timer - dt
     if self.attack_timer <= 0 then
@@ -282,7 +306,7 @@ function BastionPad:IsOpen()
     return self._net_open:value()
 end
 
--- Walls, gates and towers are made of pieces, which are local children of this entity: see defs/pad_art.lua
+-- Everything but treasure chests is made of pieces, which are local children of this entity: see defs/pad_art.lua
 function BastionPad:RefreshPieces(tier, destroyed, kind, branch, hurt, open)
     if self.pieces == nil then
         self.pieces = {}
@@ -317,7 +341,7 @@ end
 -- fn(entity, kind) for everything that stands upright and could hide a player
 function BastionPad:ForEachPiece(fn)
     for _, piece in ipairs(self.pieces or {}) do
-        fn(piece, piece.st_def.tower and "TOWER" or piece.st_def.door and "GATE" or "WALL")
+        fn(piece, piece.st_def.stands or piece.st_def.tower and "TOWER" or piece.st_def.door and "GATE" or "WALL")
     end
 end
 
@@ -330,7 +354,8 @@ function BastionPad:RefreshVisuals()
     self.look = look
 
     PadBody.Set(self.inst, tier > 0 and not destroyed and ptype or nil)
-    if PadArt.PIECES[ptype] then return self:RefreshPieces(tier, destroyed, ptype, branch, hurt, open) end
+    if PadArt.PIECES[ptype] then self:RefreshPieces(tier, destroyed, ptype, branch, hurt, open) end
+    if PadArt.PIECES[ptype] and ptype ~= "CITADEL" then return end -- the Keep also has its ring of cobbles
 
     local art, anim = PadArt.Get(ptype, tier, destroyed), self.inst.AnimState
     anim:SetBank(art.bank)

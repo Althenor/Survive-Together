@@ -12,11 +12,16 @@ local FORMS = require("defs/forms")
 local Materials = require("materials")
 local Rarity = require("rarity")
 local Damage = require("damage")
+local HEAL, GEMS = require("defs/player").HEAL_CARD, require("defs/player").GEM_CARD
+local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
 local RESISTS = require("defs/damage_types")
 
 local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) end
 local function Num(x) return tostring(math.floor(x + 0.5)) end
 
+local GEM_RANGE = require("defs/player").GATHERING.gem_range
+local GOODS = require("defs/market").GOODS
+local STALL_ORDER = { "log", "rocks", "cutgrass", "twigs", "flint", "marble", "meat" }
 local WEAPON_ACTION = {
     cleave = function(d) return d.arc_deg == 360 and "Swings all the way around you." or "Slashes every enemy in front of you." end,
     pierce_line = function(d)
@@ -43,14 +48,26 @@ local POWERUP_TEXT = {
     unionized_wrench = function(d) return string.format("All towers fire %s faster.", Pct(d.turret_rof_per_stack)) end,
     illegal_gate_spikes = function(d) return string.format("Gates and walls deal %d damage to enemies that hit them.", d.gate_thorns_per_stack) end,
     trampoline_battlements = function() return "Gates and walls kick back every enemy that hits them. More copies kick harder." end,
-    pop_up_spikes = function(d) return string.format("Every %d seconds, spikes shoot out of gates and walls and deal %d damage to enemies close by.", d.spike_seconds, d.spike_damage) end,
+    pop_up_spikes = function(d, n)
+        return string.format("Every %d seconds, spikes shoot out of gates and walls and deal %.4g damage to enemies close by.", n > 1 and d.spike_seconds_more or d.spike_seconds, d.spike_damage * Rarity.Power(d.id, n))
+    end,
     beefalo_wool_insulation = function(d) return string.format("Walls, gates and towers have %s more health.", Pct(d.fort_health_per_stack)) end,
     night_shift_masons = function(d) return string.format("Walls, gates and towers that still stand repair %.1f%% of their health every second.", d.fort_repair_per_stack * 100) end,
     pointier_ammunition = function(d) return string.format("All towers deal %s more damage.", Pct(d.turret_damage_per_stack)) end,
     nosy_lookout = function(d) return string.format("All towers reach %s further.", Pct(d.turret_range_per_stack)) end,
     frozen_cannon_grease = function(d) return string.format("Enemies hit by a tower are %s slower for %ds.", Pct(d.chill_per_stack), d.slow_duration) end,
     explosive_rubble = function(d) return string.format("A wall, gate or tower that breaks explodes and deals %d damage to enemies nearby.", d.rubble_damage) end,
-    cosy_hearth = function(d) return string.format("Players inside the walls heal %.1f health every second.", d.hearth_heal_per_stack) end,
+    cosy_hearth = function(d) return string.format("Builds a hearth in the fort. Players inside the walls heal %.1f health every second, and food smoked on it keeps %d times as long as cooked food.", d.hearth_heal_per_stack, SMOKED_KEEPS) end,
+    sales_stall = function(_, n)
+        local goods = {}
+        for _, id in ipairs(STALL_ORDER) do
+            if GOODS[id].stall_level == n then goods[#goods + 1] = string.lower(GOODS[id].name) end
+        end
+        local list = #goods > 1 and table.concat(goods, ", ", 1, #goods - 1) .. " and " .. goods[#goods] or goods[1] or "nothing new"
+        return n == 1 and "Opens a stall in the fort that sells " .. list .. " for gold. Every purchase raises the price until the next day."
+            or "The stall also sells " .. list .. "."
+    end,
+    light_fingered_magpie = function(d, n) return string.format("Experience gems come to you from %.1f units away instead of %.1f.", GEM_RANGE * (1 + d.gem_range_per_stack * n), GEM_RANGE * (1 + d.gem_range_per_stack * (n - 1))) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
     overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,
     impatient_war_horn = function(d)
@@ -82,7 +99,7 @@ local POWERUP_TEXT = {
         return string.format("Every kill as a werewolf gives +%s damage until you change back, up to +%s, and heals you for %d.", Pct(d.frenzy_per_kill * n), Pct(d.frenzy_per_kill * n * d.frenzy_most_kills), d.frenzy_heal * n)
     end,
     paws_for_applause = function(d, n) return string.format("Your werewolf swipes %d times in a row instead of %d, each one %s stronger than the last.", FORMS.werewolf.swipes + d.extra_swipes * n, FORMS.werewolf.swipes, Pct(d.row_damage * n)) end,
-    off_the_leash = function(d, n) return string.format("Your werewolf rests %.1fs between rows of swipes instead of %ds.", FORMS.werewolf.swipe_rest - d.claw_rest_less_per_stack * n, FORMS.werewolf.swipe_rest) end,
+    off_the_leash = function(d, n) return string.format("Your werewolf rests %.2fs between rows of swipes instead of %ds.", FORMS.werewolf.swipe_rest - d.claw_rest_less_per_stack * n, FORMS.werewolf.swipe_rest) end,
     overdue_manicure = function(d) return string.format("As a werewolf you deal %s more damage to enemies, on-hit skills too.", Pct(d.claw_damage_per_stack)) end,
     moonlight_savings_time = function(d, n) return string.format("You stay a werewolf for %d seconds instead of %d.", FORMS.werewolf.form_seconds + d.seconds_per_stack * n, FORMS.werewolf.form_seconds) end,
     holy_smackdown = function(d) return string.format("When your oath heals, golden light deals %d damage to enemies close to you.", d.smite_damage) end,
@@ -111,7 +128,7 @@ local function GearBody(d, level)
     elseif d.attack_speed_per_level then
         return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_level * level))
     elseif d.claw_damage_per_level then
-        return string.format("As a werewolf you deal %s more damage and rest %.1fs less.", Pct(d.claw_damage_per_level * level), d.claw_rest_less_per_level * level)
+        return string.format("As a werewolf you deal %s more damage and rest %.2fs less.", Pct(d.claw_damage_per_level * level), d.claw_rest_less_per_level * level)
     elseif d.jam_less_per_level then
         return string.format("Takes %s off the chance that a gun jams: most guns on %s of shots instead of %s.", Pct(d.jam_less_per_level * level), Pct(WEAPON_DATA.JAM_CHANCE - d.jam_less_per_level * level), Pct(WEAPON_DATA.JAM_CHANCE))
     elseif d.heal then
@@ -142,7 +159,7 @@ end
 
 local PASSIVE_TEXT = {
     wilson = function(d)
-        return string.format("Every night you survive grows your beard: +%d health and %s less damage taken, up to %d times. Dying resets it. Your guns jam %.1f%% less often for every team level.",
+        return string.format("Every night you survive grows your beard: +%d health and %s less damage taken, up to %d times. Dying resets it. Your guns jam %.1f%% less per team level.",
             d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels, d.jam_less_per_team_level * 100)
     end,
     willow = function(d)
@@ -153,8 +170,8 @@ local PASSIVE_TEXT = {
             d.backpack_times == 2 and "twice" or string.format("%.3g times", d.backpack_times), Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after) .. Resists("wolfgang")
     end,
     werewolf = function(d)
-        return string.format("Each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Drops your backpack, hurts teammates and the fort.",
-            Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest)
+        return string.format("At night, each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Every %d kills heal you for %d. Drops your backpack, hurts teammates and the fort.",
+            Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest, d.kills_per_drain, d.drain_heal)
     end,
     wurt = function(d)
         local armor = 0
@@ -163,6 +180,8 @@ local PASSIVE_TEXT = {
             d.kills_per_heal, d.oath_heal, Pct(1 - 100 / (100 + armor))) .. Resists("wurt")
     end,
 }
+
+local HEAL_COLOUR, GEM_COLOUR, SUPPLY_COLOUR = { 0.86, 0.30, 0.30, 1 }, { 0.35, 0.75, 0.40, 1 }, { 0.72, 0.54, 0.30, 1 }
 
 local M = { LOCKED_ORDER = {} }
 for id, d in pairs(POWERUPS) do
@@ -212,6 +231,17 @@ function M.Describe(kind, id, owned, slots_full, current)
             if power > owned then card.status = card.status .. ", they work like " .. power end
         end
         return card
+    end
+    if kind == "heal" then
+        return { icon = HEAL.icon, title = HEAL.name, tag = "Healing, right now", colour = HEAL_COLOUR,
+            body = HEAL.heal_card_share >= 1 and "Brings you back to full health." or string.format("Restores %s of your maximum health.", Pct(HEAL.heal_card_share)), status = "Used at once" }
+    end
+    if kind == "gems" then
+        return { icon = GEMS.icon, title = GEMS.name, tag = "Experience, right now", colour = GEM_COLOUR, body = "Every experience gem on the ground flies to you.", status = "Used at once" }
+    end
+    if kind == "supply" then -- owned: the size of the stack
+        return { icon = id, title = Materials.Text({ [id] = owned }), tag = "Supply drop", colour = SUPPLY_COLOUR,
+            body = "Goes straight into the storage box, for the fortress and the Forge.", status = "Delivered at once" }
     end
     if kind == "gear" and GEAR[id] then
         local d = GEAR[id]
@@ -284,7 +314,7 @@ function M.WhyInactive(entry, held)
         return entry.id ~= held and "Not in use. Click to hold it." or nil
     end
     local form = entry.kind == "passive" and FORMS[entry.id]
-    if form then return entry.inactive and string.format("Waits for a hit below %s health", Pct(form.below_health)) or nil end
+    if form then return entry.inactive and string.format("Waits for a hit at night, below %s health", Pct(form.below_health)) or nil end
     if entry.inactive then return INACTIVE[entry.id] or entry.kind == "powerup" and POWERUPS[entry.id].needs_outfit and "Inactive: wear the helm and plate" or "Inactive" end
     local weapon = entry.kind == "powerup" and POWERUPS[entry.id].needs_weapon
     if weapon then return weapon ~= held and "Inactive: needs the " .. WEAPONS[weapon].name .. " in hand" or nil end

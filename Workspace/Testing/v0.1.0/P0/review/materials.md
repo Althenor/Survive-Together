@@ -27,7 +27,7 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 
 | Material | Look | Weight | Slowdown with 30 of them | Change to | Used for |
 |---|---|---|---|---|---|
-| Rocks `materials.rocks.weight` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | 10 | 40% |  | Wall, Gate, Tower, Armour Padding, Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, unlocking Weaponized Wet Goop |
+| Rocks `materials.rocks.weight` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | 10 | 40% |  | Wall, Gate, Tower, Treasure box, Armour Padding, Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, unlocking Weaponized Wet Goop |
 | Marble `materials.marble.weight` | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="48"> | 10 | 40% |  | Marble Suit |
 | Cut Stone `materials.cutstone.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Stone.png?c2eb47" alt="cutstone" height="48"> | 10 | 40% |  | Nothing yet |
 | Moon Rock `materials.moonrocknugget.weight` | <img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="48"> | 9 | 36% |  | Later: new types of towers |
@@ -38,7 +38,7 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Flint `materials.flint.weight` | <img src="https://dontstarve.wiki.gg/images/Flint.png?aadd11" alt="flint" height="48"> | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Weapon Cleaning Oil, Studded Collar, Axe, Pickaxe, unlocking Illegal Gate Spikes |
 | Boards `materials.boards.weight` | <img src="https://dontstarve.wiki.gg/images/Boards.png?79a528" alt="boards" height="48"> | 6 | 24% |  | Nothing yet |
 | Deerclops Eyeball `materials.deerclops_eyeball.weight` | <img src="https://dontstarve.wiki.gg/images/Deerclops_Eyeball.png?ef9ac6" alt="deerclops_eyeball" height="48"> | 6 | 24% |  | Nothing yet |
-| Log `materials.log.weight` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit, Torch Stand, Campfire |
+| Log `materials.log.weight` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | 5 | 20% |  | Wall, Gate, Tower, Treasure box, Armour Padding, Log Suit, Torch Stand, Campfire |
 | Living Log `materials.livinglog.weight` | <img src="https://dontstarve.wiki.gg/images/Living_Log.png?bdc25f" alt="livinglog" height="48"> | 5 | 20% |  | Nothing yet |
 | Driftwood Piece `materials.driftwood_log.weight` | <img src="https://dontstarve.wiki.gg/images/Driftwood_Piece.png?4006fa" alt="driftwood_log" height="48"> | 4 | 16% |  | Nothing yet |
 | Scales `materials.dragon_scales.weight` | <img src="https://dontstarve.wiki.gg/images/Scales.png?e8adf4" alt="dragon_scales" height="48"> | 4 | 16% |  | Nothing yet |

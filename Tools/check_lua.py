@@ -50,6 +50,7 @@ return function(src, name, scripts, env_names)
   TheInput = {AddKeyDownHandler = noop}
   TheSim, AllPlayers, SpawnPrefab, STRINGS = {}, {}, noop, {NAMES = {}}
   State, EventHandler, ActionHandler = noop, noop, noop -- stategraph.lua
+  ACTIONS = {DROP = {}, DEPLOY = {}}
   package.preload["widgets/redux/characterselect"] = function() return {} end -- a Klei file that modmain changes
   WORLD_TILES = setmetatable({}, {__index = function() return 1 end})
   local env = {}

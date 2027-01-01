@@ -21,6 +21,9 @@ PrefabFiles = {
     "st_gift",
     "st_aura",
     "st_fires",
+    "st_stall",
+    "st_hearth",
+    "st_smoked",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -44,16 +47,20 @@ local AMBUSH = require("defs/enemies").AMBUSH
 local Waves = require("waves")
 local Ambush = require("ambush")
 local Draft = require("draft")
+local Materials = require("materials")
 local FortUpgrades = require("fort_upgrades")
 local Frog = require("frog")
 local Fires = require("fires")
+local Market = require("market")
+local Smoking = require("smoking")
+local Dread = require("dread")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -64,12 +71,24 @@ for _, def in pairs(GEAR_DATA.GEAR) do
         GLOBAL.STRINGS.NAMES[string.upper(def.places .. "_item")] = def.name
     end
 end
+GLOBAL.STRINGS.NAMES.ST_HEARTH = "Cosy Hearth"
+for raw in pairs(Smoking.FOODS) do
+    GLOBAL.STRINGS.NAMES[string.upper(Smoking.Name(raw))] = "Smoked " .. (GLOBAL.STRINGS.NAMES[string.upper(raw)] or "Food")
+end
 GLOBAL.STRINGS.NAMES.ST_KNIGHT_PLATE = "Knight's Plate"
 GLOBAL.STRINGS.NAMES.ST_BASCINET = "Bascinet"
 GLOBAL.STRINGS.NAMES.ST_HOUNDSKULL = "Houndskull Helmet"
 AddStategraphState("wilson", WeaponPose.MakeState())
 AddComponentAction("SCENE", "workable", WeaponWork.SceneAction)
 AddComponentPostInit("playercontroller", WeaponWork.PatchController)
+
+-- Dropping a torch or campfire places it, like a right click
+local DROP, DEPLOY = GLOBAL.ACTIONS.DROP, GLOBAL.ACTIONS.DEPLOY
+local Drop = DROP.fn
+DROP.fn = function(act)
+    if act.invobject and act.invobject:HasTag("st_placeable") then return DEPLOY.fn(act) end
+    return Drop(act)
+end
 
 -- "Kiss Frog"
 local KISS = AddAction("ST_KISSFROG", "Kiss", function(act) return Frog.Kiss(act.doer, act.target) end)
@@ -92,6 +111,7 @@ for id, p in pairs(POWERUP_DEFS) do
     DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "powerup", id = id, label = p.name }
 end
 for _, entry in ipairs(DRAFT_POOL) do LABELS[entry.id] = entry.label end
+LABELS.heal_card, LABELS.gem_card = PLAYER_DEFS.HEAL_CARD.name, PLAYER_DEFS.GEM_CARD.name
 
 -- Copies a player has, or for a fortress upgrade the whole team
 local function Copies(player, id)
@@ -180,11 +200,11 @@ local function CheckRespawn(player)
     end
 end
 
--- Food fills the stomach as usual, and heals on top. DST calls everything cooked over a fire "..cooked.."
+-- Food fills the stomach as usual, and heals on top
 local function OnEat(player, data)
     local edible = data and data.food and data.food.components.edible
     if edible and player.components.health and not player.components.health:IsDead() then
-        local heal = edible:GetHunger(player) * PLAYER_DEFS.SURVIVAL.heal_per_hunger * (string.find(data.food.prefab, "cooked", 1, true) and PLAYER_DEFS.SURVIVAL.cooked_heal or 1)
+        local heal = edible:GetHunger(player) * PLAYER_DEFS.SURVIVAL.heal_per_hunger * (Smoking.IsWarm(data.food.prefab) and PLAYER_DEFS.SURVIVAL.cooked_heal or 1)
         if heal > 0 then player.components.health:DoDelta(heal, nil, data.food.prefab) end
     end
 end
@@ -213,8 +233,8 @@ end
 
 local function ApplyDraftChoice(player, choice, was_auto)
     if player == nil or not player:IsValid() or choice == nil then return end
-    if choice.kind == "powerup" and Rarity.IsUnique("powerup", choice.id) and Copies(player, choice.id) > 0 then
-        -- A teammate took the same unique fortress upgrade first: another one instead
+    if choice.kind == "powerup" and Copies(player, choice.id) >= Rarity.Most(choice.id) then
+        -- A teammate took the last copy of this fortress upgrade first: another one instead
         choice = Draft.Powerup(FortUpgrades.Is(choice.id), IsUnlocked(player), math.random, nil, function(id) return Copies(player, id) end) or choice
     end
     if choice.kind == "weapon" and player.components.auto_attacker then
@@ -226,10 +246,16 @@ local function ApplyDraftChoice(player, choice, was_auto)
         end
     elseif choice.kind == "powerup" and player.components.proc_engine then
         player.components.proc_engine:AddPowerup(choice.id, 1)
+    elseif choice.kind == "heal" and not player.components.health:IsDead() then
+        player.components.health:DoDelta(player.components.health.maxhealth * PLAYER_DEFS.HEAL_CARD.heal_card_share, nil, "heal_card")
+    elseif choice.kind == "gems" then
+        GLOBAL.TheWorld.components.xp_manager:CallAll(player)
+    elseif choice.kind == "supply" then
+        GLOBAL.TheWorld.components.bastion_storage:Add(choice.id, choice.amount)
     end
     if player.components.talker then
         local prefix = was_auto and "Auto-picked: " or "Picked: "
-        player.components.talker:Say(prefix .. (choice.full and "Veteran" or LABELS[choice.id]))
+        player.components.talker:Say(prefix .. (choice.full and "Veteran" or choice.kind == "supply" and Materials.Text({ [choice.id] = choice.amount }) or LABELS[choice.id]))
     end
     SendBuild(player)
     if FortUpgrades.Is(choice.id) then -- counts for everyone
@@ -276,15 +302,17 @@ local function DescribeOwned(player, choices)
             card.slots_full = c.full == true
         elseif c.kind == "powerup" and procs then
             card.owned = Copies(player, c.id)
+        elseif c.kind == "supply" then
+            card.owned = c.amount
         end
         out[i] = card
     end
     return out
 end
 
--- source: what the cards are for. The mole's cards have their own chances for each tier, a gift box has those of a level-up.
+-- source: what the cards are for. The mole's cards have their own chances for each tier, and so have a gift box's.
 local DRAFT_TITLES = { level_up_cards = "LEVEL UP!", mole_cards = "BUTCHER SLAIN!", gift_box = "A GIFT!", trade_in = "TRADE-IN!" }
-local DRAFT_ODDS = { level_up_cards = "level_up_cards", mole_cards = "mole_cards", gift_box = "level_up_cards", trade_in = "mole_cards" }
+local DRAFT_ODDS = { level_up_cards = "level_up_cards", mole_cards = "mole_cards", gift_box = "gift_cards", trade_in = "mole_cards" }
 
 function StartPlayerDraft(player, source)
     if player == nil or not player:IsValid() then return end
@@ -300,6 +328,7 @@ function StartPlayerDraft(player, source)
     local levels = {}
     for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do levels[slot.id] = slot.level end
     local chosen = Draft.Roll(levels, player.prefab, IsUnlocked(player), function(id) return Copies(player, id) end, RARITY_DATA.ODDS[DRAFT_ODDS[source]])
+    if source == "level_up_cards" or source == "gift_box" then Draft.AddExtras(chosen, GLOBAL.TheWorld.bastion_wave or 1, #GLOBAL.TheWorld.components.xp_manager.gems) end
 
     player._bastion_draft = {
         choices = chosen,
@@ -415,6 +444,12 @@ AddModRPCHandler("SurviveTogether", "CraftGear", function(player, id)
     end
 end)
 
+AddModRPCHandler("SurviveTogether", "BuyMaterial", function(player, id)
+    if player == nil or not player:IsValid() or type(id) ~= "string" then return end
+    local ok, msg = Market.Buy(player, id)
+    if not ok and msg and player.components.talker then player.components.talker:Say(msg) end
+end)
+
 AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
     if player == nil or not player:IsValid() then return end
     if player.components.health and player.components.health:IsDead() then return end
@@ -476,6 +511,9 @@ if not TheNet:IsDedicated() then
             SendModRPCToServer(GetModRPC("SurviveTogether", "CraftGear"), id)
         end))
         self.bastion_forge = forge
+        self.bastion_market = self:AddChild(require("widgets/st_market")(self.owner, function(id)
+            SendModRPCToServer(GetModRPC("SurviveTogether", "BuyMaterial"), id)
+        end))
         self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end))
         -- Bottom left corner. DST has no HUD root there, so this makes one that follows the HUD size setting.
         local corner = self:AddChild(Widget("st_bottomleft"))
@@ -537,6 +575,8 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
         local player = GLOBAL.ThePlayer
         local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
         if player ~= nil and screen ~= nil and screen.name == "HUD" then
+            local panel = player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.bastion_market or nil
+            if panel ~= nil and Market.Find(player) ~= nil then return panel:Toggle() end
             SendModRPCToServer(GetModRPC("SurviveTogether", "BuildNearestPad"))
         end
     end)
@@ -625,10 +665,19 @@ local function InitializeBastionArena(world)
         cx, _, cz = portal.Transform:GetWorldPosition()
     end
     -- Line the fortress up with the ground tiles it paves: its centre is the nearest point where four tiles meet.
-    -- The portal is the Citadel's body, so it moves there too.
+    -- The Keep stands there. Players arrive in front of it; DST's portal is hidden.
     local tx, _, tz = world.Map:GetTileCenterPoint(cx, 0, cz)
     cx, cz = tx + (cx >= tx and 2 or -2), tz + (cz >= tz and 2 or -2)
-    if portal ~= nil then portal.Transform:SetPosition(cx, 0, cz) end
+    local sx, sz = cx + FORTRESS.spawn.dx, cz + FORTRESS.spawn.dz
+    if portal ~= nil then
+        portal.Transform:SetPosition(sx, 0, sz)
+        portal:AddTag("NOCLICK")
+        portal:Hide()
+        portal.MiniMapEntity:SetEnabled(false)
+    end
+    for _, e in pairs(GLOBAL.Ents) do
+        if e.prefab == "spawnpoint_master" then e.Transform:SetPosition(sx, 0, sz) end
+    end
     world.bastion_anchor_x = cx
     world.bastion_anchor_z = cz
 
@@ -706,7 +755,7 @@ local function InitializeBastionArena(world)
 
     PrepareGround(world, cx, cz)
 
-    -- Spawn Central Citadel at anchor
+    -- Spawn the Keep at anchor
     local citadel = SpawnPrefab("bastion_citadel")
     if citadel then
         citadel.Transform:SetPosition(cx, 0, cz)
@@ -739,20 +788,23 @@ local function InitializeBastionArena(world)
         last_phase = phase
         if phase == "day" and after_night then -- the first day of a run is not a dawn
             world.bastion_wave = world.bastion_wave + 1
+            Market.Reset()
             for _, pad in ipairs(world.bastion_pads) do
                 if pad:IsValid() and pad.components.bastion_pad then
                     pad.components.bastion_pad:OnDawn()
                 end
             end
+            local paid, health = citadel.components.bastion_pad:Restore(world.bastion_wave - 1) -- after the treasure chests have paid
             world:PushEvent("bastion_dawn")
             world.st_today = nil -- what the Forge does a limited number of times a day
             for _, p in ipairs(AllPlayers) do Frog.Ready(p) end
             SyncState()
-            TheNet:Announce(string.format("Dawn (Day %d)! The fortress is repaired. Treasury: %dg", world.bastion_wave, world.bastion_gold))
+            TheNet:Announce(string.format("Dawn (Day %d)! %s Treasury: %dg", world.bastion_wave,
+                paid == 0 and health >= 1 and "The fortress is repaired." or string.format("Restoring the Fortress cost %dg%s.", paid, health < 1 and string.format(", enough for %d%% of its health", math.floor(health * 100)) or ""), world.bastion_gold))
         elseif phase == "dusk" then
             TheNet:Announce("Dusk falls! Finish upgrading Gates & Towers before Night Siege!")
         elseif phase == "night" then
-            TheNet:Announce(string.format("Night Siege Wave %d! Build locked — defend the Keep!", world.bastion_wave))
+            TheNet:Announce(string.format("Night Siege Wave %d! Build locked — defend the Fortress!", world.bastion_wave))
             local new = Waves.NewIn(world.bastion_wave)
             if #new > 0 then TheNet:Announce("New monsters tonight: " .. table.concat(new, ", ") .. "!") end
         end
@@ -787,17 +839,20 @@ local function InitializeBastionArena(world)
         end
     end)
 
-    world:DoPeriodicTask(1, function() FortUpgrades.Tick(world) end)
+    world:DoPeriodicTask(1, function()
+        FortUpgrades.Tick(world)
+        Dread.Tick(world)
+    end)
 
     -- The Butcher Mole: at random times, day or night, one at a time
     local calm = 0
     world:DoPeriodicTask(AMBUSH.check_every, function()
-        local players = Ambush.Living(AllPlayers)
-        if #players == 0 then return end
+        local players = Ambush.Outside(AllPlayers)
         if world._ambusher and world._ambusher:IsValid() then
             calm = 0
             return
         end
+        if #players == 0 then return end
         calm = calm + AMBUSH.check_every
         if Ambush.Comes(world.bastion_wave, calm) then
             world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)))

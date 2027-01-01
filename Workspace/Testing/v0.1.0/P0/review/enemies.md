@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/enemies.json. Only the "Change to" column is yours to edit. -->
 
-Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
+Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
@@ -10,9 +10,9 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
 
-| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> |  |
+| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> |  | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| Spider | Spider Warrior | Hound | Clockwork Knight | Butcher Mole |  |
+| Spider | Spider Warrior | Hound | Clockwork Knight | Crawling Horror | Butcher Mole |
 
 ## Night by night
 
@@ -23,15 +23,15 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | 1 | 5 | x1.53 | x1.01 | None | None | Spider 45 health, 8 damage |
 | 2 | 7 | x2.14 | x1.02 | None | 1% | Spider 46 health, 8 damage |
 | 3 | 9 | x2.74 | x1.03 | 5% | 2% | Spider 46 health, 8 damage; Spider Warrior 93 health, 12 damage |
-| 4 | 11 | x3.35 | x1.04 | 6% | 3% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage |
-| 5 | 13 | x3.95 | x1.05 | 8% | 4% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage |
-| 6 | 15 | x4.56 | x1.06 | 9% | 5% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage |
-| 7 | 17 | x5.17 | x1.07 | 10% | 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage |
-| 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage |
-| 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage |
-| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage |
-| 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage |
-| 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage |
+| 4 | 11 | x3.35 | x1.04 | 6% | 3% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage; Crawling Horror 145 health, 15 damage |
+| 5 | 13 | x3.95 | x1.05 | 8% | 4% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage; Crawling Horror 147 health, 15 damage |
+| 6 | 15 | x4.56 | x1.06 | 9% | 5% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage; Crawling Horror 148 health, 15 damage |
+| 7 | 17 | x5.17 | x1.07 | 10% | 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage; Crawling Horror 150 health, 15 damage |
+| 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage; Crawling Horror 151 health, 15 damage |
+| 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage; Crawling Horror 152 health, 15 damage |
+| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage |
+| 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage |
+| 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage |
 
 ### Spider
 
@@ -111,6 +111,28 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | XP per kill `xp` | 20 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
 
+### Crawling Horror
+
+`enemies.crawling_horror`
+
+Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 4 |  | Comes at night from this wave on |
+| Weight among the new monsters `mix` | 4 |  | Twice the number comes twice as often |
+| Health `health` | 140 |  |  |
+| Speed at night `move_speed` | 3 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x0.68 |  | Of the night speed |
+| Bite damage `attack_damage` | 14 |  | Before the player's armour |
+| Time between bites `attack_cd` | 1.6s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 2.2 units |  |  |
+| Besieger damage to buildings `siege_damage` | x1 |  |  |
+| Players close to it walk slower `dread_slow` | 5% |  | Until it is dead or far away |
+| How close `dread_radius` | 7 units |  |  |
+| XP per kill `xp` | 9 |  |  |
+| Chance to drop 1 gold `gold_chance` | 25% |  |  |
+
 ### Butcher Mole
 
 `enemies.butcher_mole`
@@ -165,14 +187,14 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 | Most enemies at dusk `dusk_cap` | 28 |  | At night the mod option decides, 250 by default |
 | Night group size `night_group` | 3.3 |  | Monsters at once, before the growth below |
 | Group growth per wave `night_group_per_wave` | 2 |  | Added bit by bit over each day and night |
-| Nearest spawn `min_distance` | 24 units |  | From the Citadel; the walls are at 12, the corners at 17 |
-| Furthest spawn `max_distance` | 36 units |  | From the Citadel |
+| Nearest spawn `min_distance` | 24 units |  | From the Fortress; the walls are at 12, the corners at 17 |
+| Furthest spawn `max_distance` | 36 units |  | From the Fortress |
 
 ### Ambush
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It cannot get into the fortress: it digs around it, leaves everyone inside alone, and gives up when nobody comes out. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -188,6 +210,7 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 | Attacks `ambush_rounds` | 6 |  | Bursts out this many times, then leaves |
 | Enraged below `rage_below` | 50% |  | Of its health. 0 switches it off |
 | Enraged speed `rage_speed` | x1.3 |  | Digs, strikes and bursts out this much faster |
+| Gives up after `wait_outside` | 15s |  | When every player is inside the fortress |
 
 ### Loot
 
@@ -198,4 +221,4 @@ A killed Butcher Mole either gives every player a choice of cards, with better o
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Mole: chance of cards `mole_cards` | 50% |  | Otherwise it drops a rare material |
-| Chance of a gift box `gift_chance` | 0.5% |  | Per kill, besides everything else |
+| Chance of a gift box `gift_chance` | 0.1% |  | Per kill, besides everything else |

@@ -5,7 +5,7 @@
 local FADED, STEP, INTERVAL = 0.35, 0.15, 0.06
 local SEARCH = 11
 -- How far behind a piece it still covers the player, and how far to the side, in units
-local REACH = { WALL = { 3.6, 1.5 }, GATE = { 4.2, 1.5 }, TOWER = { 5.2, 2.0 } }
+local REACH = { WALL = { 3.6, 1.5 }, GATE = { 4.2, 1.5 }, TOWER = { 5.2, 2.0 }, KEEP = { 7.5, 2.8 }, BOX = { 1.8, 1.2 } }
 
 local alphas, wait = {}, 0 -- alphas: [piece] = how visible it is now, for all that are not fully visible
 local M = { FADED = FADED, alphas = alphas }

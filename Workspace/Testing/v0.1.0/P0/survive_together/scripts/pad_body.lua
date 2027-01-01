@@ -10,9 +10,16 @@ local SHAPES = {
     GATE  = { { x = -1.5, r = 0.5 }, { x = 1.5, r = 0.5 } },
     TOWER = { { x = 0, r = 1.4 }, { x = -1.4, z = 1, r = 0.5 }, { x = -2.4, z = 1, r = 0.5 }, { x = 1, z = -1.4, r = 0.5 }, { x = 1, z = -2.4, r = 0.5 } },
 }
+SHAPES.CITADEL = { { x = 0, r = 2.1 } }
+SHAPES.TREASURY = { { x = 0, r = 0.8 } }
+SHAPES.STALL = { { x = -0.9, r = 0.7 }, { x = 0, r = 0.7 }, { x = 0.9, r = 0.7 } }
+SHAPES.HEARTH = { { x = 0, r = 0.9 } }
 -- Squares that click-to-move must walk around: under each body
 local TOWER_SQUARES = { { -0.5, -0.5 }, { 0.5, -0.5 }, { -0.5, 0.5 }, { 0.5, 0.5 }, { -1.5, -0.5 }, { -0.5, -1.5 }, { 1, 1 },
     { 0.5, 1 }, { -0.5, 1 }, { -1.5, 1 }, { -2.5, 1 }, { 1, 0.5 }, { 1, -0.5 }, { 1, -1.5 }, { 1, -2.5 } }
+local KEEP_SQUARES = {}
+for _, a in ipairs({ -1.5, -0.5, 0.5, 1.5 }) do for _, b in ipairs({ -1.5, -0.5, 0.5, 1.5 }) do KEEP_SQUARES[#KEEP_SQUARES + 1] = { a, b } end end
+local SQUARES = { TOWER = TOWER_SQUARES, CITADEL = KEEP_SQUARES } -- the others: one under each body
 
 local M = {}
 
@@ -45,15 +52,13 @@ local function Build(inst, kind)
         piece.Physics:SetCapsule(shape.r, 2)
         piece.Transform:SetPosition(px, 0, pz)
         body.pieces[i] = piece
-        if kind ~= "TOWER" then body.squares[i] = { px, pz } end
+        if SQUARES[kind] == nil then body.squares[i] = { px, pz } end
     end
-    if kind == "TOWER" then
-        for i, sq in ipairs(TOWER_SQUARES) do body.squares[i] = { Turned(sq[1], sq[2]) } end
-    end
+    for i, sq in ipairs(SQUARES[kind] or {}) do body.squares[i] = { Turned(sq[1], sq[2]) } end
     for _, sq in ipairs(body.squares) do TheWorld.Pathfinder:AddWall(sq[1], 0, sq[2]) end
 end
 
--- kind: "WALL", "GATE" or "TOWER" while it stands; anything else has no body
+-- kind: an entry of SHAPES while it stands; anything else has no body
 function M.Set(inst, kind)
     kind = SHAPES[kind] and kind or nil
     if inst._st_kind == kind then return end

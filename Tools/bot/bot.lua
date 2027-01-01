@@ -45,7 +45,7 @@ end
 
 local steps = {}
 
--- Worlds are random: a direction from the Citadel with dry, empty ground at this distance, and this much room around it
+-- Worlds are random: a direction from the Fortress with dry, empty ground at this distance, and this much room around it
 local function open_ground(far, room)
     local dry_x, dry_z
     for i = 0, 31 do
@@ -87,7 +87,8 @@ function steps.fortress()
     end
     check("the fort has 36 floor tiles", floor == 36, floor)
     local portal = TheSim:FindFirstEntityWithTag("multiplayer_portal")
-    check("the portal stands in the middle", portal ~= nil and portal:GetDistanceSqToPoint(ax, 0, az) < 0.01)
+    check("players arrive in front of the Keep, where DST's portal is hidden", portal ~= nil and portal:GetDistanceSqToPoint(ax, 0, az - 5) < 0.01 and portal.entity:IsVisible() == false)
+    check("the treasure box stands opposite the storage box", find_pad("TREASURY", -5, 5) ~= nil and world.bastion_box:GetDistanceSqToPoint(ax + 5, 0, az - 5) < 0.01)
 end
 
 -- Every look of every part of the fort, in the real engine: the animation plays, and the build has its picture
@@ -313,12 +314,12 @@ local function run_straight(x, z, tx, tz, seconds)
         Sleep(0.05)
     end
     bot.components.locomotor:Stop()
-    return furthest -- how close to the Citadel it got
+    return furthest -- how close to the Fortress it got
 end
 
 function steps.doors()
     local d = run_straight(5, 16, 5, 0, 2)
-    check("a wall stops the player", d > 12 and d < 14, string.format("%.1f units from the Citadel", d))
+    check("a wall stops the player", d > 12 and d < 14, string.format("%.1f units from the Fortress", d))
     d = run_straight(16, 16, 0, 0, 3)
     check("so does the corner with its tower", d > 9.5, string.format("%.1f units", d))
     d = math.min(run_straight(12.2, 15, 7, 7, 3), run_straight(15, 12.2, 7, 7, 3))
@@ -379,9 +380,9 @@ function steps.fort_upgrades()
     local _, _, pushed = mob.Transform:GetWorldPosition()
     mob.components.horde_unit.ApplyKnockback = function() end -- or the bot's gun pushes it out of reach
     mob.Transform:SetPosition(ax + 5, 0, az + 13.6)
-    wait_until(function() return #spikes >= 2 end, 7)
+    wait_until(function() return #spikes >= 2 end, 9)
     local gap = #spikes >= 2 and spikes[2].at - spikes[1].at or 0
-    check("spikes: 18 damage every 3 seconds, without a bite", #spikes == 2 and spikes[1].damage == 18 and spikes[2].damage == 18 and math.abs(gap - 3) < 0.3,
+    check("spikes: 13.5 damage every 4 seconds, without a bite", #spikes == 2 and spikes[1].damage == 13.5 and spikes[2].damage == 13.5 and math.abs(gap - 4) < 0.3,
         string.format("%d hits, %.1fs apart; gunfire had pushed it %.1f units", #spikes, gap, pushed - az - 13.6))
     mob:Remove()
     mob = monster(16, 10)
@@ -401,6 +402,75 @@ function steps.fort_upgrades()
     wall:OnDawn(); tower:OnDawn()
     Sleep(1.2)
     check("without them everything is as before", wall.max_hp == 450 and wall.hp == 450, wall.hp)
+    -- The hearth stays, and smokes food
+    local hearth = world.bastion_hearth
+    check("the Cosy Hearth stands in the fort and burns", hearth ~= nil and hearth:GetDistanceSqToPoint(ax - 7, 0, az - 4.5) < 0.01 and hearth.Light:IsEnabled() and hearth.AnimState:IsCurrentAnimation("smoker"))
+    give("berries", 1)
+    bot.Transform:SetPosition(ax - 5, 0, az - 4.5)
+    BufferedAction(bot, hearth, ACTIONS.COOK, bot.components.inventory:FindItem(function(i) return i.prefab == "berries" end)):Do()
+    local smoked, cooked = bot.components.inventory:FindItem(function(i) return i.prefab == "st_smoked_berries" end), SpawnPrefab("berries_cooked")
+    check("food cooked on it is smoked and keeps ten times as long", smoked ~= nil and math.abs(smoked.components.perishable.perishremainingtime / cooked.components.perishable.perishremainingtime - 10) < 0.1 and smoked:GetDisplayName() == "Smoked Berries",
+        smoked and smoked:GetDisplayName())
+    if smoked then
+        bot.components.health:SetCurrentHealth(40)
+        bot.components.eater:Eat(smoked)
+        check("and heals like cooked food", bot.components.health.currenthealth - 40 >= 2 * require("defs/player").SURVIVAL.heal_per_hunger * cooked.components.edible:GetHunger() - 0.1, bot.components.health.currenthealth - 40)
+    end
+    cooked:Remove()
+    local Smoking, bad = require("smoking"), {}
+    for raw, done in pairs(Smoking.FOODS) do
+        local a, b = SpawnPrefab(raw), SpawnPrefab(Smoking.Name(raw))
+        if a == nil or a.components.cookable == nil or a.components.cookable.product ~= done and type(a.components.cookable.product) ~= "function" or b == nil or b.components.edible == nil then bad[#bad + 1] = raw end
+        if a then a:Remove() end
+        if b then b:Remove() end
+    end
+    check("every smoked food exists", #bad == 0, table.concat(bad, ", "))
+    -- The stall
+    local Market = require("market")
+    procs:AddPowerup("sales_stall", 1)
+    Sleep(1.2)
+    local stall, counts = world.bastion_stall, world.components.bastion_storage.counts
+    check("the sales stall opens", stall ~= nil and stall:GetDistanceSqToPoint(ax + 7, 0, az + 4.5) < 0.01 and stall.st_level:value() == 1 and stall.st_view.pieces[1].AnimState:GetBuild() == "st_stall_stand")
+    world:AddBastionGold(200 - world.bastion_gold)
+    bot.Transform:SetPosition(ax + 7, 0, az + 2)
+    local logs, price = counts.log or 0, Market.Price("log", world.bastion_wave, 0)
+    rpc("BuyMaterial", "log"); rpc("BuyMaterial", "log"); rpc("BuyMaterial", "marble")
+    local paid = 200 - world.bastion_gold
+    check("it sells logs, dearer each time, and no marble yet", counts.log == logs + 10 and paid == price + Market.Price("log", world.bastion_wave, 1) and (counts.marble or 0) == 0, paid .. " gold for 10 logs")
+    procs:AddPowerup("sales_stall", 2)
+    Sleep(1.2)
+    rpc("BuyMaterial", "marble"); rpc("BuyMaterial", "meat")
+    check("more cards bring marble and meat", stall.st_level:value() == 3 and counts.marble == 1 and carried("meat") == 1, string.format("level %d", stall.st_level:value()))
+    -- The Keep shoots, and melee weapons do not reach through a wall
+    local shots, Queue = {}, world.QueueBastionAttack
+    world.QueueBastionAttack = function(self, id, ...) shots[id] = (shots[id] or 0) + 1; return Queue(self, id, ...) end
+    procs.powerups = {}
+    bot.Transform:SetPosition(ax + 5, 0, az + 10.8)
+    bot.components.auto_attacker:AddWeapon("iron_broadsword")
+    bot.components.auto_attacker:HoldWeapon("iron_broadsword")
+    mob = monster(5, 13.4)
+    mob.components.health:SetMaxHealth(1000000)
+    mob.components.horde_unit.ApplyKnockback = function() end
+    Sleep(2.5)
+    local blocked = shots.iron_broadsword or 0
+    check("the Keep shoots arrows", (shots.keep or 0) >= 1, tostring(shots.keep))
+    wall:TakeDamage(99999)
+    Sleep(2.5)
+    check("a sword does not reach through a wall, only through a gap", blocked == 0 and (shots.iron_broadsword or 0) >= 1, string.format("%d swings, then %d", blocked, shots.iron_broadsword or 0))
+    world.QueueBastionAttack = Queue
+    mob:Remove()
+    wall:OnDawn()
+    -- The Crawling Horror
+    bot.Transform:SetPosition(ax + 5, 0, az + 3)
+    Sleep(1.2)
+    local speed = bot.components.locomotor:GetRunSpeed()
+    local horrors = { SpawnPrefab("horde_crawling_horror"), SpawnPrefab("horde_crawling_horror") }
+    for i, h in ipairs(horrors) do h.components.horde_unit:ApplyStun(30); h.components.health:SetMaxHealth(1000000); h.Transform:SetPosition(ax + 5 + i, 0, az + 6) end
+    Sleep(1.5)
+    local slowed = bot.components.locomotor:GetRunSpeed() / speed
+    for _, h in ipairs(horrors) do h:Remove() end
+    Sleep(1.5)
+    check("a Crawling Horror close by slows by 5%, two do not add up", math.abs(slowed - 0.95) < 0.001 and math.abs(bot.components.locomotor:GetRunSpeed() - speed) < 0.001, string.format("%.1f%%", (1 - slowed) * 100))
 end
 
 -- "Kiss Frog": heals once a day, and the frog runs
@@ -491,9 +561,14 @@ function steps.siege()
     check("an intact gate holds enemies back and takes the damage", inside() == 0 and gate.hp < gate.max_hp,
         string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp))
     gate:TakeDamage(1000000)
-    citadel.hp = citadel.max_hp
-    check("they pour in through a broken gate and bite the Citadel", wait_until(function() return inside() > 0 and citadel.hp < citadel.max_hp end, 10),
-        string.format("%d inside, Citadel %d/%d", inside(), citadel.hp, citadel.max_hp))
+    local box = find_pad("TREASURY")
+    citadel.hp, box.hp = citadel.max_hp, box.max_hp
+    check("they pour in through a broken gate and bite the treasure box or the Keep", wait_until(function() return inside() > 0 and (citadel.hp < citadel.max_hp or box.hp < box.max_hp) end, 10),
+        string.format("%d inside, Keep %d/%d, treasure box %d/%d", inside(), citadel.hp, citadel.max_hp, box.hp, box.max_hp))
+    world:AddBastionGold(40 - world.bastion_gold)
+    box:TakeDamage(1000000)
+    check("a broken treasure box costs all the gold", world.bastion_gold == 0 and box.pieces[1].st_shown:find("^treasury_ruin"), box.pieces[1].st_shown)
+    check("then they go for the Keep", wait_until(function() return citadel.hp < citadel.max_hp end, 10), string.format("Keep %d/%d", citadel.hp, citadel.max_hp))
     local speed = bot.components.locomotor:GetRunSpeed()
     citadel:TakeDamage(1000000)
     check("a fallen fortress weakens the player", bot.components.proc_engine.fallen_mult < 1 and bot.components.locomotor:GetRunSpeed() < speed,
@@ -640,7 +715,15 @@ function steps.mole()
     health:SetInvincible(false)
     health:SetMaxHealth(50000)
     bot.components.locomotor:Stop()
-    bot.Transform:SetPosition(ax + 6, 0, az + 2) -- inside the walls
+    local ox, oz = open_ground(24, 6)
+    local hx, hz = ax + ox * 24, az + oz * 24
+    local SPAWNING = require("defs/enemies").SPAWNING -- no other monsters, or they would bite the bot and leave gems
+    local day, dusk = SPAWNING.day_cap, SPAWNING.dusk_cap
+    SPAWNING.day_cap, SPAWNING.dusk_cap = 0, 0
+    world:PushEvent("ms_setphase", "day") -- the step before this one leaves a night
+    Sleep(0.3)
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    bot.Transform:SetPosition(hx, 0, hz) -- outside: it leaves everyone inside alone
     Sleep(0.3)
     local mole = Ambush.Start(bot, 1)
     check("a mole starts digging", mole ~= nil)
@@ -655,7 +738,7 @@ function steps.mole()
     mole.components.health:DoDelta(-50)
     check("nothing can hit it below ground", digger.state == "dig" and not in_grid() and mole.components.health.currenthealth == require("defs/enemies").ENEMIES.butcher_mole.health and mole.AnimState:IsCurrentAnimation("walk_loop"), digger.state)
     local warned = wait_until(function() return digger.state == "warn" end, 8)
-    check("it digs under the wall to the player and warns first", warned and damage_taken == before)
+    check("it digs to the player and warns first", warned and damage_taken == before)
     mole.components.health:SetMaxHealth(100000)
     wait_until(function() return digger.state == "burst" end, 3)
     local burst = damage_taken - before
@@ -667,7 +750,7 @@ function steps.mole()
         string.format("%.0f damage taken, %.0f dealt", damage_taken - before, 100000 - mole.components.health.currenthealth))
     local again = wait_until(function() return digger.state == "warn" end, 8)
     check("then dives and comes again", again and not in_grid(), string.format("%s, %s", digger.state, in_grid() and "can be hit" or "cannot be hit"))
-    bot.Transform:SetPosition(ax + 6, 0, az - 3)
+    bot.Transform:SetPosition(hx - oz * 5, 0, hz + ox * 5)
     before = damage_taken
     wait_until(function() return digger.state == "up" end, 3)
     check("stepping aside dodges it", damage_taken == before)
@@ -679,7 +762,7 @@ function steps.mole()
     bot._bastion_draft = nil
     mole.components.health:SetVal(0)
     Sleep(0.3)
-    local gem = TheSim:FindEntities(ax, 0, az, 25)
+    local gem = TheSim:FindEntities(hx, 0, hz, 25)
     local found
     for _, e in ipairs(gem) do if e.prefab == "xp_gem" then found = true end end
     Sleep(1.2)
@@ -731,6 +814,43 @@ function steps.mole()
     mole.components.health:SetMaxHealth(100000)
     mole.components.bastion_burrower.rounds = RULES.ambush_rounds - 1
     check("it gives up in the end", wait_until(function() return not mole:IsValid() end, 20))
+    bot.Transform:SetPosition(hx, 0, hz)
+    mole = Ambush.Start(bot, 1)
+    digger, before = mole.components.bastion_burrower, damage_taken
+    Sleep(0.3)
+    bot.Transform:SetPosition(ax + 4, 0, az + 3)
+    local nearest = 99
+    wait_until(function()
+        local x, _, z = mole.Transform:GetWorldPosition()
+        nearest = math.min(nearest, math.max(math.abs(x - ax), math.abs(z - az)))
+        return false
+    end, 4)
+    check("it does not follow anyone into the fortress", mole:IsValid() and nearest > 12 and damage_taken == before, string.format("%.1f units from the middle at the closest", nearest))
+    digger.alone = RULES.wait_outside - 1
+    check("and leaves when nobody comes out", wait_until(function() return not mole:IsValid() end, 4))
+    -- The cards that work at once
+    local function pick(card)
+        bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
+        world:PushEvent("bastion_bonus_cards", "gift_box")
+        bot._bastion_draft.choices[1] = card
+        rpc("PickDraftChoice", 1)
+    end
+    local stored = world.components.bastion_storage.counts
+    local rocks = stored.rocks or 0
+    health:SetPercent(0.3)
+    pick({ kind = "heal", id = "heal_card" })
+    pick({ kind = "supply", id = "rocks", amount = 25 })
+    check("cards can heal at once and bring a stack of rocks", health:GetPercent() == 1 and stored.rocks == rocks + 25, string.format("%d%% health, %d rocks", health:GetPercent() * 100, stored.rocks - rocks))
+    local gems = world.components.xp_manager
+    for _, g in ipairs(gems.gems) do if g:IsValid() then g:Remove() end end
+    gems.gems = {}
+    for i = 1, 6 do gems:SpawnGem(hx + i, hz, 1) end
+    Sleep(1)
+    local waiting = #gems.gems
+    pick({ kind = "gems", id = "gem_card" })
+    SPAWNING.day_cap, SPAWNING.dusk_cap = day, dusk
+    check("a card calls every gem on the ground", waiting == 6 and wait_until(function() return #gems.gems == 0 end, 4), #gems.gems .. " left")
+    bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
 end
 
 -- Every weapon pushes enemies as far as its knockback says, and no further
@@ -790,7 +910,7 @@ function steps.waves()
         local mob = SpawnPrefab("horde_" .. id)
         local unit = mob.components.horde_unit
         local build, broken = mob.AnimState:GetBuild(), {}
-        for _, anim in ipairs({ unit.anims.idle, unit.anims.walk, "death", unpack(unit.anims.bite) }) do
+        for _, anim in ipairs({ unit.anims.idle, unit.anims.walk, unit.anims.death or "death", unpack(unit.anims.bite) }) do
             mob.AnimState:PlayAnimation(anim)
             if mob.AnimState:GetCurrentAnimationLength() <= 0.1 and anim ~= "idle" then broken[#broken + 1] = anim end
         end
@@ -842,11 +962,16 @@ function steps.dawn()
     wall.hp, wall.is_destroyed = wall.max_hp, false
     wall:TakeDamage(wall.max_hp * 0.6)
     check("a wall below half of its health looks damaged", wall.pieces[1].st_shown:find("^hurt_") and wall.pieces[5].st_shown:find("^hurt_"))
+    local RULES, keep = require("defs/fortress").RULES, find_pad("CITADEL")
+    local price, missing = RULES.restore_gold + RULES.restore_gold_per_wave * (wave - 1), 1 - keep.hp / keep.max_hp
+    world:AddBastionGold(100 - world.bastion_gold)
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
+    check("the Keep is restored for gold", missing > 0 and keep.hp == keep.max_hp and world.bastion_gold == 100 - math.ceil(price * missing - 1e-6), string.format("%d gold for %.0f%% of its health", 100 - world.bastion_gold, missing * 100))
+    check("the treasure box is rebuilt", not find_pad("TREASURY").is_destroyed)
     check("and whole again at dawn", wall.pieces[1].st_shown:find("^full_"), wall.pieces[1].st_shown)
     check("dawn repairs what is damaged", tower.hp == tower.max_hp, tower.hp .. " health")
-    check("dawn rebuilds the fortress and ends the weakness", not find_pad("CITADEL").is_destroyed and bot.components.proc_engine.fallen_mult == 1)
+    check("dawn rebuilds the fortress and ends the weakness", not keep.is_destroyed and bot.components.proc_engine.fallen_mult == 1)
     check("Wilson's beard grows", bot.components.bastion_beard.level == 1, bot.components.health.maxhealth .. " maximum health")
     check("dawn starts the next wave", world.bastion_wave == wave + 1, "wave " .. world.bastion_wave)
 end
@@ -858,7 +983,9 @@ function steps.cards()
     for i = 1, 30 do
         world:AddBastionXP(world.bastion_xp_next)
         local c = bot._bastion_draft.choices
-        if #c ~= 3 or c[1].kind ~= "weapon" or c[2].kind ~= "powerup" or Fort.Is(c[2].id) or not Fort.Is(c[3].id) then wrong = i end
+        local special = {}
+        for k = 1, 3 do special[k] = c[k].kind == "heal" or c[k].kind == "gems" or c[k].kind == "supply" end
+        if #c ~= 3 or not (special[1] or c[1].kind == "weapon") or not (special[2] or c[2].kind == "powerup" and not Fort.Is(c[2].id)) or not (special[3] or Fort.Is(c[3].id)) then wrong = i end
         rpc("PickDraftChoice", i % 3 + 1)
     end
     local Rarity, most, doubles = require("rarity"), 0, {}
@@ -1225,6 +1352,19 @@ function steps.fires()
             end
         end
     end
+    rpc("CraftGear", "torch_stand"); rpc("CraftGear", "torch_stand")
+    local held = bot.components.inventory:FindItem(function(i) return i.prefab == "st_torch_stand_item" end)
+    check("Torch Stands stack, and have a picture", held ~= nil and held.components.stackable:StackSize() == 2 and held.components.stackable.maxsize == 10
+        and tostring(held.components.inventoryitem.atlasname):find("st_torch_stand", 1, true) ~= nil, held and held.components.inventoryitem.atlasname)
+    if held then
+        local function burning() for _, e in ipairs(world.bastion_fires or {}) do if e:IsValid() and e.prefab == "st_torch_stand" and e.Light:IsEnabled() and e.st_flame ~= nil then return e end end end
+        bot.Transform:SetPosition(fx + 3, 0, fz + 3)
+        BufferedAction(bot, nil, ACTIONS.DROP, held, Vector3(fx + 3, 0, fz + 1)):Do()
+        local dropped = burning()
+        check("one that is dropped stands up and burns", dropped ~= nil)
+        if dropped then dropped:Remove() end
+        bot.components.inventory:ConsumeByName("st_torch_stand_item", 5)
+    end
     local torch = place("torch_stand", fx, fz)
     check("the Forge makes a Torch Stand you can place", torch ~= nil and torch.Light:IsEnabled() and torch.st_flame ~= nil)
     if torch == nil then return end
@@ -1346,8 +1486,17 @@ function steps.werewolf()
     wolf.OwnsSkin = function() return true end -- the bot has no account; this only tests the change of look
     health:SetPercent(0.5)
     check("Wolfgang is himself at half health", not wolf.active)
-    wolf.random = function() return 0.99 end
+    local function hurt() -- as if it were night, without the monsters of one
+        world.state.isnight = true
+        health:DoDelta(-health.maxhealth * 0.3)
+        world.state.isnight = false
+    end
+    wolf.random = function() return 0 end
     health:DoDelta(-health.maxhealth * 0.3)
+    check("by day he never changes", not wolf.active)
+    health:SetPercent(0.5)
+    wolf.random = function() return 0.99 end
+    hurt()
     check("a hit below a quarter of his health does not always change him", not wolf.active)
     wolf.random = function() return 0 end
     health:SetPercent(0.5)
@@ -1362,7 +1511,7 @@ function steps.werewolf()
     end
     local before = lying()
     pack:Add("rocks", 45); pack:Add("log", 5)
-    health:DoDelta(-health.maxhealth * 0.3)
+    hurt()
     Sleep(0.3)
     check("everything in his backpack falls to the ground when he changes", pack:GetTotal() == 0 and lying() - before == 50 and math.abs(w.components.proc_engine.rage_bonus - 0.6 * w.components.bastion_berserk:GetRage()) < 0.001, string.format("%d items on the ground, %d left in it, +%.1f%% damage left, strength from kills and work %.1f", lying() - before, pack:GetTotal(), w.components.proc_engine.rage_bonus * 100, w.components.mightiness:GetCurrent()))
     check("badly hurt he becomes The Wolfman, fast and without his weapon", wolf.active and skinner.skin_name == "wolfgang_wolfman" and STRINGS.SKIN_NAMES.wolfgang_wolfman == "The Wolfman"
@@ -1411,12 +1560,12 @@ function steps.werewolf()
     Sleep(0.3)
     check("then he is himself again, sledgehammer in hand", skinner.skin_name == skin and shows(w, "st_sledgehammer") and math.abs(w.components.locomotor:GetRunSpeed() - speed) < 0.5)
     health:SetPercent(0.5)
-    health:DoDelta(-health.maxhealth * 0.3)
+    hurt()
     check("and needs a rest", not wolf.active)
     wolf.ready_at = 0
     wolf.OwnsSkin = nil
     health:SetPercent(0.5)
-    health:DoDelta(-health.maxhealth * 0.3)
+    hurt()
     check("without the skin he keeps his own look", wolf.active and skinner.skin_name == skin, skinner.skin_name)
     w:Remove()
     friend:Remove()
@@ -1546,7 +1695,9 @@ function steps.new_skills()
     wolf.random = function() return 0.74 end
     rage:AddPowerup("anger_mismanagement", 2); rage:AddPowerup("moonlight_savings_time"); rage:AddPowerup("full_moon_subscription")
     life:SetPercent(0.6)
+    world.state.isnight = true
     life:DoDelta(-life.maxhealth * 0.25)
+    world.state.isnight = false
     local ends = wolf.ends_at
     wolfgang:PushEvent("bastion_kill")
     check("the werewolf cards: below 40%, a 75% chance, 40 seconds, longer with kills", wolf.active and math.abs(ends - GetTime() - 40) < 0.1 and wolf.ends_at == ends + 0.5,
@@ -1723,6 +1874,18 @@ function steps.interface()
         assert(math.abs(at.x) <= 120 and math.abs(at.y) <= 68, "the fort marker left the frame")
         return map.distance:GetString()
     end)
+    try("sales stall", function()
+        local panel = require("widgets/st_market")(me, function() end)
+        panel:Toggle() -- nothing without a stall
+        local stall = SpawnPrefab("st_stall")
+        stall.Transform:SetPosition(me.Transform:GetWorldPosition())
+        stall.st_level:set(2)
+        panel:Toggle(); panel:OnUpdate(1)
+        local cards = panel.cards
+        local fine = cards ~= nil and #cards == 7 and cards[6].status:GetString():find("gold") and cards[7].status:GetString() == "Not sold yet"
+        panel:Toggle(); panel:Kill(); stall:Remove()
+        if not fine then error("wrong cards") end
+    end)
     try("Forge", function()
         local forge = require("widgets/st_forge")(me, function() end)
         forge:Toggle(); forge:OnUpdate(1); forge:Toggle()
@@ -1860,12 +2023,20 @@ function steps.respawn()
     local beard, procs, DEF = bot.components.bastion_beard, bot.components.proc_engine, require("defs/characters").wilson
     for _ = 1, 4 do beard:Grow() end
     local nights, top, armour = beard.level, bot.components.health.maxhealth, procs.armor
+    local pack = bot.components.bastion_backpack
+    pack:DropAll()
+    for _, e in ipairs(TheSim:FindEntities(ax + 20, 0, az, 12, { "_inventoryitem" }, { "INLIMBO" })) do if e.prefab == "flint" then e:Remove() end end
+    pack:Add("flint", 7)
     bot.components.health:DoDelta(-10000)
+    Sleep(0.5)
+    local lying = 0
+    for _, e in ipairs(TheSim:FindEntities(ax + 20, 0, az, 12, { "_inventoryitem" }, { "INLIMBO" })) do if e.prefab == "flint" then lying = lying + e.components.stackable:StackSize() end end
+    check("death drops everything in the backpack", pack:GetTotal() == 0 and lying == 7, lying .. " flint on the ground")
     local respawn = bot.components.bastion_respawn
     check("a dead player gets a timer", wait_until(function() return respawn.left end, 12), respawn.left)
     respawn.left = 2 -- skip most of the minute
     local back = wait_until(function() return not bot.components.health:IsDead() and bot.sg:HasStateTag("idle") end, 15)
-    check("the player returns at the Citadel", back and bot:GetDistanceSqToPoint(ax, 0, az) < 36 and bot.components.hunger:GetPercent() > 0.4,
+    check("the player returns at the Fortress", back and bot:GetDistanceSqToPoint(ax, 0, az) < 36 and bot.components.hunger:GetPercent() > 0.4,
         string.format("%d health, %d%% hunger", bot.components.health.currenthealth, bot.components.hunger:GetPercent() * 100))
     check("death takes Wilson's beard", nights >= 4 and beard.level == 0 and bot.components.beard.bits == 0 and bot.components.health.maxhealth == top - nights * DEF.max_health_per_level
         and math.abs(procs.armor - (armour - nights * DEF.armor_per_level)) < 0.001, string.format("%d nights, %d to %d maximum health", nights, top, bot.components.health.maxhealth))

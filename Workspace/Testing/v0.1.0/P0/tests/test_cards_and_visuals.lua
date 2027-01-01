@@ -52,7 +52,7 @@ end)
 test("pads: no pad uses the giant range ring, and every anim file it needs is loaded", function()
     local files = {}
     for _, f in ipairs(PadArt.ANIM_FILES) do files[f] = true end
-    for _, kind in ipairs({ "CITADEL", "GATE", "WALL", "TOWER", "ECONOMY" }) do
+    for _, kind in ipairs({ "CITADEL", "TREASURY", "GATE", "WALL", "TOWER", "ECONOMY" }) do
         for tier = 0, 3 do
             for _, branch in ipairs({ "ballista", "bombard", "pylon", "sawkeep" }) do
                 local e = NewEntity(0, 0)
@@ -157,7 +157,7 @@ test("hud: the weapon in use and everything that works with it is in colour, the
     eq(why("gear", "cleaning_oil", "halberd"), "Inactive: needs a Gun weapon"); eq(why("gear", "cleaning_oil", "hook_gun"), nil); eq(why("gear", "honed_edge", "halberd"), nil)
     eq(why("powerup", "unnecessary_spin", "crossbow"), "Inactive: needs a Sword weapon"); eq(why("powerup", "commitment_issues", "crossbow"), nil)
     eq(why("powerup", "bonus_bullets", "halberd"), "Inactive: needs a Gun weapon"); eq(why("powerup", "bonus_bullets", "hook_gun"), nil)
-    eq(why("passive", "werewolf", "sledgehammer", true), "Waits for a hit below 25% health"); eq(why("passive", "werewolf", "sledgehammer", false), nil)
+    eq(why("passive", "werewolf", "sledgehammer", true), "Waits for a hit at night, below 25% health"); eq(why("passive", "werewolf", "sledgehammer", false), nil)
     eq(why("gear", "armour_padding", "halberd"), nil)
     eq(why("powerup", "best_friend_bracelets", "halberd", true), "Inactive: no teammate has it")
     eq(CardText.Unpack(CardText.Pack({ { kind = "powerup", id = "best_friend_bracelets", owned = 2, inactive = true } }))[1].inactive, true)
@@ -226,4 +226,54 @@ end)
 test("character selection: the four ready ones come first, and there is no random one", function()
     local order = require("widgets/st_lobby").Order({ "wilson", "wendy", "willow", "wolfgang", "wx78", "wurt", "random" })
     eq(table.concat(order, " "), "wilson willow wolfgang wurt wendy wx78")
+end)
+
+test("extra cards: one in twenty heals, one in ten brings materials, in the place of a random card; big stacks come later", function()
+    local Draft, seed = require("draft"), 1
+    local function random() seed = (seed * 16807) % 2147483647; return seed / 2147483647 end
+    local heal, supply, place = 0, 0, {}
+    local gems = 0
+    for _ = 1, 20000 do
+        local cards = Draft.AddExtras({ { kind = "weapon" }, { kind = "powerup" }, { kind = "powerup" } }, 1, 50, random)
+        eq(#cards, 3)
+        for i, c in ipairs(cards) do
+            if c.kind == "heal" then heal, place[i] = heal + 1, true end
+            if c.kind == "gems" then gems = gems + 1 end
+            if c.kind == "supply" then
+                supply = supply + 1
+                if c.amount < 10 or c.amount > 50 or c.amount % 5 ~= 0 then error(c.amount) end
+            end
+        end
+    end
+    eq(math.abs(heal / 20000 - 0.05) < 0.005, true); eq(math.abs(supply / 20000 - 0.1) < 0.007, true); eq(#place, 3)
+    eq(math.abs(gems / 20000 - 0.05) < 0.005, true)
+    for _ = 1, 2000 do for _, c in ipairs(Draft.AddExtras({ {}, {}, {} }, 1, 3)) do eq(c.kind ~= "gems", true) end end -- not worth a card
+    local function mean(wave) local sum = 0; for i = 0, 999 do sum = sum + Draft.SupplySize(wave, i / 1000) end return sum / 1000 end
+    eq(mean(1) < 21, true); eq(mean(5) > mean(1), true); eq(mean(11) > 29.9, true); eq(mean(30), mean(11))
+    eq(Draft.SupplySize(1, 0), 10); eq(Draft.SupplySize(1, 0.999), 50)
+    local card = CardText.Describe(CardText.Unpack(CardText.Pack({ { kind = "supply", id = "rocks", owned = 25 } }))[1].kind, "rocks", 25)
+    eq(card.title, "25 rocks"); eq(card.icon, "rocks")
+    eq(CardText.Describe("heal", "heal_card", 0).body, "Brings you back to full health.")
+end)
+
+test("spikes: 13.5 damage every 4 seconds; from the second copy on every 5 seconds", function()
+    local Fort = require("fort_upgrades")
+    local p = NewEntity(0, 0)
+    p.components.proc_engine = require("components/proc_engine")(p)
+    AllPlayers = { p }
+    for copies, seconds in ipairs({ 4, 5, 5 }) do
+        p.components.proc_engine:AddPowerup("pop_up_spikes")
+        eq(Fort.SpikeSeconds(), seconds)
+        local want = string.format("Every %d seconds, spikes shoot out of gates and walls and deal %s damage to enemies close by.", seconds, ({ "13.5", "27", "54" })[copies])
+        eq(CardText.Describe("powerup", "pop_up_spikes", copies - 1).body, want)
+    end
+end)
+
+test("cards: every text fits its box", function()
+    local function fits(card, id) if card and #card.body > 220 then error(id .. ": " .. #card.body .. " letters") end end
+    for id in pairs(require("defs/weapons").WEAPONS) do fits(CardText.Describe("weapon", id, 1), id) end
+    for id in pairs(require("defs/powerups")) do fits(CardText.Describe("powerup", id, 1), id) end
+    for id in pairs(require("defs/gear").GEAR) do fits(CardText.Describe("gear", id, 0), id) end
+    for id in pairs(require("defs/characters")) do fits(CardText.Describe("passive", id, 1), id) end
+    fits(CardText.Describe("passive", "werewolf", 1), "werewolf")
 end)

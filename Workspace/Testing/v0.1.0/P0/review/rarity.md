@@ -19,8 +19,9 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Where | Common | Rare | Unique |
 |---|---|---|---|
 | Level-up card | 65% | 28% | 7% |
+| Gift box card | 93% | 6% | 1% |
 | Butcher Mole, when it gives cards | 10% | 50% | 40% |
-| Any other monster, per kill | 5% | 2% | 1% |
+| Any other monster, per kill | 2.5% | 0.4% | 0.1% |
 | Butcher Mole, when it drops a material | 0% | 80% | 20% |
 
 ## Everything at a glance
@@ -29,8 +30,8 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 |---|---|---|---|
 | Materials | Rocks, Cut Stone, Gold Nugget, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
 | Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |
-| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |
-| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
+| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |
+| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
 | Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe, Torch Stand, Campfire | Marble Suit, Curiosity Trade-In | Houndskull Helmet |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
 
@@ -79,6 +80,18 @@ Better odds than a level-up, as a reward for the fight.
 | Rare `rare_card` | 50% |  |  |
 | Unique `unique_card` | 40% |  |  |
 
+### Gift box cards
+
+`chances.gift_cards`
+
+Gift boxes are mostly for common skills and upgrades.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Common `common_card` | 93% |  | The three must add up to 100% |
+| Rare `rare_card` | 6% |  |  |
+| Unique `unique_card` | 1% |  |  |
+
 ### Monster drops
 
 `chances.monster_drops`
@@ -87,9 +100,9 @@ One piece each time. Every monster but the Butcher Mole.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Common `common_drop` | 5% |  | One piece |
-| Rare `rare_drop` | 2% |  | One piece |
-| Unique `unique_drop` | 1% |  | One piece |
+| Common `common_drop` | 2.5% |  | One piece |
+| Rare `rare_drop` | 0.4% |  | One piece |
+| Unique `unique_drop` | 0.1% |  | One piece |
 
 ### Butcher Mole drop
 
@@ -192,7 +205,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Skills
 
-8 common, 17 rare, 7 unique. The numbers are on the [powerups page](powerups.md).
+9 common, 17 rare, 7 unique. The numbers are on the [powerups page](powerups.md).
 
 | Item | Look | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|---|
@@ -200,10 +213,11 @@ Weapons stack by levelling up. Common ones go further.
 | Comically Large Magnifying Glass `skill_tiers.magnifying_glass.tier` | <img src="../art/magnifying_glass.png" alt="st_magnifying_glass" height="48"> | Common |  | +10% crit chance and +15% crit damage. |  |
 | Angry Bee in a Mason Jar `skill_tiers.angry_bee_jar.tier` | <img src="../art/bee_jar.png" alt="st_bee_jar" height="48"> | Common |  | Hits have up to a 12% chance to sting for 24 and slow the enemy. |  |
 | Coward's Running Shoes `skill_tiers.cowards_shoes.tier` | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="48"> | Common |  | You move 12% faster. |  |
+| Light-Fingered Magpie `skill_tiers.light_fingered_magpie.tier` | <img src="https://dontstarve.wiki.gg/images/Jet_Feather.png?447c3b" alt="feather_crow" height="48"> | Common |  | Experience gems come to you from 3.4 units away instead of 2.2. |  |
 | Overcaffeinated Jellybeans `skill_tiers.overcaffeinated_jellybeans.tier` | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="48"> | Common |  | All your weapons attack 10% faster. |  |
 | Overdue Manicure `skill_tiers.overdue_manicure.tier` | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="48"> | Common |  | As a werewolf you deal 100% more damage to enemies, on-hit skills too. | Wolfgang only |
 | Generous Tithe `skill_tiers.generous_tithe.tier` | <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="48"> | Common |  | In the paladin set (helm, plate, Halberd), your oath heals you and teammates nearby for 3 more. | Wurt only, works in the full paladin set |
-| Off the Leash `skill_tiers.off_the_leash.tier` | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="48"> | Common |  | Your werewolf rests 1.7s between rows of swipes instead of 2s. | Wolfgang only. Up to 4 copies |
+| Off the Leash `skill_tiers.off_the_leash.tier` | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="48"> | Common |  | Your werewolf rests 0.85s between rows of swipes instead of 1s. | Wolfgang only. Up to 4 copies |
 | Loaded Maxwell Dice `skill_tiers.loaded_maxwell_dice.tier` | <img src="../art/maxwell_dice.png" alt="st_maxwell_dice" height="48"> | Rare |  | +15% crit chance. Double crits have a 15% chance to drop 1 gold. |  |
 | Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="48"> | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
@@ -231,7 +245,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Fortress upgrades
 
-5 common, 4 rare, 3 unique. They work for the whole team.
+5 common, 5 rare, 3 unique. They work for the whole team.
 
 | Item | Look | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|---|
@@ -243,9 +257,10 @@ Weapons stack by levelling up. Common ones go further.
 | Illegal Gate Spikes `fortress_tiers.illegal_gate_spikes.tier` | <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="48"> | Rare |  | Gates and walls deal 30 damage to enemies that hit them. |  |
 | Night-Shift Masons `fortress_tiers.night_shift_masons.tier` | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="48"> | Rare |  | Walls, gates and towers that still stand repair 0.5% of their health every second. |  |
 | Frozen Cannon Grease `fortress_tiers.frozen_cannon_grease.tier` | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="48"> | Rare |  | Enemies hit by a tower are 20% slower for 2s. |  |
-| Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="48"> | Rare |  | Every 3 seconds, spikes shoot out of gates and walls and deal 18 damage to enemies close by. |  |
+| Sales Stall `fortress_tiers.sales_stall.tier` | <img src="../art/stall_icon.png" alt="st_stall" height="48"> | Rare |  | Opens a stall in the fort that sells logs, rocks and hay for gold. Every purchase raises the price until the next day. |  |
+| Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="48"> | Rare |  | Every 4 seconds, spikes shoot out of gates and walls and deal 13.5 damage to enemies close by. |  |
 | Explosive Rubble `fortress_tiers.explosive_rubble.tier` | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="48"> | Unique |  | A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearby. |  |
-| Cosy Hearth `fortress_tiers.cosy_hearth.tier` | <img src="../art/hearth.png" alt="st_hearth" height="48"> | Unique |  | Players inside the walls heal 1.0 health every second. |  |
+| Cosy Hearth `fortress_tiers.cosy_hearth.tier` | <img src="../art/hearth.png" alt="st_hearth" height="48"> | Unique |  | Builds a hearth in the fort. Players inside the walls heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food. |  |
 | Courier Pigeons `fortress_tiers.courier_pigeons.tier` | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="48"> | Unique |  | Materials that monsters drop fly straight into the storage box. |  |
 
 ## Forge

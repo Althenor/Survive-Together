@@ -1,5 +1,5 @@
 -- scripts/components/bastion_weakness.lua
--- While the fortress has fallen (its Citadel is destroyed), every player hits softer, walks slower and gets hungry faster.
+-- While the fortress has fallen (its Fortress is destroyed), every player hits softer, walks slower and gets hungry faster.
 
 local FALLEN = require("defs/player").FALLEN
 

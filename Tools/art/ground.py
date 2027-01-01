@@ -1,4 +1,4 @@
-"""The sign of an empty treasure plot, and the Citadel's paving seen from above."""
+"""The sign of an empty treasure plot, and the Fortress's paving seen from above."""
 from pen import *
 WD,WDL,WDD,WDX=(104,78,60,255),(136,106,80,255),(70,52,44,255),(48,36,32,255)
 ST,STL,STD,STX=(124,123,119,255),(152,150,143,255),(88,87,88,255),(60,58,62,255)
@@ -12,7 +12,7 @@ def plot(seed=36):
     for x in (-50,51): s.dot(x,-138,3.4)
     return s
 def plaza(seed=37):
-    """Seen from above: a ring of worn cobbles round the Citadel."""
+    """Seen from above: a ring of worn cobbles round the Fortress."""
     s=Pen((-210,-210,210,210),seed,4); r=s.r
     for R,n,d in ((186,26,30),(150,21,32)):
         for i in range(n):

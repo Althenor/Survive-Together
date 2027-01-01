@@ -8,7 +8,7 @@ Total conversions fail when creators spend 3 months rewriting worldgen, terrain 
 
 1. **Zero Custom `.scml` Art Until Phase 2 Is Playtested & Fun:** Reuse and tint/scale native DST animation banks until combat, *Castle Story*/*Thronefall* pacing, and multiplayer co-op feel great.
 2. **No True Destructible Terrain:** Only **Gates, Walls, and Towers** are destructible (and auto-rebuild at Dawn). Do not build DRG-style tilemap terrain carving.
-3. **Calm Day Prep → Night Siege (*Castle Story* + *Thronefall* Pacing):** Players start with a **basic pre-built Keep** (Citadel + 4 Lv 1 Gates + 4 Lv 1 Walls + 2 Lv 1 Watchtowers). During **Day**, only small, low-aggression mob groups roam outside the Ring-0 Sanctuary so players can scout, gather, and upgrade defenses calmly. At **Night**, full aggressive Siege Waves converge on the Keep.
+3. **Calm Day Prep → Night Siege (*Castle Story* + *Thronefall* Pacing):** Players start with a **basic pre-built Keep** (Fortress + 4 Lv 1 Gates + 4 Lv 1 Walls + 2 Lv 1 Watchtowers). During **Day**, only small, low-aggression mob groups roam outside the Ring-0 Sanctuary so players can scout, gather, and upgrade defenses calmly. At **Night**, full aggressive Siege Waves converge on the Keep.
 4. **Ship Content in Modular Batches (4 Core Archetypes First):**
    - **Launch Core (Phase 1–2):** **4 Core Schools/Archetypes** (*Wilson* Gun, *Wigfrid/Wolfgang* Sword, *Walter/Webber* Bow, *Willow/Wanda* Magic), **4 Weapons**, and **Batch 1 (12 Hilarious DST Powerups)**.
    - **Modular Post-Core Waves:** Roll out the remaining roster, Starter Pack 2024–2027 **Strict Sidegrade** variants, and Powerup Batches 2–4 once the core loop is hooked.
@@ -34,7 +34,7 @@ To maximize game feel, map reliability, and multiplayer stability while keeping 
 5. **Minimalist 4-Button Thronefall Build Wheel / World-Space Pad Prompt (Phase 2):**
    - Standing on any Build Pad displays a crisp, zero-clutter floating prompt directly above the socket:
      - **Tower Pad:** `[1] Ballista 4g | [2] Bombard 4g | [3] Moon Pylon 4g | [4] Saw-Keep 4g`
-     - **Gate / Wall / Economy / Citadel Pad:** `[E] Build / Upgrade (Cost g)` + Dawn Gold yield preview.
+     - **Gate / Wall / Economy / Fortress Pad:** `[E] Build / Upgrade (Cost g)` + Dawn Gold yield preview.
    - Works smoothly during calm Day/Dusk prep inside the Ring-0 Sanctuary without obscuring combat.
 
 ---
@@ -58,8 +58,8 @@ To maximize game feel, map reliability, and multiplayer stability while keeping 
 
 ### Phase 2: Thronefall / Castle Story Defense + DRG/Megabonk Loop (Weeks 5–8)
 **Goal:** Transform the starter keep into the full hybrid game (still **zero custom `.scml` art**).
-- Migrate arena to the **Deterministic Static Map Layout (`static_layouts/bastion_arena.lua`)** with 4 cardinal bridge choke points and pre-built starter Lv 1 Keep (Citadel + 4 Gates + 4 Walls + 2 Watchtowers).
-- Implement the **Minimalist 4-Button Thronefall Build Wheel**, Lv 1–3 **Citadel Perks**, **Wave Preview Arrows & Threat Banners**, Economy Dawn Gold payouts, free Dawn rebuilds, Night build-lockout, and the **War Gong** early-wave bonus *(Barracks squads deferred post-v1.0 MVP)*.
+- Migrate arena to the **Deterministic Static Map Layout (`static_layouts/bastion_arena.lua`)** with 4 cardinal bridge choke points and pre-built starter Lv 1 Keep (Fortress + 4 Gates + 4 Walls + 2 Watchtowers).
+- Implement the **Minimalist 4-Button Thronefall Build Wheel**, Lv 1–3 **Fortress Perks**, **Wave Preview Arrows & Threat Banners**, Economy Dawn Gold payouts, free Dawn rebuilds, Night build-lockout, and the **War Gong** early-wave bonus *(Barracks squads deferred post-v1.0 MVP)*.
 - Add **Minable Resource Veins** (Gold, Nitra/Saltpeter — no tilemap terrain carving) + **Supply Drop Pods** + **Charge Shrines** + **Crock-Forge Reforge Station** in Ring 1–2.
 - Implement **Weapon Lv 6 / 12 / 18 Overclocks** and 1–2 Siege Bosses (*Armored Clockwork Rook*, *Shadow-Forged Deerclops*).
 - **Exit Gate:** Playtested solo & 2-player co-op loop feels genuinely addictive; only after passing this gate do we unlock custom `.scml` art in Phase 5.

@@ -19,5 +19,6 @@ return {
         hound = { knockback = -0.25 },
         clockwork_knight = { burning = 1, knockback = 0.6 },
         butcher_mole = { burning = 0.5, knockback = 0.5 },
+        crawling_horror = { burning = 0.5 },
     },
 }

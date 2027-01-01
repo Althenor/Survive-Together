@@ -12,9 +12,9 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 |---|---|---|---|---|---|
 | Blade | Swords, axes and claws | Iron Broadsword, Halberd, Werewolf claws | None yet | Blade-Whirl Bastion | Butcher Mole |
 | Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble | Clockwork Knight |
-| Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes | Spider, Spider Warrior, Hound |
+| Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes, Fortress Keep | Spider, Spider Warrior, Hound |
 | Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon | None yet |
-| Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | None yet |
+| Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | Crawling Horror |
 
 Skills that add shots, jumps or swings to a weapon have the type of that weapon. This is separate from the weapon's school (Sword, Bow, Gun, Magic), which still decides which skills work with it.
 
@@ -42,6 +42,7 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 | Hound |  |  |  |  |  |
 | Clockwork Knight | +30% | -30% | +30% | +30% | -30% |
 | Butcher Mole |  | +25% |  | -20% |  |
+| Crawling Horror | +20% |  |  |  | -25% |
 | **Walls, gates and towers** |  |  |  |  |  |
 | Hay |  |  |  | -50% |  |
 | Wood |  |  |  | -25% |  |
@@ -68,8 +69,8 @@ It compares with monsters without resistances, if only one type of damage is use
 |---|---|---|---|---|---|
 | Wave 1 | +0% | +0% | +0% | +20% | +0% |
 | Wave 3 | +0% | -2% | +0% | +20% | +0% |
-| Wave 7 | -4% | +0% | -4% | +11% | +2% |
-| Wave 11 | -5% | +0% | -5% | +8% | +3% |
+| Wave 7 | -4% | +0% | -3% | +12% | +3% |
+| Wave 11 | -6% | +0% | -5% | +9% | +4% |
 | Clockwork Knight | -30% | +30% | -30% | -30% | +30% |
 | Butcher Mole | +0% | -25% | +0% | +20% | +0% |
 
@@ -125,6 +126,7 @@ All resistances of a target to one type are added up first, for example from the
 | Gate spikes `fortress_types.GATE.type` | <img src="../art/preview/wall_stone_gate.png" alt="wall_stone_gate" height="48"> | Piercing |  |  |
 | Pop-Up Spikes `fortress_types.pop_up_spikes.type` | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="48"> | Piercing |  |  |
 | Explosive Rubble `fortress_types.explosive_rubble.type` | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="48"> | Blunt |  |  |
+| Fortress Keep `fortress_types.keep.type` | <img src="../art/preview/keep.png" alt="keep" height="48"> | Piercing |  |  |
 
 ## Monsters: the type of their attacks
 
@@ -135,6 +137,7 @@ All resistances of a target to one type are added up first, for example from the
 | Hound `monster_types.hound.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | Piercing |  |  |
 | Clockwork Knight `monster_types.clockwork_knight.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | Blunt |  |  |
 | Butcher Mole `monster_types.butcher_mole.type` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | Blade |  |  |
+| Crawling Horror `monster_types.crawling_horror.type` |  | Arcane |  |  |
 
 ## Characters: what they resist
 
@@ -165,6 +168,7 @@ All resistances of a target to one type are added up first, for example from the
 | Hound `monster_resists.hound.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | None |  | Fast instead of tough |
 | Clockwork Knight `monster_resists.clockwork_knight.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 30% blade, 30% piercing, 30% fire, -30% blunt, -30% arcane |  | Metal: smash it or shock it |
 | Butcher Mole `monster_resists.butcher_mole.resists` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | 25% blunt, -20% fire |  | Thick fat under dry fur |
+| Crawling Horror `monster_resists.crawling_horror.resists` |  | 20% blade, -25% arcane |  | Hardly solid, and afraid of magic |
 
 ## Walls, gates and towers: what they resist
 

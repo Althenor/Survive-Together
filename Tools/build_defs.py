@@ -19,7 +19,7 @@ from pathlib import Path
 
 from bench_lua import active_sandbox, lua51
 
-NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity", "damage_types", "effects"]
+NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "market", "materials", "equipment", "enemies", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
 PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
@@ -208,11 +208,12 @@ def lua_modules(d):
         "characters": clean(d["characters"]["passives"], False),
         "forms": clean(d["characters"]["forms"]),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
+        "market": {"RULES": rules(d["market"]["rules"]["rules"]), "GOODS": clean(d["market"]["goods"], False)},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"name": v["name"], "slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
         "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"]), "FIRES": rules(enemies["rules"]["fires"]), "LOOT": rules(enemies["rules"]["loot"])},
-        "player": {k.upper(): rules(v) for k, v in player.items()},
+        "player": {k.upper(): {**({"name": v["name"]} if "icon" in v else {}), **rules(v)} for k, v in player.items()},
         "rarity": rarity_module(d),
         "damage_types": damage_module(d),
         "effects": {**rules(d["effects"]["rules"]["burning"]), **rules(d["effects"]["rules"]["knockback"]), "BURN_ON_HIT": blasts({k: x["burn_on_hit"] for k, x in d["effects"]["burning_sources"].items()}),
@@ -324,7 +325,7 @@ def card_texts(box, files):
 
 PICTURES = {}  # {id: (link or path, made for this mod?)}; filled by read_pictures
 SAME_LOOK = {"swarmer": "spider", "clockwork_knight": "knight", "butcher_mole": "mole", "WALL": "wall_stone_full", "GATE": "wall_stone_gate", "ECONOMY": "treasurechest",
-             "CITADEL": "plaza", "storage_box": "dragonflychest", **{t: f"tower_{t}" for t in ("ballista", "bombard", "pylon", "sawkeep")}}
+             "CITADEL": "keep", "TREASURY": "treasury", "sales_stall": "stall", "cosy_hearth": "smoker", "keep": "keep", "storage_box": "dragonflychest", **{t: f"tower_{t}" for t in ("ballista", "bombard", "pylon", "sawkeep")}}
 
 
 def read_pictures(box):
@@ -368,7 +369,8 @@ def effect(d, item, key):
     """Fills the {numbers} in an active or passive effect, so the text cannot drift from the settings."""
     p = d["player"]["rules"]
     fallen = p["fallen"]
-    return item[key].format(**d["fortress"]["rules"]["rules"], **{k: v for k, v in item.items() if isinstance(v, (int, float))},
+    numbers = d["fortress"]["rules"]["rules"]
+    return item[key].format(**numbers, smoked_keeps=p["survival"]["smoked_keeps"], **{k: v for k, v in item.items() if isinstance(v, (int, float))},
                             drop_off_range=p["gathering"]["drop_off_range"], gold=", ".join(map(str, item.get("gold_per_dawn", []))),
                             less_damage=f"{(1 - fallen['damage']) * 100:.0f}%", slower=f"{(1 - fallen['speed']) * 100:.0f}%", hungrier=f"{(fallen['hunger'] - 1) * 100:.0f}%")
 
@@ -377,9 +379,9 @@ def fortress_list(d, counts, start):
     f, pw = d["fortress"], d["powerups"]["powerups"]
     s, r = f["structures"], f["rules"]["rules"]
     parts = [(s["WALL"], s["WALL"], counts["WALL"], start), (s["GATE"], s["GATE"], counts["GATE"], start)]
-    parts += [(t, s["TOWER"], counts.get(id_, 0), start) for id_, t in f["towers"].items()]
-    parts += [(s["ECONOMY"], s["ECONOMY"], counts["ECONOMY"], 0), (s["CITADEL"], s["CITADEL"], 1, 1)]
-    box = f["other"]["storage_box"]
+    parts += [(t, s["TOWER"], counts.get(id_, 0), start) for id_, t in f["towers"].items() if id_ != "keep"]
+    parts += [(s["ECONOMY"], s["ECONOMY"], counts["ECONOMY"], 0), (s["TREASURY"], s["TREASURY"], 1, start), (s["CITADEL"], s["CITADEL"], 1, 1)]
+    other = f["other"]
     cost = {"kind": "cost"}
     ids = {id(x): k for g in (s, f["towers"]) for k, x in g.items()}
     def looks(x):  # walls and gates look different at every level
@@ -389,8 +391,8 @@ def fortress_list(d, counts, start):
     out += table(["Element", "Look", "In a new fortress", "Health at level 1, 2, 3", "Materials, level 1", "Level 2", "Level 3"],
                  [[cap(x["name"]), looks(x), f"{n}, " + (f"level {lvl}" if lvl else "not built yet"), " / ".join(str(b["hp"] + b["hp_per_level"] * i) for i in range(3)),
                    *[(f"{cap(b['level_names'][i])}: " if "level_names" in b else "") + (show(cost, c) if c else "Already built") for i, c in enumerate(b["costs"])]] for x, b, n, lvl in parts]
-                 + [[cap(box["name"]), look("storage_box"), "1", "Cannot be damaged", "Already built", "", ""]])
-    out += table(["Element", "Active effect", "Passive effect"], [[cap(x["name"]), effect(d, x, "active"), effect(d, x, "passive")] for x in [p[0] for p in parts] + [box]])
+                 + [[cap(x["name"]), look(k, height=64), *(("1", "Cannot be damaged", "Already built") if k == "storage_box" else ("With its card", "Cannot be damaged", "Free")), "", ""] for k, x in other.items()])
+    out += table(["Element", "Active effect", "Passive effect"], [[cap(x["name"]), effect(d, x, "active"), effect(d, x, "passive")] for x in [p[0] for p in parts] + list(other.values())])
     rows = []
     for t in f["towers"].values():
         cells = [t["name"]]
@@ -403,7 +405,8 @@ def fortress_list(d, counts, start):
                   "- Nothing can be built or upgraded at night.",
                   "- A destroyed element comes back at dawn for free, at the level it had.",
                   f"- Damaged walls, gates and towers get back {r['dawn_repair'] * 100:.6g}% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.",
-                  "- A damaged Citadel or treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.",
+                  "- A damaged treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.",
+                  f"- The Keep's health is restored at dawn for gold: {r['restore_gold']} gold for all of it after the first night, and {r['restore_gold_per_wave']} more every night. Less damage costs less. If the gold runs out, only part of it is restored, but a destroyed Keep always comes back with {r['restore_least'] * 100:.6g}% of its health.",
                   "- Level-up cards bring [fortress upgrades](powerups.md) for the whole team, such as more health, walls that kick and towers that slow.",
                   f"- For example, each Illegal Gate Spikes adds {pw['illegal_gate_spikes']['gate_thorns_per_stack']} damage to enemies that bite a gate or wall, "
                   f"at any level, and each Unionized Wrench makes towers fire {pw['unionized_wrench']['turret_rof_per_stack'] * 100:.0f}% faster.", "", "# Settings", ""]
@@ -449,7 +452,7 @@ def equipment_lists(d):
 def tier_lists(d, body):
     """The summary of the rarity page, and one table per kind of item, sorted by tier."""
     r, kinds = d["rarity"], tier_groups(d)
-    cards, mole, drops, mole_drop = (r["chances"][k] for k in ("level_up_cards", "mole_cards", "monster_drops", "mole_drop"))
+    cards, gift, mole, drops, mole_drop = (r["chances"][k] for k in ("level_up_cards", "gift_cards", "mole_cards", "monster_drops", "mole_drop"))
     copies, levels = r["stacking"]["copies"], {t: r["stacking"]["weapon_levels"][f"{t}_level"] for t in TIERS}
     every = copies["mastery_every"]
     pct = lambda v: show({"kind": "percent"}, v)
@@ -458,6 +461,7 @@ def tier_lists(d, body):
     out = ["## The three tiers", ""] + table(["Tier", "Colour", "What it is", "Stacks?"], [[x["name"], x["colour"], x["role"], x["stacks"]] for x in r["tiers"].values()])
     out += ["## Chances at a glance", ""] + table(["Where", *(r["tiers"][t]["name"] for t in TIERS)], [
         ["Level-up card", *(pct(cards[f"{t}_card"]) for t in TIERS)],
+        ["Gift box card", *(pct(gift[f"{t}_card"]) for t in TIERS)],
         ["Butcher Mole, when it gives cards", *(pct(mole[f"{t}_card"]) for t in TIERS)],
         ["Any other monster, per kill", *(pct(drops[f"{t}_drop"]) for t in TIERS)],
         ["Butcher Mole, when it drops a material", *(pct(mole_drop[f"{t}_drop"]) for t in TIERS)]])
@@ -688,7 +692,7 @@ def game_rules(box, d, counts, start):
     costs, total = [], 0
     for kind, x in s.items():
         n = 1 if kind == "CITADEL" else counts[kind]
-        first = 1 if kind == "CITADEL" else 0 if kind == "ECONOMY" else start
+        first = 1 if kind in ("CITADEL", "TREASURY") else 0 if kind == "ECONOMY" else start
         gold = [c.get("gold", 0) for c in x["costs"][first:]]
         total += n * sum(gold)
         costs.append([cap(x["name"]), str(n), ", then ".join(str(g) for g in gold), str(n * sum(gold))])
@@ -698,9 +702,9 @@ def game_rules(box, d, counts, start):
     return "\n".join(["# Game rules", "", "<!-- GENERATED by Tools/build_defs.py. Do not edit. -->", "",
         "How a run works: the day, the waves, and where experience, gold and materials come from and go. The numbers come from the manifests; each part links to the page where you can change them.", "",
         "## In short", "",
-        "You defend the Citadel together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. A run has no end yet: nobody wins or loses.", "",
+        "You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. A run has no end yet: nobody wins or loses.", "",
         "## One day", "", *table(["Part", "Length in autumn", "Monsters", "What you can do"], [
-            ["Day", minutes(DAY["Day"]), f"Spiders, one every {spawn['interval']}s, up to {spawn['day_cap']} at a time. They leave you alone within {fr['safe_radius']} units of the Citadel", "Gather, build, craft"],
+            ["Day", minutes(DAY["Day"]), f"Spiders, one every {spawn['interval']}s, up to {spawn['day_cap']} at a time. They leave you alone within {fr['safe_radius']} units of the Keep", "Gather, build, craft"],
             ["Dusk", minutes(DAY["Dusk"]), f"The same, up to {spawn['dusk_cap']} at a time", "Last chance to build"],
             ["Night", minutes(DAY["Night"]), f"The wave: a group every {spawn['interval']}s, up to {cap_alive} monsters at a time (a setting of the mod)", "Fight and use the Forge. Nothing can be built"],
             ["Dawn", "A moment", "The next wave number begins", f"The fortress is repaired, treasure chests pay, and every player can {L('kiss a frog', 'player')} again"]]),
@@ -709,13 +713,13 @@ def game_rules(box, d, counts, start):
         f"- **Numbers:** a group starts at {spawn['night_group']} monsters and grows by {spawn['night_group_per_wave']} every day, without a limit.",
         f"- **Strength:** health and bite damage grow by {pct(waves['growth_per_wave'])} a day, up to x{waves['max_strength']}.",
         "- **New monsters:** " + ", ".join(f"{m['name']} from wave {m['appears_wave']}" for m in later) + f". Together they are {pct(waves['new_share'])} of a night at first and {pct(waves['new_share_max'])} at most.",
-        f"- **Targets:** every second spider heads for the Citadel, the others for the players. Walls and gates stop them until they break. From wave {er['fires']['fire_aggro_from_wave']}, a few go for torches and campfires first.",
-        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. Walls do not stop it.", "",
+        f"- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and treasure chests. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. From wave {er['fires']['fire_aggro_from_wave']}, a few go for torches and campfires first.",
+        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. It cannot get into the fortress, and gives up when everyone is inside.", "",
         f"Night by night: {L('enemies', 'enemies')}. Who is weak to what: {L('damage types', 'damage_types')}.", "",
         "## Experience and cards", "",
-        "Killed monsters drop gems. Whoever walks over one collects it for the whole team. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. " + f"There are {seconds} seconds to choose (a setting of the mod), then one is picked at random.", "",
+        f"Killed monsters drop gems. They fly to whoever comes within {p['gathering']['gem_range']} units and count for the whole team. The Light-Fingered Magpie skill widens that. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. " + f"There are {seconds} seconds to choose (a setting of the mod), then one is picked at random.", "",
         *table(["Team level", *map(str, (1, 2, 5, 10, 15, 20))], [["Experience for the next level", *(str(need(n)) for n in (1, 2, 5, 10, 15, 20))], ["That many spiders", *(f"{need(n) / spider['xp']:.0f}" for n in (1, 2, 5, 10, 15, 20))]]),
-        f"More cards come from the Butcher Mole ({pct(er['loot']['mole_cards'])} of kills) and from gift boxes ({pct(er['loot']['gift_chance'])} of all kills). How common, rare and unique cards are: {L('rarity', 'rarity')}. What they do: {L('weapons', 'weapons')} and {L('powerups', 'powerups')}.", "",
+        f"More cards come from the Butcher Mole ({pct(er['loot']['mole_cards'])} of kills) and from gift boxes ({pct(er['loot']['gift_chance'])} of all kills). Sometimes one of the three cards is a special one instead: {pct(p['heal_card']['heal_card_chance'])} heal at once, {pct(p['gem_card']['gem_card_chance'])} collect every gem on the ground (only with at least {p['gem_card']['gem_card_least']} there), and {pct(p['supply_card']['supply_chance'])} bring {p['supply_card']['supply_least']} to {p['supply_card']['supply_most']} pieces of a material, more of them in later waves. How common, rare and unique cards are: {L('rarity', 'rarity')}. What they do: {L('weapons', 'weapons')} and {L('powerups', 'powerups')}.", "",
         "## Gold", "", f"The team shares one treasury, which starts with {p['economy']['start_gold']} gold.", "",
         "### Where it comes from", "", *table(["Source", "Gold"], [
             *[[f"Killing a {m['name']}", "1, always" if m["gold_chance"] >= 1 else f"1, in {pct(m['gold_chance'])} of kills"] for m in monsters.values()],
@@ -723,18 +727,21 @@ def game_rules(box, d, counts, start):
             ["Loaded Maxwell Dice", f"1, in {pct(pw['loaded_maxwell_dice']['overcrit_gold_chance'])} of double critical hits for each copy"]]),
         "### What it pays for", "", *table(["Element", "In the fortress", "Gold for each step that is left", "Gold for all of them"], [*costs, ["**Together**", "", "", f"**{total}**"]]),
         f"Most steps also need materials: {L('fortress', 'fortress')}. The Forge takes no gold.", "",
+        f"- **Restoring the Keep:** up to {fr['restore_gold']} gold at the first dawn and {fr['restore_gold_per_wave']} more every day, depending on how much health it lost.",
+        f"- **The sales stall** sells materials for gold once somebody has picked its card: {L('sales stall', 'market')}.",
+        "- **The treasure box** holds all of it. If monsters break the box, all the gold is gone.", "",
         "### How much there can be", "", "If the team killed every monster of a wave and collected every gem. Real runs stay below this.", "",
         *table(["Wave", "Monsters at night", "Gold by day and dusk", "Gold at night", "Team level by dawn"], nights),
         "Treasure chests earn back their price like this: " + ", ".join(f"level {i + 1} costs {cost} and pays {more} more each dawn ({math.ceil(cost / more)} nights)" for i, (cost, more) in enumerate(paid)) + ".", "",
         "## Materials", "",
         f"1. **Gather.** A backpack holds {p['gathering']['backpack_size']} pieces, for Wolfgang {p['gathering']['backpack_size'] * d['characters']['passives']['wolfgang']['backpack_times']}. The heavier it is, the slower you walk: {L('materials', 'materials')}.",
-        f"2. **Store.** Within {p['gathering']['drop_off_range']} units of the storage box it empties by itself. The storage belongs to the team and has no limit.",
-        f"3. **Spend.** The {L('fortress', 'fortress')} and the {L('Forge', 'forge')} only take what is in storage. Fruits and mushrooms for the Healing Salve are the exception: whoever makes it has to carry them.", "",
+        f"2. **Store.** Within {p['gathering']['drop_off_range']} units of the storage box it empties by itself. The storage belongs to the team and has no limit. When you die, everything in your backpack falls to the ground.",
+        f"3. **Spend.** The {L('fortress', 'fortress')} and the {L('Forge', 'forge')} take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.", "",
         f"Monsters can drop materials too: a common one in {pct(rar['monster_drops']['common_drop'])} of kills, a rare one in {pct(rar['monster_drops']['rare_drop'])}, a unique one in {pct(rar['monster_drops']['unique_drop'])}. The rest is under {L('rarity', 'rarity')}.", "",
         "## Health, food and death", "",
-        f"- **Food** heals {p['survival']['heal_per_hunger']:.6g} health for each point of hunger it restores. Cooked food heals {p['survival']['cooked_heal']:.6g} times as much; cook it on a Campfire from the {L('Forge', 'forge')}.",
-        f"- **Dead players** return at the Citadel after {p['survival']['respawn_seconds']} seconds.",
-        f"- **When the Citadel falls,** nobody loses, but until dawn everyone deals {pct(1 - fallen['damage'])} less damage, walks {pct(1 - fallen['speed'])} slower and gets hungry {pct(fallen['hunger'] - 1)} faster.",
+        f"- **Food** heals {p['survival']['heal_per_hunger']:.6g} health for each point of hunger it restores. Cooked food heals {p['survival']['cooked_heal']:.6g} times as much; cook it on a Campfire from the {L('Forge', 'forge')}. Food smoked on the Cosy Hearth heals the same and keeps {p['survival']['smoked_keeps']} times as long.",
+        f"- **Dead players** return at the Keep after {p['survival']['respawn_seconds']} seconds.",
+        f"- **When the Keep falls,** nobody loses, but until dawn everyone deals {pct(1 - fallen['damage'])} less damage, walks {pct(1 - fallen['speed'])} slower and gets hungry {pct(fallen['hunger'] - 1)} faster.",
         f"- **Fires** from the Forge light the night. Towers deal {pct(gear['torch_stand']['tower_weakness'])} more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: {L('effects', 'effects')}.", "",
         "## Not settled yet", "",
         "- **Gold nuggets have no use yet.** Mining gives them, and they are stored like any other material. They do not count as gold for the treasury: they are kept for something else later.",
@@ -761,7 +768,7 @@ def overview(d, body):
             "| Damage bonuses | 1 + all of them added together | Honed Edge, Best-Friend Bracelets, full weapon slots |",
             f"| Strength | up to x{1 + wolf['damage_at_full']:.6g} | Wolfgang's passive |",
             "| Werewolf | 1 + his claw bonuses added together | Only while changed: Overdue Manicure, Who's a Good Boy?, Paws for Applause, Studded Collar |",
-            f"| Fallen fortress | x{p['fallen']['damage']:.6g} | Only while the Citadel is destroyed |",
+            f"| Fallen fortress | x{p['fallen']['damage']:.6g} | Only while the Keep is destroyed |",
             f"| Critical hit | 1 + {p['combat']['crit_damage'] * 100:.6g}% per critical level | {p['combat']['crit_chance'] * 100:.6g}% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |",
             "| Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |", "",
             "Bonuses of the same step add up, and steps multiply each other. So the first bonus in a new step is worth more than another one in a step you already have.",

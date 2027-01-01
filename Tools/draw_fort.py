@@ -550,6 +550,152 @@ def torch(s):
 
 
 WALL_BOX, TOWER_BOX = (-1.3, -3.1, 1.3, .95), (-2.35, -5.2, 2.35, 1.75)
+def battlements(s, half, y, size=.3, n=4, h=.34):
+    """Merlons along the edge of a square platform."""
+    for side in (-1, 1):
+        for i in range(n):
+            u = -half + size / 2 + i * (2 * half - size) / (n - 1)
+            s.box((u, y, side * (half - size / 2)), (size, h, size), SLAB, ink=3.4)
+            if 0 < i < n - 1: s.box((side * (half - size / 2), y, u), (size, h, size), SLAB, ink=3.4)
+
+
+def keep(s):
+    """The Keep: a square tower with four round turrets, a smaller tower on top, and a door to the south."""
+    shadow(s, 2.15)
+    half, top = 1.5, 3.3
+    s.box((0, 0, 0), (3.3, .3, 3.3), SLAB)
+    s.box((0, .28, 0), (2 * half, top - .28, 2 * half), STONE)
+    for side in (-1, 1): # joints between the stones, on all four faces
+        for i in range(1, 8):
+            y = .28 + i * (top - .28) / 8
+            s.line([(-1.1, y, side * 1.5), (1.1, y, side * 1.5)], 2.6); s.line([(side * 1.5, y, -1.1), (side * 1.5, y, 1.1)], 2.6)
+            for k in range(5):
+                u = -1.0 + k * .5 + (.25 if i % 2 else 0); yy = y - (top - .28) / 8
+                if u < 1.1:
+                    s.line([(u, yy, side * 1.5), (u, y, side * 1.5)], 2.2); s.line([(side * 1.5, yy, u), (side * 1.5, y, u)], 2.2)
+    s.box((0, top, 0), (3.3, .2, 3.3), SLAB)
+    battlements(s, 1.62, top + .2, n=5)
+    for x in (-1, 1): # the turrets, with pointed roofs
+        for z in (-1, 1):
+            c = lambda y: (x * 1.5, y, z * 1.5)
+            s.round(c(0), c(.3), .56, .52, SLAB, 14); s.round(c(.28), c(3.75), .46, .44, STONE, 14)
+            for i in range(1, 9):
+                y = .28 + i * .385
+                s.line([(x * 1.5 + .455 * math.cos(t), y, z * 1.5 + .455 * math.sin(t)) for t in (k * math.pi / 10 for k in range(21))], 2.4)
+            s.round(c(3.72), c(3.92), .56, .56, SLAB, 14); s.round(c(3.9), c(4.95), .6, .03, RED, 14)
+            s.round(c(4.9), c(5.1), .05, .05, GOLD, 8, ink=2.4)
+            s.line([(x * 1.5 + x * .47, 2.2, z * 1.5), (x * 1.5 + x * .47, 2.75, z * 1.5)], 8, 8, INK, .1)
+            s.line([(x * 1.5, 2.2, z * 1.5 + z * .47), (x * 1.5, 2.75, z * 1.5 + z * .47)], 8, 8, INK, .1)
+    s.box((0, top + .2, 0), (1.75, 1.5, 1.75), STONE) # the upper tower: archers stand here
+    for side in (-1, 1):
+        for i in range(1, 4):
+            y = top + .2 + i * .375
+            s.line([(-.87, y, side * .875), (.87, y, side * .875)], 2.4); s.line([(side * .875, y, -.87), (side * .875, y, .87)], 2.4)
+        for u in (-.38, .38): # arrow slits
+            s.line([(u, top + .55, side * .89), (u, top + 1.15, side * .89)], 9, 9, INK, .1); s.line([(side * .89, top + .55, u), (side * .89, top + 1.15, u)], 9, 9, INK, .1)
+    s.box((0, top + 1.7, 0), (2.05, .18, 2.05), SLAB); battlements(s, 1.02, top + 1.88, .28, 4, .3)
+    s.flag(0, top + 1.88, 0, 1.25)
+    s.plate([(-.5, .3, -1.52), (-.5, 1.3, -1.52), (-.32, 1.62, -1.52), (0, 1.76, -1.52), (.32, 1.62, -1.52), (.5, 1.3, -1.52), (.5, .3, -1.52)], (0, 0, -.07), WOOD, 4.4)
+    for u in (-.25, 0, .25): s.line([(u, .32, -1.6), (u, 1.62, -1.6)], 2.4, 2.4, INK, .1)
+    for y in (.6, 1.15): s.line([(-.47, y, -1.61), (.47, y, -1.61)], 7, 7, IRON[1], .12)
+    s.box((0, .0, -1.85), (1.3, .16, .5), SLAB, ink=3.6)
+    for x, z in ((0, 1), (1, 0), (-1, 0)): # long banners on the other sides
+        p = [(x * 1.53 + z * u, y, z * 1.53 + x * u) for u, y in ((-.36, 2.95), (.36, 2.95), (.36, 1.35), (0, 1.05), (-.36, 1.35))]
+        s.plate(p, (x * .04, 0, z * .04), RED, 3.6)
+        m = lambda u, y: (x * 1.6 + z * u, y, z * 1.6 + x * u)
+        s.line([m(0, 2.65), m(0, 1.6)], 7, 7, GOLD[1], .12); s.line([m(-.22, 2.3), m(.22, 2.3)], 7, 7, GOLD[1], .12)
+
+
+def keep_ruin(s):
+    shadow(s, 2.1)
+    s.box((0, 0, 0), (3.3, .3, 3.3), SLAB)
+    for x, z, w, d, h in ((-1.25, 0, .5, 2.4, 1.1), (0, 1.25, 2.2, .5, .7), (1.25, .5, .5, 1.3, 1.5), (.7, -1.25, .9, .5, .6)):
+        s.box((x, .28, z), (w, h, d), STONE, rough=.09); s.box((x, .28 + h * .8, z * .9), (w * .8, h * .5, d * .45), STONE, rough=.1)
+    for x, z, h in ((-1, -1, 1.0), (1, -1, .6), (1, 1, 2.1), (-1, 1, 1.5)):
+        s.round((x * 1.5, 0, z * 1.5), (x * 1.5, h, z * 1.5), .52, .44, STONE, 12, rough=.05)
+    rubble(s, [(s.r.uniform(-1.9, 1.9), 0, s.r.uniform(-1.9, 1.9), s.r.uniform(.3, .6), s.r.uniform(.2, .42), s.r.uniform(.3, .5)) for _ in range(24)])
+    s.beam((-.9, .35, -.6), (.9, .9, .5), .2, WOOD); s.beam((.2, .3, 1.0), (1.3, .6, -.9), .16, DARKWOOD)
+    s.round((-.3, .3, .3), (.35, .62, .75), .5, .05, RED, 12)
+
+
+def coins(s, spots):
+    for x, y, z in spots: s.round((x, y, z), (x + s.r.uniform(-.02, .02), y + .05, z), .1, .1, GOLD, 9, ink=2)
+
+
+def treasury(s):
+    """The treasure box: a big chest with iron bands on a stone step, and a few coins that did not fit."""
+    shadow(s, .95)
+    s.box((0, 0, 0), (1.9, .2, 1.5), SLAB)
+    s.box((0, .2, 0), (1.5, .62, 1.0), WOOD)
+    lid = [(-.5, .84), (-.44, 1.06), (-.24, 1.22), (0, 1.27), (.24, 1.22), (.44, 1.06), (.5, .84)]
+    s.prism([(-.77, y, z * 1.04) for z, y in lid], [(.77, y, z * 1.04) for z, y in lid], PLANK)
+    for side in (-1, 1):
+        for y in (.41, .62): s.line([(-.75, y, side * .5), (.75, y, side * .5)], 2.3)
+    for u in (-.52, .52): # bands all the way around
+        s.prism([(u - .07, y * 1.0 + .03, z * 1.1) for z, y in lid], [(u + .07, y + .03, z * 1.1) for z, y in lid], IRON, ink=3)
+        for side in (-1, 1): s.box((u, .2, side * .51), (.15, .64, .05), IRON, ink=3)
+    for side in (-1, 1): s.box((side * .76, .2, 0), (.05, .62, .2), IRON, ink=3)
+    for side in (-1, 1):
+        s.box((0, .62, side * .54), (.3, .36, .1), GOLD, ink=3.4)
+        s.line([(0, .84, side * .61), (0, .72, side * .61)], 6, 4, INK, .1)
+    coins(s, [(s.r.uniform(-.85, .85), .2, sd * s.r.uniform(.58, .7)) for sd in (-1, 1) for _ in range(6)] + [(.5, .25, .62), (-.45, .25, -.63)])
+
+
+def treasury_ruin(s):
+    shadow(s, .9)
+    s.box((0, 0, 0), (1.9, .2, 1.5), SLAB)
+    s.box((-.2, .2, 0), (.9, .24, .9), DARKWOOD, .2, rough=.06)
+    s.beam((-.8, .25, -.4), (.5, .6, .3), .15, WOOD); s.beam((.1, .22, .6), (.85, .35, -.5), .14, PLANK); s.beam((-.6, .24, .55), (.2, .3, .65), .12, WOOD)
+    s.box((.55, .2, .1), (.5, .1, .7), PLANK, .7, .5); s.round((.3, .24, -.5), (.62, .26, -.55), .05, .05, IRON, 6)
+
+
+def stall(s, turned=0):
+    """The sales stall: a counter with goods under a striped awning. Sells to the south."""
+    s.a += turned
+    shadow(s, 1.35)
+    for x in (-1.25, 1.25):
+        s.beam((x, 0, -.55), (x, 2.0, -.55), .14, WOOD); s.beam((x, 0, .6), (x, 2.5, .6), .14, WOOD)
+    s.box((0, 0, -.3), (2.5, .82, .62), PLANK)
+    for side, z in ((-1, -.62), (1, .02)):
+        for i in range(1, 8): s.line([(-1.25 + i * .3125, .03, z), (-1.25 + i * .3125, .8, z)], 2.4)
+    s.box((0, .8, -.34), (2.75, .1, .84), PALE)
+    s.box((0, 0, .62), (2.5, 1.35, .1), DARKWOOD)
+    for i in range(7): # the awning: stripes, each with a round hem
+        a, b = -1.47 + i * .42, -1.47 + (i + 1) * .42
+        c = RED if i % 2 == 0 else ((226, 212, 180), (200, 184, 150), (150, 134, 106))
+        s.prism([(a, 2.0, -.95), (b, 2.0, -.95), (b, 2.62, .75), (a, 2.62, .75)], [(a, 2.06, -.95), (b, 2.06, -.95), (b, 2.68, .75), (a, 2.68, .75)], c, ink=3.4)
+        m = (a + b) / 2
+        s.plate([(a, 2.04, -.97), (b, 2.04, -.97), (b, 1.84, -.97), (m, 1.72, -.97), (a, 1.84, -.97)], (0, 0, .03), c, 3)
+        s.plate([(a, 2.64, .76), (b, 2.64, .76), (b, 2.44, .76), (m, 2.32, .76), (a, 2.44, .76)], (0, 0, .03), c, 3)
+    for y, x in ((.98, -.95), (.98, -.7), (1.17, -.83)): s.round((x, y, -.66), (x, y, -.02), .11, .11, PALE, 9, ink=3)   # logs
+    for x, z, r in ((-.3, -.45, .17), (-.02, -.3, .2), (-.2, -.15, .15)): s.round((x, .9, z), (x + .03, .9 + r * 1.5, z), r, r * .55, STONE, 6, rough=.03, ink=3.2)  # rocks
+    for i in range(6): s.line([(.3 + i * .05, .92, -.4), (.24 + i * .08, 1.42, -.4 + .05 * (i % 3))], 4, 2, HAY[1], .1) # grass
+    s.box((.85, .9, -.3), (.42, .3, .36), ((224, 224, 226), (192, 194, 200), (142, 146, 156)), .3, ink=3.2) # marble
+    coins(s, [(.62, .9, -.6), (.66, .95, -.6), (.5, .9, -.62)])
+    s.box((1.5, 0, -.75), (.5, .46, .5), WOOD, .3); s.box((-1.55, 0, -.7), (.44, .5, .44), PLANK, -.25)
+    s.round((0, 1.62, .55), (0, 1.62, .49), .28, .28, GOLD, 16, ink=3.4); s.line([(-.08, 1.62, .46), (.08, 1.62, .46)], 5, 5, INK, .1)
+
+
+def smoker(s):
+    """The Cosy Hearth: a ring of stones with embers, and food hanging above it on a frame of three poles. The game adds the flame."""
+    shadow(s, .95)
+    ring_wall(s, 1.0, .9, 0, .5, 2, n=18)
+    s.round((0, .48, 0), (0, .6, 0), 1.0, .98, SLAB, 18, ink=3.6); s.round((0, .59, 0), (0, .62, 0), .68, .68, SOOT, 16, ink=3); s.round((0, .61, 0), (0, .64, 0), .5, .46, EMBER, 12, ink=2)
+    for k in range(9):
+        t = k * .7; s.line([(.3 * math.cos(t), .65, .3 * math.sin(t)), (.42 * math.cos(t + .4), .65, .42 * math.sin(t + .4))], 5, 2, (236, 150, 52), .08)
+    feet = [(1.1 * math.cos(t), 1.1 * math.sin(t)) for t in (.35, .35 + 2 * math.pi / 3, .35 + 4 * math.pi / 3)]
+    for x, z in feet: s.beam((x, 0, z), (-x * .12, 2.75, -z * .12), .12, DARKWOOD, ink=3.4)
+    s.round((0, 2.38, 0), (0, 2.56, 0), .2, .17, PALE, 10, ink=2.6)
+    at = [(x * .42, z * .42) for x, z in feet]
+    for (x, z), (u, w) in zip(at, at[1:] + at[:1]): s.beam((x, 1.72, z), (u, 1.72, w), .07, WOOD, ink=3)
+    meat = ((178, 96, 74), (142, 68, 54), (98, 44, 38))
+    for i, ((x, z), (u, w)) in enumerate(zip(at, at[1:] + at[:1])):
+        for f in (.28, .7):
+            a, b = x + (u - x) * f, z + (w - z) * f
+            s.line([(a, 1.72, b), (a, 1.5, b)], 2.4)
+            s.round((a, 1.52, b), (a, 1.3, b), .05, .12, meat if i != 1 else HAY, 8, ink=2.8); s.round((a, 1.3, b), (a, 1.12, b), .12, .04, meat if i != 1 else HAY, 8, ink=2.8)
+
+
 JOBS = {}
 for m, (mat, fn) in enumerate((("hay", wall_hay), ("wood", wall_wood), ("stone", wall_stone))):
     for k, kind in enumerate(("full", "hurt", "broken", "post", "gate", "open")):
@@ -557,6 +703,11 @@ for m, (mat, fn) in enumerate((("hay", wall_hay), ("wood", wall_wood), ("stone",
 for k, fn in enumerate((ballista, bombard, pylon, sawkeep, ruins)): JOBS["tower_" + fn.__name__] = (fn, (), TOWER_BOX, 8, 40 + k)
 
 JOBS["torch"] = (torch, (), (-1.05, -2.25, 1.05, .8), 8, 50)
+KEEP_BOX, BOX_BOX, STALL_BOX = (-3.4, -5.7, 3.4, 2.3), (-1.55, -1.6, 1.55, 1.1), (-2.3, -3.3, 2.3, 1.6)
+JOBS["keep"], JOBS["keep_ruin"] = (keep, (), KEEP_BOX, 8, 60), (keep_ruin, (), KEEP_BOX, 8, 61)
+JOBS["treasury"], JOBS["treasury_ruin"] = (treasury, (), BOX_BOX, 8, 62), (treasury_ruin, (), BOX_BOX, 8, 63)
+JOBS["stall"], JOBS["stall_icon"] = (stall, (), STALL_BOX, 8, 64), (stall, (math.radians(35),), (-2.1, -3.1, 2.1, 1.1), 1, 64)
+JOBS["smoker"] = (smoker, (), (-1.6, -2.4, 1.6, 1.0), 1, 65)
 
 
 def draw(job):

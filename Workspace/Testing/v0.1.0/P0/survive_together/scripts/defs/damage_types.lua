@@ -30,11 +30,13 @@ return {
         GATE = { "piercing" },
         pop_up_spikes = { "piercing" },
         explosive_rubble = { "blunt" },
+        keep = { "piercing" },
         swarmer = { "piercing" },
         spider_warrior = { "piercing" },
         hound = { "piercing" },
         clockwork_knight = { "blunt" },
         butcher_mole = { "blade" },
+        crawling_horror = { "arcane" },
         burning = { "fire" },
     },
     CHARACTERS = {
@@ -57,6 +59,7 @@ return {
         hound = {},
         clockwork_knight = { blade = 0.3, piercing = 0.3, fire = 0.3, blunt = -0.3, arcane = -0.3 },
         butcher_mole = { blunt = 0.25, fire = -0.2 },
+        crawling_horror = { blade = 0.2, arcane = -0.25 },
     },
     WALLS = { { fire = -0.5 }, { fire = -0.25 }, { fire = 0.5, blade = 0.5, blunt = -0.25 } },
 }

@@ -15,13 +15,13 @@ local POSES = {
     morning_star       = { build = "st_morning_star", symbol = "st_morning_star", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
     sledgehammer       = { build = "st_sledgehammer", symbol = "st_sledgehammer", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
     crossbow           = { build = "st_crossbow", symbol = "st_crossbow", anims = SHOOT, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing
-    black_powder_revolver = { build = "st_black_powder_revolver", symbol = "st_black_powder_revolver", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing
+    black_powder_revolver = { build = "st_black_powder_revolver", symbol = "st_black_powder_revolver", anims = SHOOT, sound = "dontstarve/common/blackpowder_explo", volume = 0.4 }, -- our own drawing
     hook_gun         = { build = "st_hook_gun", symbol = "st_hook_gun", anims = SHOOT, sound = "monkeyisland/cannon/shoot" }, -- our own drawing
     fire_brigade_whistle = { build = "st_fire_brigade_whistle", symbol = "st_fire_brigade_whistle", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" }, -- our own drawing
     werewolf           = { bare = true, anims = { "punch" }, sound = "dontstarve/creatures/werepig/attack" }, -- empty hands
     ember_staff        = { build = "swap_staffs", symbol = "swap_redstaff", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" },
     hunters_longbow    = { build = "st_bow", symbol = "st_bow", anims = BOW, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing,
-    flintlock_repeater = { build = "st_black_powder_gun", symbol = "st_black_powder_gun", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing,
+    flintlock_repeater = { build = "st_black_powder_gun", symbol = "st_black_powder_gun", anims = SHOOT, sound = "dontstarve/common/blackpowder_explo", volume = 0.55 }, -- our own drawing,
 }
 -- DST's own drawings of the tools, shown only while they work
 local TOOL_ART = { axe = "swap_axe", pickaxe = "swap_pickaxe" }
@@ -59,7 +59,7 @@ end
 function M.Attack(player, id, tx, tz)
     local pose = POSES[id]
     if pose == nil then return end
-    if player.SoundEmitter then player.SoundEmitter:PlaySound(pose.sound) end
+    if player.SoundEmitter then player.SoundEmitter:PlaySound(pose.sound, nil, pose.volume) end
 
     local sg = player.sg
     if sg == nil or not sg:HasStateTag("idle") then return end

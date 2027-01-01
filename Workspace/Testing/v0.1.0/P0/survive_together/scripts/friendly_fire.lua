@@ -6,12 +6,13 @@ local Damage = require("damage")
 local M = {}
 
 -- Inside(x, z): true for the places that are hit. source is never hurt by it. cause: its id, which also gives the damage type
-function M.Hit(source, Inside, player_damage, fort_damage, cause)
+-- reach: function(player), false for those it cannot get at
+function M.Hit(source, Inside, player_damage, fort_damage, cause, reach)
     for _, player in ipairs(AllPlayers) do
         local health = player:IsValid() and player.components.health
         if player ~= source and health and not health:IsDead() then
             local x, _, z = player.Transform:GetWorldPosition()
-            if Inside(x, z) then
+            if Inside(x, z) and (reach == nil or reach(player)) then
                 local procs = player.components.proc_engine
                 local damage = procs and procs:DamageTaken(player_damage, cause) or player_damage
                 health:DoDelta(-damage, nil, cause, false, source, true)

@@ -15,17 +15,20 @@ local GATE = { { x = 0, door = true }, { x = -1.5 }, { x = 1.5 } }
 -- A tower stands on a corner. The wall runs up to it from both sides.
 local TOWER = { { x = 0, tower = true }, { x = -1.4, z = 1 }, { x = -2.4, z = 1 }, { x = 1, z = -1.4, turn = 90 }, { x = 1, z = -2.4, turn = 90 } }
 
+local KEEP = { { x = 0, tower = true, stands = "KEEP", anim = "keep", build = "st_keep" } }
+local TREASURY = { { x = 0, tower = true, stands = "BOX", anim = "treasury", build = "st_treasury" } }
+
 local M = {
-    PIECES = { WALL = WALL, GATE = GATE, TOWER = TOWER },
+    PIECES = { WALL = WALL, GATE = GATE, TOWER = TOWER, CITADEL = KEEP, TREASURY = TREASURY },
     WALL_VIEWS = 4, -- a wall looks the same from both sides
     TOWER_VIEWS = 8,
     ANIM_FILES = { "st_wall_hay", "st_wall_wood", "st_wall_stone", "st_tower_ballista", "st_tower_bombard", "st_tower_pylon",
-        "st_tower_sawkeep", "st_tower_ruins", "st_plot", "st_plaza", "treasure_chest" },
+        "st_tower_sawkeep", "st_tower_ruins", "st_plot", "st_plaza", "st_keep", "st_treasury", "treasure_chest" },
 }
 
--- What stands on the spot of the pad itself: the Citadel's ring of cobbles, or a treasure plot
+-- What is drawn on the spot of the pad itself: the Keep's ring of cobbles, or a treasure plot
 function M.Get(kind, tier, destroyed)
-    if kind == "CITADEL" then -- a ring on the ground around the spawn portal
+    if kind == "CITADEL" then -- a ring on the ground around the Keep
         return { bank = "st_plaza", build = "st_plaza", anim = "idle", ground = true, tint = destroyed and { 0.60, 0.25, 0.22, 1 } or nil }
     elseif tier <= 0 then
         return { bank = "st_plot", build = "st_plot", anim = "sign" }
@@ -38,7 +41,9 @@ end
 function M.GetPiece(kind, piece, branch, tier, destroyed, hurt, open)
     local wall = WALLS[tier] or (tier <= 0 and RUIN or WALLS[#WALLS])
     local broken = destroyed or tier <= 0
-    if piece.tower then
+    if piece.build then -- the ruin is in the same file
+        return piece.build, piece.anim .. (broken and "_ruin" or ""), M.TOWER_VIEWS, hurt and HURT_TINT or nil
+    elseif piece.tower then
         return "st_tower_" .. (broken and "ruins" or branch), broken and "ruins" or branch, M.TOWER_VIEWS, broken and RUIN_TINT or hurt and HURT_TINT or nil
     elseif broken then
         return wall, "broken", M.WALL_VIEWS, RUIN_TINT

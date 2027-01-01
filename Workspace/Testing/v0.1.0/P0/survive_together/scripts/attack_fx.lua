@@ -33,6 +33,7 @@ local FX = {
     morning_star       = { sweep = "st_morning_star", arc = 360 },
 
     ballista = With(DART, { scale = 1.8 }),
+    keep     = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.4, from = 4.6 }, -- from: it leaves from the top
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
     pylon    = With(GUNSHOT, { colour = { 0.45, 0.70, 1.0 }, scale = 0.9 }),
     explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
@@ -341,7 +342,7 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.ground then
         fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     end
-    fx.Transform:SetPosition(sx, SHOT_HEIGHT, sz)
+    fx.Transform:SetPosition(sx, spec.from or SHOT_HEIGHT, sz)
     if spec.upright then -- drawn pointing up, like the hand-held art
         fx.Transform:SetRotation(-math.deg(math.atan2(tz - sz, tx - sx)) - 90)
     else
@@ -358,7 +359,7 @@ function M.Play(id, sx, sz, tx, tz, now)
             fx:Remove()
         else
             local t = elapsed / flight
-            fx.Transform:SetPosition(sx + dx * t, SHOT_HEIGHT, sz + dz * t)
+            fx.Transform:SetPosition(sx + dx * t, (spec.from or SHOT_HEIGHT) * (1 - t) + SHOT_HEIGHT * t, sz + dz * t)
         end
     end)
 end

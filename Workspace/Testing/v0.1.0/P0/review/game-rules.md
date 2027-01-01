@@ -6,13 +6,13 @@ How a run works: the day, the waves, and where experience, gold and materials co
 
 ## In short
 
-You defend the Citadel together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. A run has no end yet: nobody wins or loses.
+You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. A run has no end yet: nobody wins or loses.
 
 ## One day
 
 | Part | Length in autumn | Monsters | What you can do |
 |---|---|---|---|
-| Day | 4 min | Spiders, one every 1.8s, up to 14 at a time. They leave you alone within 17 units of the Citadel | Gather, build, craft |
+| Day | 4 min | Spiders, one every 1.8s, up to 14 at a time. They leave you alone within 17 units of the Keep | Gather, build, craft |
 | Dusk | 3 min | The same, up to 28 at a time | Last chance to build |
 | Night | 1 min | The wave: a group every 1.8s, up to 250 monsters at a time (a setting of the mod) | Fight and use the Forge. Nothing can be built |
 | Dawn | A moment | The next wave number begins | The fortress is repaired, treasure chests pay, and every player can [kiss a frog](player.md) again |
@@ -23,22 +23,22 @@ The lengths are DST's own and change with the season: winter nights last three t
 
 - **Numbers:** a group starts at 3.3 monsters and grows by 2 every day, without a limit.
 - **Strength:** health and bite damage grow by 1% a day, up to x1.3.
-- **New monsters:** Spider Warrior from wave 3, Hound from wave 5, Clockwork Knight from wave 7. Together they are 5% of a night at first and 15% at most.
-- **Targets:** every second spider heads for the Citadel, the others for the players. Walls and gates stop them until they break. From wave 2, a few go for torches and campfires first.
-- **The Butcher Mole** ambushes one player, day or night, from wave 2. Walls do not stop it.
+- **New monsters:** Spider Warrior from wave 3, Crawling Horror from wave 4, Hound from wave 5, Clockwork Knight from wave 7. Together they are 5% of a night at first and 15% at most.
+- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and treasure chests. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. From wave 2, a few go for torches and campfires first.
+- **The Butcher Mole** ambushes one player, day or night, from wave 2. It cannot get into the fortress, and gives up when everyone is inside.
 
 Night by night: [enemies](enemies.md). Who is weak to what: [damage types](damage_types.md).
 
 ## Experience and cards
 
-Killed monsters drop gems. Whoever walks over one collects it for the whole team. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. There are 15 seconds to choose (a setting of the mod), then one is picked at random.
+Killed monsters drop gems. They fly to whoever comes within 2.25 units and count for the whole team. The Light-Fingered Magpie skill widens that. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. There are 15 seconds to choose (a setting of the mod), then one is picked at random.
 
 | Team level | 1 | 2 | 5 | 10 | 15 | 20 |
 |---|---|---|---|---|---|---|
 | Experience for the next level | 43 | 65 | 146 | 318 | 529 | 774 |
 | That many spiders | 14 | 22 | 49 | 106 | 176 | 258 |
 
-More cards come from the Butcher Mole (50% of kills) and from gift boxes (0.5% of all kills). How common, rare and unique cards are: [rarity](rarity.md). What they do: [weapons](weapons.md) and [powerups](powerups.md).
+More cards come from the Butcher Mole (50% of kills) and from gift boxes (0.1% of all kills). Sometimes one of the three cards is a special one instead: 5% heal at once, 5% collect every gem on the ground (only with at least 10 there), and 10% bring 10 to 50 pieces of a material, more of them in later waves. How common, rare and unique cards are: [rarity](rarity.md). What they do: [weapons](weapons.md) and [powerups](powerups.md).
 
 ## Gold
 
@@ -52,6 +52,7 @@ The team shares one treasury, which starts with 12 gold.
 | Killing a Spider Warrior | 1, in 20% of kills |
 | Killing a Hound | 1, in 15% of kills |
 | Killing a Clockwork Knight | 1, always |
+| Killing a Crawling Horror | 1, in 25% of kills |
 | Killing a Butcher Mole | 1, always |
 | Treasure chest, at dawn | 2, 4, 7 at level 1, 2, 3, if it survived the night |
 | Loaded Maxwell Dice | 1, in 15% of double critical hits for each copy |
@@ -64,10 +65,15 @@ The team shares one treasury, which starts with 12 gold.
 | Gate | 4 | 0, then 3 | 12 |
 | Tower | 4 | 3, then 6 | 36 |
 | Treasure chest | 4 | 3, then 5, then 8 | 64 |
-| Citadel | 1 | 10, then 18 | 28 |
-| **Together** |  |  | **156** |
+| Treasure box | 1 | 0, then 8 | 8 |
+| Fortress Keep | 1 | 10, then 18 | 28 |
+| **Together** |  |  | **164** |
 
 Most steps also need materials: [fortress](fortress.md). The Forge takes no gold.
+
+- **Restoring the Keep:** up to 10 gold at the first dawn and 5 more every day, depending on how much health it lost.
+- **The sales stall** sells materials for gold once somebody has picked its card: [sales stall](market.md).
+- **The treasure box** holds all of it. If monsters break the box, all the gold is gone.
 
 ### How much there can be
 
@@ -79,28 +85,28 @@ If the team killed every monster of a wave and collected every gem. Real runs st
 | 2 | 239 | 23 | 24 | 13 |
 | 3 | 306 | 23 | 32 | 16 |
 | 4 | 373 | 23 | 40 | 19 |
-| 5 | 439 | 23 | 46 | 22 |
-| 6 | 506 | 23 | 54 | 24 |
+| 5 | 439 | 23 | 47 | 22 |
+| 6 | 506 | 23 | 55 | 24 |
 | 7 | 573 | 23 | 68 | 27 |
-| 8 | 639 | 23 | 78 | 29 |
-| 9 | 706 | 23 | 88 | 31 |
-| 10 | 773 | 23 | 98 | 34 |
+| 8 | 639 | 23 | 77 | 29 |
+| 9 | 706 | 23 | 87 | 32 |
+| 10 | 773 | 23 | 97 | 34 |
 
 Treasure chests earn back their price like this: level 1 costs 3 and pays 2 more each dawn (2 nights), level 2 costs 5 and pays 2 more each dawn (3 nights), level 3 costs 8 and pays 3 more each dawn (3 nights).
 
 ## Materials
 
 1. **Gather.** A backpack holds 30 pieces, for Wolfgang 60. The heavier it is, the slower you walk: [materials](materials.md).
-2. **Store.** Within 4 units of the storage box it empties by itself. The storage belongs to the team and has no limit.
-3. **Spend.** The [fortress](fortress.md) and the [Forge](forge.md) only take what is in storage. Fruits and mushrooms for the Healing Salve are the exception: whoever makes it has to carry them.
+2. **Store.** Within 4 units of the storage box it empties by itself. The storage belongs to the team and has no limit. When you die, everything in your backpack falls to the ground.
+3. **Spend.** The [fortress](fortress.md) and the [Forge](forge.md) take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.
 
-Monsters can drop materials too: a common one in 5% of kills, a rare one in 2%, a unique one in 1%. The rest is under [rarity](rarity.md).
+Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.4%, a unique one in 0.1%. The rest is under [rarity](rarity.md).
 
 ## Health, food and death
 
-- **Food** heals 0.5 health for each point of hunger it restores. Cooked food heals 2 times as much; cook it on a Campfire from the [Forge](forge.md).
-- **Dead players** return at the Citadel after 60 seconds.
-- **When the Citadel falls,** nobody loses, but until dawn everyone deals 25% less damage, walks 15% slower and gets hungry 50% faster.
+- **Food** heals 0.5 health for each point of hunger it restores. Cooked food heals 2 times as much; cook it on a Campfire from the [Forge](forge.md). Food smoked on the Cosy Hearth heals the same and keeps 10 times as long.
+- **Dead players** return at the Keep after 60 seconds.
+- **When the Keep falls,** nobody loses, but until dawn everyone deals 25% less damage, walks 15% slower and gets hungry 50% faster.
 - **Fires** from the Forge light the night. Towers deal 10% more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: [effects](effects.md).
 
 ## Not settled yet
@@ -115,6 +121,7 @@ Monsters can drop materials too: a common one in 5% of kills, a rare one in 2%, 
 - [Forge](forge.md)
 - [Characters](characters.md)
 - [Fortress](fortress.md)
+- [Sales stall](market.md)
 - [Materials](materials.md)
 - [Equipment](equipment.md)
 - [Enemies](enemies.md)

@@ -202,6 +202,33 @@
   },
   "st_cleaning_oil": { "icon": "cleaning_oil.png" },
   "st_studded_collar": { "icon": "studded_collar.png" },
+  "st_keep": {
+    "scale": 2,
+    "anims": {
+      "keep": {"image": "keep.png", "foot": [255.0, 427.5], "views": 8},
+      "keep_ruin": {"image": "keep_ruin.png", "foot": [255.0, 427.5], "views": 8}
+    }
+  },
+  "st_treasury": {
+    "scale": 2,
+    "anims": {
+      "treasury": {"image": "treasury.png", "foot": [116.25, 120.0], "views": 8},
+      "treasury_ruin": {"image": "treasury_ruin.png", "foot": [116.25, 120.0], "views": 8}
+    }
+  },
+  "st_stall_stand": {
+    "scale": 2,
+    "anims": {
+      "stall": {"image": "stall.png", "foot": [172.5, 247.5], "views": 8}
+    }
+  },
+  "st_smoker": {
+    "scale": 2,
+    "anims": {
+      "smoker": {"image": "smoker.png", "foot": [120.0, 180.0]}
+    }
+  },
+  "st_stall": { "icon": "stall_icon.png" },
   "st_torch_stand": { "icon": "torch_icon.png" },
   "st_magnifying_glass": { "icon": "magnifying_glass.png" },
   "st_maxwell_dice": { "icon": "maxwell_dice.png" },

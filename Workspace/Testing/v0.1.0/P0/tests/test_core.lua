@@ -58,7 +58,7 @@ test("build: takes the materials, and is refused at night or when too poor", fun
     eq(stored.cutgrass, 1)
     local ok, msg = bp:TryBuildOrUpgrade(player)
     eq(ok, false)
-    eq(msg, "We still need 6 logs in storage.")
+    eq(msg, "We still need 6 logs.")
     stored.log = 50
     TheWorld.state.isnight = true
     eq((bp:TryBuildOrUpgrade(player)), false)
@@ -76,7 +76,7 @@ test("dawn: surviving economy pays, destroyed economy rebuilds without paying", 
     eq(bp.hp, bp.max_hp)
 end)
 
-test("dawn: damaged walls, gates and towers are repaired; a damaged Citadel is not", function()
+test("dawn: damaged walls, gates and towers are repaired for free; the Keep costs gold", function()
     for _, kind in ipairs({ "WALL", "GATE", "TOWER", "CITADEL" }) do
         local bp = pad(kind, 2)
         bp:TakeDamage(100)
@@ -84,6 +84,45 @@ test("dawn: damaged walls, gates and towers are repaired; a damaged Citadel is n
         bp:OnDawn()
         eq(bp.hp, kind == "CITADEL" and bp.max_hp - 100 or bp.max_hp)
     end
+    local RULES = require("defs/fortress").RULES
+    local function keep(gold, lost)
+        local bp = pad("CITADEL", 1)
+        TheWorld.bastion_gold = gold
+        if lost > 0 then bp:TakeDamage(bp.max_hp * lost) end
+        return bp
+    end
+    local bp = keep(100, 0.5)
+    eq((bp:Restore(1)), RULES.restore_gold / 2); eq(bp.hp, bp.max_hp); eq(TheWorld.bastion_gold, 100 - RULES.restore_gold / 2)
+    eq((bp:Restore(1)), 0) -- nothing to restore
+    eq((keep(100, 1):Restore(5)), RULES.restore_gold + 4 * RULES.restore_gold_per_wave) -- dearer every night
+    bp = keep(6, 0.8) -- 8 gold would be needed
+    eq((bp:Restore(1)), 6); eq(TheWorld.bastion_gold, 0); eq(math.abs(bp.hp / bp.max_hp - 0.8) < 0.001, true)
+    bp = keep(0, 1)
+    eq((bp:Restore(1)), 0); eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp * RULES.restore_least)
+end)
+
+test("treasure box: besiegers go for it, all gold is lost with it, and it comes back empty at dawn", function()
+    local bp = pad("TREASURY", 1)
+    TheWorld.bastion_gold = 77
+    bp:TakeDamage(bp.max_hp - 1); eq(TheWorld.bastion_gold, 77)
+    bp:TakeDamage(5); eq(bp.is_destroyed, true); eq(TheWorld.bastion_gold, 0)
+    bp:OnDawn(); eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp); eq(TheWorld.bastion_gold, 0)
+end)
+
+test("keep: it shoots by itself, and cannot be chosen as a tower", function()
+    local bp, shot, hurt = pad("CITADEL", 1), nil, 0
+    local mob = NewEntity(10, 0)
+    mob.components.health = { IsDead = function() return false end, DoDelta = function(_, d) hurt = hurt - d end }
+    mob.components.horde_unit = { stats = {}, id = "swarmer" }
+    TheWorld.components.spatial_grid = { FindNearest = function(_, _, _, range) if range >= 10 then return mob end end, QueryRadius = function() return {} end }
+    TheWorld.QueueBastionAttack = function(_, id) shot = id end
+    bp:OnUpdate(5)
+    eq(shot, "keep"); eq(hurt > 0, true)
+    bp:TakeDamage(1e9); shot = nil; bp:OnUpdate(5); eq(shot, nil)
+    TheWorld.bastion_gold = 1000
+    local tower = pad("TOWER", 1)
+    GivePack(mob, { log = 99, rocks = 99, flint = 99 })
+    tower:TryBuildOrUpgrade(mob, "keep"); eq(tower.branch_id ~= "keep", true)
 end)
 
 test("walls: solid until they break; a gate has only its posts, and opens for a living player who comes near", function()
@@ -122,7 +161,7 @@ test("citadel: when it falls everyone is weakened, until it is rebuilt at dawn",
     eq(hit(), 100); eq(speed, 1)
     bp:TakeDamage(99999)
     eq(hit(), 75); eq(speed, 0.85); eq(hunger, 1.5)
-    bp:OnDawn()
+    bp:Restore(1)
     eq(bp.is_destroyed, false)
     eq(hit(), 100); eq(speed, 1); eq(hunger, 1)
 end)
@@ -160,7 +199,7 @@ test("walls: a hunter chasing a player inside bites the gate in its way, and wal
     eq(mob.moving_forward, true)
 end)
 
-test("walls: besiegers head for the Citadel, are stopped by an intact gate, and pass through ruins", function()
+test("walls: besiegers head for the Keep, are stopped by an intact gate, and pass through ruins", function()
     local gate, citadel = fortress(1)
     local far, near, inside = HordeUnit(NewEntity(0, 22)), HordeUnit(NewEntity(0, 13)), HordeUnit(NewEntity(0, 1))
     for _, mob in ipairs({ far, near, inside }) do mob.role, mob.bucket = "SIEGER", 1 end
@@ -230,7 +269,7 @@ test("waves: more monsters each night, each only a little stronger, and new kind
     eq(count(5).hound > 0, true); eq(count(5).clockwork_knight, nil); eq(count(7).clockwork_knight > 0, true)
     local late = count(20)
     eq(late.swarmer, 8500); eq(late.spider_warrior > late.hound and late.hound > late.clockwork_knight, true)
-    eq(#Waves.NewIn(2), 0); eq(Waves.NewIn(3)[1], "Spider Warrior"); eq(Waves.NewIn(5)[1], "Hound"); eq(#Waves.NewIn(4), 0); eq(#Waves.NewIn(1), 0)
+    eq(#Waves.NewIn(2), 0); eq(Waves.NewIn(3)[1], "Spider Warrior"); eq(Waves.NewIn(4)[1], "Crawling Horror"); eq(Waves.NewIn(5)[1], "Hound"); eq(#Waves.NewIn(6), 0); eq(#Waves.NewIn(1), 0)
     eq(Waves.Role("hound", 2), "HUNTER"); eq(Waves.Role("clockwork_knight", 1), "SIEGER"); eq(Waves.Role("swarmer", 1), "HUNTER"); eq(Waves.Role("swarmer", 2), "SIEGER")
 end)
 test("waves: strength raises health and bite damage", function()
@@ -323,13 +362,13 @@ test("loot: monsters drop common, rare and unique materials at their own chance;
         local tier = tier_of[dies(nil, (i + 0.5) / 10000)] or "nothing"
         got[tier] = (got[tier] or 0) + 1
     end
-    eq(got.common, 500); eq(got.rare, 200); eq(got.unique, 100); eq(got.nothing, 9200)
-    eq(told, 100) -- only the unique ones are announced
+    eq(got.common, 250); eq(got.rare, 40); eq(got.unique, 10); eq(got.nothing, 9700)
+    eq(told, 10) -- only the unique ones are announced
     eq(dies("ambusher", 0.49), "cards"); eq(odds_for, "mole_cards"); eq(DATA.ODDS[odds_for] ~= nil, true)
     eq(tier_of[dies("ambusher", 0.5, 0.19)], "unique"); eq(tier_of[dies("ambusher", 0.5, 0.21)], "rare"); eq(tier_of[dies("ambusher", 0.5, 0.999)], "rare")
     eq(gifts, 0)
     for i = 0, 9999 do dies(nil, 1, nil, (i + 0.5) / 10000) end
-    eq(gifts, 50) -- 0.5%, whatever else drops
+    eq(gifts, 10) -- 0.1%, whatever else drops
     TheWorld, SpawnPrefab, TheNet = world, spawn, net
 end)
 

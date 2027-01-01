@@ -26,6 +26,24 @@ function M.ShowPad(pad)
     for _, piece in ipairs(pad.pieces or {}) do M.Show(piece, rot) end
 end
 
+-- A drawing that turns with the camera, as a local part of an entity
+function M.Attach(inst, build, anim, views)
+    local piece = CreateEntity()
+    piece.entity:AddTransform()
+    piece.entity:AddAnimState()
+    piece:AddTag("FX")
+    piece:AddTag("NOCLICK")
+    piece.persists = false
+    piece.entity:SetParent(inst.entity)
+    piece.AnimState:SetBank(build)
+    piece.AnimState:SetBuild(build)
+    piece.st_anim, piece.st_views, piece.st_turn = anim, views, 0
+    inst.st_view = { inst = inst, pieces = { piece } } -- keeps it registered as long as the entity lives
+    M.Register(inst.st_view)
+    M.ShowPad(inst.st_view)
+    return piece
+end
+
 function M.Update(dt)
     wait = wait - dt
     if wait > 0 or TheCamera == nil then return end

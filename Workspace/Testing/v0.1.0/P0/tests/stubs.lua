@@ -95,7 +95,7 @@ function NewEntity(x, z)
     return {
         GUID = 1, components = {}, pushed = {},
         IsValid = function() return true end,
-        StartUpdatingComponent = noop, DoPeriodicTask = noop, ListenForEvent = noop, FacePoint = noop,
+        StartUpdatingComponent = noop, DoPeriodicTask = noop, ListenForEvent = noop, WatchWorldState = noop, FacePoint = noop,
         PushEvent = function(self, e) self.pushed[e] = true end,
         ForceFacePoint = noop, AddTag = noop, Remove = noop,
         entity = setmetatable({}, { __index = function() return noop end }),

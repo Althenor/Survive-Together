@@ -2,19 +2,21 @@
 -- Lightweight Brain-free enemy steering in 4 staggered round-robin buckets.
 -- MOVING:    Only the motor velocity moves an enemy; DST ignores Physics:SetVel on them (measured 2027-01-01, finding R13).
 -- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
--- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way.
+-- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way. Nor does a bite reach through it.
 
 local NEXT_UNIT_ID = 0
 local RULES = require("defs/fortress").RULES
 local ENEMIES = require("defs/enemies").ENEMIES
 local Damage = require("damage")
 local Fires = require("fires")
+local Walls = require("walls")
 local MOST_PUSH = require("defs/effects").most_push
 local DAY_AGGRO = 16      -- by day enemies only notice what is this close
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
-local CHEST_AGGRO = RULES.chest_rob_range
-local BLOCKS = { GATE = true, WALL = true, TOWER = true }
+local ROB_RANGE = { CITADEL = 1e6, TREASURY = RULES.treasury_rob_range, ECONOMY = RULES.chest_rob_range }
+local HALF_SIZE = { CITADEL = 1.8, TREASURY = 0.7 } -- of what stands there: a bite reaches its side, not its middle
+local BLOCKS = Walls.BLOCKS
 
 local HordeUnit = Class(function(self, inst)
     self.inst = inst
@@ -77,9 +79,9 @@ function HordeUnit:PlayBite()
 end
 
 function HordeUnit:PlayDeath()
-    self.current_anim = "death"
+    self.current_anim = self.anims.death or "death"
     self.inst.AnimState:SetDeltaTimeMultiplier(1)
-    self.inst.AnimState:PlayAnimation("death")
+    self.inst.AnimState:PlayAnimation(self.current_anim)
 end
 
 -- Clearing the override alone leaves the last speed running (measured)
@@ -151,7 +153,7 @@ function HordeUnit:PickTarget()
         if fire then return fire, dist end
     end
 
-    -- Besiegers head for the Citadel, and rob treasure chests on the way
+    -- Besiegers head for the Keep, and turn aside for the treasure box and treasure chests on the way
     if self.role == "SIEGER" and TheWorld and TheWorld.bastion_pads then
         local best_pad, best_d2 = nil, 1e12
         for _, pad in ipairs(TheWorld.bastion_pads) do
@@ -159,12 +161,12 @@ function HordeUnit:PickTarget()
             if bp and bp.tier > 0 and not bp.is_destroyed and not BLOCKS[bp.pad_type] then
                 local px, _, pz = pad.Transform:GetWorldPosition()
                 local d2 = (px - ux) ^ 2 + (pz - uz) ^ 2
-                if d2 < best_d2 and (bp.pad_type == "CITADEL" or d2 < CHEST_AGGRO * CHEST_AGGRO) then
+                if d2 < best_d2 and d2 < ROB_RANGE[bp.pad_type] ^ 2 then
                     best_pad, best_d2 = pad, d2
                 end
             end
         end
-        if best_pad ~= nil then return best_pad, math.sqrt(best_d2) end
+        if best_pad ~= nil then return best_pad, math.max(0, math.sqrt(best_d2) - (HALF_SIZE[best_pad.components.bastion_pad.pad_type] or 0)) end
     end
 
     -- Target nearest alive player (during Day, ignore players resting safely inside Ring-0 Sanctuary!)
@@ -260,8 +262,14 @@ function HordeUnit:OnUpdate(dt)
             local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
             local d_keep = math.sqrt((ux - cx) ^ 2 + (uz - cz) ^ 2)
 
-            local barrier = is_night and dist > self.attack_range and self:GetBarrier(ux, uz, tx, tz)
-            if barrier then
+            local barrier
+            if dist <= self.attack_range then
+                barrier = Walls.Between(ux, uz, tx, tz)
+                if barrier and not is_night then target, dist = nil, 999 end -- by day it leaves the walls alone
+            elseif is_night then
+                barrier = self:GetBarrier(ux, uz, tx, tz)
+            end
+            if barrier and target then
                 target, dist = barrier, 0
                 tx, _, tz = barrier.Transform:GetWorldPosition()
                 self.inst:FacePoint(tx, 0, tz)
@@ -271,6 +279,8 @@ function HordeUnit:OnUpdate(dt)
                 self.inst:FacePoint(ux + (ux - cx), 0, uz + (uz - cz))
                 self.moving_forward = true
                 self.current_speed = self.move_speed * 0.75
+            elseif target == nil then
+                self.moving_forward, self.current_speed = false, 0
             elseif dist <= self.attack_range then
                 self.moving_forward = false
                 self.current_speed = 0

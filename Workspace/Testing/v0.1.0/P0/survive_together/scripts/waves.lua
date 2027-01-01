@@ -77,7 +77,7 @@ function M.NewIn(wave)
     return out
 end
 
--- Besiegers head for the Citadel, hunters for the players. Monsters without a fixed role alternate.
+-- Besiegers head for the Fortress, hunters for the players. Monsters without a fixed role alternate.
 function M.Role(id, index)
     local role = ENEMIES[id].role
     if role == "besieger" or (role ~= "hunter" and index % 2 == 0) then return "SIEGER" end

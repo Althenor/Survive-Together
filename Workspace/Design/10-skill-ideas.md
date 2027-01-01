@@ -44,7 +44,7 @@ Only offered to that character, like their weapons.
 | **Bottomless Pockets** | Common | +5 places in the backpack. The 40% limit on the slowdown stays | S |
 | **Pocket Vacuum** | Common | Collect gems from 25% further away | S |
 | **Panic Button** | Rare | +15% damage while you are below half health. Suits Wolfgang, who wants to be hurt | S |
-| **Refund Policy** | Unique | You come back after 30 seconds instead of 60, and your return pushes all enemies near the Citadel away | M |
+| **Refund Policy** | Unique | You come back after 30 seconds instead of 60, and your return pushes all enemies near the Fortress away | M |
 
 ## Fortress upgrades
 
@@ -62,7 +62,7 @@ Made in the Forge. The first three once per team, like the Houndskull.
 | Idea | Costs | Effect | Work |
 |---|---|---|---|
 | **Scaled Battlements** | Scales | All walls and gates have 40% more health and cannot be burned | M |
-| **Evil Eye** | Deerclops Eyeball | The Citadel sends out a cold wave every 8 seconds that slows enemies close to it | M |
+| **Evil Eye** | Deerclops Eyeball | The Fortress sends out a cold wave every 8 seconds that slows enemies close to it | M |
 | **Prismatic Whetstone** | Iridescent Gem | One weapon of your choice can go 2 levels higher | M |
 | **Curiosity Trade-In** (built) | Any one unique material | One set of cards with the Butcher Mole's chances. Once per day for the team, so spare Horns are worth something | S |
 

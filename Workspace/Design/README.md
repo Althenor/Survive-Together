@@ -45,7 +45,7 @@
 7. **[07 — Thronefall-Inspired Bastion & Tower Defense Architecture](07-thronefall-bastion-system.md)**
    - Predefined **Socketed Build Pads** (`CITADEL`, `GATE`, `WALL`, `TOWER`, `BARRACKS`, `ECONOMY`) with stand-on-pad Coin construction
    - **Thronefall Economy-vs-Defense Loop:** Houses, Farms, & Mines yield Gold at Dawn *only if they survive Night*; destroyed structures auto-rebuild for free at Dawn
-   - **Branching Tower Specs** (Bow Ballista, Gun Bombard, Magic Moon Pylon, Sword Saw-Keep), **Rallyable Barracks Squads**, **Citadel Perks**, **Wave-Direction Preview Arrows**, and **War Gong early-wave Gold bonus**
+   - **Branching Tower Specs** (Bow Ballista, Gun Bombard, Magic Moon Pylon, Sword Saw-Keep), **Rallyable Barracks Squads**, **Fortress Perks**, **Wave-Direction Preview Arrows**, and **War Gong early-wave Gold bonus**
 
 8. **[08 — Megabonk-Style Funny Powerups & DST Multiplayer Co-op Systems](../Backlog/08-megabonk-powerups-and-coop.md)**
    - **68 Stackable, Humorous Powerups & Artifacts** across 7 categories (Ragdoll Yeet Physics, Overcrit Gambling, Elemental Procs, Bastion Greed, Kiting Utility, Cursed Boss Items, and Co-op Synergies)

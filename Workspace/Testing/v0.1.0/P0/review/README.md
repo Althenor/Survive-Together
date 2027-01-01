@@ -10,9 +10,10 @@ Every skill, effect and multiplier in the mod, one page per manifest, with a pic
 - [Forge](forge.md): Made with gathered materials, key C. The materials come from the team's storage. Fruits and mushrooms never go there, so they come from the inventory of whoever makes the item, raw ones only.
 - [Characters](characters.md): Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
+- [Sales stall](market.md): What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy adds more goods. Materials go straight into storage, food to whoever buys it.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
-- [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
+- [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
 - [Player rules](player.md): These apply to every character.
 - [Rarity](rarity.md): How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
 - [Damage types and resistances](damage_types.md): One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
@@ -37,7 +38,7 @@ These are multiplied, in this order:
 | Damage bonuses | 1 + all of them added together | Honed Edge, Best-Friend Bracelets, full weapon slots |
 | Strength | up to x1.6 | Wolfgang's passive |
 | Werewolf | 1 + his claw bonuses added together | Only while changed: Overdue Manicure, Who's a Good Boy?, Paws for Applause, Studded Collar |
-| Fallen fortress | x0.75 | Only while the Citadel is destroyed |
+| Fallen fortress | x0.75 | Only while the Keep is destroyed |
 | Critical hit | 1 + 100% per critical level | 10% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |
 | Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |
 
@@ -60,6 +61,7 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
 | Battle Spear | 30.0 | 35.4 | 40.8 | 6.5 | Up to 4 in a line |
 | Sledgehammer | 27.0 | 43.0 | 62.4 | 5 | Everything near the target |
+| Fortress Keep (tower) | 25.0 | 42.2 | 63.8 | 16 | 1 enemy |
 | Halberd | 25.0 | 36.9 | 51.0 | 5.2 | Everything in front |
 | Fire Brigade Whistle | 24.5 | 33.3 | 43.4 | 12 | Everything near the target |
 | Ham Bat | 24.4 | 28.8 | 33.2 | 4.2 | Everything in front |

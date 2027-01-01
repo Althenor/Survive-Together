@@ -1,0 +1,57 @@
+{
+  "title": "Sales stall",
+  "about": "What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy adds more goods. Materials go straight into storage, food to whoever buys it.",
+  "rules": {
+    "rules": {
+      "name": "Prices",
+      "about": "Every kind of material has its own price. It rises with every purchase, and falls back at dawn to the price of the day.",
+      "price_up": 0.5,
+      "price_most": 10,
+      "price_day": 1.1
+    }
+  },
+  "goods": {
+    "log": {
+      "name": "Logs",
+      "stall_level": 1,
+      "pieces": 5,
+      "price": 2
+    },
+    "rocks": {
+      "name": "Rocks",
+      "stall_level": 1,
+      "pieces": 5,
+      "price": 3
+    },
+    "cutgrass": {
+      "name": "Hay",
+      "stall_level": 1,
+      "pieces": 5,
+      "price": 1
+    },
+    "twigs": {
+      "name": "Twigs",
+      "stall_level": 2,
+      "pieces": 5,
+      "price": 1
+    },
+    "flint": {
+      "name": "Flint",
+      "stall_level": 2,
+      "pieces": 5,
+      "price": 2
+    },
+    "marble": {
+      "name": "Marble",
+      "stall_level": 2,
+      "pieces": 1,
+      "price": 10
+    },
+    "meat": {
+      "name": "Meat",
+      "stall_level": 3,
+      "pieces": 1,
+      "price": 25
+    }
+  }
+}

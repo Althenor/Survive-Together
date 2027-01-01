@@ -147,12 +147,12 @@ Takes 1% off the chance that a gun jams: most guns on 9% of shots instead of 10%
 
 <img src="../art/studded_collar.png" alt="st_studded_collar" height="110">
 
-As a werewolf you deal 75% more damage and rest 0.1s less.
+As a werewolf you deal 75% more damage and rest 0.05s less.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
 |---|---|---|---|---|---|
 | Damage as a werewolf `claw_damage_per_level` | 75% | 150% | 225% |  | Claws and on-hit skills, against enemies. Teammates and the fortress do not take more |
-| Shorter rest `claw_rest_less_per_level` | 0.1s | 0.2s | 0.3s |  | Between two rows of swipes, before attack speed |
+| Shorter rest `claw_rest_less_per_level` | 0.05s | 0.1s | 0.15s |  | Between two rows of swipes, before attack speed |
 | Price, level 1 `costs.1` | 2 flint, 4 cutgrass |  |  |  |  |
 | Price, level 2 `costs.2` | 4 flint, 6 cutgrass |  |  |  |  |
 | Price, level 3 `costs.3` | 8 flint, 8 cutgrass |  |  |  |  |

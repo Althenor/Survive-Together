@@ -2,9 +2,56 @@
 
 <!-- GENERATED from manifests/rarity.json. Only the "Change to" column is yours to edit. -->
 
-PROPOSAL: the game does not use this page yet. It gives every material, weapon, skill, fortress upgrade, Forge item and piece of armour a tier, and every tier its own chance. Why it works this way is in Workspace/Design/09-rarity.md.
+How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. FOR REVIEW: the game does not use this page yet.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+
+## The three tiers
+
+| Tier | Colour | What it is | Stacks? |
+|---|---|---|---|
+| Common | Grey | Small bonuses that always help. The base of every build | Yes, without a limit |
+| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes, without a limit |
+| Unique | Gold | Changes how you play. Strong at once, but never grows | No, one copy only |
+
+## Chances at a glance
+
+| Where | Common | Rare | Unique |
+|---|---|---|---|
+| Level-up card | 65% | 28% | 7% |
+| Butcher Mole, when it gives cards | 30% | 50% | 20% |
+| Any other monster, per kill | 5% | 0.5% | 0.05% |
+| Butcher Mole, when it drops a material | 0% | 80% | 20% |
+
+## Everything at a glance
+
+|  | Common | Rare | Unique |
+|---|---|---|---|
+| Materials | Rocks, Cut Stone, Gold Nugget, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
+| Weapons | Iron Broadsword, Hunter's Longbow, Flintlock Repeater, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star | Halberd |
+| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn |
+| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Pop-Up Spikes | Explosive Rubble, Cosy Hearth |
+| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Healing Salve, Axe, Pickaxe | Marble Suit | Houndskull Helmet |
+| Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
+
+## How a skill or fortress card is chosen
+
+1. The card rolls its tier with the chances above.
+2. If you already have something of that tier, there is a 50% chance to be offered another copy of it. For fortress upgrades the whole team's copies count. This step is skipped for unique ones.
+3. Otherwise, any skill of that tier can come up. Locked ones and unique ones you already have are left out.
+4. If nothing of that tier is left, the next lower tier is used.
+
+The first card stays a weapon, the second a skill and the third a fortress upgrade. The weapon card mostly offers the next level of a weapon you have; the tier matters when it offers a new one.
+
+## How copies add up
+
+Every copy number 3, 6, 9 and so on of a common or rare skill counts double.
+
+| Copies you have | 1 | 2 | 3 | 4 | 6 | 9 | 12 |
+|---|---|---|---|---|---|---|---|
+| They work like | 1 | 2 | 4 | 5 | 8 | 12 | 16 |
+
+A unique skill works like 2 copies of today's version, and you can only have it once. A unique fortress upgrade can be had once by the whole team.
 
 ## Chances
 
@@ -40,9 +87,9 @@ One piece each time. Every monster but the Butcher Mole.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Common `common_drop` | 5% |  | Chance per kill |
-| Rare `rare_drop` | 0.5% |  | Chance per kill |
-| Unique `unique_drop` | 0.05% |  | Chance per kill |
+| Common `common_drop` | 5% |  | One piece |
+| Rare `rare_drop` | 0.5% |  | One piece |
+| Unique `unique_drop` | 0.05% |  | One piece |
 
 ### Butcher Mole drop
 
@@ -52,9 +99,9 @@ When it drops a material instead of giving cards.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Common `common_drop` | 0% |  | Chance per kill |
-| Rare `rare_drop` | 80% |  | Chance per kill |
-| Unique `unique_drop` | 20% |  | Chance per kill |
+| Common `common_drop` | 0% |  | One piece |
+| Rare `rare_drop` | 80% |  | One piece |
+| Unique `unique_drop` | 20% |  | One piece |
 
 ## Stacking
 
@@ -84,153 +131,154 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Materials
 
-25 common, 6 rare, 4 unique.
+25 common, 6 rare, 4 unique. Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.
 
-| Item | Tier | Change to | Note |
-|---|---|---|---|
-| Rocks `material_tiers.rocks.tier` | Common |  |  |
-| Cut Stone `material_tiers.cutstone.tier` | Common |  |  |
-| Gold Nugget `material_tiers.goldnugget.tier` | Common |  |  |
-| Nitre `material_tiers.nitre.tier` | Common |  |  |
-| Flint `material_tiers.flint.tier` | Common |  |  |
-| Boards `material_tiers.boards.tier` | Common |  |  |
-| Log `material_tiers.log.tier` | Common |  |  |
-| Driftwood Piece `material_tiers.driftwood_log.tier` | Common |  |  |
-| Charcoal `material_tiers.charcoal.tier` | Common |  |  |
-| Pig Skin `material_tiers.pigskin.tier` | Common |  |  |
-| Bone Shards `material_tiers.boneshard.tier` | Common |  |  |
-| Manure `material_tiers.poop.tier` | Common |  |  |
-| Twigs `material_tiers.twigs.tier` | Common |  |  |
-| Rope `material_tiers.rope.tier` | Common |  |  |
-| Hound's Tooth `material_tiers.houndstooth.tier` | Common |  |  |
-| Tentacle Spots `material_tiers.tentaclespots.tier` | Common |  |  |
-| Pine Cone `material_tiers.pinecone.tier` | Common |  |  |
-| Cut Grass `material_tiers.cutgrass.tier` | Common |  |  |
-| Cut Reeds `material_tiers.cutreeds.tier` | Common |  |  |
-| Papyrus `material_tiers.papyrus.tier` | Common |  |  |
-| Silk `material_tiers.silk.tier` | Common |  |  |
-| Beefalo Wool `material_tiers.beefalowool.tier` | Common |  |  |
-| Beard Hair `material_tiers.beardhair.tier` | Common |  |  |
-| Stinger `material_tiers.stinger.tier` | Common |  |  |
-| Ashes `material_tiers.ash.tier` | Common |  |  |
-| Marble `material_tiers.marble.tier` | Rare |  |  |
-| Moon Rock `material_tiers.moonrocknugget.tier` | Rare |  |  |
-| Gears `material_tiers.gears.tier` | Rare |  |  |
-| Living Log `material_tiers.livinglog.tier` | Rare |  |  |
-| Steel Wool `material_tiers.steelwool.tier` | Rare |  |  |
-| Electrical Doodad `material_tiers.transistor.tier` | Rare |  |  |
-| Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | Unique |  | New: not in the mod yet |
-| Scales `material_tiers.dragon_scales.tier` | Unique |  | New: not in the mod yet |
-| Guardian's Horn `material_tiers.minotaurhorn.tier` | Unique |  | New: not in the mod yet |
-| Iridescent Gem `material_tiers.opalpreciousgem.tier` | Unique |  | New: not in the mod yet |
+| Item | Tier | Change to | Weight | Dropped by monsters | Note |
+|---|---|---|---|---|---|
+| Rocks `material_tiers.rocks.tier` | Common |  | 10 | Yes |  |
+| Cut Stone `material_tiers.cutstone.tier` | Common |  | 10 |  |  |
+| Gold Nugget `material_tiers.goldnugget.tier` | Common |  | 8 |  |  |
+| Nitre `material_tiers.nitre.tier` | Common |  | 7 |  |  |
+| Flint `material_tiers.flint.tier` | Common |  | 6 |  |  |
+| Boards `material_tiers.boards.tier` | Common |  | 6 |  |  |
+| Log `material_tiers.log.tier` | Common |  | 5 | Yes |  |
+| Driftwood Piece `material_tiers.driftwood_log.tier` | Common |  | 4 |  |  |
+| Charcoal `material_tiers.charcoal.tier` | Common |  | 3 |  |  |
+| Pig Skin `material_tiers.pigskin.tier` | Common |  | 3 |  |  |
+| Bone Shards `material_tiers.boneshard.tier` | Common |  | 3 |  |  |
+| Manure `material_tiers.poop.tier` | Common |  | 3 |  |  |
+| Twigs `material_tiers.twigs.tier` | Common |  | 2 |  |  |
+| Rope `material_tiers.rope.tier` | Common |  | 2 |  |  |
+| Hound's Tooth `material_tiers.houndstooth.tier` | Common |  | 2 |  |  |
+| Tentacle Spots `material_tiers.tentaclespots.tier` | Common |  | 2 |  |  |
+| Pine Cone `material_tiers.pinecone.tier` | Common |  | 2 |  |  |
+| Cut Grass `material_tiers.cutgrass.tier` | Common |  | 1 | Yes |  |
+| Cut Reeds `material_tiers.cutreeds.tier` | Common |  | 1 |  |  |
+| Papyrus `material_tiers.papyrus.tier` | Common |  | 1 |  |  |
+| Silk `material_tiers.silk.tier` | Common |  | 1 |  |  |
+| Beefalo Wool `material_tiers.beefalowool.tier` | Common |  | 1 |  |  |
+| Beard Hair `material_tiers.beardhair.tier` | Common |  | 1 |  |  |
+| Stinger `material_tiers.stinger.tier` | Common |  | 1 |  |  |
+| Ashes `material_tiers.ash.tier` | Common |  | 1 |  |  |
+| Marble `material_tiers.marble.tier` | Rare |  | 10 | Yes |  |
+| Moon Rock `material_tiers.moonrocknugget.tier` | Rare |  | 9 | Yes |  |
+| Gears `material_tiers.gears.tier` | Rare |  | 7 | Yes |  |
+| Living Log `material_tiers.livinglog.tier` | Rare |  | 5 |  |  |
+| Steel Wool `material_tiers.steelwool.tier` | Rare |  | 3 | Yes |  |
+| Electrical Doodad `material_tiers.transistor.tier` | Rare |  | 3 |  |  |
+| Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | Unique |  | 6 |  | New |
+| Scales `material_tiers.dragon_scales.tier` | Unique |  | 4 |  | New |
+| Guardian's Horn `material_tiers.minotaurhorn.tier` | Unique |  | 8 | Yes | New |
+| Iridescent Gem `material_tiers.opalpreciousgem.tier` | Unique |  | 3 |  | New |
 
 ## Weapons
 
-4 common, 3 rare, 1 unique.
+4 common, 3 rare, 1 unique. Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.
 
-| Item | Tier | Change to | Note |
-|---|---|---|---|
-| Iron Broadsword `weapon_tiers.iron_broadsword.tier` | Common |  |  |
-| Hunter's Longbow `weapon_tiers.hunters_longbow.tier` | Common |  |  |
-| Flintlock Repeater `weapon_tiers.flintlock_repeater.tier` | Common |  |  |
-| Ember Fire Staff `weapon_tiers.ember_staff.tier` | Common |  |  |
-| Battle Spear `weapon_tiers.battle_spear.tier` | Rare |  |  |
-| Ham Bat `weapon_tiers.ham_bat.tier` | Rare |  |  |
-| Morning Star `weapon_tiers.morning_star.tier` | Rare |  |  |
-| Halberd `weapon_tiers.halberd.tier` | Unique |  |  |
+| Item | Tier | Change to | Highest level (today 5) | Damage per second at level 1 | Level 5 | Highest level | Note |
+|---|---|---|---|---|---|---|---|
+| Iron Broadsword `weapon_tiers.iron_broadsword.tier` | Common |  | 7 | 24 | 67 | 96 |  |
+| Hunter's Longbow `weapon_tiers.hunters_longbow.tier` | Common |  | 7 | 30 | 52 | 63 |  |
+| Flintlock Repeater `weapon_tiers.flintlock_repeater.tier` | Common |  | 7 | 35 | 60 | 72 |  |
+| Ember Fire Staff `weapon_tiers.ember_staff.tier` | Common |  | 7 | 22 | 38 | 45 |  |
+| Battle Spear `weapon_tiers.battle_spear.tier` | Rare |  | 6 | 30 | 52 | 57 |  |
+| Ham Bat `weapon_tiers.ham_bat.tier` | Rare |  | 6 | 24 | 42 | 46 |  |
+| Morning Star `weapon_tiers.morning_star.tier` | Rare |  | 6 | 23 | 39 | 43 |  |
+| Halberd `weapon_tiers.halberd.tier` | Unique |  | 5 | 25 | 69 | 69 |  |
 
 ## Skills
 
-5 common, 5 rare, 2 unique.
+5 common, 4 rare, 3 unique. Unique ones are shown as strong as they will be: 2 copies of today's version.
 
-| Item | Tier | Change to | Note |
-|---|---|---|---|
-| Beefalo Boot of Yeeting `skill_tiers.beefalo_boot.tier` | Common |  |  |
-| Comically Large Magnifying Glass `skill_tiers.magnifying_glass.tier` | Common |  |  |
-| Angry Bee in a Mason Jar `skill_tiers.angry_bee_jar.tier` | Common |  |  |
-| Coward's Running Shoes `skill_tiers.cowards_shoes.tier` | Common |  |  |
-| Overcaffeinated Jellybeans `skill_tiers.overcaffeinated_jellybeans.tier` | Common |  |  |
-| Loaded Maxwell Dice `skill_tiers.loaded_maxwell_dice.tier` | Rare |  |  |
-| Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | Rare |  |  |
-| Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | Rare |  |  |
-| Weaponized Wet Goop `skill_tiers.weaponized_wet_goop.tier` | Rare |  |  |
-| Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Rare |  |  |
-| Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | Unique |  |  |
-| Impatient War Horn `skill_tiers.impatient_war_horn.tier` | Unique |  |  |
+| Item | Tier | Change to | What one copy does | Note |
+|---|---|---|---|---|
+| Beefalo Boot of Yeeting `skill_tiers.beefalo_boot.tier` | Common |  | Hits knock enemies back 25% further. |  |
+| Comically Large Magnifying Glass `skill_tiers.magnifying_glass.tier` | Common |  | +10% crit chance and +15% crit damage. |  |
+| Angry Bee in a Mason Jar `skill_tiers.angry_bee_jar.tier` | Common |  | Hits have up to a 12% chance to sting for 24 and slow the enemy. |  |
+| Coward's Running Shoes `skill_tiers.cowards_shoes.tier` | Common |  | You move 12% faster. |  |
+| Overcaffeinated Jellybeans `skill_tiers.overcaffeinated_jellybeans.tier` | Common |  | All your weapons attack 10% faster. |  |
+| Loaded Maxwell Dice `skill_tiers.loaded_maxwell_dice.tier` | Rare |  | +15% crit chance. Double crits have a 15% chance to drop 1 gold. |  |
+| Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
+| Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
+| Weaponized Wet Goop `skill_tiers.weaponized_wet_goop.tier` | Rare |  | Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, for 4s. |  |
+| Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | Unique |  | When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s. |  |
+| Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Extra copies do nothing today, so one copy fits. Only offered when you play with others |
+| Impatient War Horn `skill_tiers.impatient_war_horn.tier` | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |
 
 ## Fortress upgrades
 
-5 common, 4 rare, 2 unique.
+5 common, 4 rare, 2 unique. They work for the whole team.
 
-| Item | Tier | Change to | Note |
-|---|---|---|---|
-| Unionized Catapult Wrench `fortress_tiers.unionized_wrench.tier` | Common |  |  |
-| Trampoline Battlements `fortress_tiers.trampoline_battlements.tier` | Common |  |  |
-| Beefalo-Wool Insulation `fortress_tiers.beefalo_wool_insulation.tier` | Common |  |  |
-| Pointier Ammunition `fortress_tiers.pointier_ammunition.tier` | Common |  |  |
-| Nosy Lookout `fortress_tiers.nosy_lookout.tier` | Common |  |  |
-| Illegal Gate Spikes `fortress_tiers.illegal_gate_spikes.tier` | Rare |  |  |
-| Night-Shift Masons `fortress_tiers.night_shift_masons.tier` | Rare |  |  |
-| Frozen Cannon Grease `fortress_tiers.frozen_cannon_grease.tier` | Rare |  |  |
-| Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | Rare |  |  |
-| Explosive Rubble `fortress_tiers.explosive_rubble.tier` | Unique |  |  |
-| Cosy Hearth `fortress_tiers.cosy_hearth.tier` | Unique |  |  |
+| Item | Tier | Change to | What one copy does | Note |
+|---|---|---|---|---|
+| Unionized Catapult Wrench `fortress_tiers.unionized_wrench.tier` | Common |  | All towers fire 15% faster. |  |
+| Trampoline Battlements `fortress_tiers.trampoline_battlements.tier` | Common |  | Gates and walls kick back every enemy that hits them. More copies kick harder. |  |
+| Beefalo-Wool Insulation `fortress_tiers.beefalo_wool_insulation.tier` | Common |  | Walls, gates and towers have 25% more health. |  |
+| Pointier Ammunition `fortress_tiers.pointier_ammunition.tier` | Common |  | All towers deal 20% more damage. |  |
+| Nosy Lookout `fortress_tiers.nosy_lookout.tier` | Common |  | All towers reach 15% further. |  |
+| Illegal Gate Spikes `fortress_tiers.illegal_gate_spikes.tier` | Rare |  | Gates and walls deal 30 damage to enemies that hit them. |  |
+| Night-Shift Masons `fortress_tiers.night_shift_masons.tier` | Rare |  | Walls, gates and towers that still stand repair 0.5% of their health every second. |  |
+| Frozen Cannon Grease `fortress_tiers.frozen_cannon_grease.tier` | Rare |  | Enemies hit by a tower are 20% slower for 2s. |  |
+| Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | Rare |  | Every 3 seconds, spikes shoot out of gates and walls and deal 18 damage to enemies close by. |  |
+| Explosive Rubble `fortress_tiers.explosive_rubble.tier` | Unique |  | A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearby. |  |
+| Cosy Hearth `fortress_tiers.cosy_hearth.tier` | Unique |  | Players inside the walls heal 1.0 health every second. |  |
 
 ## Forge
 
-9 common, 1 rare, 0 unique.
+9 common, 1 rare, 1 unique. No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.
 
-| Item | Tier | Change to | Note |
-|---|---|---|---|
-| Armour Padding `forge_tiers.armour_padding.tier` | Common |  |  |
-| Stone Helmet `forge_tiers.stone_helmet.tier` | Common |  |  |
-| Football Helmet `forge_tiers.football_helmet.tier` | Common |  |  |
-| Log Suit `forge_tiers.log_suit.tier` | Common |  |  |
-| Honed Edge `forge_tiers.honed_edge.tier` | Common |  |  |
-| Quickdraw Rig `forge_tiers.quickdraw_rig.tier` | Common |  |  |
-| Healing Salve `forge_tiers.healing_salve.tier` | Common |  |  |
-| Axe `forge_tiers.axe.tier` | Common |  |  |
-| Pickaxe `forge_tiers.pickaxe.tier` | Common |  |  |
-| Marble Suit `forge_tiers.marble_suit.tier` | Rare |  |  |
+| Item | Tier | Change to | Price today | Note |
+|---|---|---|---|---|
+| Armour Padding `forge_tiers.armour_padding.tier` | Common |  | 4 log, 4 cutgrass then 8 log, 6 rocks then 10 log, 14 rocks |  |
+| Stone Helmet `forge_tiers.stone_helmet.tier` | Common |  | 4 rocks, 2 twigs then 8 rocks, 4 twigs then 14 rocks, 4 flint |  |
+| Football Helmet `forge_tiers.football_helmet.tier` | Common |  | 4 twigs, 6 cutgrass |  |
+| Log Suit `forge_tiers.log_suit.tier` | Common |  | 8 log, 4 cutgrass |  |
+| Honed Edge `forge_tiers.honed_edge.tier` | Common |  | 2 rocks, 2 flint then 5 rocks, 5 flint then 10 rocks, 8 flint |  |
+| Quickdraw Rig `forge_tiers.quickdraw_rig.tier` | Common |  | 4 twigs, 4 cutgrass then 8 twigs, 8 cutgrass then 12 twigs, 12 cutgrass |  |
+| Healing Salve `forge_tiers.healing_salve.tier` | Common |  | 3 cutgrass |  |
+| Axe `forge_tiers.axe.tier` | Common |  | 1 flint, 1 twigs |  |
+| Pickaxe `forge_tiers.pickaxe.tier` | Common |  | 2 flint, 2 twigs |  |
+| Marble Suit `forge_tiers.marble_suit.tier` | Rare |  | 20 rocks, 4 flint | Will also cost 1 marble |
+| Houndskull Helmet `forge_tiers.houndskull.tier` | Unique |  | Not sold | New. 1 Guardian's Horn, 10 rocks, 6 flint; once per team. Stops 20% of the damage instead of 12% |
 
 ## Armour
 
-7 common, 13 rare, 15 unique.
+7 common, 13 rare, 15 unique. Pieces marked "Not yet" cannot be had so far; their tier is for later.
 
-| Item | Tier | Change to | Note |
-|---|---|---|---|
-| Grass Suit `armour_tiers.armorgrass.tier` | Common |  |  |
-| Log Suit `armour_tiers.armorwood.tier` | Common |  |  |
-| Beekeeper Hat `armour_tiers.beehat.tier` | Common |  |  |
-| Hardwood Hat `armour_tiers.woodcarvedhat.tier` | Common |  |  |
-| Cookie Cutter Cap `armour_tiers.cookiecutterhat.tier` | Common |  |  |
-| Football Helmet `armour_tiers.footballhat.tier` | Common |  |  |
-| Scrappy Chapauldron `armour_tiers.scraphat.tier` | Common |  |  |
-| Night Armor `armour_tiers.armor_sanity.tier` | Rare |  |  |
-| Marble Suit `armour_tiers.armormarble.tier` | Rare |  |  |
-| Snurtle Shell Armor `armour_tiers.armorsnurtleshell.tier` | Rare |  |  |
-| W.A.R.B.I.S. Armor `armour_tiers.armorwagpunk.tier` | Rare |  |  |
-| Brambleshade Armor `armour_tiers.armor_lunarplant_husk.tier` | Rare |  |  |
-| Bramble Husk `armour_tiers.armor_bramble.tier` | Rare |  |  |
-| Gilded Knight's Chest Plate `armour_tiers.armor_yoth_knight.tier` | Rare |  |  |
-| Eye Mask `armour_tiers.eyemaskhat.tier` | Rare |  |  |
-| Battle Helm `armour_tiers.wathgrithrhat.tier` | Rare |  |  |
-| Commander's Helm `armour_tiers.wathgrithr_improvedhat.tier` | Rare |  |  |
-| W.A.R.B.I.S. Head Gear `armour_tiers.wagpunkhat.tier` | Rare |  |  |
-| Shelmet `armour_tiers.slurtlehat.tier` | Rare |  |  |
-| Gilded Knight's Helmet `armour_tiers.yoth_knighthat.tier` | Rare |  |  |
-| Knight's Plate `armour_tiers.st_knight_plate.tier` | Unique |  |  |
-| Bascinet `armour_tiers.st_bascinet.tier` | Unique |  |  |
-| Houndskull Helmet `armour_tiers.st_houndskull.tier` | Unique |  |  |
-| Thulecite Suit `armour_tiers.armorruins.tier` | Unique |  |  |
-| Scalemail `armour_tiers.armordragonfly.tier` | Unique |  |  |
-| Bone Armor `armour_tiers.armorskeleton.tier` | Unique |  |  |
-| Dreadstone Armor `armour_tiers.armordreadstone.tier` | Unique |  |  |
-| Void Robe `armour_tiers.armor_voidcloth.tier` | Unique |  |  |
-| Brightshade Armor `armour_tiers.armor_lunarplant.tier` | Unique |  |  |
-| Bee Queen Crown `armour_tiers.hivehat.tier` | Unique |  |  |
-| Bone Helm `armour_tiers.skeletonhat.tier` | Unique |  |  |
-| Brightshade Helm `armour_tiers.lunarplanthat.tier` | Unique |  |  |
-| Void Cowl `armour_tiers.voidclothhat.tier` | Unique |  |  |
-| Dreadstone Helm `armour_tiers.dreadstonehat.tier` | Unique |  |  |
-| Thulecite Crown `armour_tiers.ruinshat.tier` | Unique |  |  |
+| Item | Tier | Change to | Less damage taken | In the mod | Note |
+|---|---|---|---|---|---|
+| Grass Suit `armour_tiers.armorgrass.tier` | Common |  | 13% | Not yet |  |
+| Log Suit `armour_tiers.armorwood.tier` | Common |  | 17% | Sold in the Forge |  |
+| Beekeeper Hat `armour_tiers.beehat.tier` | Common |  | 0% | Not yet |  |
+| Hardwood Hat `armour_tiers.woodcarvedhat.tier` | Common |  | 11% | Not yet |  |
+| Cookie Cutter Cap `armour_tiers.cookiecutterhat.tier` | Common |  | 11% | Not yet |  |
+| Football Helmet `armour_tiers.footballhat.tier` | Common |  | 12% | Sold in the Forge |  |
+| Scrappy Chapauldron `armour_tiers.scraphat.tier` | Common |  | 12% | Not yet |  |
+| Night Armor `armour_tiers.armor_sanity.tier` | Rare |  | 19% | Not yet |  |
+| Marble Suit `armour_tiers.armormarble.tier` | Rare |  | 29% | Sold in the Forge |  |
+| Snurtle Shell Armor `armour_tiers.armorsnurtleshell.tier` | Rare |  | 13% | Not yet |  |
+| W.A.R.B.I.S. Armor `armour_tiers.armorwagpunk.tier` | Rare |  | 17% | Not yet |  |
+| Brambleshade Armor `armour_tiers.armor_lunarplant_husk.tier` | Rare |  | 17% | Not yet |  |
+| Bramble Husk `armour_tiers.armor_bramble.tier` | Rare |  | 17% | Not yet |  |
+| Gilded Knight's Chest Plate `armour_tiers.armor_yoth_knight.tier` | Rare |  | 18% | Not yet |  |
+| Eye Mask `armour_tiers.eyemaskhat.tier` | Rare |  | 12% | Not yet |  |
+| Battle Helm `armour_tiers.wathgrithrhat.tier` | Rare |  | 12% | Not yet |  |
+| Commander's Helm `armour_tiers.wathgrithr_improvedhat.tier` | Rare |  | 12% | Not yet |  |
+| W.A.R.B.I.S. Head Gear `armour_tiers.wagpunkhat.tier` | Rare |  | 12% | Not yet |  |
+| Shelmet `armour_tiers.slurtlehat.tier` | Rare |  | 13% | Not yet |  |
+| Gilded Knight's Helmet `armour_tiers.yoth_knighthat.tier` | Rare |  | 13% | Not yet |  |
+| Knight's Plate `armour_tiers.st_knight_plate.tier` | Unique |  | 18% | Worn from the start |  |
+| Bascinet `armour_tiers.st_bascinet.tier` | Unique |  | 12% | Worn from the start |  |
+| Houndskull Helmet `armour_tiers.st_houndskull.tier` | Unique |  | 12% | Not yet |  |
+| Thulecite Suit `armour_tiers.armorruins.tier` | Unique |  | 18% | Not yet |  |
+| Scalemail `armour_tiers.armordragonfly.tier` | Unique |  | 15% | Not yet |  |
+| Bone Armor `armour_tiers.armorskeleton.tier` | Unique |  | 0% | Not yet |  |
+| Dreadstone Armor `armour_tiers.armordreadstone.tier` | Unique |  | 18% | Not yet |  |
+| Void Robe `armour_tiers.armor_voidcloth.tier` | Unique |  | 17% | Not yet |  |
+| Brightshade Armor `armour_tiers.armor_lunarplant.tier` | Unique |  | 17% | Not yet |  |
+| Bee Queen Crown `armour_tiers.hivehat.tier` | Unique |  | 11% | Not yet |  |
+| Bone Helm `armour_tiers.skeletonhat.tier` | Unique |  | 11% | Not yet |  |
+| Brightshade Helm `armour_tiers.lunarplanthat.tier` | Unique |  | 12% | Not yet |  |
+| Void Cowl `armour_tiers.voidclothhat.tier` | Unique |  | 12% | Not yet |  |
+| Dreadstone Helm `armour_tiers.dreadstonehat.tier` | Unique |  | 13% | Not yet |  |
+| Thulecite Crown `armour_tiers.ruinshat.tier` | Unique |  | 13% | Not yet |  |

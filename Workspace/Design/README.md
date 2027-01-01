@@ -49,7 +49,7 @@
    - **68 Stackable, Humorous Powerups & Artifacts** across 7 categories (Ragdoll Yeet Physics, Overcrit Gambling, Elemental Procs, Bastion Greed, Kiting Utility, Cursed Boss Items, and Co-op Synergies)
    - **DST Co-op Architecture:** Role synergy, Revive Beacons + shockwaves, shared XP / personal Draft rolls, and Tactical Ping Wheel
 
-9. **[09 — Rarity](09-rarity.md)** (proposal)
+9. **[09 — Rarity](09-rarity.md)** (under review)
    - Common, rare and unique, each with its own chance, and stacking that pays off in the long run
 
 ---

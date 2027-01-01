@@ -1,6 +1,26 @@
 {
   "title": "Rarity",
-  "about": "PROPOSAL: the game does not use this page yet. It gives every material, weapon, skill, fortress upgrade, Forge item and piece of armour a tier, and every tier its own chance. Why it works this way is in Workspace/Design/09-rarity.md.",
+  "about": "How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. FOR REVIEW: the game does not use this page yet.",
+  "tiers": {
+    "common": {
+      "name": "Common",
+      "colour": "Grey",
+      "role": "Small bonuses that always help. The base of every build",
+      "stacks": "Yes, without a limit"
+    },
+    "rare": {
+      "name": "Rare",
+      "colour": "Violet",
+      "role": "Stronger, but tied to a condition, such as a chance on hit",
+      "stacks": "Yes, without a limit"
+    },
+    "unique": {
+      "name": "Unique",
+      "colour": "Gold",
+      "role": "Changes how you play. Strong at once, but never grows",
+      "stacks": "No, one copy only"
+    }
+  },
   "chances": {
     "level_up_cards": {
       "name": "Level-up cards",
@@ -48,22 +68,22 @@
     }
   },
   "material_tiers": {
-    "rocks": { "tier": "common" },
-    "marble": { "tier": "rare" },
+    "rocks": { "tier": "common", "drops": true },
+    "marble": { "tier": "rare", "drops": true },
     "cutstone": { "tier": "common" },
-    "moonrocknugget": { "tier": "rare" },
+    "moonrocknugget": { "tier": "rare", "drops": true },
     "goldnugget": { "tier": "common" },
     "nitre": { "tier": "common" },
-    "gears": { "tier": "rare" },
+    "gears": { "tier": "rare", "drops": true },
     "flint": { "tier": "common" },
     "boards": { "tier": "common" },
-    "log": { "tier": "common" },
+    "log": { "tier": "common", "drops": true },
     "livinglog": { "tier": "rare" },
     "driftwood_log": { "tier": "common" },
     "charcoal": { "tier": "common" },
     "pigskin": { "tier": "common" },
     "boneshard": { "tier": "common" },
-    "steelwool": { "tier": "rare" },
+    "steelwool": { "tier": "rare", "drops": true },
     "transistor": { "tier": "rare" },
     "poop": { "tier": "common" },
     "twigs": { "tier": "common" },
@@ -71,7 +91,7 @@
     "houndstooth": { "tier": "common" },
     "tentaclespots": { "tier": "common" },
     "pinecone": { "tier": "common" },
-    "cutgrass": { "tier": "common" },
+    "cutgrass": { "tier": "common", "drops": true },
     "cutreeds": { "tier": "common" },
     "papyrus": { "tier": "common" },
     "silk": { "tier": "common" },
@@ -79,22 +99,10 @@
     "beardhair": { "tier": "common" },
     "stinger": { "tier": "common" },
     "ash": { "tier": "common" },
-    "deerclops_eyeball": {
-      "name": "Deerclops Eyeball",
-      "tier": "unique"
-    },
-    "dragon_scales": {
-      "name": "Scales",
-      "tier": "unique"
-    },
-    "minotaurhorn": {
-      "name": "Guardian's Horn",
-      "tier": "unique"
-    },
-    "opalpreciousgem": {
-      "name": "Iridescent Gem",
-      "tier": "unique"
-    }
+    "deerclops_eyeball": { "name": "Deerclops Eyeball", "tier": "unique", "weight": 6 },
+    "dragon_scales": { "name": "Scales", "tier": "unique", "weight": 4 },
+    "minotaurhorn": { "name": "Guardian's Horn", "tier": "unique", "drops": true, "weight": 8 },
+    "opalpreciousgem": { "name": "Iridescent Gem", "tier": "unique", "weight": 3 }
   },
   "weapon_tiers": {
     "iron_broadsword": { "tier": "common" },
@@ -116,7 +124,10 @@
     "screaming_mandrake": { "tier": "unique" },
     "weaponized_wet_goop": { "tier": "rare" },
     "cowards_shoes": { "tier": "common" },
-    "best_friend_bracelets": { "tier": "rare" },
+    "best_friend_bracelets": {
+      "tier": "unique",
+      "note": "Extra copies do nothing today, so one copy fits. Only offered when you play with others"
+    },
     "overcaffeinated_jellybeans": { "tier": "common" },
     "impatient_war_horn": { "tier": "unique" }
   },
@@ -138,12 +149,17 @@
     "stone_helmet": { "tier": "common" },
     "football_helmet": { "tier": "common" },
     "log_suit": { "tier": "common" },
-    "marble_suit": { "tier": "rare" },
+    "marble_suit": { "tier": "rare", "note": "Will also cost 1 marble" },
     "honed_edge": { "tier": "common" },
     "quickdraw_rig": { "tier": "common" },
     "healing_salve": { "tier": "common" },
     "axe": { "tier": "common" },
-    "pickaxe": { "tier": "common" }
+    "pickaxe": { "tier": "common" },
+    "houndskull": {
+      "name": "Houndskull Helmet",
+      "tier": "unique",
+      "note": "New. 1 Guardian's Horn, 10 rocks, 6 flint; once per team. Stops 20% of the damage instead of 12%"
+    }
   },
   "armour_tiers": {
     "st_knight_plate": { "tier": "unique" },

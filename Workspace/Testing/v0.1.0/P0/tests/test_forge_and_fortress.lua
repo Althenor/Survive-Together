@@ -673,14 +673,14 @@ test("beard insurance: a deadly hit takes the beard instead, once per beard", fu
     local procs, health, shaved = p.components.proc_engine, p.components.health, 0
     p.components.beard = { callbacks = {}, EnableGrowth = function() end, Reset = function() shaved = shaved + 1 end }
     local beard = BastionBeard(p)
-    beard:Grow(); beard:Grow(); eq(health.maxhealth, 180); eq(procs.armor, 10)
+    beard:Grow(); beard:Grow(); eq(health.maxhealth, 170); eq(procs.armor, 5)
     eq(health.deltamodifierfn(p, -1000), -1000) -- without the skill
     procs:AddPowerup("beard_insurance")
     eq(health.deltamodifierfn(p, -5), -5); eq(health.deltamodifierfn(p, 5), 5); eq(shaved, 0)
     local change = health.deltamodifierfn(p, -1000)
     eq(health.currenthealth + change, 45); eq(health.maxhealth, 150); eq(procs.armor, 0); eq(beard.level, 0); eq(shaved, 1)
     eq(health.deltamodifierfn(p, -1000), -1000) -- no beard left
-    beard:Grow(); eq(health.maxhealth, 165)
+    beard:Grow(); eq(health.maxhealth, 160)
 end)
 
 test("holy smackdown: the oath's healing also hurts enemies close by, and cannot set itself off", function()
@@ -905,7 +905,7 @@ test("passives: each of the four characters has a full card", function()
         local c = CardText.Describe("passive", id, 1, false, true)
         for _, field in ipairs({ "icon", "title", "tag", "colour", "body", "status" }) do eq(c[field] ~= nil, true) end
     end
-    eq(CardText.Describe("passive", "wilson", 2).status, "Level 2 of 3")
+    eq(CardText.Describe("passive", "wilson", 2).status, "Level 2 of 10")
 end)
 
 local function wearer(prefab)
@@ -953,18 +953,27 @@ test("wurt: starts in the chest plate and helm, and every tenth kill heals livin
     eq(DEF.oath_heal, 10); eq(p.components.health.lost, -DEF.oath_heal); eq(near.components.health.lost, -DEF.oath_heal); eq(far.components.health.lost, 0)
 end)
 
-test("wilson: each night survived adds health and armour, three times at most, and none while dead", function()
+test("wilson: each night survived adds health and armour, ten times at most, none while dead, and death takes it all", function()
     local p = crafter({})
-    local grown, dead = {}, true
+    local grown, dead, on, shaved = {}, true, {}, 0
+    p.ListenForEvent = function(_, name, fn) on[name] = fn end
     p.components.health.IsDead = function() return dead end
-    p.components.beard = { EnableGrowth = function() end, callbacks = {} }
+    p.components.beard = { EnableGrowth = function() end, callbacks = {}, Reset = function() shaved = shaved + 1 end }
     for size, day in ipairs({ 4, 8, 16 }) do p.components.beard.callbacks[day] = function() grown[#grown + 1] = size end end
     local b = BastionBeard(p)
     b:Grow(); eq(b.level, 0)
     dead = false
-    for _ = 1, 5 do b:Grow() end
-    eq(b.level, 3); eq(table.concat(grown, ","), "1,2,3")
-    eq(p.components.health.maxhealth, 195); eq(p.components.proc_engine.armor, 15)
+    local health, procs = p.components.health, p.components.proc_engine
+    b:Grow(); eq(health.maxhealth, 160); eq(CardText.Describe("passive", "wilson", 1).body:match("^[^.]*%.[^.]*%."), "Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it.")
+    for _ = 1, 11 do b:Grow() end
+    eq(b.level, 10); eq(table.concat(grown, ","), "1,1,1,2,2,2,3,3,3,3")
+    eq(health.maxhealth, 250); eq(procs:DamageTaken(100), 80)
+    dead, health.currenthealth = true, 0
+    on.death()
+    eq(b.level, 0); eq(health.maxhealth, 150); eq(procs.armor, 0); eq(shaved, 1); eq(health.currenthealth, 0) -- and he stays dead
+    on.death(); eq(health.maxhealth, 150); eq(shaved, 1)
+    dead = false
+    b:Grow(); eq(b.level, 1); eq(health.maxhealth, 160)
 end)
 
 test("willow: a fire kill hurts the neighbours once, without a chain reaction; other kills do nothing", function()

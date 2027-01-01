@@ -261,7 +261,7 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
     out += ["", f"*Playing for the werewolf* is the average of both forms: he is changed for up to {wolf_share({}) * 100:.0f}% of the time, or {wolf_share(longest) * 100:.0f}% with {listed(longest)}.", "", f"In spiders, {level_note()} for the whole team.", "", "## How much they survive", "",
             "| | Start | With everything from the Forge | What the character adds |", "|---|---|---|---|"]
     oath = p["passives"]["wurt"]
-    adds = {"wilson": f"The beard, already included. Beard Insurance survives one deadly hit per beard with {D['powerups']['powerups']['beard_insurance']['survive_health'] * 100:.0f}% health",
+    adds = {"wilson": f"The beard after {D['characters']['passives']['wilson']['levels']} nights, already included; dying resets it. Beard Insurance survives one deadly hit per beard with {D['powerups']['powerups']['beard_insurance']['survive_health'] * 100:.0f}% health",
             "willow": f"Takes {D['damage_types']['character_resists']['willow']['resists']['fire'] * 100:.0f}% less fire damage", "wolfgang": f"More health from the start. As a werewolf he runs {p['forms']['werewolf']['speed_bonus'] * 100:.0f}% faster",
             "wurt": f"Heals {oath['oath_heal']} for every {oath['kills_per_heal']} kills, teammates close by too. His Halberd skills are under Staying alive"}
     out += [f"| **{NAME[h]}** | {start_toughness(h):.0f} | {toughness(stage[h, last][2]):.0f} | {adds[h]} |" for h in sorted(four, key=lambda h: -toughness(stage[h, last][2]))]

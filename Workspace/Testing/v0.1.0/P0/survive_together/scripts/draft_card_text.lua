@@ -142,7 +142,7 @@ end
 
 local PASSIVE_TEXT = {
     wilson = function(d)
-        return string.format("Every night you survive grows your beard: +%d health and %s less damage taken, up to %d times. Your guns jam %.1f%% less often for every team level.",
+        return string.format("Every night you survive grows your beard: +%d health and %s less damage taken, up to %d times. Dying resets it. Your guns jam %.1f%% less often for every team level.",
             d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels, d.jam_less_per_team_level * 100)
     end,
     willow = function(d)

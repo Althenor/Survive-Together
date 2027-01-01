@@ -1455,7 +1455,7 @@ function steps.new_skills()
     beard:Grow(); beard:Grow()
     local grown = health.maxhealth
     health:DoDelta(-10000)
-    check("Beard Insurance: a deadly hit takes the beard instead", not health:IsDead() and beard.level == 0 and grown == top + 30 and health.maxhealth == top and math.abs(health:GetPercent() - 0.3) < 0.01,
+    check("Beard Insurance: a deadly hit takes the beard instead", not health:IsDead() and beard.level == 0 and grown == top + 2 * require("defs/characters").wilson.max_health_per_level and health.maxhealth == top and math.abs(health:GetPercent() - 0.3) < 0.01,
         string.format("%d of %d health left", health.currenthealth, health.maxhealth))
     health:SetPercent(1)
 
@@ -1857,6 +1857,9 @@ function steps.respawn()
     bot.components.health:SetMinHealth(0)
     bot.components.hunger:SetPercent(0)
     bot.Transform:SetPosition(ax + 20, 0, az)
+    local beard, procs, DEF = bot.components.bastion_beard, bot.components.proc_engine, require("defs/characters").wilson
+    for _ = 1, 4 do beard:Grow() end
+    local nights, top, armour = beard.level, bot.components.health.maxhealth, procs.armor
     bot.components.health:DoDelta(-10000)
     local respawn = bot.components.bastion_respawn
     check("a dead player gets a timer", wait_until(function() return respawn.left end, 12), respawn.left)
@@ -1864,6 +1867,8 @@ function steps.respawn()
     local back = wait_until(function() return not bot.components.health:IsDead() and bot.sg:HasStateTag("idle") end, 15)
     check("the player returns at the Citadel", back and bot:GetDistanceSqToPoint(ax, 0, az) < 36 and bot.components.hunger:GetPercent() > 0.4,
         string.format("%d health, %d%% hunger", bot.components.health.currenthealth, bot.components.hunger:GetPercent() * 100))
+    check("death takes Wilson's beard", nights >= 4 and beard.level == 0 and bot.components.beard.bits == 0 and bot.components.health.maxhealth == top - nights * DEF.max_health_per_level
+        and math.abs(procs.armor - (armour - nights * DEF.armor_per_level)) < 0.001, string.format("%d nights, %d to %d maximum health", nights, top, bot.components.health.maxhealth))
     local held = bot.components.auto_attacker.held
     check("and still holds the weapon", held ~= nil and shows(bot, require("weapon_pose").POSES[held].build), held)
 end

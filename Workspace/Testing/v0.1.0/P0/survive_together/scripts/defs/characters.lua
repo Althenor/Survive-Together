@@ -2,10 +2,10 @@
 return {
     wilson = {
         component = "bastion_beard",
-        levels = 3,
+        levels = 10,
         name = "Beard of Preparation",
-        armor_per_level = 5,
-        max_health_per_level = 15,
+        armor_per_level = 2.5,
+        max_health_per_level = 10,
         jam_less_per_team_level = 0.001,
         icon = "beardhair",
         colour = { 0.72, 0.56, 0.38, 1 },

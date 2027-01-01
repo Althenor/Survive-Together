@@ -28,7 +28,7 @@ Only offered to that character, like their weapons.
 | Idea | For | Tier | Effect | Work |
 |---|---|---|---|---|
 | **Beard Insurance** (built) | Wilson | Unique | A deadly hit shaves off the whole beard instead: he survives with 30% health and grows it back night by night. Needs at least one beard level | S |
-| **Peer-Reviewed Ballistics** | Wilson | Rare | Each beard level also gives +5% critical chance | S |
+| **Peer-Reviewed Ballistics** | Wilson | Rare | Each beard level also gives +5% critical chance (from when there were 3 levels; with 10 since C68 it needs a smaller number) | S |
 | **Friendly Fire Department** (built) | Willow | Unique | Her fire walls no longer hurt teammates or the fortress | S |
 | **Chain Reaction** | Willow | Rare, 3 copies | Enemies killed by her explosions explode too. One more link in the chain per copy | S |
 | **Full Moon Subscription** (built) | Wolfgang | Unique | The werewolf comes out below 40% health instead of 25%, and every kill makes it last 0.5 seconds longer, up to 15 seconds | S |

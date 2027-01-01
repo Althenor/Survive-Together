@@ -23,6 +23,7 @@ To change a drawing, replace the PNG and run `python tools/make_art.py` (needs P
 | `icon_cut` | Rows of shaft left out of the inventory icon, so the blade stays readable (optional) |
 | `scale` | Buildings only: game units per pixel, compared with DST's own art |
 | `anims` | Buildings only: each look's name, its PNG, and its `foot`: the point that stands on the ground, in pixels from the top left |
+| `views` | Walls and towers only: how many pictures the PNG holds side by side, one for each direction the camera looks from |
 | `icon_squeeze` | Rows of blade made shorter in the icon: from, to, new height (optional) |
 
 Use only drawings made for this mod, or ones whose licence allows it; note the source here.
@@ -34,4 +35,5 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `knight_sword.png` | Drawn for this mod with a script; used by the Iron Broadsword |
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
 | `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
-| `wall_*.png`, `tower_*.png`, `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: hay, wooden and stone walls and gates, the four towers and their ruins, the sign of an empty treasure plot, and the Citadel's paving |
+| `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `tools/draw_fort.py`: walls, gates, the four towers and their ruins. Change the shapes there, not the PNGs |
+| `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: the sign of an empty treasure plot, and the Citadel's paving |

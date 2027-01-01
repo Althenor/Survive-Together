@@ -20,15 +20,16 @@ local DraftCards = Class(Widget, function(self, owner, on_pick)
     self:Hide()
     self.inst:ListenForEvent("bastion_draft_updated", function(_, data)
         if data.is_open then
-            self:Open(data.choices, data.timeout)
+            self:Open(data.choices, data.timeout, data.title)
         else
             self:Close()
         end
     end, owner)
 end)
 
-function DraftCards:Open(choices, timeout)
+function DraftCards:Open(choices, timeout, title)
     self:Close()
+    self.title = title or "LEVEL UP!"
     self.root = self:AddChild(Widget("draft_root"))
     self.starred = 0
     for i, c in ipairs(choices) do
@@ -65,7 +66,7 @@ function DraftCards:Close()
 end
 
 function DraftCards:ShowTime()
-    self.header:SetString(string.format("LEVEL UP! Press 1, 2, 3 or click a card (%d)", math.ceil(self.time_left)))
+    self.header:SetString(string.format("%s Press 1, 2, 3 or click a card (%d)", self.title, math.ceil(self.time_left)))
     self.bar:SetSize(math.max(1, BAR_W * self.time_left / self.time_total), BAR_H)
 end
 

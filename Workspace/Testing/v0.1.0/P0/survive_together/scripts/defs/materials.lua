@@ -36,4 +36,5 @@ return {
         stinger = 1,
         ash = 1,
     },
+    RARE = { moonrocknugget = "Moon Rock", gears = "Gears", steelwool = "Steel Wool" },
 }

@@ -129,10 +129,10 @@ test("fortress: 4 gates, 8 walls and a tower in each corner; unbuilt walls and g
         local bp = Pad(e)
         bp:Setup(1, def.type, def.branch, 0)
         eq(bp.max_hp, 0)
-        if def.type == "WALL" or def.type == "GATE" then eq(e.AnimState.now.PlayAnimation, "broken") end
+        if def.type == "WALL" or def.type == "GATE" then eq(bp.pieces[1].AnimState.now.PlayAnimation:match("^broken_") ~= nil, true) end
     end
     eq(count.GATE, 4); eq(count.WALL, 8); eq(count.TOWER, 4)
-    for _, c in ipairs({ "10,10", "10,-10", "-10,10", "-10,-10" }) do eq(corners[c] ~= nil, true) end
+    for _, c in ipairs({ "11,11", "11,-11", "-11,11", "-11,-11" }) do eq(corners[c] ~= nil, true) end
 end)
 
 test("pad hint: says what [E] does, the price, and what is missing", function()

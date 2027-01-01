@@ -9,6 +9,7 @@ local Materials = require("materials")
 local POWERUPS = require("defs/powerups")
 local Waves = require("waves")
 local SeeThrough = require("see_through")
+local FortView = require("fort_view")
 
 local BAR_W = 380
 local SLOT, STEP = 44, 54
@@ -223,6 +224,7 @@ function HUD:NearestPad()
 end
 
 function HUD:OnUpdate(dt)
+    FortView.Update(dt)
     if self.owner:IsValid() then SeeThrough.Update(self.owner, dt) end
     self.wait = (self.wait or 0) - dt
     if self.wait > 0 then return end

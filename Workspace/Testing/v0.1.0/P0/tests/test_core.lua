@@ -101,7 +101,7 @@ test("walls: solid until they break; a gate has only its posts, and opens for a 
     AllPlayers = { player }
     gate:OnUpdate(1); eq(gate:IsOpen() or false, false)
     x = 2; gate:OnUpdate(1); eq(gate:IsOpen(), true)
-    eq(gate.inst.AnimState.now.SetMultColour, 0)
+    eq(gate.pieces[1].AnimState.now.PlayAnimation:match("^open_") ~= nil, true)
     gate:TakeDamage(99999); gate:OnUpdate(1); eq(gate:IsOpen(), false)
 end)
 
@@ -274,4 +274,24 @@ test("knockback: pushes in the right direction whichever way the enemy faces, bu
     wall.components.bastion_pad.is_destroyed = true
     eq(push(0, 13, 0, 0, -1), "0 -10")
     TheWorld = world
+end)
+
+test("loot: 5% of monsters drop one piece of a building material; the mole gives cards or something rare", function()
+    local Loot, world, spawn, net = require("loot"), TheWorld, SpawnPrefab, TheNet
+    eq(table.concat(Loot.COMMON, " "), "cutgrass log rocks")
+    eq(table.concat(Loot.RARE, " "), "gears moonrocknugget steelwool")
+    local dropped, cards = {}, 0
+    SpawnPrefab = function(id) dropped[#dropped + 1] = id; return NewEntity(0, 0) end
+    TheNet = { Announce = function() end }
+    TheWorld = { PushEvent = function(_, name) if name == "bastion_bonus_cards" then cards = cards + 1 end end }
+    local function dies(role, roll)
+        local mob = NewEntity(3, 4)
+        mob.components.horde_unit = { stats = { role = role } }
+        return Loot.OnDeath(mob, roll)
+    end
+    eq(dies(nil, 0.05), nil); eq(#dropped, 0)
+    eq(dies("besieger", 0.049) ~= nil, true); eq(#dropped, 1); eq(cards, 0)
+    eq(dies("ambusher", 0.49), "cards"); eq(cards, 1); eq(#dropped, 1)
+    eq(require("defs/materials").RARE[dies("ambusher", 0.5)] ~= nil, true); eq(#dropped, 2); eq(cards, 1)
+    TheWorld, SpawnPrefab, TheNet = world, spawn, net
 end)

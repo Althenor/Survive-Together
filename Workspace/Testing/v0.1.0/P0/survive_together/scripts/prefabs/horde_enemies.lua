@@ -3,6 +3,7 @@
 -- One prefab for each entry of defs/enemies.lua, called horde_<id>. Their looks are here, their numbers there.
 
 local ENEMIES = require("defs/enemies").ENEMIES
+local Loot = require("loot")
 
 local SPIDER = { idle = "idle", walk = "walk_loop", bite = { "atk" }, bite_length = 1.43 }
 local LOOKS = {
@@ -31,6 +32,7 @@ local function OnDeath(inst)
     if TheWorld and TheWorld.AddBastionGold and math.random() < gold_chance then
         TheWorld:AddBastionGold(1)
     end
+    Loot.OnDeath(inst)
     RemovePhysicsColliders(inst) -- the body must not block the living
     if inst.components.horde_unit then
         inst.components.horde_unit:PlayDeath()

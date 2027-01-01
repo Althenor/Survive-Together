@@ -62,12 +62,12 @@
     "butcher_mole": {
       "name": "Butcher Mole",
       "role": "ambusher",
-      "about": "Hunts one player at a random time, day or night, and is not part of the waves. How it hunts is under Ambush.",
-      "health": 300,
-      "attack_damage": 14,
-      "attack_cd": 1,
-      "attack_range": 3,
-      "xp": 40,
+      "about": "Hunts one player at a random time, day or night, and is not part of the waves. Very dangerous: standing still next to it kills most characters in seconds. Killing it is rewarded, see Loot. How it hunts is under Ambush.",
+      "health": 800,
+      "attack_damage": 30,
+      "attack_cd": 0.8,
+      "attack_range": 3.4,
+      "xp": 80,
       "gold_chance": 1
     }
   },
@@ -93,17 +93,25 @@
     },
     "ambush": {
       "name": "Ambush",
-      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves.",
+      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
       "ambush_from_wave": 2,
       "check_every": 30,
       "ambush_chance": 0.15,
       "quiet_time": 120,
-      "dig_speed": 8,
-      "warning_time": 0.7,
-      "burst_damage": 15,
-      "burst_radius": 2.5,
-      "surface_time": 4.5,
-      "ambush_rounds": 4
+      "dig_speed": 9,
+      "warning_time": 0.6,
+      "burst_damage": 40,
+      "burst_radius": 3,
+      "surface_time": 5,
+      "ambush_rounds": 6,
+      "rage_below": 0.5,
+      "rage_speed": 1.3
+    },
+    "loot": {
+      "name": "Loot",
+      "about": "Any monster can drop one piece of a material that walls, gates and towers are built from. A killed Butcher Mole either gives every player a choice of cards, as for a new level, or drops one piece of a rare material (see materials).",
+      "material_chance": 0.05,
+      "mole_cards": 0.5
     }
   }
 }

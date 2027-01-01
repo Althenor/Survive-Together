@@ -25,6 +25,15 @@ function Burrower:Play(anim, loop, seconds)
     state:SetDeltaTimeMultiplier(seconds and state:GetCurrentAnimationLength() / seconds or 1)
 end
 
+-- How much faster it is than usual: enraged when badly hurt
+function Burrower:Rage()
+    if self.enraged == nil and self.inst.components.health:GetPercent() < RULES.rage_below then
+        self.enraged = true
+        self.inst.AnimState:SetMultColour(1, 0.3, 0.3, 1)
+    end
+    return self.enraged and RULES.rage_speed or 1
+end
+
 function Burrower:SetBelow(below)
     if self.below == below then return end
     self.below = below
@@ -103,7 +112,7 @@ local UPDATE = {
             if nx then self.inst.Transform:SetPosition(nx, 0, nz) end
         end
         self.inst:FacePoint(x, 0, z)
-        self.inst.Physics:SetMotorVelOverride(RULES.dig_speed, 0, 0)
+        self.inst.Physics:SetMotorVelOverride(RULES.dig_speed * self:Rage(), 0, 0)
         self.dust = self.dust - dt
         if self.dust <= 0 then
             self.dust = 0.17
@@ -111,7 +120,7 @@ local UPDATE = {
         end
     end,
     warn = function(self)
-        if self.time >= RULES.warning_time then self:Enter("burst") end
+        if self.time >= RULES.warning_time / self:Rage() then self:Enter("burst") end
     end,
     burst = function(self)
         if self.time >= BURST_TIME then self:Enter("up") end
@@ -128,9 +137,10 @@ local UPDATE = {
         elseif self.time >= RULES.surface_time or self.lost >= LOST_TIME then
             self:Enter("dive")
         elseif near and self.cooldown <= 0 then
-            self.cooldown, self.strike = self.unit.attack_cd, STRIKE_DELAY
+            local cd = self.unit.attack_cd / self:Rage()
+            self.cooldown, self.strike = cd, STRIKE_DELAY
             self.inst:FacePoint(target.Transform:GetWorldPosition())
-            self:Play("action")
+            self:Play("action", false, cd)
             self.inst.AnimState:PushAnimation("idle", true)
             self.inst.SoundEmitter:PlaySound(SOUND .. "pickup")
         end

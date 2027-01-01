@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/materials.json. Only the "Change to" column is yours to edit. -->
 
-What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.
+What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. Rare materials come from the Butcher Mole.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
@@ -28,10 +28,10 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Rocks `materials.rocks.weight` | 10 | 40% |  | Wall, Gate, Tower, Armour Padding, Stone Helmet, Marble Suit, Honed Edge, unlocking Weaponized Wet Goop |
 | Marble `materials.marble.weight` | 10 | 40% |  | Nothing yet |
 | Cut Stone `materials.cutstone.weight` | 10 | 40% |  | Nothing yet |
-| Moon Rock `materials.moonrocknugget.weight` | 9 | 36% |  | Nothing yet |
+| Moon Rock `materials.moonrocknugget.weight` | 9 | 36% |  | Rare, from the Butcher Mole. Later for building towers |
 | Gold Nugget `materials.goldnugget.weight` | 8 | 32% |  | Nothing yet |
 | Nitre `materials.nitre.weight` | 7 | 28% |  | Nothing yet |
-| Gears `materials.gears.weight` | 7 | 28% |  | Nothing yet |
+| Gears `materials.gears.weight` | 7 | 28% |  | Rare, from the Butcher Mole. Later for building towers |
 | Flint `materials.flint.weight` | 6 | 24% |  | Stone Helmet, Marble Suit, Honed Edge, Axe, Pickaxe, unlocking Illegal Gate Spikes |
 | Boards `materials.boards.weight` | 6 | 24% |  | Nothing yet |
 | Log `materials.log.weight` | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit |
@@ -40,7 +40,7 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Charcoal `materials.charcoal.weight` | 3 | 12% |  | Nothing yet |
 | Pig Skin `materials.pigskin.weight` | 3 | 12% |  | Nothing yet |
 | Bone Shards `materials.boneshard.weight` | 3 | 12% |  | Nothing yet |
-| Steel Wool `materials.steelwool.weight` | 3 | 12% |  | Nothing yet |
+| Steel Wool `materials.steelwool.weight` | 3 | 12% |  | Rare, from the Butcher Mole. Later for building towers |
 | Electrical Doodad `materials.transistor.weight` | 3 | 12% |  | Nothing yet |
 | Manure `materials.poop.weight` | 3 | 12% |  | Nothing yet |
 | Twigs `materials.twigs.weight` | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |

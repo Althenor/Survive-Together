@@ -1,6 +1,6 @@
 {
   "title": "Materials",
-  "about": "What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down.",
+  "about": "What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. Rare materials come from the Butcher Mole.",
   "rules": {
     "rules": {
       "name": "Weight",
@@ -12,10 +12,10 @@
     "rocks": { "name": "Rocks", "weight": 10 },
     "marble": { "name": "Marble", "weight": 10 },
     "cutstone": { "name": "Cut Stone", "weight": 10 },
-    "moonrocknugget": { "name": "Moon Rock", "weight": 9 },
+    "moonrocknugget": { "name": "Moon Rock", "weight": 9, "rare": true },
     "goldnugget": { "name": "Gold Nugget", "weight": 8 },
     "nitre": { "name": "Nitre", "weight": 7 },
-    "gears": { "name": "Gears", "weight": 7 },
+    "gears": { "name": "Gears", "weight": 7, "rare": true },
     "flint": { "name": "Flint", "weight": 6 },
     "boards": { "name": "Boards", "weight": 6 },
     "log": { "name": "Log", "weight": 5 },
@@ -24,7 +24,7 @@
     "charcoal": { "name": "Charcoal", "weight": 3 },
     "pigskin": { "name": "Pig Skin", "weight": 3 },
     "boneshard": { "name": "Bone Shards", "weight": 3 },
-    "steelwool": { "name": "Steel Wool", "weight": 3 },
+    "steelwool": { "name": "Steel Wool", "weight": 3, "rare": true },
     "transistor": { "name": "Electrical Doodad", "weight": 3 },
     "poop": { "name": "Manure", "weight": 3 },
     "twigs": { "name": "Twigs", "weight": 2 },

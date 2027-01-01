@@ -34,6 +34,15 @@ local function walk_to(x, z, seconds)
     return wait_until(function() return bot:GetDistanceSqToPoint(x, 0, z) < 4 end, seconds)
 end
 
+-- Runs fn with a stand-in camera, and always puts the real one back
+local function with_camera(camera, fn)
+    local real = TheCamera
+    rawset(_G, "TheCamera", camera)
+    local ok, err = pcall(fn)
+    rawset(_G, "TheCamera", real)
+    if not ok then error(err, 0) end
+end
+
 local steps = {}
 
 local function find_pad(kind, dx, dz)
@@ -59,7 +68,7 @@ function steps.fortress()
             if world.Map:GetTileAtPoint(ax - 10 + i * 4, 0, az - 10 + j * 4) == WORLD_TILES.DESERT_DIRT then floor = floor + 1 end
         end
     end
-    check("the fort has 32 floor tiles", floor == 32, floor)
+    check("the fort has 36 floor tiles", floor == 36, floor)
     local portal = TheSim:FindFirstEntityWithTag("multiplayer_portal")
     check("the portal stands in the middle", portal ~= nil and portal:GetDistanceSqToPoint(ax, 0, az) < 0.01)
 end
@@ -79,27 +88,45 @@ function steps.fort_art()
             wrong[#wrong + 1] = build .. " " .. anim
         end
     end
-    for _, kind in ipairs({ "WALL", "GATE", "TOWER", "ECONOMY", "CITADEL" }) do
-        for _, branch in ipairs(kind == "TOWER" and { "ballista", "bombard", "pylon", "sawkeep" } or { "ballista" }) do
-            for tier = 0, 3 do
-                for state = 0, 2 do
-                    local art = PadArt.Get(kind, branch, tier, state == 2, state == 1)
-                    try(art.build, art.bank, art.anim)
-                    if art.side_build then try(art.side_build, art.side_build, art.side_anim) end
+    for _, kind in ipairs({ "ECONOMY", "CITADEL" }) do
+        for tier = 0, 3 do
+            local art = PadArt.Get(kind, tier, false)
+            try(art.build, art.bank, art.anim)
+        end
+    end
+    for kind, pieces in pairs(PadArt.PIECES) do
+        for _, piece in ipairs(pieces) do
+            for _, branch in ipairs({ "ballista", "bombard", "pylon", "sawkeep" }) do
+                for tier = 0, 3 do
+                    for state = 0, 3 do
+                        local build, anim, views = PadArt.GetPiece(kind, piece, branch, tier, state == 2, state == 1, state == 3)
+                        for view = 0, views - 1 do try(build, build, anim .. "_" .. view) end
+                    end
                 end
             end
         end
     end
     e:Remove()
-    check("every part of the fort has its drawing", #wrong == 0, n .. " looks. " .. table.concat(wrong, ", "))
-    -- The pieces beside a tower reach the walls on both sides of it
-    local tower, far = find_pad("TOWER", 10, -10), 0
-    for _, piece in ipairs(tower.sides) do
-        local x, _, z = piece.Transform:GetWorldPosition()
-        x, z = x - ax, z - az
-        far = math.max(far, math.min(math.abs(x - 9) + math.abs(z + 11), math.abs(x - 11) + math.abs(z + 9)))
+    check("every part of the fort has a drawing for every camera direction", #wrong == 0, n .. " looks. " .. table.concat(wrong, ", "))
+    -- The wall runs without a gap from the gates to the towers, along all four sides
+    local gaps, along = {}, { {}, {}, {}, {} }
+    for _, p in ipairs(world.bastion_pads) do
+        for _, piece in ipairs(p.components.bastion_pad.pieces or {}) do
+            local x, _, z = piece.Transform:GetWorldPosition()
+            x, z = x - ax, z - az
+            if not piece.st_def.tower then
+                for i, side in ipairs({ { z, x, 12 }, { z, x, -12 }, { x, z, 12 }, { x, z, -12 } }) do
+                    if math.abs(side[1] - side[3]) < 0.1 then table.insert(along[i], side[2]) end
+                end
+            end
+        end
     end
-    check("the wall closes the corners", #tower.sides == 2 and far < 0.1, string.format("%.2f units off", far))
+    for i, at in ipairs(along) do
+        table.sort(at)
+        if #at ~= 17 or math.abs(at[1] + 9.6) > 0.05 or math.abs(at[17] - 9.6) > 0.05 then gaps[#gaps + 1] = string.format("side %d: %d pieces", i, #at) end
+        for k = 2, #at do if at[k] - at[k - 1] > 1.55 then gaps[#gaps + 1] = string.format("side %d at %.1f", i, at[k]) end end
+    end
+    check("the wall runs up to the towers on all four sides", #gaps == 0, table.concat(gaps, ", "))
 end
 
 function steps.gather()
@@ -271,6 +298,7 @@ function steps.doors()
     check("the player runs in through a gate", d < 6, string.format("%.1f units", d))
     bot.Transform:SetPosition(ax, 0, az + 13.5)
     check("which opens for them", wait_until(function() return gate:IsOpen() end, 2))
+    check("and its door swings open", gate.pieces[1].st_shown:find("^open_") ~= nil, gate.pieces[1].st_shown)
     bot.Transform:SetPosition(ax + 5, 0, az + 16)
     Sleep(0.3)
     check("click to move finds the way through the gate", walk_to(ax + 5, az + 8, 10))
@@ -283,7 +311,7 @@ end
 
 -- Every fortress upgrade at work
 function steps.fort_upgrades()
-    local procs, wall, tower = bot.components.proc_engine, find_pad("WALL", 5, 12), find_pad("TOWER", 10, 10)
+    local procs, wall, tower = bot.components.proc_engine, find_pad("WALL", 5, 12), find_pad("TOWER", 11, 11)
     bot.components.health:SetInvincible(false)
     bot.Transform:SetPosition(ax, 0, az + 4)
     local function monster(dx, dz)
@@ -362,7 +390,8 @@ function steps.frog()
     check("the player blows a kiss", wait_until(function() return bot.AnimState:IsCurrentAnimation("emoteXL_kiss") end, 3))
     Sleep(2.5)
     local far = math.sqrt(frog:GetDistanceSqToPoint(fx, 0, fz))
-    check("the frog runs away", far > 8, string.format("%.1f units in about 3 seconds", far))
+    check("the frog runs away", far > 6, -- inside the fort a wall can stop it
+         string.format("%.1f units in about 3 seconds", far))
     health:SetPercent(0.5)
     check("only once a day", not Frog.CanKiss(bot, frog) and not Frog.Kiss(bot, frog) and health:GetPercent() < 0.55)
     world:PushEvent("ms_setphase", "night"); Sleep(0.5)
@@ -547,7 +576,7 @@ function steps.mole()
     end
     Sleep(0.3)
     mole.components.health:DoDelta(-50)
-    check("nothing can hit it below ground", digger.state == "dig" and not in_grid() and mole.components.health.currenthealth == 300 and mole.AnimState:IsCurrentAnimation("walk_loop"), digger.state)
+    check("nothing can hit it below ground", digger.state == "dig" and not in_grid() and mole.components.health.currenthealth == require("defs/enemies").ENEMIES.butcher_mole.health and mole.AnimState:IsCurrentAnimation("walk_loop"), digger.state)
     local warned = wait_until(function() return digger.state == "warn" end, 8)
     check("it digs under the wall to the player and warns first", warned and damage_taken == before)
     mole.components.health:SetMaxHealth(100000)
@@ -565,7 +594,11 @@ function steps.mole()
     wait_until(function() return digger.state == "up" end, 3)
     check("stepping aside dodges it", damage_taken == before)
     check("and it follows", wait_until(function() return digger.state == "dig" end, 5))
+    check("it is calm while healthy", not digger.enraged)
+    mole.components.health:SetVal(mole.components.health.maxhealth * 0.3)
     wait_until(function() return digger.state == "up" end, 8)
+    check("and enraged when badly hurt", digger.enraged and digger:Rage() > 1)
+    bot._bastion_draft = nil
     mole.components.health:SetVal(0)
     Sleep(0.3)
     local gem = TheSim:FindEntities(ax, 0, az, 25)
@@ -573,6 +606,34 @@ function steps.mole()
     for _, e in ipairs(gem) do if e.prefab == "xp_gem" then found = true end end
     Sleep(1.2)
     check("it dies and leaves XP", not mole:IsValid() and (found or world.bastion_xp > 0))
+    -- Its two rewards, one after the other
+    local Loot, RARE = require("loot"), require("defs/materials").RARE
+    local function reward(roll)
+        bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
+        local victim = SpawnPrefab("horde_butcher_mole")
+        victim.Transform:SetPosition(ax + 4, 0, az - 4)
+        local got = Loot.OnDeath(victim, roll)
+        victim:Remove()
+        return got
+    end
+    check("killing it can give everyone cards", reward(0) == "cards" and bot._bastion_draft ~= nil and #bot._bastion_draft.choices == 3)
+    local rare = reward(0.99)
+    local item
+    for _, e in ipairs(TheSim:FindEntities(ax + 4, 0, az - 4, 3)) do if e.prefab == rare then item = e end end
+    check("or something rare", RARE[rare] ~= nil and bot._bastion_draft == nil and item ~= nil, rare)
+    if item then
+        local had = in_pack(rare)
+        bot.components.inventory:GiveItem(item)
+        check("which goes into the backpack", in_pack(rare) == had + 1, in_pack(rare))
+    end
+    for _, list in ipairs({ Loot.COMMON, Loot.RARE }) do
+        for _, id in ipairs(list) do
+            local piece = SpawnPrefab(id)
+            check("loot " .. id .. " exists and fits the backpack", piece ~= nil and bot.components.bastion_backpack:Takes(piece))
+            if piece then piece:Remove() end
+        end
+    end
+    bot._bastion_draft = nil
     mole = Ambush.Start(bot, 1)
     mole.components.health:SetMaxHealth(100000)
     mole.components.bastion_burrower.rounds = RULES.ambush_rounds - 1
@@ -675,10 +736,10 @@ function steps.dawn()
     local wall = find_pad("WALL", -5, -12)
     wall.hp, wall.is_destroyed = wall.max_hp, false
     wall:TakeDamage(wall.max_hp * 0.6)
-    check("a wall below half of its health looks damaged", wall.inst.AnimState:IsCurrentAnimation("hurt") and wall.sides[1].AnimState:IsCurrentAnimation("hurt"))
+    check("a wall below half of its health looks damaged", wall.pieces[1].st_shown:find("^hurt_") and wall.pieces[5].st_shown:find("^hurt_"))
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
-    check("and whole again at dawn", wall.inst.AnimState:IsCurrentAnimation("full"))
+    check("and whole again at dawn", wall.pieces[1].st_shown:find("^full_"), wall.pieces[1].st_shown)
     check("dawn repairs what is damaged", tower.hp == tower.max_hp, tower.hp .. " health")
     check("dawn rebuilds the fortress and ends the weakness", not find_pad("CITADEL").is_destroyed and bot.components.proc_engine.fallen_mult == 1)
     check("Wilson's beard grows", bot.components.bastion_beard.level == 1, bot.components.health.maxhealth .. " maximum health")
@@ -1048,8 +1109,7 @@ function steps.interface()
         return header
     end)
     try("see-through walls", function()
-        local SeeThrough, real = require("see_through"), TheCamera
-        rawset(_G, "TheCamera", { GetDownVec = function() return Vector3(0, 0, 1) end, GetRightVec = function() return Vector3(1, 0, 0) end })
+        local SeeThrough, behind, alpha, open, tower = require("see_through"), nil, nil, nil, nil
         local function look(x, z)
             me.Transform:SetPosition(ax + x, 0, az + z)
             for _ = 1, 20 do SeeThrough.Update(me, 1) end
@@ -1057,13 +1117,28 @@ function steps.interface()
             for _, alpha in pairs(SeeThrough.alphas) do n, lowest = n + 1, math.min(lowest, alpha) end
             return n, lowest
         end
-        local behind, alpha = look(5, 10.7)
-        local open, tower = look(0, 0), look(10, 7.5)
-        rawset(_G, "TheCamera", real)
+        with_camera({ GetDownVec = function() return Vector3(0, 0, 1) end, GetRightVec = function() return Vector3(1, 0, 0) end }, function()
+            behind, alpha = look(5, 10.7)
+            open, tower = look(0, 0), look(11, 8.5)
+        end)
         assert(behind >= 2 and behind <= 4 and alpha == SeeThrough.FADED, "behind a wall " .. behind .. " pieces fade to " .. alpha)
         assert(open == 0, open .. " pieces are still faded in the middle of the fort")
         assert(tower >= 1, "the tower does not fade")
         return behind .. " wall pieces fade"
+    end)
+    try("the fort turns with the camera", function()
+        local FortView, wall = require("fort_view"), find_pad("WALL", 5, 12)
+        local heading, shown = 0, {}
+        with_camera({ GetHeading = function() return heading end }, function()
+            for i = 0, 3 do
+                heading = i * 45
+                FortView.Update(1)
+                shown[i + 1] = wall.pieces[1].st_shown
+                assert(wall.pieces[1].AnimState:IsCurrentAnimation(shown[i + 1]), shown[i + 1] .. " is not playing")
+            end
+        end)
+        assert(table.concat(shown, " ") == "full_2 full_3 full_0 full_1", table.concat(shown, " "))
+        return table.concat(shown, ", ")
     end)
     try("character selection", function()
         local Lobby, clicked = require("widgets/st_lobby"), nil
@@ -1165,6 +1240,17 @@ world:StartThread(function()
         if e and e.prefab and (e.prefab:find("^horde_") or e.prefab == "xp_gem") then e.entity:SetCanSleep(false) end
     end)
     Sleep(1.5)
+    -- Every part of this test plays in its own random world, some of them at the coast
+    local n, wet = { WALL = 0, GATE = 0, TOWER = 0 }, 0
+    for _, p in ipairs(world.bastion_pads) do
+        local kind, x, _, z = p.components.bastion_pad.pad_type, p.Transform:GetWorldPosition()
+        if n[kind] then
+            n[kind] = n[kind] + 1
+            if not world.Map:IsPassableAtPoint(x, 0, z) then wet = wet + 1 end
+        end
+    end
+    check("this world has the whole fortress, on dry land", n.WALL == 8 and n.GATE == 4 and n.TOWER == 4 and wet == 0,
+        string.format("%d walls, %d gates, %d towers, %d of them in the water", n.WALL, n.GATE, n.TOWER, wet))
     for name in string.gmatch(rawget(_G, "BOT_STEPS"), "[%w_]+") do
         steps[name]()
     end

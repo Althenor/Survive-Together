@@ -99,15 +99,15 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 
 `enemies.butcher_mole`
 
-Hunts one player at a random time, day or night, and is not part of the waves. How it hunts is under Ambush.
+Hunts one player at a random time, day or night, and is not part of the waves. Very dangerous: standing still next to it kills most characters in seconds. Killing it is rewarded, see Loot. How it hunts is under Ambush.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health `health` | 300 |  |  |
-| Bite damage `attack_damage` | 14 |  | Before the player's armour |
-| Time between bites `attack_cd` | 1s |  | The bite animation takes 0.8s |
-| Bite range `attack_range` | 3 units |  |  |
-| XP per kill `xp` | 40 |  |  |
+| Health `health` | 800 |  |  |
+| Bite damage `attack_damage` | 30 |  | Before the player's armour |
+| Time between bites `attack_cd` | 0.8s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 3.4 units |  |  |
+| XP per kill `xp` | 80 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
 
 ### Waves
@@ -142,7 +142,7 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -150,9 +150,22 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 | Time between rolls `check_every` | 30s |  | How often the chance below is rolled |
 | Chance per roll `ambush_chance` | 15% |  | That one comes |
 | Quiet time `quiet_time` | 120s |  | At least this long between two of them |
-| Tunnelling speed `dig_speed` | 8 units |  | Per second. Players run at 6 |
-| Warning `warning_time` | 0.7s |  | The ground rumbles before it bursts out. Step aside to dodge |
-| Burst damage `burst_damage` | 15 |  | To every player too close when it bursts out, before armour |
-| Burst radius `burst_radius` | 2.5 units |  | Around the hole |
-| Time above ground `surface_time` | 4.5s |  | It dives sooner when nobody is in reach |
-| Attacks `ambush_rounds` | 4 |  | Bursts out this many times, then leaves |
+| Tunnelling speed `dig_speed` | 9 units |  | Per second. Players run at 6 |
+| Warning `warning_time` | 0.6s |  | The ground rumbles before it bursts out. Step aside to dodge |
+| Burst damage `burst_damage` | 40 |  | To every player too close when it bursts out, before armour |
+| Burst radius `burst_radius` | 3 units |  | Around the hole |
+| Time above ground `surface_time` | 5s |  | It dives sooner when nobody is in reach |
+| Attacks `ambush_rounds` | 6 |  | Bursts out this many times, then leaves |
+| Enraged below `rage_below` | 50% |  | Of its health. 0 switches it off |
+| Enraged speed `rage_speed` | x1.3 |  | Digs, strikes and bursts out this much faster |
+
+### Loot
+
+`rules.loot`
+
+Any monster can drop one piece of a material that walls, gates and towers are built from. A killed Butcher Mole either gives every player a choice of cards, as for a new level, or drops one piece of a rare material (see materials).
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Chance to drop a material `material_chance` | 5% |  | One piece. Every monster but the Butcher Mole |
+| Mole: chance of cards `mole_cards` | 50% |  | Otherwise it drops a rare material |

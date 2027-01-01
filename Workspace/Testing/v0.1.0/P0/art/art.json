@@ -69,41 +69,69 @@
   "st_wall_hay": {
     "scale": 2,
     "anims": {
-      "full": { "image": "wall_hay_full.png", "foot": [100, 310] },
-      "hurt": { "image": "wall_hay_hurt.png", "foot": [100, 310] },
-      "broken": { "image": "wall_hay_broken.png", "foot": [100, 310] },
-      "post": { "image": "wall_hay_post.png", "foot": [100, 310] },
-      "gate": { "image": "wall_hay_gate.png", "foot": [100, 310] }
+      "full": { "image": "wall_hay_full.png", "foot": [97.5, 232.5], "views": 4 },
+      "hurt": { "image": "wall_hay_hurt.png", "foot": [97.5, 232.5], "views": 4 },
+      "broken": { "image": "wall_hay_broken.png", "foot": [97.5, 232.5], "views": 4 },
+      "post": { "image": "wall_hay_post.png", "foot": [97.5, 232.5], "views": 4 },
+      "gate": { "image": "wall_hay_gate.png", "foot": [97.5, 232.5], "views": 4 },
+      "open": { "image": "wall_hay_open.png", "foot": [97.5, 232.5], "views": 4 }
     }
   },
   "st_wall_wood": {
     "scale": 2,
     "anims": {
-      "full": { "image": "wall_wood_full.png", "foot": [100, 310] },
-      "hurt": { "image": "wall_wood_hurt.png", "foot": [100, 310] },
-      "broken": { "image": "wall_wood_broken.png", "foot": [100, 310] },
-      "post": { "image": "wall_wood_post.png", "foot": [100, 310] },
-      "gate": { "image": "wall_wood_gate.png", "foot": [100, 310] }
+      "full": { "image": "wall_wood_full.png", "foot": [97.5, 232.5], "views": 4 },
+      "hurt": { "image": "wall_wood_hurt.png", "foot": [97.5, 232.5], "views": 4 },
+      "broken": { "image": "wall_wood_broken.png", "foot": [97.5, 232.5], "views": 4 },
+      "post": { "image": "wall_wood_post.png", "foot": [97.5, 232.5], "views": 4 },
+      "gate": { "image": "wall_wood_gate.png", "foot": [97.5, 232.5], "views": 4 },
+      "open": { "image": "wall_wood_open.png", "foot": [97.5, 232.5], "views": 4 }
     }
   },
   "st_wall_stone": {
     "scale": 2,
     "anims": {
-      "full": { "image": "wall_stone_full.png", "foot": [100, 310] },
-      "hurt": { "image": "wall_stone_hurt.png", "foot": [100, 310] },
-      "broken": { "image": "wall_stone_broken.png", "foot": [100, 310] },
-      "post": { "image": "wall_stone_post.png", "foot": [100, 310] },
-      "gate": { "image": "wall_stone_gate.png", "foot": [100, 310] }
+      "full": { "image": "wall_stone_full.png", "foot": [97.5, 232.5], "views": 4 },
+      "hurt": { "image": "wall_stone_hurt.png", "foot": [97.5, 232.5], "views": 4 },
+      "broken": { "image": "wall_stone_broken.png", "foot": [97.5, 232.5], "views": 4 },
+      "post": { "image": "wall_stone_post.png", "foot": [97.5, 232.5], "views": 4 },
+      "gate": { "image": "wall_stone_gate.png", "foot": [97.5, 232.5], "views": 4 },
+      "open": { "image": "wall_stone_open.png", "foot": [97.5, 232.5], "views": 4 }
     }
   },
-  "st_towers": {
+  "st_tower_ballista": {
     "scale": 2,
     "anims": {
-      "ballista": { "image": "tower_ballista.png", "foot": [150, 430] },
-      "bombard": { "image": "tower_bombard.png", "foot": [150, 430] },
-      "pylon": { "image": "tower_pylon.png", "foot": [150, 430] },
-      "sawkeep": { "image": "tower_sawkeep.png", "foot": [150, 430] },
-      "ruins": { "image": "tower_ruins.png", "foot": [150, 430] },
+      "ballista": { "image": "tower_ballista.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
+  "st_tower_bombard": {
+    "scale": 2,
+    "anims": {
+      "bombard": { "image": "tower_bombard.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
+  "st_tower_pylon": {
+    "scale": 2,
+    "anims": {
+      "pylon": { "image": "tower_pylon.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
+  "st_tower_sawkeep": {
+    "scale": 2,
+    "anims": {
+      "sawkeep": { "image": "tower_sawkeep.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
+  "st_tower_ruins": {
+    "scale": 2,
+    "anims": {
+      "ruins": { "image": "tower_ruins.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
+  "st_plot": {
+    "scale": 2,
+    "anims": {
       "sign": { "image": "plot_sign.png", "foot": [80, 190] }
     }
   },

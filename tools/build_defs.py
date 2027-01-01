@@ -19,7 +19,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "rare"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
 HEAVIEST = 10  # top of the weight scale
@@ -134,10 +134,11 @@ def lua_modules(d):
         "gear": {"GEAR": gear, "ORDER": list(gear)},
         "characters": clean(d["characters"]["passives"], False),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
-        "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
+        "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()},
+                      "RARE": {k: v["name"] for k, v in d["materials"]["materials"].items() if v.get("rare")}},
         "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
-        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"])},
+        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"]), "LOOT": rules(enemies["rules"]["loot"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
     }
 
@@ -264,7 +265,7 @@ def material_list(d):
     rows = []
     for id_, x in sorted(m["materials"].items(), key=lambda kv: -kv[1]["weight"]):
         uses = list(dict.fromkeys(n for n, c in priced if id_ in c))
-        rows.append([f"{x['name']} `materials.{id_}.weight`", str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join(uses) or "Nothing yet"])
+        rows.append([f"{x['name']} `materials.{id_}.weight`", str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join((["Rare, from the Butcher Mole. Later for building towers"] if x.get("rare") else []) + uses) or "Nothing yet"])
     return ["## How weight works", "",
             f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is a full backpack of {size} items at weight {HEAVIEST}.", "",
             f"It grows with every item, so half a backpack of rocks slows you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "

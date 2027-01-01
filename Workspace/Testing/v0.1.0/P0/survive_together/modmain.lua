@@ -210,9 +210,8 @@ local function ResolveDraft(player, index, was_auto)
         end
     end
 
-    if (player._bastion_drafts_waiting or 0) > 0 then
-        player._bastion_drafts_waiting = player._bastion_drafts_waiting - 1
-        StartPlayerDraft(player)
+    if player._bastion_drafts_waiting and #player._bastion_drafts_waiting > 0 then
+        StartPlayerDraft(player, table.remove(player._bastion_drafts_waiting, 1))
     end
 end
 
@@ -233,11 +232,14 @@ local function DescribeOwned(player, choices)
     return out
 end
 
-function StartPlayerDraft(player)
+-- title: what the cards are for
+function StartPlayerDraft(player, title)
     if player == nil or not player:IsValid() then return end
-    -- Level-ups that arrive while cards are open wait their turn
+    title = title or "LEVEL UP!"
+    -- Cards that arrive while others are open wait their turn
     if player._bastion_draft ~= nil then
-        player._bastion_drafts_waiting = (player._bastion_drafts_waiting or 0) + 1
+        player._bastion_drafts_waiting = player._bastion_drafts_waiting or {}
+        table.insert(player._bastion_drafts_waiting, title)
         return
     end
 
@@ -261,7 +263,8 @@ function StartPlayerDraft(player)
                 player.userid,
                 true,
                 CardText.Pack(DescribeOwned(player, chosen)),
-                DRAFT_TIMEOUT
+                DRAFT_TIMEOUT,
+                title
             )
         end
     end
@@ -311,7 +314,7 @@ AddClientModRPCHandler("SurviveTogether", "UnlockState", function(packed)
     p:PushEvent("bastion_unlocks_updated")
 end)
 
-AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed, timeout)
+AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed, timeout, title)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
     p._bastion_draft_open = is_open == true
@@ -319,6 +322,7 @@ AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed
         is_open = p._bastion_draft_open,
         choices = CardText.Unpack(packed),
         timeout = timeout or DRAFT_TIMEOUT,
+        title = title,
     })
 end)
 
@@ -503,14 +507,15 @@ end)
 --------------------------------------------------------------------------------
 -- 4. The Ruined Fortress (layout and prices: defs/pads.lua)
 --------------------------------------------------------------------------------
--- Paves the fortress floor and removes trees and boulders that would stand inside its walls
+-- Paves the fortress floor and removes trees and boulders that would stand inside its walls.
+-- Near the coast it also fills in the water one tile around the walls.
 local function PrepareGround(world, cx, cz)
     local n = FORTRESS.tiles
-    for i = 1, n do
-        for j = 1, n do
-            local is_corner = (i == 1 or i == n) and (j == 1 or j == n)
+    for i = 0, n + 1 do
+        for j = 0, n + 1 do
+            local is_floor = i >= 1 and i <= n and j >= 1 and j <= n
             local x, z = cx + (i - (n + 1) / 2) * 4, cz + (j - (n + 1) / 2) * 4
-            if not is_corner and world.Map:IsLandTileAtPoint(x, 0, z) then
+            if is_floor or not world.Map:IsLandTileAtPoint(x, 0, z) then
                 local tx, ty = world.Map:GetTileCoordsAtPoint(x, 0, z)
                 world.Map:SetTile(tx, ty, GLOBAL.WORLD_TILES[FORTRESS.floor])
             end
@@ -595,6 +600,10 @@ local function InitializeBastionArena(world)
         SyncState()
     end
 
+    world:ListenForEvent("bastion_bonus_cards", function(_, title)
+        for _, p in ipairs(AllPlayers) do StartPlayerDraft(p, title) end
+    end)
+
     function world:AddBastionXP(amount)
         self.bastion_xp = (self.bastion_xp or 0) + amount
         while self.bastion_xp >= self.bastion_xp_next do
@@ -655,7 +664,7 @@ local function InitializeBastionArena(world)
 
     for id, def in ipairs(FORTRESS.pads) do
         local px, pz = cx + def.dx, cz + def.dz
-        if world.Map == nil or world.Map:IsPassableAtPoint(px, 0, pz) then
+        if def.type ~= "ECONOMY" or world.Map:IsPassableAtPoint(px, 0, pz) then -- treasure plots outside may fall into the sea
             local pad = SpawnPrefab("bastion_pad")
             if pad then
                 pad.Transform:SetPosition(px, 0, pz)

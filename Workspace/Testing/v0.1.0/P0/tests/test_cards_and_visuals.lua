@@ -58,9 +58,8 @@ test("pads: no pad uses the giant range ring, and every anim file it needs is lo
                 local e = NewEntity(0, 0)
                 e.components.bastion_pad = Pad(e)
                 e.components.bastion_pad:Setup(1, kind, branch, tier)
-                local build = e.AnimState.now.SetBuild
-                eq(files[build], true)
-                eq(build == "winona_catapult_placement", false)
+                local shown = e.components.bastion_pad.pieces or { e }
+                for _, piece in ipairs(shown) do eq(files[piece.AnimState.now.SetBuild], true) end
             end
         end
     end
@@ -154,19 +153,52 @@ test("hud: the weapon in use and everything that works with it is in colour, the
 end)
 
 test("pads: a piece looks damaged below half of its health, broken when destroyed, and whole again after dawn", function()
-    for kind, looks in pairs({ WALL = { "full", "hurt", "broken" }, TOWER = { "ballista", "ballista", "ruins" } }) do
+    for kind, looks in pairs({ WALL = { "full", "hurt", "broken" }, GATE = { "gate", "gate", "broken" }, TOWER = { "ballista", "ballista", "ruins" } }) do
         local e = NewEntity(0, 0)
         local bp = Pad(e)
         bp:Setup(1, kind, "ballista", 2)
-        local function look() return e.AnimState.now.PlayAnimation end
+        local function look(i) return (bp.pieces[i or 1].AnimState.now.PlayAnimation:gsub("_%d$", "")) end
         eq(look(), looks[1])
         bp:TakeDamage(bp.max_hp * 0.4); eq(look(), looks[1]); eq(bp:IsHurt(), false)
         bp:TakeDamage(bp.max_hp * 0.2); eq(look(), looks[2]); eq(bp:IsHurt(), true)
-        eq(bp.sides[1].AnimState.now.PlayAnimation, "hurt")
-        bp:OnDawn(); eq(look(), looks[1]); eq(bp.sides[1].AnimState.now.PlayAnimation, "full")
+        eq(look(2), "hurt")
+        bp:OnDawn(); eq(look(), looks[1]); eq(look(2), kind == "GATE" and "post" or "full")
         bp:TakeDamage(99999); eq(look(), looks[3])
         bp:OnDawn(); eq(look(), looks[1])
     end
+end)
+
+test("fort view: each piece shows the side the camera sees, in every direction", function()
+    local FortView = require("fort_view")
+    for heading = -315, 405, 45 do
+        for _, rot in ipairs({ 0, 90, 180, 270 }) do
+            local h, r = math.rad(heading), math.rad(rot)
+            local ax, az = math.cos(r), -math.sin(r) -- where the wall runs in the world
+            -- The camera's own axes: FollowCamera:GetRightVec and GetDownVec
+            local right, down = -ax * math.sin(h) + az * math.cos(h), ax * math.cos(h) + az * math.sin(h)
+            local drawn = math.rad(FortView.Index(rot, 8, heading) * 45)
+            eq(math.abs(right - math.cos(drawn)) < 0.01 and math.abs(down - math.sin(drawn)) < 0.01, true)
+            eq(FortView.Index(rot, 4, heading), FortView.Index(rot + 180, 4, heading)) -- walls: the same from both sides
+        end
+    end
+    eq(FortView.Index(0, 8, 45 + 20), FortView.Index(0, 8, 45)); eq(FortView.Index(0, 8, 45 + 25), FortView.Index(0, 8, 90)) -- changes halfway
+end)
+
+test("fort view: turning the camera turns the whole fort, and only then", function()
+    local FortView, old = require("fort_view"), TheCamera
+    local e, heading = NewEntity(0, 0), 45
+    local bp = Pad(e)
+    bp:Setup(1, "WALL", "", 1)
+    TheCamera = { GetHeading = function() return heading end }
+    FortView.Update(1)
+    local first = bp.pieces[1].AnimState.now.PlayAnimation
+    bp.pieces[1].AnimState.now.PlayAnimation = "untouched"
+    FortView.Update(1); eq(bp.pieces[1].AnimState.now.PlayAnimation, "untouched")
+    heading = 90
+    FortView.Update(1); eq(bp.pieces[1].AnimState.now.PlayAnimation ~= first and bp.pieces[1].AnimState.now.PlayAnimation:match("^full_%d$") ~= nil, true)
+    bp.is_open = true; bp.pad_type = "GATE"; bp.pieces = nil
+    bp:RefreshVisuals(); eq(bp.pieces[1].AnimState.now.PlayAnimation:match("^open_%d$") ~= nil, true)
+    TheCamera = old; FortView.heading = 45
 end)
 
 test("see-through: only what stands between the camera and the player fades", function()

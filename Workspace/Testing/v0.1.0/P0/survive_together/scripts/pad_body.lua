@@ -4,14 +4,15 @@
 -- A gate has only its two posts: players can always pass between them.
 
 -- x: along the wall. z: across it. r: radius. Player radius is 0.5.
--- A tower comes with the two wall pieces that join it to the walls.
+-- A tower comes with the wall pieces that run up to it from both sides.
 local SHAPES = {
     WALL  = { { x = -2.5, r = 0.5 }, { x = -1.5, r = 0.5 }, { x = -0.5, r = 0.5 }, { x = 0.5, r = 0.5 }, { x = 1.5, r = 0.5 }, { x = 2.5, r = 0.5 } },
     GATE  = { { x = -1.5, r = 0.5 }, { x = 1.5, r = 0.5 } },
-    TOWER = { { x = 0, r = 1.4 }, { x = -1, z = 1, r = 0.5 }, { x = 1, z = -1, r = 0.5 } },
+    TOWER = { { x = 0, r = 1.4 }, { x = -1.4, z = 1, r = 0.5 }, { x = -2.4, z = 1, r = 0.5 }, { x = 1, z = -1.4, r = 0.5 }, { x = 1, z = -2.4, r = 0.5 } },
 }
--- Squares that click-to-move must walk around: under each body, and for a tower also the gaps next to it
-local TOWER_SQUARES = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 }, { 2, -2 }, { -2, 2 } }
+-- Squares that click-to-move must walk around: under each body
+local TOWER_SQUARES = { { -0.5, -0.5 }, { 0.5, -0.5 }, { -0.5, 0.5 }, { 0.5, 0.5 }, { -1.5, -0.5 }, { -0.5, -1.5 }, { 1, 1 },
+    { 0.5, 1 }, { -0.5, 1 }, { -1.5, 1 }, { -2.5, 1 }, { 1, 0.5 }, { 1, -0.5 }, { 1, -1.5 }, { 1, -2.5 } }
 
 local M = {}
 

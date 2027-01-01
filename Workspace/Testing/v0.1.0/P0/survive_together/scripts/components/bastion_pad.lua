@@ -4,6 +4,7 @@
 -- Dawn free rebuilds, Economy payouts, Illegal Gate Spikes thorns, & Unionized Wrench RoF.
 
 local FortUpgrades = require("fort_upgrades")
+local FortView = require("fort_view")
 local PadArt = require("defs/pad_art")
 local Materials = require("materials")
 local PadBody = require("pad_body")
@@ -279,11 +280,11 @@ function BastionPad:IsOpen()
     return self._net_open:value()
 end
 
--- Walls, gates and towers have extra pieces beside the middle one (this entity), as local children
-function BastionPad:RefreshSides(art, offsets, tint)
-    if self.sides == nil then
-        self.sides = {}
-        for i, at in ipairs(offsets) do
+-- Walls, gates and towers are made of pieces, which are local children of this entity: see defs/pad_art.lua
+function BastionPad:RefreshPieces(tier, destroyed, kind, branch, hurt, open)
+    if self.pieces == nil then
+        self.pieces = {}
+        for i, def in ipairs(PadArt.PIECES[kind]) do
             local piece = CreateEntity()
             piece.entity:AddTransform()
             piece.entity:AddAnimState()
@@ -291,24 +292,31 @@ function BastionPad:RefreshSides(art, offsets, tint)
             piece:AddTag("NOCLICK")
             piece.persists = false
             piece.entity:SetParent(self.inst.entity)
-            piece.Transform:SetPosition(at[1], 0, at[2])
-            self.sides[i] = piece
+            piece.Transform:SetPosition(def.x, 0, def.z or 0)
+            piece.st_def, piece.st_turn = def, def.turn or 0
+            self.pieces[i] = piece
         end
+        FortView.Register(self)
     end
-    for _, piece in ipairs(self.sides) do
-        piece.AnimState:SetBank(art.side_build)
-        piece.AnimState:SetBuild(art.side_build)
-        piece.AnimState:PlayAnimation(art.side_anim)
-        piece.AnimState:SetMultColour(unpack(tint))
+    for _, piece in ipairs(self.pieces) do
+        local build, anim, views, tint = PadArt.GetPiece(kind, piece.st_def, branch, tier, destroyed, hurt, open)
+        piece.AnimState:SetBank(build)
+        piece.AnimState:SetBuild(build)
+        piece.AnimState:SetMultColour(unpack(tint or { 1, 1, 1, 1 }))
+        if piece.st_def.tower then -- grows a little with its level; walls and gates show theirs by their material
+            local s = 1 + 0.08 * math.max(0, tier - 1)
+            piece.Transform:SetScale(s, s, s)
+        end
+        piece.st_anim, piece.st_views, piece.st_shown = anim, views, nil
     end
+    FortView.ShowPad(self)
 end
 
 -- fn(entity, kind) for everything that stands upright and could hide a player
 function BastionPad:ForEachPiece(fn)
-    local _, _, kind = self:GetState()
-    if PadArt.PIECES[kind] == nil then return end
-    if not self.inst.st_hidden then fn(self.inst, kind) end
-    for _, piece in ipairs(self.sides or {}) do fn(piece, "WALL") end
+    for _, piece in ipairs(self.pieces or {}) do
+        fn(piece, piece.st_def.tower and "TOWER" or piece.st_def.door and "GATE" or "WALL")
+    end
 end
 
 function BastionPad:RefreshVisuals()
@@ -319,30 +327,19 @@ function BastionPad:RefreshVisuals()
     if look == self.look then return end
     self.look = look
 
-    local art = PadArt.Get(ptype, branch, tier, destroyed, hurt)
-    local tint = art.tint or { 1, 1, 1, 1 }
     PadBody.Set(self.inst, tier > 0 and not destroyed and ptype or nil)
-    if art.side_build then self:RefreshSides(art, PadArt.PIECES[ptype], tint) end
+    if PadArt.PIECES[ptype] then return self:RefreshPieces(tier, destroyed, ptype, branch, hurt, open) end
 
-    local anim = self.inst.AnimState
+    local art, anim = PadArt.Get(ptype, tier, destroyed), self.inst.AnimState
     anim:SetBank(art.bank)
     anim:SetBuild(art.build)
     anim:PlayAnimation(art.anim, true)
     anim:SetOrientation(art.ground and ANIM_ORIENTATION.OnGround or ANIM_ORIENTATION.Default)
     anim:SetLayer(art.ground and LAYER_BACKGROUND or LAYER_WORLD)
     anim:SetSortOrder(art.ground and 1 or 0)
-    anim:SetFinalOffset(ptype == "TOWER" and 1 or 0) -- in front of the wall pieces at its sides
-    -- Walls and gates show their level by their material; towers and chests grow a little
-    local grows = ptype == "TOWER" or ptype == "ECONOMY"
-    local s = (art.scale or 1) * (grows and 1 + 0.08 * math.max(0, tier - 1) or 1)
+    anim:SetMultColour(unpack(art.tint or { 1, 1, 1, 1 }))
+    local s = (art.scale or 1) * (ptype == "ECONOMY" and 1 + 0.08 * math.max(0, tier - 1) or 1)
     self.inst.Transform:SetScale(s, s, s)
-
-    self.inst.st_hidden = open and not destroyed or nil -- the door is out of the way
-    if self.inst.st_hidden then
-        anim:SetMultColour(0, 0, 0, 0)
-    else
-        anim:SetMultColour(unpack(tint))
-    end
 end
 
 return BastionPad

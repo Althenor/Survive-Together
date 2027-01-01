@@ -5,6 +5,7 @@ Setup: `pip install -r tools/requirements.txt` (installs `lupa`, a Lua runtime f
 | Script | Purpose |
 |---|---|
 | `build_defs.py` | Turn `manifests/*.json` into the game's numbers and the `review/*.md` pages. `--apply` takes the values written under "Change to" in those pages; `--check` only compares |
+| `draw_fort.py` | Draw the fortress walls and towers from 3D shapes, once for every camera direction, into the sandbox's `art/` folder. Run `make_art.py` afterwards. Needs Pillow and numpy |
 | `make_art.py` | Turn the PNG drawings in the sandbox's `art/` folder into DST art and icons. Needs Pillow 12 or newer |
 | `check_lua.py` | G0: compile, check global names, load the entry files, and run `build_defs.py --check` |
 | `run_tests.py` | G1: headless tests |

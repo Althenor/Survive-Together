@@ -143,5 +143,9 @@
   "frog_run_seconds": {"label": "Runs for", "kind": "seconds", "text": "Away in a random direction", "min": 0.5, "max": 30},
   "frog_run_speed": {"label": "Running speed", "kind": "mult", "text": "Of a frog's fastest hop", "min": 0.5, "max": 4},
   "spike_damage": {"label": "Spike damage", "kind": "number", "text": "To every enemy close to a standing wall or gate", "min": 1, "max": 1000, "stacks": true},
-  "spike_seconds": {"label": "Time between spikes", "kind": "seconds", "text": "Whole seconds", "min": 1, "max": 60}
+  "spike_seconds": {"label": "Time between spikes", "kind": "seconds", "text": "Whole seconds", "min": 1, "max": 60},
+  "material_chance": {"label": "Chance to drop a material", "kind": "percent", "text": "One piece. Every monster but the Butcher Mole", "min": 0, "max": 1},
+  "mole_cards": {"label": "Mole: chance of cards", "kind": "percent", "text": "Otherwise it drops a rare material", "min": 0, "max": 1},
+  "rage_below": {"label": "Enraged below", "kind": "percent", "text": "Of its health. 0 switches it off", "min": 0, "max": 1},
+  "rage_speed": {"label": "Enraged speed", "kind": "mult", "text": "Digs, strikes and bursts out this much faster", "min": 1, "max": 3}
 }

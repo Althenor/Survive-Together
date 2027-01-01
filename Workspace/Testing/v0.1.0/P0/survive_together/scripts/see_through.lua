@@ -41,7 +41,7 @@ function M.Update(player, dt)
         alpha = covering[piece] and math.max(FADED, alpha - STEP) or alpha + STEP
         if not piece:IsValid() then
             alphas[piece] = nil
-        elseif alpha >= 1 or piece.st_hidden then
+        elseif alpha >= 1 then
             alphas[piece] = nil
             piece.AnimState:OverrideMultColour()
         else

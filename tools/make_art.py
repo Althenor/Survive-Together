@@ -142,9 +142,12 @@ def write_anim(mod, name, anim, sheet, build):
 def make_building(name, spec, mod):
     parts = []
     for anim, part in spec["anims"].items():
-        image = Image.open(BOX / "art" / part["image"]).convert("RGBA")
-        box = image.getbbox()
-        parts.append((anim, image.crop(box), (part["foot"][0] - box[0], part["foot"][1] - box[1])))
+        strip, count = Image.open(BOX / "art" / part["image"]).convert("RGBA"), part.get("views", 1)
+        width = strip.width // count
+        for view in range(count):
+            image = strip.crop((view * width, 0, (view + 1) * width, strip.height))
+            box = image.getbbox()
+            parts.append((f"{anim}_{view}" if count > 1 else anim, image.crop(box), (part["foot"][0] - box[0], part["foot"][1] - box[1])))
     sheet, spots = pack([p[1] for p in parts])
     anim, build = building_bins(name, spec["scale"], [(*p, spot) for p, spot in zip(parts, spots)], sheet)
     write_anim(mod, name, anim, sheet, build)

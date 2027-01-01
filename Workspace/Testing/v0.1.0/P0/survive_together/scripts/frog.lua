@@ -42,11 +42,12 @@ end
 -- Hops away in a random direction, over land if there is any
 function M.Flee(frog)
     local x, _, z = frog.Transform:GetWorldPosition()
-    local angle = math.random() * 360
-    for _ = 1, 12 do
-        local rad = math.rad(angle)
-        if TheWorld.Map:IsPassableAtPoint(x + math.cos(rad) * 12, 0, z - math.sin(rad) * 12) then break end
+    local angle
+    for _ = 1, 24 do -- a direction with land all the way
         angle = math.random() * 360
+        local rad, free = math.rad(angle), true
+        for far = 3, 18, 3 do free = free and TheWorld.Map:IsPassableAtPoint(x + math.cos(rad) * far, 0, z - math.sin(rad) * far) end
+        if free then break end
     end
     if frog.components.sleeper and frog.components.sleeper:IsAsleep() then frog.components.sleeper:WakeUp() end
     frog.components.combat:SetTarget(nil)

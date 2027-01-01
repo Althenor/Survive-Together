@@ -15,6 +15,7 @@ return {
         name = "Firestarter",
         blast_radius = 2.6,
         blast_share = 0.35,
+        jam_less_per_team_level = 0.001,
         icon = "lighter",
         colour = { 1, 0.45, 0.15, 1 },
         skin = "willow_survivor",

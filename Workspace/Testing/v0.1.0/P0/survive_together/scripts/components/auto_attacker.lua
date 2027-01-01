@@ -10,6 +10,7 @@ local WeaponPose = require("weapon_pose")
 local WeaponWork = require("weapon_work")
 local FriendlyFire = require("friendly_fire")
 local Firewall = require("firewall")
+local CHARACTERS = require("defs/characters")
 local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
 
 local AutoAttacker = Class(function(self, inst)
@@ -192,6 +193,13 @@ function AutoAttacker:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest
     return out
 end
 
+-- Cleaning oil makes it less, and so does Willow's trait with every team level
+function AutoAttacker:JamChance(def)
+    local trait = CHARACTERS[self.inst.prefab]
+    local trained = trait and trait.jam_less_per_team_level or 0
+    return WEAPON_DATA.JAM_CHANCE + (def.extra_jam_chance or 0) - (self.inst.components.proc_engine.jam_less or 0) - trained * (TheWorld.bastion_level or 1)
+end
+
 -- A gun that jams fires nothing
 function AutoAttacker:Jam(px, pz)
     if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("gun_jam", px, pz, px, pz) end
@@ -223,13 +231,13 @@ function AutoAttacker:FireWeapon(slot, form)
         return false
     end
 
-    if def.school == "Gun" and self.random() < WEAPON_DATA.JAM_CHANCE - (proc.jam_less or 0) then
+    if def.school == "Gun" and self.random() < self:JamChance(def) then
         self:Jam(px, pz)
         return true, true
     end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
-    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level) * (form and proc:GetClawMultiplier() or 1)
+    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level)
     local ux, uz, dist = Length(tx - px, tz - pz)
     local end_x, end_z = tx, tz
 
@@ -282,8 +290,27 @@ end
 
 -- def: from defs/forms.lua, or nil to go back to the weapon
 function AutoAttacker:SetForm(def)
-    self.form, self.form_cooldown = def, 0
+    self.form, self.form_cooldown, self.form_swipes, self.form_idle = def, 0, 0, 0
     self:RefreshHeld()
+end
+
+-- A transformed character swipes a few times in a row, then rests. Attack speed and his own skills shorten the rest.
+function AutoAttacker:FightAsForm(dt)
+    local def = self.form
+    self.form_cooldown = self.form_cooldown - dt
+    if self.form_cooldown > 0.001 then return end
+    if not self:FireWeapon(nil, def) then
+        self.form_cooldown, self.form_idle = 0.1, self.form_idle + 0.1
+        if self.form_idle >= def.swipe_rest then self.form_swipes = 0 end -- nobody near for a while: he has rested
+        return
+    end
+    self.form_idle, self.form_swipes = 0, self.form_swipes + 1 -- after the swipe: Paws for Applause counts the ones before it
+    self.form_cooldown = def.swipe_gap
+    local proc = self.inst.components.proc_engine
+    if self.form_swipes >= proc:GetSwipes(def) then
+        self.form_swipes = 0
+        self.form_cooldown = proc:GetSwipeRest(def)
+    end
 end
 
 function AutoAttacker:OnUpdate(dt)
@@ -293,11 +320,7 @@ function AutoAttacker:OnUpdate(dt)
     for _, slot in ipairs(self.slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
 
     if self.form then
-        self.form_cooldown = self.form_cooldown - dt
-        if self.form_cooldown <= 0 then
-            self.form_cooldown = self:FireWeapon(nil, self.form) and CardText.WeaponTime(self.form, 1, self.inst.components.proc_engine:GetAttackSpeedBonus()) or 0.1
-        end
-        return
+        return self:FightAsForm(dt)
     end
 
     local slot = self:GetActiveSlot()

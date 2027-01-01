@@ -37,7 +37,7 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `knight_sword.png` | Drawn for this mod with a script; used by the Iron Broadsword |
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
 | `bow.png`, `bow_drawn.png`, `arrow.png`, `black_powder_gun.png` | Drawn for this mod with a script; used by the Hunter's Longbow and the Flintlock Repeater |
-| `crossbow.png`, `sledgehammer.png`, `handcannon.png`, `black_powder_revolver.png`, `fire_brigade_whistle.png`, `cleaning_oil.png` | Drawn for this mod with a script; the weapons of the same name, and the Forge item (only an icon) |
+| `crossbow.png`, `sledgehammer.png`, `handcannon.png`, `black_powder_revolver.png`, `fire_brigade_whistle.png`, `cleaning_oil.png`, `studded_collar.png`, `aura_*.png` | Drawn for this mod with a script; the weapons of the same name, the Forge items (only an icon) and the paladin's auras |
 | `claw_marks.png` | Drawn for this mod with a script; the werewolf's attack |
 | `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
 | `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `tools/draw_fort.py`: walls, gates, the four towers and their ruins. Change the shapes there, not the PNGs |

@@ -20,7 +20,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")

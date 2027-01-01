@@ -33,7 +33,7 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Guardian's Horn `materials.minotaurhorn.weight` | 8 | 32% |  | Houndskull Helmet |
 | Nitre `materials.nitre.weight` | 7 | 28% |  | Nothing yet |
 | Gears `materials.gears.weight` | 7 | 28% |  | Later: new types of towers |
-| Flint `materials.flint.weight` | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Weapon Cleaning Oil, Axe, Pickaxe, unlocking Illegal Gate Spikes |
+| Flint `materials.flint.weight` | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Weapon Cleaning Oil, Studded Collar, Axe, Pickaxe, unlocking Illegal Gate Spikes |
 | Boards `materials.boards.weight` | 6 | 24% |  | Nothing yet |
 | Deerclops Eyeball `materials.deerclops_eyeball.weight` | 6 | 24% |  | Nothing yet |
 | Log `materials.log.weight` | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit |
@@ -52,7 +52,7 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 | Hound's Tooth `materials.houndstooth.weight` | 2 | 8% |  | Nothing yet |
 | Tentacle Spots `materials.tentaclespots.weight` | 2 | 8% |  | Nothing yet |
 | Pine Cone `materials.pinecone.weight` | 2 | 8% |  | Nothing yet |
-| Cut Grass `materials.cutgrass.weight` | 1 | 4% |  | Wall, Gate, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Healing Salve, unlocking Weaponized Wet Goop |
+| Cut Grass `materials.cutgrass.weight` | 1 | 4% |  | Wall, Gate, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, unlocking Weaponized Wet Goop |
 | Cut Reeds `materials.cutreeds.weight` | 1 | 4% |  | Nothing yet |
 | Papyrus `materials.papyrus.weight` | 1 | 4% |  | Nothing yet |
 | Silk `materials.silk.weight` | 1 | 4% |  | Nothing yet |

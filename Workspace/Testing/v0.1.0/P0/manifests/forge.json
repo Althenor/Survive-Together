@@ -65,6 +65,15 @@
       "jam_less_per_level": 0.01,
       "costs": [{ "cutgrass": 3, "flint": 1 }, { "cutgrass": 6, "flint": 2 }, { "cutgrass": 10, "flint": 4 }]
     },
+    "studded_collar": {
+      "name": "Studded Collar",
+      "icon": "st_studded_collar",
+      "group": "Werewolf upgrade",
+      "only": "wolfgang",
+      "claw_damage_per_level": 0.75,
+      "claw_rest_less_per_level": 0.1,
+      "costs": [{ "cutgrass": 4, "flint": 2 }, { "cutgrass": 6, "flint": 4 }, { "cutgrass": 8, "flint": 8 }]
+    },
     "healing_salve": {
       "name": "Healing Salve",
       "icon": "healingsalve",

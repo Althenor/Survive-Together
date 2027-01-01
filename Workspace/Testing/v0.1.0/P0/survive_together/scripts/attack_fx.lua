@@ -39,7 +39,8 @@ local FX = {
     commitment_issues = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.1, delay = 0.3 }, -- once the arrow has landed
     holy_smackdown = { smite = true }, -- a golden ring and a flash of light
     gun_jam = { jam = true, build = "smoke_puff_small" }, -- a click and a puff of smoke, no shot
-    paladin_aura = { smite = true, quiet = true }, -- the same ring, fainter
+    lay_on_fins = { heal = "heal", build = "st_aura" }, -- green signs rise around the healed player
+    generous_tithe = { heal = "blessing", build = "st_aura" }, -- golden crosses
     courier_pigeons = { bird = true }, -- takes off from where a monster died
     pop_up_spikes = { spikes = true }, -- from a point at the foot of a wall, along the direction to the target
     frog_kiss = { kiss = true }, -- hearts and a warm glow around a player
@@ -50,7 +51,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura" } }
 
 -- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
 for id, def in pairs(require("defs/weapons").WEAPONS) do
@@ -174,13 +175,11 @@ local function PlaySpikes(sx, sz, tx, tz)
     end
 end
 
--- Claw marks that tear outwards in front of the attacker and fade, once from each side in turn
+-- Claw marks that tear outwards all around the attacker and fade, once from each side in turn
 local CLAW_TIME, claw_side = 0.2, 1
 
-local function PlayClaws(sx, sz, tx, tz)
+local function PlayClaw(sx, sz, aim, side)
     local fx, elapsed = NewFX("st_claw_marks", "st_claw_marks", "claws", false, 1), 0
-    local aim, side = math.atan2(tz - sz, tx - sx), claw_side
-    claw_side = -claw_side
     fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     fx.Transform:SetScale(1.5 * side, 1.5, 1.5)
     fx.Transform:SetRotation(-math.deg(aim) - 90)
@@ -194,6 +193,12 @@ local function PlayClaws(sx, sz, tx, tz)
         elapsed = elapsed + FRAMES
         if elapsed >= CLAW_TIME then fx:Remove() else Place() end
     end)
+end
+
+local function PlayClaws(sx, sz, tx, tz)
+    local aim = math.atan2(tz - sz, tx - sx)
+    for i = 0, 3 do PlayClaw(sx, sz, aim + i * math.pi / 2, claw_side) end
+    claw_side = -claw_side
 end
 
 -- A row of flames that grows, burns as long as the real one on the server, and dies down
@@ -243,11 +248,31 @@ local function PlayJam(x, z)
     puff:DoTaskInTime(0.8, puff.Remove)
 end
 
+local HEAL_TIME, HEAL_PIECES = 0.9, 5
+
+local function PlayHeal(x, z, anim)
+    local pieces, elapsed = {}, 0
+    for i = 1, HEAL_PIECES do pieces[i] = NewFX("st_aura", "st_aura", anim, false, 0.8) end
+    local function Place()
+        local t = elapsed / HEAL_TIME
+        for i, fx in ipairs(pieces) do
+            local angle = 2 * math.pi * i / HEAL_PIECES
+            fx.Transform:SetPosition(x + math.cos(angle) * 0.7, 0.5 + 0.35 * (i % 3) + 1.6 * t, z + math.sin(angle) * 0.7)
+            fx.AnimState:SetMultColour(1, 1, 1, math.min(1, 2 * (1 - t)))
+        end
+    end
+    Place()
+    pieces[1]:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed < HEAL_TIME then return Place() end
+        for i = HEAL_PIECES, 1, -1 do pieces[i]:Remove() end
+    end)
+end
+
 local SMITE_TIME = 0.6
 
-local function PlaySmite(x, z, quiet)
+local function PlaySmite(x, z)
     local ring, elapsed = NewFX("bearger_ring_fx", "bearger_ring_fx", "idle", false, 0.9), 0
-    if quiet then ring.AnimState:SetMultColour(0.5, 0.5, 0.5, 0.5) end
     ring.entity:AddLight()
     ring.entity:AddSoundEmitter()
     ring.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
@@ -257,11 +282,11 @@ local function PlaySmite(x, z, quiet)
     ring.Light:SetFalloff(0.6)
     ring.Light:SetColour(1.0, 0.85, 0.45)
     ring.Light:Enable(true)
-    if not quiet then ring.SoundEmitter:PlaySound("dontstarve/common/rebirth_amulet_poof") end
+    ring.SoundEmitter:PlaySound("dontstarve/common/rebirth_amulet_poof")
     local function Place()
         local left = 1 - elapsed / SMITE_TIME
         ring.Light:SetRadius(6 * left + 0.1)
-        ring.Light:SetIntensity((quiet and 0.4 or 0.9) * left)
+        ring.Light:SetIntensity(0.9 * left)
     end
     Place()
     ring:DoPeriodicTask(0, function()
@@ -295,7 +320,8 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
     if spec.claws then return PlayClaws(sx, sz, tx, tz) end
     if spec.jam then return PlayJam(sx, sz) end
-    if spec.smite then return PlaySmite(sx, sz, spec.quiet) end
+    if spec.smite then return PlaySmite(sx, sz) end
+    if spec.heal then return PlayHeal(sx, sz, spec.heal) end
     if spec.bird then return PlayBird(sx, sz) end
     if spec.flames then return PlayFlames(sx, sz, tx, tz) end
 

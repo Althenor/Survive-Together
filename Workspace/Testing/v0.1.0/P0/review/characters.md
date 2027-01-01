@@ -24,12 +24,13 @@ Every night you survive grows your beard: +15 maximum health and 5% less damage 
 
 `passives.willow`
 
-Enemies you kill with fire explode for 35% of the hit's damage.
+Enemies you kill with fire explode for 35% of the hit's damage. Your guns jam 0.1% less often for every team level.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Blast radius `blast_radius` | 2.6 units |  | Around the enemy |
 | Blast damage `blast_share` | 35% |  | Share of the killing hit's damage |
+| Guns jam less `jam_less_per_team_level` | 0.1% |  | Taken off the chance to jam, for each team level |
 
 ### Berserk
 
@@ -64,7 +65,7 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 `forms.werewolf` (Sword)
 
-Each hit below 25% health has a 25% chance to turn you into a werewolf for 30s: 60% faster, with claws that also hurt teammates and the fort.
+Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 2s rest. Also hurts teammates and the fort.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -74,12 +75,14 @@ Each hit below 25% health has a 25% chance to turn you into a werewolf for 30s: 
 | Rest afterwards `form_rest` | 60s |  | It cannot happen again before this |
 | Running speed `speed_bonus` | 60% |  | Added while transformed |
 | Damage `base_damage` | 38 |  | Per hit, before bonuses |
-| Time between attacks `base_cd` | 0.28s |  | Before attack speed bonuses |
-| Fastest possible `min_cd` | 0.12s |  | Attack speed cannot go below this |
+| Claw swipes in a row `swipes` | 3 |  |  |
+| Time between swipes `swipe_gap` | 0.5s |  | Attack speed does not change it |
+| Rest after the last swipe `swipe_rest` | 2s |  | Attack speed from skills and the Forge shortens it |
+| Shortest rest `swipe_rest_min` | 0.5s |  | Attack speed cannot go below this |
 | Range `range` | 4.5 units |  | One ground tile is 4 units |
-| Swing width `arc_deg` | 150 |  | Degrees; 360 would hit all around |
+| Swing width `arc_deg` | 360 |  | Degrees; 360 would hit all around |
 | Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |
-| Powerup trigger share `proc_coeff` | 30% |  | Multiplies the chance of on-hit powerups |
+| Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
 | Damage to teammates `player_damage` | 5 |  | Claws: per hit. Fire: per second. 0 switches it off |
 | Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off |
 

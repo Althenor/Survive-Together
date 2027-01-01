@@ -195,5 +195,13 @@
       "spikes": { "image": "wall_spikes.png", "foot": [130, 150] }
     }
   },
-  "st_cleaning_oil": { "icon": "cleaning_oil.png" }
+  "st_cleaning_oil": { "icon": "cleaning_oil.png" },
+  "st_studded_collar": { "icon": "studded_collar.png" },
+  "st_aura": { "scale": 1, "anims": {
+    "emblem": { "image": "aura_emblem.png", "foot": [130, 130] },
+    "mark": { "image": "aura_mark.png", "foot": [90, 44] },
+    "shield": { "image": "aura_shield.png", "foot": [44, 114] },
+    "heal": { "image": "aura_heal.png", "foot": [34, 34] },
+    "blessing": { "image": "aura_blessing.png", "foot": [34, 34] }
+  } }
 }

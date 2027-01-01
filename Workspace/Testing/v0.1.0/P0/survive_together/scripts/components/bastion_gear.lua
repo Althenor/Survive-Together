@@ -26,7 +26,7 @@ end
 function BastionGear:Craft(id)
     local def = GEAR[id]
     local health = self.inst.components.health
-    if def == nil or (health and health:IsDead()) then return false end
+    if def == nil or (health and health:IsDead()) or (def.only and def.only ~= self.inst.prefab) then return false end
 
     local level = self:GetLevel(id)
     if def.levels and level >= def.levels then return false, "That is as good as it gets." end
@@ -60,6 +60,10 @@ function BastionGear:Apply(def)
     if def.might_per_level then procs.might_bonus = procs.might_bonus + def.might_per_level end
     if def.attack_speed_per_level then procs.attack_speed_bonus = procs.attack_speed_bonus + def.attack_speed_per_level end
     if def.jam_less_per_level then procs.jam_less = procs.jam_less + def.jam_less_per_level end
+    if def.claw_damage_per_level then
+        procs.claw_bonus = procs.claw_bonus + def.claw_damage_per_level
+        procs.claw_rest_less = procs.claw_rest_less + def.claw_rest_less_per_level
+    end
     if def.max_health_per_level then
         -- SetMaxHealth also heals to full, so put the old health back, plus the new points
         local current = health.currenthealth

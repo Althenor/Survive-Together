@@ -302,19 +302,19 @@ end
 test("guns: one shot in ten jams them, cleaning oil makes it less, and other weapons never jam", function()
     local p, mobs, shots, attacker, procs = Range("black_powder_revolver", { { 5, 0 } })
     local function has(text, part) if not string.find(text, part, 1, true) then error(text) end end
-    local roll, slot = 0.0999, attacker.slots[1]
+    local roll, slot = 0.1999, attacker.slots[1] -- the revolver jams twice as often as other guns
     attacker.random = function() return roll end
     local function wait() return string.format("%.3f", slot.cooldown) end
     attacker:OnUpdate(1)
     eq(#mobs[1].hits, 0); eq(shots[1].id, "gun_jam"); eq(#shots, 1); eq(wait(), "1.550") -- the normal wait and a second more
-    roll = 0.1
+    roll = 0.2
     attacker:OnUpdate(2); eq(#mobs[1].hits, 1); eq(wait(), "0.550")
     local gear = require("components/bastion_gear")(p)
     for level, jams in ipairs({ 0.09, 0.08, 0.07 }) do
         gear:Apply(require("defs/gear").GEAR.cleaning_oil)
         local hits = #mobs[1].hits
-        roll = jams + 0.0001; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
-        roll = jams - 0.0001; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
+        roll = jams + 0.1001; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
+        roll = jams + 0.0999; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
         has(CardText.Describe("gear", "cleaning_oil", level - 1).body, string.format("%d%% of shots instead of 10%%", jams * 100 + 0.5))
     end
     for _, id in ipairs({ "halberd", "crossbow", "ember_staff" }) do
@@ -417,6 +417,7 @@ local function Wolf()
     p.components.colouradder = { PushColour = function() end, PopColour = function() end }
     w.wolf = require("components/bastion_werewolf")(p)
     w.wolf.random = function() return w.roll end
+    p.components.bastion_werewolf = w.wolf
     function w.hurt(from, to, overtime) on.healthdelta(p, { oldpercent = from, newpercent = to, overtime = overtime }) end
     function w.kill() on.bastion_kill() end
     function w.die() on.death() end
@@ -435,9 +436,8 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     friend.components.health = NewHealth()
     AllPlayers = { p, friend }
     w.attacker:OnUpdate(0.1)
-    eq(w.shots[1].id, "werewolf"); eq(w.mobs[1].hits[1], 38); eq(#w.mobs[2].hits, 0); eq(friend.components.health.lost, 5); eq(p.components.health.lost, 0)
-    w.attacker:OnUpdate(0.1); eq(#w.mobs[1].hits, 1)
-    w.attacker:OnUpdate(0.2); eq(#w.mobs[1].hits, 2)
+    eq(w.shots[1].id, "werewolf"); eq(w.mobs[1].hits[1], 38); eq(w.mobs[2].hits[1], 38); eq(friend.components.health.lost, 5); eq(p.components.health.lost, 0) -- in front and behind
+    w.attacker:OnUpdate(0.4); eq(#w.mobs[1].hits, 1)
     -- Every weapon is on hold: none attacks, mines, or can be picked up
     w.attacker:AddWeapon("iron_broadsword"); w.procs:AddPowerup("unnecessary_spin")
     eq(w.attacker:HoldWeapon("iron_broadsword"), false); eq(w.attacker.held, "sledgehammer"); eq(WeaponWork.Job(p), nil)
@@ -453,18 +453,92 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     GetTime = w.real
 end)
 
+test("werewolf claws: three swipes half a second apart, then two seconds of rest that attack speed shortens", function()
+    local w = Wolf()
+    w.hurt(0.3, 0.2)
+    local function times(seconds)
+        local out = {}
+        for i = 1, seconds * 20 do
+            local before = #w.mobs[1].hits
+            w.attacker:OnUpdate(0.05)
+            if #w.mobs[1].hits > before then out[#out + 1] = string.format("%.1f", (i - 1) * 0.05) end
+        end
+        return table.concat(out, " ")
+    end
+    eq(times(5), "0.0 0.5 1.0 3.0 3.5 4.0")
+    w.attacker:SetForm(w.attacker.form); w.procs.attack_speed_bonus = 1
+    eq(times(4), "0.0 0.5 1.0 2.0 2.5 3.0")
+    w.attacker:SetForm(w.attacker.form); w.procs.attack_speed_bonus = 50
+    eq(times(2), "0.0 0.5 1.0 1.5")
+    GetTime = w.real
+end)
+
+test("werewolf upgrades: more swipes, a shorter rest, and kills that make his claws stronger until he changes back", function()
+    local w = Wolf()
+    local wolf, procs, DEF = w.wolf, w.procs, require("defs/forms").werewolf
+    local function round(x) return string.format("%.2f", x) end
+    for _, want in ipairs({ 3, 4, 5, 6, 6 }) do eq(procs:GetSwipes(DEF), want); procs:AddPowerup("paws_for_applause") end
+    for _, want in ipairs({ "2.00", "1.70", "1.40", "1.10", "0.80", "0.80" }) do eq(round(procs:GetSwipeRest(DEF)), want); procs:AddPowerup("off_the_leash") end
+    procs.attack_speed_bonus = 3; eq(round(procs:GetSwipeRest(DEF)), "0.50"); procs.attack_speed_bonus = 0
+    procs:AddPowerup("whos_a_good_boy", 2)
+    w.kill(); eq(procs:GetClawMultiplier(), 1) -- not as himself
+    w.hurt(0.3, 0.2); eq(wolf.active, true)
+    local before = w.p.components.health.lost
+    for _ = 1, 10 do w.kill() end
+    eq(round(procs:GetClawMultiplier()), "1.80"); eq(w.p.components.health.lost, before - 20)
+    for _ = 1, 50 do w.kill() end
+    eq(round(procs:GetClawMultiplier()), "3.00")
+    for swipe, want in ipairs({ "3.00", "3.90", "4.80" }) do w.attacker.form_swipes = swipe - 1; eq(round(procs:GetClawMultiplier()), want) end -- each swipe in a row is stronger
+    wolf:End(); eq(procs:GetClawMultiplier(), 1)
+    local gear = require("components/bastion_gear")(w.p)
+    for _ = 1, 3 do gear:Apply(require("defs/gear").GEAR.studded_collar) end
+    wolf.active, wolf.fed, w.attacker.form_swipes = true, 0, 0
+    eq(round(procs:GetClawMultiplier()), "3.25"); eq(round(procs:GetSwipeRest(DEF)), "0.50")
+    w.p.prefab = "wilson"; eq(gear:Craft("studded_collar"), false)
+    GetTime = w.real
+end)
+
+test("werewolf bonuses lift everything he deals, on-hit skills too, and nothing once he is himself", function()
+    local p, mob = NewEntity(0, 0), NewEntity(2, 0)
+    local procs = ProcEngine(p)
+    procs.crit_chance = 0
+    procs:AddPowerup("overdue_manicure", 2)
+    local function deals(id)
+        mob.components.health = NewHealth()
+        procs:DealDamage(mob, { base_damage = 38, weapon_id = id, proc_coeff = 0 })
+        return mob.components.health.lost
+    end
+    eq(deals("sledgehammer"), 38)
+    p.components.bastion_werewolf = { active = true, GetFrenzy = function() return 0 end }
+    p.components.auto_attacker = { form_swipes = 0 }
+    eq(deals("werewolf"), 114); eq(deals("spontaneous_muffin"), 114)
+    p.components.bastion_werewolf.active = false
+    eq(deals("spontaneous_muffin"), 38)
+end)
+
+test("willow: her guns jam a tenth of a percent less for every team level, others' do not", function()
+    local p, _, _, attacker, procs = Range("black_powder_revolver", { { 5, 0 } })
+    local function chance(gun) return string.format("%.3f", attacker:JamChance(require("defs/weapons").WEAPONS[gun or "flintlock_repeater"])) end
+    TheWorld.bastion_level = 10
+    p.prefab = "wilson"; eq(chance(), "0.100")
+    eq(chance("black_powder_revolver"), "0.200"); eq(chance("handcannon"), "0.100")
+    p.prefab = "willow"; eq(chance(), "0.090"); eq(chance("black_powder_revolver"), "0.190")
+    procs.jam_less = 0.03; eq(chance(), "0.060")
+    TheWorld.bastion_level = 1; eq(chance(), "0.069")
+end)
+
 test("werewolf cards: more chance, damage and time, and a full moon that comes sooner and lasts longer with kills", function()
     local w = Wolf()
     local wolf, procs = w.wolf, w.procs
     for _, want in ipairs({ 0.25, 0.5, 0.75, 1, 1 }) do eq(wolf:Chance(), want); procs:AddPowerup("anger_mismanagement") end
     for _, want in ipairs({ 30, 40, 50, 60, 60 }) do eq(wolf:Seconds(), want); procs:AddPowerup("moonlight_savings_time") end
-    procs:AddPowerup("overdue_manicure", 2); eq(procs:GetClawMultiplier(), 1.4)
+    procs:AddPowerup("overdue_manicure", 2); eq(procs:GetClawMultiplier(), 1)
     w.hurt(0.5, 0.39); eq(wolf.active, false)
     procs:AddPowerup("full_moon_subscription")
-    w.hurt(0.5, 0.39); eq(wolf.active, true); eq(w.wait, 60)
+    w.hurt(0.5, 0.39); eq(wolf.active, true); eq(w.wait, 60); eq(procs:GetClawMultiplier(), 3)
     local friend = NewEntity(2, 1); friend.components.health = NewHealth(); AllPlayers = { w.p, friend }
     w.attacker:OnUpdate(0.1)
-    eq(math.floor(w.mobs[1].hits[1] * 10 + 0.5), 532); eq(friend.components.health.lost, 5) -- friends do not take more
+    eq(w.mobs[1].hits[1], 38); eq(friend.components.health.lost, 5) -- friends do not take more
     for _ = 1, 4 do w.kill() end
     w.now = 60; w.later(); eq(wolf.active, true); eq(w.wait, 2)
     for _ = 1, 100 do w.kill() end
@@ -534,7 +608,7 @@ test("holy smackdown: the oath's healing also hurts enemies close by, and cannot
     eq(#mobs[1].hits, 1); eq(mobs[1].hits[1], 50); eq(#mobs[2].hits, 0); eq(shots[#shots].id, "holy_smackdown")
 end)
 
-test("paladin skills: less damage and more healing, for teammates too, but only with the Halberd in hand", function()
+test("paladin skills: less damage and more healing, for teammates too, but only in the full paladin set", function()
     local p, mobs, shots, attacker, procs = Range("halberd", { { 3, 0 }, { 3, 1 }, { 3, -1 }, { -3, 0 }, { 30, 0 } })
     local real, now, on = GetTime, 100, {}
     GetTime = function() return now end
@@ -552,6 +626,11 @@ test("paladin skills: less damage and more healing, for teammates too, but only 
     end, FindNearest = function() return mobs[1] end }
     AllPlayers = { p, friend, far }
     p.components.auto_attacker = attacker
+    p.prefab = "wurt"
+    p.DoTaskInTime = function() end
+    local worn = require("components/bastion_worn")(p)
+    worn.pieces = { head = "st_bascinet", body = "st_knight_plate" }
+    p.components.bastion_worn = worn
     local paladin = require("components/bastion_paladin")(p)
     p.components.bastion_paladin = paladin
     local function takes(one) return math.floor(one.components.proc_engine:DamageTaken(100) * 10 + 0.5) / 10 end
@@ -564,21 +643,38 @@ test("paladin skills: less damage and more healing, for teammates too, but only 
     eq(p.components.health.lost, -19); eq(friend.components.health.lost, -16); eq(far.components.health.lost, 0)
     procs:AddPowerup("divine_snooze_button")
     local hurt = { oldpercent = 0.4, newpercent = 0.25 }
-    SpawnPrefab = (function(spawn) return function(name) local e = spawn(name); e.entity.SetParent = function() end; e.kill_fx = function() end; return e end end)(SpawnPrefab)
-    p.DoTaskInTime = function() end
+    local spawn_before = SpawnPrefab
+    SpawnPrefab = (function(spawn) return function(name)
+        local e, valid = spawn(name), true
+        e.prefab = name
+        e.IsValid = function() return valid end
+        e.Remove = function() valid = false end
+        if name == "forcefieldfx" then e.kill_fx = e.Remove end
+        for _, var in ipairs({ "ring", "marked", "guards" }) do e[var] = { set = function(_, v) e[var].now = v end } end
+        return e
+    end end)(SpawnPrefab)
+    paladin:UpdateEffects()
+    local ring, mark = paladin.auras[p], paladin.auras[friend]
+    eq(ring.prefab, "st_aura"); eq(ring.ring.now, true); eq(ring.guards.now, 2); eq(mark.marked.now, true); eq(paladin.auras[far], nil); eq(next(paladin.bubbles), nil)
     on.healthdelta(p, { oldpercent = 0.4, newpercent = 0.25, overtime = true }); eq(takes(p) > 0, true) -- hunger
     on.healthdelta(p, hurt); eq(takes(p), 0); eq(takes(friend), 0); eq(takes(far), 100)
-    now = 104.1; eq(takes(friend), 84)
+    eq(paladin.bubbles[p].prefab, "forcefieldfx"); eq(paladin.bubbles[friend] ~= nil, true); eq(paladin.bubbles[far], nil)
+    now = 104.1; eq(takes(friend), 84); paladin:UpdateEffects(); eq(next(paladin.bubbles), nil); eq(paladin.auras[p], ring) -- the same one, not a new one each time
     on.healthdelta(p, hurt); eq(takes(friend), 84) -- not ready yet
     now = 160.1; on.healthdelta(p, hurt); eq(takes(friend), 0)
     now = 300
+    for slot, piece in pairs({ head = "st_bascinet", body = "st_knight_plate" }) do -- each piece counts
+        worn.pieces[slot] = "st_houndskull"; eq(takes(p), 100); eq(takes(friend), 100); eq(paladin:Power(require("defs/powerups").generous_tithe), 0)
+        paladin:UpdateEffects(); eq(next(paladin.auras), nil); eq(ring:IsValid(), false)
+        worn.pieces[slot] = piece; eq(takes(friend), 84)
+    end
     attacker:AddWeapon("black_powder_revolver"); attacker:HoldWeapon("black_powder_revolver")
     eq(takes(p), 100); eq(takes(friend), 100)
     local before = p.components.health.lost
     for _ = 1, 10 do on.bastion_kill() end
     eq(p.components.health.lost, before - 10) -- the oath itself works with every weapon
     on.healthdelta(p, hurt); eq(takes(p), 100)
-    GetTime = real
+    GetTime, SpawnPrefab = real, spawn_before
 end)
 
 test("courier pigeons: what monsters drop goes straight into storage", function()
@@ -611,7 +707,7 @@ test("cards: nobody is offered a skill they cannot use", function()
     local Draft = require("draft")
     local function suits(id, who, schools, copies) return Draft.Suits(POWERUPS[id], who, schools or {}, function(x) return copies and copies[x] or 0 end) end
     eq(suits("beard_insurance", "wilson"), true); eq(suits("beard_insurance", "willow"), false)
-    for _, id in ipairs({ "full_moon_subscription", "anger_mismanagement", "overdue_manicure", "moonlight_savings_time" }) do eq(suits(id, "wolfgang"), true); eq(suits(id, "wurt"), false) end
+    for _, id in ipairs({ "full_moon_subscription", "anger_mismanagement", "overdue_manicure", "moonlight_savings_time", "whos_a_good_boy", "paws_for_applause", "off_the_leash" }) do eq(suits(id, "wolfgang"), true); eq(suits(id, "wurt"), false) end
     for _, id in ipairs({ "aura_of_personal_space", "more_the_mermier", "lay_on_fins", "generous_tithe", "divine_snooze_button" }) do eq(suits(id, "wurt"), true); eq(suits(id, "willow"), false) end
     eq(suits("holy_smackdown", "wurt"), true); eq(suits("holy_smackdown", "wilson"), false)
     eq(suits("unnecessary_spin", "wilson", { Gun = true }), false); eq(suits("unnecessary_spin", "wilson", { Gun = true, Sword = true }), true)

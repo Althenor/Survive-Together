@@ -11,6 +11,7 @@ local BastionWerewolf = Class(function(self, inst)
     self.inst = inst
     self.active = false
     self.ready_at = 0
+    self.fed = 0 -- kills since he changed
     self.random = math.random -- tests replace it
     inst:ListenForEvent("healthdelta", function(_, data) self:OnHealth(data) end)
     inst:ListenForEvent("bastion_kill", function() self:OnKill() end)
@@ -38,10 +39,20 @@ function BastionWerewolf:OnHealth(data)
 end
 
 function BastionWerewolf:OnKill()
-    if not self.active or self:Power("full_moon_subscription") <= 0 then return end
+    if not self.active then return end
+    self.fed = self.fed + 1
+    local copies = self:Power("whos_a_good_boy")
+    if copies > 0 then self.inst.components.health:DoDelta(copies * POWERUPS.whos_a_good_boy.frenzy_heal, true, "whos_a_good_boy") end
+    if self:Power("full_moon_subscription") <= 0 then return end
     local more = math.min(POWERUPS.full_moon_subscription.seconds_per_kill, POWERUPS.full_moon_subscription.most_extra_seconds - self.extra)
     self.extra = self.extra + more
     self.ends_at = self.ends_at + more
+end
+
+-- Who's a Good Boy?: extra damage that grows with every kill and is gone when he changes back
+function BastionWerewolf:GetFrenzy()
+    local def = POWERUPS.whos_a_good_boy
+    return self:Power("whos_a_good_boy") * def.frenzy_per_kill * math.min(def.frenzy_most_kills, self.fed)
 end
 
 function BastionWerewolf:OwnsSkin()
@@ -69,7 +80,7 @@ function BastionWerewolf:Begin()
     self:Apply()
     inst.SoundEmitter:PlaySound("dontstarve/creatures/werepig/howl")
     if inst.components.talker then inst.components.talker:Say("AWOOOO!") end
-    self.extra = 0
+    self.extra, self.fed = 0, 0
     self.ends_at = GetTime() + self:Seconds()
     self:Wait()
 end

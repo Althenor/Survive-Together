@@ -8,6 +8,14 @@ local Materials = require("materials")
 local GEAR_DATA = require("defs/gear")
 
 local COLUMNS = #GEAR_DATA.ORDER > 12 and 5 or 4
+-- What this player can make: a few things are for one character only
+local function Offered(owner)
+    local out = {}
+    for _, id in ipairs(GEAR_DATA.ORDER) do
+        if GEAR_DATA.GEAR[id].only == nil or GEAR_DATA.GEAR[id].only == owner.prefab then out[#out + 1] = id end
+    end
+    return out
+end
 local ROWS = math.ceil(#GEAR_DATA.ORDER / COLUMNS)
 local SCALE = COLUMNS > 4 and 0.8 or ROWS > 2 and 0.85 or 1 -- three rows still leave the top bar, the sides and the inventory free
 local PANEL_W = COLUMNS * (Card.W + Card.GAP) + 26
@@ -41,7 +49,7 @@ function Forge:Open()
     Card.Label(self.root, CHATFONT, 20, "Gather materials, then click a card to make it. C closes.", Card.CREAM, 0, PANEL_H / 2 - 48, PANEL_W, 22)
 
     self.cards = {}
-    for i, id in ipairs(GEAR_DATA.ORDER) do
+    for i, id in ipairs(Offered(self.owner)) do
         local level = self:GetLevel(id)
         local card = Card.Card(self.root, CardText.Describe("gear", id, level), nil, function() self.on_craft(id) end)
         local column, row = (i - 1) % COLUMNS, math.floor((i - 1) / COLUMNS)

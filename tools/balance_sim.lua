@@ -154,6 +154,15 @@ function Fight(o)
     procs.armor = procs.armor + (o.armour or 0)
     for id, n in pairs(o.powerups or {}) do if n > 0 then procs:AddPowerup(id, n) end end
     for _ = 1, o.level do attacker:AddWeapon(o.weapon) end
+    p.components.bastion_worn = { WearsOutfit = function() return true end } -- balance.py picks the armour
+    if p.components.bastion_paladin then p.components.bastion_paladin.UpdateEffects = function() end end
+    TheWorld.bastion_level = 1
+    for _, n in pairs(o.powerups or {}) do TheWorld.bastion_level = TheWorld.bastion_level + n end -- one card for each level-up
+    if o.form then
+        local wolf = require("components/bastion_werewolf")(p)
+        wolf.active, wolf.extra, wolf.ends_at = true, 0, 0
+        p.components.bastion_werewolf = wolf
+    end
     if o.form then attacker:SetForm(FORMS[o.form]) end
 
     local warm_up, frame = o.kinds and 5 or 0, 0 -- until the first wave is where it stays

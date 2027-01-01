@@ -191,7 +191,34 @@
       "icon": "trinket_20",
       "flavor": "The nail salon has banned him.",
       "only": "wolfgang",
-      "claw_damage_per_stack": 0.2
+      "claw_damage_per_stack": 1
+    },
+    "whos_a_good_boy": {
+      "name": "Who's a Good Boy?",
+      "icon": "meat",
+      "flavor": "He is. He ate twelve spiders.",
+      "only": "wolfgang",
+      "frenzy_per_kill": 0.04,
+      "frenzy_most_kills": 25,
+      "frenzy_heal": 1,
+      "max_copies": 4
+    },
+    "paws_for_applause": {
+      "name": "Paws for Applause",
+      "icon": "walrus_tusk",
+      "flavor": "One more time for the back row.",
+      "only": "wolfgang",
+      "extra_swipes": 1,
+      "row_damage": 0.3,
+      "max_copies": 3
+    },
+    "off_the_leash": {
+      "name": "Off the Leash",
+      "icon": "coontail",
+      "flavor": "He only sits when he wants to.",
+      "only": "wolfgang",
+      "claw_rest_less_per_stack": 0.3,
+      "max_copies": 4
     },
     "moonlight_savings_time": {
       "name": "Moonlight Savings Time",
@@ -215,8 +242,8 @@
       "flavor": "Please stay two fins away.",
       "only": "wurt",
       "needs_weapon": "halberd",
+      "needs_outfit": true,
       "aura_guard_per_stack": 0.08,
-      "aura_pulse": 3,
       "max_copies": 4
     },
     "more_the_mermier": {
@@ -225,6 +252,7 @@
       "flavor": "Surrounded? Excellent.",
       "only": "wurt",
       "needs_weapon": "halberd",
+      "needs_outfit": true,
       "guard_per_enemy": 0.01,
       "guard_most_enemies": 10,
       "guard_radius": 6,
@@ -236,6 +264,7 @@
       "flavor": "Like laying on hands, but damper.",
       "only": "wurt",
       "needs_weapon": "halberd",
+      "needs_outfit": true,
       "leech_per_hit": 0.5,
       "leech_most_hits": 6,
       "max_copies": 4
@@ -246,6 +275,7 @@
       "flavor": "Ten kills in, a little extra out.",
       "only": "wurt",
       "needs_weapon": "halberd",
+      "needs_outfit": true,
       "oath_heal_per_stack": 3
     },
     "divine_snooze_button": {
@@ -254,6 +284,7 @@
       "flavor": "Death can wait five more minutes.",
       "only": "wurt",
       "needs_weapon": "halberd",
+      "needs_outfit": true,
       "shield_below": 0.3,
       "shield_seconds": 4,
       "shield_rest": 60

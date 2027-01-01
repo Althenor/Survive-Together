@@ -265,11 +265,47 @@ Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, 
 
 `powerups.overdue_manicure` (Common, only Wolfgang)
 
-Your werewolf claws deal 20% more damage to enemies.
+As a werewolf you deal 100% more damage to enemies, on-hit skills too.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Claw damage `claw_damage_per_stack` | 20% | 40% | 80% |  | Against enemies. Teammates and the fortress do not take more |
+| Damage as a werewolf `claw_damage_per_stack` | 100% | 200% | 400% |  | Claws and on-hit skills, against enemies. Teammates and the fortress do not take more |
+
+### Who's a Good Boy?
+
+`powerups.whos_a_good_boy` (Rare, only Wolfgang)
+
+Every kill as a werewolf gives +4% damage until you change back, up to +100%, and heals you for 1.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Damage per kill `frenzy_per_kill` | 4% | 8% | 12% |  | For each kill as a werewolf, until he changes back |
+| Most kills that count `frenzy_most_kills` | 25 |  |  |  |  |
+| Health per kill `frenzy_heal` | 1 | 2 | 3 |  | Only as a werewolf |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
+
+### Paws for Applause
+
+`powerups.paws_for_applause` (Rare, only Wolfgang)
+
+Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than the last.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| More swipes in a row `extra_swipes` | 1 | 2 | 3 |  |  |
+| Each swipe in a row `row_damage` | 30% | 60% | 90% |  | More damage than the swipe before it. Starts again after the rest |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have. These never count double |
+
+### Off the Leash
+
+`powerups.off_the_leash` (Common, only Wolfgang)
+
+Your werewolf rests 1.7s between rows of swipes instead of 2s.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Shorter rest `claw_rest_less_per_stack` | 0.3s | 0.6s | 0.9s |  | Between two rows of swipes, before attack speed |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
 
 ### Moonlight Savings Time
 
@@ -297,19 +333,18 @@ When your oath heals, golden light deals 50 damage to enemies close to you.
 
 `powerups.aura_of_personal_space` (Rare, only Wurt)
 
-With the Halberd in hand, you and teammates nearby take 8% less damage.
+In the paladin set (helm, plate, Halberd), you and teammates nearby take 8% less damage.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Less damage taken `aura_guard_per_stack` | 8% | 16% | 24% |  | For Wurt and for teammates inside the reach of the Paladin's Oath. Two paladins do not add up |
-| Ring shown every `aura_pulse` | 3s |  |  |  | Only a visual |
 | Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
 
 ### The More the Mermier
 
 `powerups.more_the_mermier` (Rare, only Wurt)
 
-With the Halberd in hand, you take 1% less damage for every enemy close to you, up to 10%.
+In the paladin set (helm, plate, Halberd), you take 1% less damage for every enemy close to you, up to 10%.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
@@ -322,7 +357,7 @@ With the Halberd in hand, you take 1% less damage for every enemy close to you, 
 
 `powerups.lay_on_fins` (Rare, only Wurt)
 
-Every enemy a Halberd swing hits heals you for 1, up to 6 enemies a swing.
+In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you for 1, up to 6 a swing.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
@@ -334,7 +369,7 @@ Every enemy a Halberd swing hits heals you for 1, up to 6 enemies a swing.
 
 `powerups.generous_tithe` (Common, only Wurt)
 
-With the Halberd in hand, your oath heals you and teammates nearby for 3 more.
+In the paladin set (helm, plate, Halberd), your oath heals you and teammates nearby for 3 more.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
@@ -344,7 +379,7 @@ With the Halberd in hand, your oath heals you and teammates nearby for 3 more.
 
 `powerups.divine_snooze_button` (Unique, only Wurt)
 
-A hit below 30% health: nothing hurts you or teammates nearby for 4s. Halberd only, once every 60s.
+In the paladin set, a hit below 30% health: nothing hurts you or teammates nearby for 4s. Once every 60s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

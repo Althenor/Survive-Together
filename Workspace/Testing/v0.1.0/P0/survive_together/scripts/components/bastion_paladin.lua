@@ -1,6 +1,6 @@
 -- scripts/components/bastion_paladin.lua
--- Wurt: kills heal the paladin and the teammates nearby. His own skills add auras and more healing, but only while he
--- fights with the Halberd. The starting armour is in components/bastion_worn.lua.
+-- Wurt: kills heal the paladin and the teammates nearby. His own skills add auras and more healing, but only in the full
+-- paladin set: Halberd, helm and plate (components/bastion_worn.lua). What the auras look like: aura_fx.lua.
 
 local DEF = require("defs/characters").wurt
 local POWERUPS = require("defs/powerups")
@@ -11,16 +11,18 @@ local BastionPaladin = Class(function(self, inst)
     self.inst = inst
     self.kills = 0
     self.shield_until, self.shield_ready = 0, 0
+    self.auras, self.bubbles = {}, {} -- the effects around each player
     inst:ListenForEvent("bastion_kill", function() self:OnKill() end)
     inst:ListenForEvent("bastion_swing", function(_, data) self:OnSwing(data) end)
     inst:ListenForEvent("healthdelta", function(_, data) self:OnHealth(data) end)
-    inst:DoPeriodicTask(AURA.aura_pulse, function() self:ShowAura() end)
+    inst:DoPeriodicTask(0.25, function() self:UpdateEffects() end)
+    inst:ListenForEvent("onremove", function() self:ClearEffects() end)
 end)
 
--- Copies of one of his skills, 0 while another weapon is in his hands
+-- Copies of one of his skills, 0 without the full set
 function BastionPaladin:Power(def)
     local attacker = self.inst.components.auto_attacker
-    if attacker == nil or attacker.held ~= def.needs_weapon or self.inst.components.health:IsDead() then return 0 end
+    if attacker == nil or attacker.held ~= def.needs_weapon or not self.inst.components.bastion_worn:WearsOutfit() or self.inst.components.health:IsDead() then return 0 end
     return self.inst.components.proc_engine:GetPower(def.id)
 end
 
@@ -32,13 +34,13 @@ end
 -- Aura of Personal Space: the share of damage it takes away
 function BastionPaladin:GetAura() return self:Power(AURA) * AURA.aura_guard_per_stack end
 
--- The More the Mermier: the same, for the paladin alone
+-- The More the Mermier: the same, for the paladin alone. Also returns how many enemies count.
 function BastionPaladin:GetCrowdGuard()
     local copies = self:Power(CROWD)
-    if copies <= 0 then return 0 end
+    if copies <= 0 then return 0, 0 end
     local x, _, z = self.inst.Transform:GetWorldPosition()
     local enemies = math.min(CROWD.guard_most_enemies, #TheWorld.components.spatial_grid:QueryRadius(x, z, CROWD.guard_radius))
-    return enemies * copies * CROWD.guard_per_enemy
+    return enemies * copies * CROWD.guard_per_enemy, enemies
 end
 
 -- Divine Snooze Button
@@ -49,17 +51,58 @@ function BastionPaladin:OnHealth(data)
     if GetTime() < self.shield_ready or self:Power(SHIELD) <= 0 then return end
     self.shield_until = GetTime() + SHIELD.shield_seconds
     self.shield_ready = GetTime() + SHIELD.shield_rest
-    local fx = SpawnPrefab("forcefieldfx")
-    fx.entity:SetParent(self.inst.entity)
-    fx.Transform:SetPosition(0, 0.2, 0)
-    self.inst:DoTaskInTime(SHIELD.shield_seconds, function() if fx:IsValid() then fx:kill_fx() end end)
+    self:UpdateEffects()
     if self.inst.components.talker then self.inst.components.talker:Say("Five more minutes, florp!") end
 end
 
-function BastionPaladin:ShowAura()
-    if self:GetAura() <= 0 then return end
-    local x, _, z = self.inst.Transform:GetWorldPosition()
-    TheWorld:QueueBastionAttack("paladin_aura", x, z, x, z)
+-- Keeps one effect on a player for as long as it is wanted there
+local function Keep(list, player, prefab, wanted)
+    local fx = list[player]
+    if fx and not fx:IsValid() then fx = nil end
+    if wanted and fx == nil then
+        fx = SpawnPrefab(prefab)
+        fx.entity:SetParent(player.entity)
+        fx.Transform:SetPosition(0, 0, 0)
+    elseif fx and not wanted then
+        if fx.kill_fx then fx:kill_fx() else fx:Remove() end -- DST's force field closes by itself
+        fx = nil
+    end
+    list[player] = fx
+    return fx
+end
+
+function BastionPaladin:UpdateEffects()
+    local aura, shielding = self:GetAura() > 0, self:IsShielding()
+    local _, enemies = self:GetCrowdGuard()
+    local around = Keep(self.auras, self.inst, "st_aura", aura or enemies > 0)
+    if around then
+        around.ring:set(aura)
+        around.guards:set(math.ceil(enemies / 2)) -- a shield for every two enemies
+    end
+    Keep(self.bubbles, self.inst, "forcefieldfx", shielding)
+    for _, p in ipairs(AllPlayers) do
+        if p ~= self.inst and p:IsValid() then
+            local x, _, z = p.Transform:GetWorldPosition()
+            local near = self:IsNear(x, z) and not p.components.health:IsDead()
+            local mark = Keep(self.auras, p, "st_aura", aura and near)
+            if mark then mark.marked:set(true) end
+            Keep(self.bubbles, p, "forcefieldfx", shielding and near)
+        end
+    end
+    for _, list in ipairs({ self.auras, self.bubbles }) do -- players who left took their effects with them
+        for p in pairs(list) do if not p:IsValid() then list[p] = nil end end
+    end
+end
+
+function BastionPaladin:ClearEffects()
+    for _, list in ipairs({ self.auras, self.bubbles }) do
+        for p in pairs(list) do Keep(list, p, nil, false) end
+    end
+end
+
+local function Show(id, player)
+    local x, _, z = player.Transform:GetWorldPosition()
+    TheWorld:QueueBastionAttack(id, x, z, x, z)
 end
 
 -- Lay on Fins: every enemy the swing hit gives a little health back
@@ -67,6 +110,7 @@ function BastionPaladin:OnSwing(data)
     local copies = self:Power(LEECH)
     if copies > 0 and data.hits > 0 then
         self.inst.components.health:DoDelta(copies * LEECH.leech_per_hit * math.min(data.hits, LEECH.leech_most_hits), true, "lay_on_fins")
+        Show("lay_on_fins", self.inst)
     end
 end
 
@@ -101,7 +145,9 @@ end
 
 function BastionPaladin:Heal(player)
     if player.components.health:IsDead() then return end
-    player.components.health:DoDelta(DEF.oath_heal + self:Power(TITHE) * TITHE.oath_heal_per_stack, false, "paladins_oath")
+    local more = self:Power(TITHE) * TITHE.oath_heal_per_stack
+    player.components.health:DoDelta(DEF.oath_heal + more, false, "paladins_oath")
+    if more > 0 then Show("generous_tithe", player) end
     if player.components.combat then
         local fx = SpawnPrefab("wortox_soul_heal_fx")
         fx.entity:AddFollower():FollowSymbol(player.GUID, player.components.combat.hiteffectsymbol, 0, -50, 0)

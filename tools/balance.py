@@ -66,10 +66,10 @@ def most(skill):
 
 def fight(who, weapon, build, seeds, maxed=True, form=None, trait=True):
     """Average damage and kills per second in the crowd, and damage per second to one tough monster."""
-    gear = {k: len(g["costs"]) for k, g in D["forge"]["gear"].items() if "might_per_level" in g or "attack_speed_per_level" in g or "armor_per_level" in g or "max_health_per_level" in g or "jam_less_per_level" in g}
+    gear = {k: len(g["costs"]) for k, g in D["forge"]["gear"].items() if "might_per_level" in g or "attack_speed_per_level" in g or "armor_per_level" in g or "max_health_per_level" in g or "jam_less_per_level" in g or "claw_damage_per_level" in g}
     o = {"who": who if trait else "nobody", "health": HEALTH[who], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
          "gear": gear if maxed else {}, "traits_grown": maxed, "size": CROWD,
-         "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in (armour(who) if maxed else D["characters"]["passives"][who].get("outfit", [])))}
+         "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in (D["characters"]["passives"][who].get("outfit", []) if not maxed or any("needs_outfit" in D["powerups"]["powerups"][k] for k in build) else armour(who)))}
     if form:
         o["form"] = form
     out = {"crowd": 0, "kills": 0, "boss": 0, "healed": 0, "taken": 0}
@@ -96,7 +96,8 @@ def measure(hero, weapon, build, seeds, **kw):
     if hero == WOLF:
         w, share = fight(who, weapon, build, seeds, form="werewolf", **kw), wolf_share(build)
         r.update({k: share * w[k] + (1 - share) * r[k] for k in ("crowd", "kills", "boss")}, share=share, claws=w)
-    r["score"] = math.sqrt(r["crowd"] * r["boss"])  # good at both, not at one of them
+    fights = r["claws"] if hero == WOLF else r  # he collects cards for his claws
+    r["score"] = math.sqrt(fights["crowd"] * fights["boss"])  # good at both, not at one of them
     return r
 
 
@@ -218,15 +219,17 @@ def level_note():
     return ", ".join(f"{n} level-ups about {round(xp(n) / D['enemies']['enemies']['swarmer']['xp'], -1):,.0f}" for n in STAGES)
 
 
-def write(stage, strongest, other, start, without, plain, guarded, drop, drop_all):
+def write(stage, strongest, other, start, wolf_start, without, plain, guarded, drop, drop_all):
     """stage[(hero, cards)] and strongest[hero]: (weapon, build, result)."""
     heroes, four, last, mid = list(NAME) + [WOLF], list(NAME), STAGES[-1], STAGES[1]
     ranked = sorted(heroes, key=lambda h: -stage[h, last][2]["score"])
     def table_of(key, text):
-        top = max(stage[h, last][2][key] for h in heroes)
+        rows = {title(h): [start[h.split(',')[0]][key]] + [stage[h, n][2][key] for n in STAGES] for h in heroes}
+        rows["Wolfgang, while he is a werewolf"] = [wolf_start[key]] + [stage[WOLF, n][2]["claws"][key] for n in STAGES]
+        top = max(r[-1] for r in rows.values())
         out = [f"| {text} | Start | " + " | ".join(f"{n} cards" for n in STAGES) + f" | At {last} cards |", "|---|" + "---|" * (len(STAGES) + 2)]
-        for h in sorted(heroes, key=lambda h: -stage[h, last][2][key]):
-            out.append(f"| **{title(h)}** | {start[h.split(',')[0]][key]:,.0f} | " + " | ".join(f"{stage[h, n][2][key]:,.0f}" for n in STAGES) + f" | {bar(stage[h, last][2][key], top)} |")
+        for name, r in sorted(rows.items(), key=lambda x: -x[1][-1]):
+            out.append(f"| **{name}** | " + " | ".join(f"{v:,.0f}" for v in r) + f" | {bar(r[-1], top)} |")
         return out
     def spread(key, n):
         order = sorted(four, key=lambda h: -stage[h, n][2][key])
@@ -250,7 +253,8 @@ def write(stage, strongest, other, start, without, plain, guarded, drop, drop_al
            "- **There is no true maximum:** common and rare skills stack without a limit.", "",
            "## Each character with their own weapon", "", "Damage per second. *Start* is the weapon at level 1 with nothing else. The other columns have it at its top level, with that many skill cards and everything from the Forge.", ""]
     out += table_of("crowd", "To a crowd") + [""] + table_of("boss", "To one tough enemy")
-    out += ["", f"In spiders, {level_note()} for the whole team.", "", "## How much they survive", "",
+    longest = {k: most(k) for k in ("anger_mismanagement", "moonlight_savings_time", "full_moon_subscription")}
+    out += ["", f"*Playing for the werewolf* is the average of both forms: he is changed for up to {wolf_share({}) * 100:.0f}% of the time, or {wolf_share(longest) * 100:.0f}% with {listed(longest)}.", "", f"In spiders, {level_note()} for the whole team.", "", "## How much they survive", "",
             "| | Start | With everything from the Forge | What the character adds |", "|---|---|---|---|"]
     oath = p["passives"]["wurt"]
     adds = {"wilson": f"The beard, already included. Beard Insurance survives one deadly hit per beard with {D['powerups']['powerups']['beard_insurance']['survive_health'] * 100:.0f}% health",
@@ -265,7 +269,7 @@ def write(stage, strongest, other, start, without, plain, guarded, drop, drop_al
     out += [alive(f"{NAME[h]}, at the start", start[h]) for h in four]
     out += [alive("**Wurt, at the start with one of each Halberd skill**", guarded[0]), alive("**Wurt, at the start with ten Halberd cards**", guarded[1])]
     out += [alive(f"{NAME[h]}, {mid} cards for damage", stage[h, mid][2]) for h in four] + [alive(f"**Wurt, {STAGES[0]} cards for damage and {sum(HALBERD.values())} Halberd cards**", guarded[2])]
-    out += ["", "The Halberd skills matter most early and against tough monsters. Once a build kills everything at once, nothing is left to bite.", "", f"*Ten Halberd cards* are {listed(HALBERD)}.", "", "## What the trait is worth", "", f"More damage to a crowd than the same character without the trait, with their own weapon.", "", f"| | Trait | At the start | With {mid} cards |", "|---|---|---|---|"]
+    out += ["", "The Halberd skills matter most early and against tough monsters. Once a build kills everything at once, nothing is left to bite.", "", f"*Ten Halberd cards* are {listed(HALBERD)}.", "", "They only work in the full paladin set, so the last row wears the bascinet and Knight's Plate instead of the better armour from the Forge.", "", "## What the trait is worth", "", f"More damage to a crowd than the same character without the trait, with their own weapon.", "", f"| | Trait | At the start | With {mid} cards |", "|---|---|---|---|"]
     def more(a, b):
         gain = a["crowd"] / b["crowd"] - 1
         return "No difference" if abs(gain) < 0.03 else f"{gain * 100:+.0f}%"
@@ -276,7 +280,7 @@ def write(stage, strongest, other, start, without, plain, guarded, drop, drop_al
         worn = armour(who)
         out += [f"### {title(h)}", "", f"- **Weapon:** {weapon_name(weapon)}, level {top_level(weapon)}",
                 f"- **Armour:** {' and '.join(D['equipment']['armour'][x]['name'] for x in worn)}" + (" (the helmet can be made only once per team; the next best is the Football Helmet)" if "st_houndskull" in worn else ""),
-                "- **Forge:** Armour Padding, Stone Helmet, Honed Edge and Quickdraw Rig, all at level 3"]
+                "- **Forge:** Armour Padding, Stone Helmet, Honed Edge and Quickdraw Rig, all at level 3" + (", and the Studded Collar" if who == "wolfgang" else "")]
         out += [f"- **First {n} cards:** {listed(stage[h, n][1])}" for n in STAGES[:-1]]
         out += ["", f"| With {last} cards | Copies | Tier | Damage lost without it |", "|---|---|---|---|"]
         for k, n in sorted(build.items(), key=lambda x: -drop[h].get(x[0], 0)):
@@ -336,18 +340,18 @@ def main():
         todo = [(h, w, builds[h, w, n], {}) for h, w, n in keys] + [(h, own_weapon(h), {}, {"maxed": False}) for h in four] \
             + [(h, own_weapon(h), builds[h, own_weapon(h), STAGES[1]], {"trait": False}) for h in four] \
             + [(h, own_weapon(h), {}, {"maxed": False, "trait": False}) for h in four] \
-            + [("wurt", "halberd", {**{k: 1 for k in HALBERD}, "generous_tithe": 1}, {"maxed": False}), ("wurt", "halberd", HALBERD, {"maxed": False}), ("wurt", "halberd", {**builds["wurt", "halberd", STAGES[0]], **HALBERD}, {})] \
+            + [("wurt", "halberd", {**{k: 1 for k in HALBERD}, "generous_tithe": 1}, {"maxed": False}), ("wurt", "halberd", HALBERD, {"maxed": False}), ("wurt", "halberd", {**builds["wurt", "halberd", STAGES[0]], **HALBERD}, {}), ("wolfgang", own_weapon("wolfgang"), {}, {"maxed": False, "form": "werewolf"})] \
             + [(key[0], key[1], {a: n for a, n in builds[key].items() if a != k}, {}) for key, k in less]
         results = pool.map(final, todo, chunksize=2)
     full = dict(zip(keys, results))
     start, without, plain = (dict(zip(four, results[len(keys) + i:])) for i in (0, 4, 8))
-    guarded = results[len(keys) + 12:len(keys) + 15]
+    guarded, wolf_start = results[len(keys) + 12:len(keys) + 15], results[len(keys) + 15]
     drops = {}
-    for (key, k), r in zip(less, results[len(keys) + 15:]):
+    for (key, k), r in zip(less, results[len(keys) + 16:]):
         drops.setdefault(key, {})[k] = 1 - r["score"] / full[key]["score"]
     stage = {(h, n): (own_weapon(h), builds[h, own_weapon(h), n], full[h, own_weapon(h), n]) for h in heroes for n in STAGES}
     strongest = {h: (best[h], builds[h, best[h], CARDS], full[h, best[h], CARDS]) for h in heroes}
-    write(stage, strongest, other, start, without, plain, guarded, {h: drops[h, own_weapon(h), last] for h in heroes}, {h: drops[h, best[h], last] for h in heroes})
+    write(stage, strongest, other, start, wolf_start, without, plain, guarded, {h: drops[h, own_weapon(h), last] for h in heroes}, {h: drops[h, best[h], last] for h in heroes})
     print(f"wrote review/character-balance.md in {time.time() - began:.0f}s")
 
 

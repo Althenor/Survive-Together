@@ -19,6 +19,7 @@ PrefabFiles = {
     "xp_gem",
     "bastion_box",
     "st_gift",
+    "st_aura",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -47,10 +48,10 @@ local Frog = require("frog")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
-for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES }) do
+for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_black_powder_gun", "st_black_powder_revolver", "st_handcannon", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_black_powder_gun", "st_black_powder_revolver", "st_handcannon", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -93,8 +94,14 @@ end
 local INACTIVE = {
     best_friend_bracelets = function(player) return player._bastion_allies == 0 end,
     beard_insurance = function(player) return player.components.bastion_beard == nil or player.components.bastion_beard.level == 0 end,
-    overdue_manicure = function(player) return player.components.bastion_werewolf == nil or not player.components.bastion_werewolf.active end,
 }
+for _, id in ipairs({ "overdue_manicure", "whos_a_good_boy", "paws_for_applause", "off_the_leash", "studded_collar" }) do
+    INACTIVE[id] = function(player) return player.components.bastion_werewolf == nil or not player.components.bastion_werewolf.active end
+end
+
+for id, def in pairs(POWERUP_DEFS) do
+    if def.needs_outfit then INACTIVE[id] = function(player) return not player.components.bastion_worn:WearsOutfit() end end
+end
 
 -- Tells one client everything its player owns, for the HUD and the Forge
 local function SendBuild(player)
@@ -113,7 +120,7 @@ local function SendBuild(player)
         list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level, inactive = attacker.form ~= nil or slot.id ~= attacker.held }
     end
     for _, id in ipairs(GEAR_DATA.ORDER) do
-        if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id) } end
+        if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id), inactive = INACTIVE[id] ~= nil and INACTIVE[id](player) } end
     end
     for _, choice in ipairs(DRAFT_POOL) do
         local stacks = choice.kind == "powerup" and Copies(player, choice.id) or 0

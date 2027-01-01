@@ -29,9 +29,9 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 |---|---|---|---|
 | Materials | Rocks, Cut Stone, Gold Nugget, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
 | Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hand Cannon | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |
-| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |
+| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |
 | Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
-| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Healing Salve, Axe, Pickaxe | Marble Suit, Curiosity Trade-In | Houndskull Helmet |
+| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe | Marble Suit, Curiosity Trade-In | Houndskull Helmet |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
 
 ## How a skill or fortress card is chosen
@@ -192,7 +192,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Skills
 
-7 common, 15 rare, 7 unique. The numbers are on the [powerups page](powerups.md).
+8 common, 17 rare, 7 unique. The numbers are on the [powerups page](powerups.md).
 
 | Item | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|
@@ -201,8 +201,9 @@ Weapons stack by levelling up. Common ones go further.
 | Angry Bee in a Mason Jar `skill_tiers.angry_bee_jar.tier` | Common |  | Hits have up to a 12% chance to sting for 24 and slow the enemy. |  |
 | Coward's Running Shoes `skill_tiers.cowards_shoes.tier` | Common |  | You move 12% faster. |  |
 | Overcaffeinated Jellybeans `skill_tiers.overcaffeinated_jellybeans.tier` | Common |  | All your weapons attack 10% faster. |  |
-| Overdue Manicure `skill_tiers.overdue_manicure.tier` | Common |  | Your werewolf claws deal 20% more damage to enemies. | Wolfgang only |
-| Generous Tithe `skill_tiers.generous_tithe.tier` | Common |  | With the Halberd in hand, your oath heals you and teammates nearby for 3 more. | Wurt only, works with the Halberd in hand |
+| Overdue Manicure `skill_tiers.overdue_manicure.tier` | Common |  | As a werewolf you deal 100% more damage to enemies, on-hit skills too. | Wolfgang only |
+| Generous Tithe `skill_tiers.generous_tithe.tier` | Common |  | In the paladin set (helm, plate, Halberd), your oath heals you and teammates nearby for 3 more. | Wurt only, works in the full paladin set |
+| Off the Leash `skill_tiers.off_the_leash.tier` | Common |  | Your werewolf rests 1.7s between rows of swipes instead of 2s. | Wolfgang only. Up to 4 copies |
 | Loaded Maxwell Dice `skill_tiers.loaded_maxwell_dice.tier` | Rare |  | +15% crit chance. Double crits have a 15% chance to drop 1 gold. |  |
 | Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
@@ -215,16 +216,18 @@ Weapons stack by levelling up. Common ones go further.
 | Anger Mismanagement `skill_tiers.anger_mismanagement.tier` | Rare |  | Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%. | Wolfgang only, up to 3 copies |
 | Moonlight Savings Time `skill_tiers.moonlight_savings_time.tier` | Rare |  | You stay a werewolf for 40 seconds instead of 30. | Wolfgang only, up to 3 copies |
 | Holy Smackdown `skill_tiers.holy_smackdown.tier` | Rare |  | When your oath heals, golden light deals 50 damage to enemies close to you. | Wurt only |
-| Aura of Personal Space `skill_tiers.aura_of_personal_space.tier` | Rare |  | With the Halberd in hand, you and teammates nearby take 8% less damage. | Wurt only, works with the Halberd in hand. Up to 4 copies |
-| The More the Mermier `skill_tiers.more_the_mermier.tier` | Rare |  | With the Halberd in hand, you take 1% less damage for every enemy close to you, up to 10%. | Wurt only, works with the Halberd in hand. Up to 4 copies |
-| Lay on Fins `skill_tiers.lay_on_fins.tier` | Rare |  | Every enemy a Halberd swing hits heals you for 1, up to 6 enemies a swing. | Wurt only, works with the Halberd in hand. Up to 4 copies |
+| Aura of Personal Space `skill_tiers.aura_of_personal_space.tier` | Rare |  | In the paladin set (helm, plate, Halberd), you and teammates nearby take 8% less damage. | Wurt only, works in the full paladin set. Up to 4 copies |
+| The More the Mermier `skill_tiers.more_the_mermier.tier` | Rare |  | In the paladin set (helm, plate, Halberd), you take 1% less damage for every enemy close to you, up to 10%. | Wurt only, works in the full paladin set. Up to 4 copies |
+| Lay on Fins `skill_tiers.lay_on_fins.tier` | Rare |  | In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you for 1, up to 6 a swing. | Wurt only, works in the full paladin set. Up to 4 copies |
+| Who's a Good Boy? `skill_tiers.whos_a_good_boy.tier` | Rare |  | Every kill as a werewolf gives +4% damage until you change back, up to +100%, and heals you for 1. | Wolfgang only. Up to 4 copies |
+| Paws for Applause `skill_tiers.paws_for_applause.tier` | Rare |  | Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than the last. | Wolfgang only. Up to 3 copies |
 | Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | Unique |  | When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s. |  |
 | Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Only offered when you play with others |
 | Impatient War Horn `skill_tiers.impatient_war_horn.tier` | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |
 | Beard Insurance `skill_tiers.beard_insurance.tier` | Unique |  | A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night. | Wilson only |
 | Friendly Fire Department `skill_tiers.friendly_fire_department.tier` | Unique |  | Your walls of fire no longer burn teammates or the fort. | Willow only, once she has the Unlicensed Firewall |
 | Full Moon Subscription `skill_tiers.full_moon_subscription.tier` | Unique |  | You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s. | Wolfgang only |
-| Divine Snooze Button `skill_tiers.divine_snooze_button.tier` | Unique |  | A hit below 30% health: nothing hurts you or teammates nearby for 4s. Halberd only, once every 60s. | Wurt only, works with the Halberd in hand |
+| Divine Snooze Button `skill_tiers.divine_snooze_button.tier` | Unique |  | In the paladin set, a hit below 30% health: nothing hurts you or teammates nearby for 4s. Once every 60s. | Wurt only, works in the full paladin set |
 
 ## Fortress upgrades
 
@@ -247,7 +250,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Forge
 
-10 common, 2 rare, 1 unique. No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.
+11 common, 2 rare, 1 unique. No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.
 
 | Item | Tier | Change to | Price | Note |
 |---|---|---|---|---|
@@ -258,6 +261,7 @@ Weapons stack by levelling up. Common ones go further.
 | Honed Edge `forge_tiers.honed_edge.tier` | Common |  | 2 rocks, 2 flint then 5 rocks, 5 flint then 10 rocks, 8 flint |  |
 | Quickdraw Rig `forge_tiers.quickdraw_rig.tier` | Common |  | 4 twigs, 4 cutgrass then 8 twigs, 8 cutgrass then 12 twigs, 12 cutgrass |  |
 | Weapon Cleaning Oil `forge_tiers.cleaning_oil.tier` | Common |  | 1 flint, 3 cutgrass then 2 flint, 6 cutgrass then 4 flint, 10 cutgrass | Only helps with guns |
+| Studded Collar `forge_tiers.studded_collar.tier` | Common |  | 2 flint, 4 cutgrass then 4 flint, 6 cutgrass then 8 flint, 8 cutgrass | Wolfgang only |
 | Healing Salve `forge_tiers.healing_salve.tier` | Common |  | 3 cutgrass |  |
 | Axe `forge_tiers.axe.tier` | Common |  | 1 flint, 1 twigs |  |
 | Pickaxe `forge_tiers.pickaxe.tier` | Common |  | 2 flint, 2 twigs |  |

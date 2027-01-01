@@ -24,6 +24,7 @@ local ProcEngine = Class(function(self, inst)
     self.crit_damage_bonus = COMBAT.crit_damage -- +1.0 = 2.0x on Tier 1 crit
     self.attack_speed_bonus = 0.0
     self.jam_less = 0 -- taken off the chance that a gun jams
+    self.claw_bonus, self.claw_rest_less = 0, 0 -- from the Studded Collar
     self.knockback_bonus = 0.0
     self.luck_bonus = 0.0
     self.armor = 0 -- from the Forge; same formula as enemy armour
@@ -73,9 +74,22 @@ function ProcEngine:GetExtraShots(school)
     return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg
 end
 
--- Wolfgang's claws as a werewolf
+-- Wolfgang as a werewolf: everything he does hurts enemies more (1 while he is himself), then swipes in a row, and the
+-- seconds of rest after them
 function ProcEngine:GetClawMultiplier()
-    return 1 + self:GetPower("overdue_manicure") * POWERUPS.overdue_manicure.claw_damage_per_stack
+    local wolf = self.inst.components.bastion_werewolf
+    if wolf == nil or not wolf.active then return 1 end
+    return 1 + self:GetPower("overdue_manicure") * POWERUPS.overdue_manicure.claw_damage_per_stack + self.claw_bonus + wolf:GetFrenzy()
+        + self:GetPower("paws_for_applause") * POWERUPS.paws_for_applause.row_damage * self.inst.components.auto_attacker.form_swipes
+end
+
+function ProcEngine:GetSwipes(def)
+    return def.swipes + self:GetPower("paws_for_applause") * POWERUPS.paws_for_applause.extra_swipes
+end
+
+function ProcEngine:GetSwipeRest(def)
+    local rest = def.swipe_rest - self:GetPower("off_the_leash") * POWERUPS.off_the_leash.claw_rest_less_per_stack - self.claw_rest_less
+    return math.max(def.swipe_rest_min, rest / (1 + self:GetAttackSpeedBonus()))
 end
 
 function ProcEngine:CountCoopBraceletAllies()
@@ -187,7 +201,7 @@ function ProcEngine:DealDamage(target, opts)
     local armor = target.bastion_armor or 0
     local m_armor = 100 / (100 + math.max(0, armor - (opts.armor_pierce or 0)))
 
-    local final_dmg = math.max(1, math.floor(base_dmg * m_might * (1 + self.rage_bonus) * self.fallen_mult * m_school * m_elem * m_crit * m_vuln * m_armor + 0.5))
+    local final_dmg = math.max(1, math.floor(base_dmg * m_might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult * m_school * m_elem * m_crit * m_vuln * m_armor + 0.5))
 
     target.components.health:DoDelta(-final_dmg, nil, opts.weapon_id or "bastion_weapon", false, self.inst, true)
     if target.components.health:IsDead() then

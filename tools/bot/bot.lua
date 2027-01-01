@@ -556,7 +556,8 @@ function steps.fight()
     Sleep(0.1)
     check_drawing(bot, nil, "st_knight_sword", "the broadsword shows our own drawing")
     -- The other drawings in use
-    for id, art in pairs({ flintlock_repeater = "st_black_powder_gun", hunters_longbow = "st_bow" }) do
+    for _, t in ipairs({ { "flintlock_repeater", "st_black_powder_gun" }, { "hunters_longbow", "st_bow" } }) do
+        local id, art = t[1], t[2]
         bot.components.auto_attacker:HoldWeapon(id)
         Sleep(0.1)
         check_drawing(bot, nil, art, id .. " shows our own drawing")
@@ -565,7 +566,7 @@ function steps.fight()
     bow_target.components.health:SetMaxHealth(5000)
     local bx, _, bz = bot.Transform:GetWorldPosition()
     bow_target.Transform:SetPosition(bx + 5, 0, bz)
-    wait_until(function() return seen.slingshot end, 8)
+    wait_until(function() return seen.slingshot and bow_target.components.health.currenthealth < 5000 end, 8) -- other enemies may be closer at first
     check("the bow is drawn and loosed while standing", seen.slingshot and bow_target.components.health.currenthealth < 5000)
     bow_target:Remove()
     bot.components.auto_attacker:HoldWeapon("iron_broadsword")
@@ -638,7 +639,8 @@ function steps.mole()
     wait_until(function() return digger.state == "dive" end, 8)
     check("it slashes, and your weapon hits it", slashed and damage_taken - before > burst + 14 and mole.components.health.currenthealth < 100000,
         string.format("%.0f damage taken, %.0f dealt", damage_taken - before, 100000 - mole.components.health.currenthealth))
-    check("then dives and comes again", wait_until(function() return digger.state == "warn" end, 8) and not in_grid())
+    local again = wait_until(function() return digger.state == "warn" end, 8)
+    check("then dives and comes again", again and not in_grid(), string.format("%s, %s", digger.state, in_grid() and "can be hit" or "cannot be hit"))
     bot.Transform:SetPosition(ax + 6, 0, az - 3)
     before = damage_taken
     wait_until(function() return digger.state == "up" end, 3)
@@ -1146,6 +1148,10 @@ function steps.werewolf()
     mob.components.health:SetMaxHealth(1000000)
     mob.components.horde_unit:ApplyStun(60)
     mob.Transform:SetPosition(ax + 7, 0, az - 4)
+    local behind = SpawnPrefab("horde_swarmer")
+    behind.components.health:SetMaxHealth(1000000)
+    behind.components.horde_unit:ApplyStun(60)
+    behind.Transform:SetPosition(ax + 1, 0, az - 4)
     local hp = friend.components.health.currenthealth
     local punched = wait_until(function() return w.AnimState:IsCurrentAnimation("punch") end, 3)
     Sleep(1)
@@ -1153,8 +1159,26 @@ function steps.werewolf()
     check("all his weapons are on hold", not attacker:HoldWeapon("iron_broadsword") and attacker.held == "sledgehammer" and require("weapon_work").Job(w) == nil)
     check("his claws hit enemies, and teammates too", punched and mob.components.health.currenthealth < 1000000 - 60 and friend.components.health.currenthealth < hp,
         string.format("%.0f to the enemy, %.0f to the teammate", 1000000 - mob.components.health.currenthealth, hp - friend.components.health.currenthealth))
-    mob:Remove()
+    check("and enemies on both sides of him", behind.components.health.currenthealth < 1000000, 1000000 - behind.components.health.currenthealth)
+    behind:Remove()
+    local procs, mob_health = w.components.proc_engine, mob.components.health
+    procs.crit_chance = 0
+    for _ = 1, 3 do w.components.bastion_gear:Apply(require("defs/gear").GEAR.studded_collar) end
+    procs:AddPowerup("paws_for_applause")
+    local form = require("defs/forms").werewolf
+    check("the collar and the cards make his swipes more and his rest shorter", procs:GetSwipes(form) == form.swipes + 1 and procs:GetSwipeRest(form) < form.swipe_rest, string.format("%d swipes, %.1fs rest", procs:GetSwipes(form), procs:GetSwipeRest(form)))
+    w:StopUpdatingComponent(attacker)
+    local function deals()
+        attacker.form_swipes = 0
+        mob.bastion_vuln_until = nil
+        return (procs:DealDamage(mob, { base_damage = 100, proc_coeff = 0, weapon_id = "bot" }))
+    end
+    local changed = deals()
     wolf:End()
+    local himself = deals()
+    check("and everything he deals hurts more, until he is himself again", changed / himself > 3.1 and changed / himself < 3.4, string.format("%.0f, then %.0f", changed, himself))
+    mob:Remove()
+    w:StartUpdatingComponent(attacker)
     Sleep(0.3)
     check("then he is himself again, sledgehammer in hand", skinner.skin_name == skin and shows(w, "st_sledgehammer") and math.abs(w.components.locomotor:GetRunSpeed() - speed) < 0.5)
     health:SetPercent(0.5)
@@ -1255,22 +1279,37 @@ function steps.new_skills()
     local mine, theirs = share(wurt), share(pal)
     for id, n in pairs({ aura_of_personal_space = 4, more_the_mermier = 4, lay_on_fins = 4, generous_tithe = 2, divine_snooze_button = 1 }) do oath:AddPowerup(id, n) end
     -- The best aura counts, and a paladin that is not a real player is not in AllPlayers, so add Wurt for a moment
-    table.insert(AllPlayers, wurt)
+    table.insert(AllPlayers, wurt); table.insert(AllPlayers, pal)
     local near = { share(wurt) / mine, share(pal) / theirs }
     check("the paladin's aura: Wurt and a teammate take less damage", near[1] < 0.68 and math.abs(near[2] - 0.68) < 0.01, string.format("%.0f%% and %.0f%%", near[1] * 100, near[2] * 100))
     body:SetPercent(0.5)
     mob.Transform:SetPosition(ax + 8, 0, az)
+    Sleep(0.5)
+    local around, mark = paladin.auras[wurt], paladin.auras[pal]
+    local pieces = around and require("aura_fx").Attach(around) -- this server has no screen, so draw it here
     Sleep(0.2)
+    local emblems, marks, shields = 0, 0, 0
+    if pieces then emblems, marks, shields = pieces() end
+    check("the aura is drawn: a ring, an emblem, circling shields, and a mark under the teammate", emblems == 1 and marks == 20 and shields >= 1 and mark ~= nil and mark.marked:value(),
+        string.format("%d, %d, %d", emblems, marks, shields))
     local hp = body.currenthealth
     arms:FireWeapon(arms.slots[1])
     check("Lay on Fins: a swing that hits heals", body.currenthealth > hp + 1.5, string.format("%.1f", body.currenthealth - hp))
     body:DoDelta(-body.maxhealth * 0.3)
     check("Divine Snooze Button: nothing hurts Wurt and the teammate", paladin:IsShielding() and share(wurt) == 0 and share(pal) == 0)
+    check("both are inside a force field", paladin.bubbles[wurt] ~= nil and paladin.bubbles[pal] ~= nil)
     Sleep(4.5)
     check("for 4 seconds", share(pal) > 0)
+    check("and then the force fields are gone", next(paladin.bubbles) == nil)
+    local helm = wurt.components.inventory:Unequip(EQUIPSLOTS.HEAD)
+    Sleep(0.4)
+    check("no aura without the helm", math.abs(share(pal) - theirs) < 0.01 and next(paladin.auras) == nil)
+    wurt.components.inventory:Equip(helm)
+    Sleep(0.4)
+    check("and it is back with it", share(pal) < theirs and paladin.auras[wurt] ~= nil)
     arms:AddWeapon("black_powder_revolver"); arms:HoldWeapon("black_powder_revolver")
     check("and no aura without the Halberd", math.abs(share(wurt) - mine) < 0.01 and math.abs(share(pal) - theirs) < 0.01)
-    for i = #AllPlayers, 1, -1 do if AllPlayers[i] == wurt then table.remove(AllPlayers, i) end end
+    for i = #AllPlayers, 1, -1 do if AllPlayers[i] == wurt or AllPlayers[i] == pal then table.remove(AllPlayers, i) end end
     pal:Remove(); wurt:Remove(); mob:Remove()
 
     local wolfgang, rage, _, life = hero("wolfgang", 5, 0)

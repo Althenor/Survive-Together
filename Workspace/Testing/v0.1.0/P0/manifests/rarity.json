@@ -149,11 +149,14 @@
     "overdue_manicure": { "tier": "common", "note": "Wolfgang only" },
     "moonlight_savings_time": { "tier": "rare", "note": "Wolfgang only, up to 3 copies" },
     "holy_smackdown": { "tier": "rare", "note": "Wurt only" },
-    "aura_of_personal_space": { "tier": "rare", "note": "Wurt only, works with the Halberd in hand. Up to 4 copies" },
-    "more_the_mermier": { "tier": "rare", "note": "Wurt only, works with the Halberd in hand. Up to 4 copies" },
-    "lay_on_fins": { "tier": "rare", "note": "Wurt only, works with the Halberd in hand. Up to 4 copies" },
-    "generous_tithe": { "tier": "common", "note": "Wurt only, works with the Halberd in hand" },
-    "divine_snooze_button": { "tier": "unique", "note": "Wurt only, works with the Halberd in hand" }
+    "aura_of_personal_space": { "tier": "rare", "note": "Wurt only, works in the full paladin set. Up to 4 copies" },
+    "more_the_mermier": { "tier": "rare", "note": "Wurt only, works in the full paladin set. Up to 4 copies" },
+    "lay_on_fins": { "tier": "rare", "note": "Wurt only, works in the full paladin set. Up to 4 copies" },
+    "generous_tithe": { "tier": "common", "note": "Wurt only, works in the full paladin set" },
+    "divine_snooze_button": { "tier": "unique", "note": "Wurt only, works in the full paladin set" },
+    "whos_a_good_boy": { "tier": "rare", "note": "Wolfgang only. Up to 4 copies" },
+    "paws_for_applause": { "tier": "rare", "note": "Wolfgang only. Up to 3 copies" },
+    "off_the_leash": { "tier": "common", "note": "Wolfgang only. Up to 4 copies" }
   },
   "fortress_tiers": {
     "unionized_wrench": { "tier": "common" },
@@ -178,6 +181,7 @@
     "honed_edge": { "tier": "common" },
     "quickdraw_rig": { "tier": "common" },
     "cleaning_oil": { "tier": "common", "note": "Only helps with guns" },
+    "studded_collar": { "tier": "common", "note": "Wolfgang only" },
     "healing_salve": { "tier": "common" },
     "axe": { "tier": "common" },
     "pickaxe": { "tier": "common" },

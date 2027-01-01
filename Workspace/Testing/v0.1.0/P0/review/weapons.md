@@ -179,7 +179,7 @@ Fast shots at the nearest enemy. 26 damage every 0.75s. 10% of shots jam it for 
 
 `weapons.black_powder_revolver` (Rare, Gun)
 
-Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 10% of shots jam it for 1s.
+Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -188,6 +188,7 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 10% of
 | Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.1s |  | Attack speed cannot go below this |
 | Slower with split shots `slow_per_extra_shot` | 25% |  | Longer wait between shots, for each extra bullet of Buy One Bullet, Get Two Free |
+| Jams more `extra_jam_chance` | 10% |  | Added to the chance that a gun jams, for this gun only |
 | Range `range` | 11 units |  | One ground tile is 4 units |
 | Enemies hit per shot `pierce` | 1 |  | The shot stops after this many |
 | Knockback `knockback` | 4 |  | Push strength; 22 is the most the game applies |

@@ -105,7 +105,7 @@ Monsters can drop materials too: a common one in 5% of kills, a rare one in 2%, 
 
 ## Not settled yet
 
-- **Gold nuggets have no use.** Mining gives them, but they go into the backpack and the storage as a material, not into the treasury.
+- **Gold nuggets have no use yet.** Mining gives them, and they are stored like any other material. They do not count as gold for the treasury: they are kept for something else later.
 - **Nothing ends a run,** and nothing is saved: the fortress and your build are gone when the world is left.
 
 ## All pages

@@ -737,7 +737,7 @@ def game_rules(box, d, counts, start):
         f"- **When the Citadel falls,** nobody loses, but until dawn everyone deals {pct(1 - fallen['damage'])} less damage, walks {pct(1 - fallen['speed'])} slower and gets hungry {pct(fallen['hunger'] - 1)} faster.",
         f"- **Fires** from the Forge light the night. Towers deal {pct(gear['torch_stand']['tower_weakness'])} more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: {L('effects', 'effects')}.", "",
         "## Not settled yet", "",
-        "- **Gold nuggets have no use.** Mining gives them, but they go into the backpack and the storage as a material, not into the treasury.",
+        "- **Gold nuggets have no use yet.** Mining gives them, and they are stored like any other material. They do not count as gold for the treasury: they are kept for something else later.",
         "- **Nothing ends a run,** and nothing is saved: the fortress and your build are gone when the world is left.", "",
         "## All pages", "", *[f"- {L(m['title'], n)}" for n, m in d.items()], "- [Character balance](character-balance.md)", ""])
 

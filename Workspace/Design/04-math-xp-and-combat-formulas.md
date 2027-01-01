@@ -1,5 +1,7 @@
 # 04 — Exact XP, Damage, Overcrit & Economy Formulas
 
+> **Written before the playtests.** Where this differs from the [conflict tracker](../conflict-tracker.md) or the numbers in the [balance review](../Testing/v0.1.0/P0/review/README.md), those count.
+
 This document specifies the deterministic Lua formulas used by `xp_collector.lua`, `proc_engine.lua`, `auto_attacker.lua`, and `wave_director.lua` so combat scaling stays crisp through Minute 20+ without integer overflow or runaway exponential lag.
 
 ---

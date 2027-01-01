@@ -1,5 +1,7 @@
 # 01 — Technical Architecture
 
+> **Written before the playtests.** Where this differs from the [conflict tracker](../conflict-tracker.md) or the numbers in the [balance review](../Testing/v0.1.0/P0/review/README.md), those count.
+
 ## 1. Locked Target Platform: *Don't Starve Together* (`322330`)
 
 **Decision Confirmed:** Build exclusively on ***Don't Starve Together* (Steam App `322330`)** to unlock multiplayer co-op horde defense (while still allowing solo runs via local "Host Game").

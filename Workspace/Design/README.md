@@ -2,6 +2,8 @@
 
 > **Locked Target:** **Don't Starve Together** (`app/322330`), built for **2–6 player co-op horde defense** (and fully playable solo via local host). Combines **Vampire Survivors / Diablo 2 Survivors** auto-combat hordes, **Deep Rock Galactic: Survivor** mining & weapon overclocks, **Megabonk** unhinged funny powerups, physics & overcrit scaling, and **Thronefall** socketed tower/economy defense.
 
+> **Documents 01 to 08 were written before the playtests.** Many of their ideas have changed since, such as all weapons firing at once. The [conflict tracker](../conflict-tracker.md) and the [balance review](../Testing/v0.1.0/P0/review/README.md) say what counts today.
+
 ---
 
 ## Documents in This Suite
@@ -52,8 +54,11 @@
 9. **[09 — Rarity](09-rarity.md)**
    - Common, rare and unique, each with its own chance, and stacking that pays off in the long run
 
-10. **[10 — Skill ideas](10-skill-ideas.md)** (proposal)
+10. **[10 — Skill ideas](10-skill-ideas.md)** (first eight built, the rest a proposal)
    - New skills per weapon type and character, fortress upgrades, and uses for unique materials
+
+11. **[11 — Damage types and effects](11-damage-types-and-effects.md)** (proposal)
+   - Five types of damage with resistances, and one set of rules for burning and knockback
 
 ---
 

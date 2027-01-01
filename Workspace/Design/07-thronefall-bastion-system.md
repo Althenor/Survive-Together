@@ -1,5 +1,7 @@
 # 07 — Thronefall-Inspired Bastion & Tower Defense Architecture
 
+> **Written before the playtests.** Where this differs from the [conflict tracker](../conflict-tracker.md) or the numbers in the [balance review](../Testing/v0.1.0/P0/review/README.md), those count.
+
 This document replaces generic free-placement defense with a cohesive, **Thronefall-inspired** tactical defense layer built around **predefined build pads**, **compounding economy buildings**, **wave-direction previews**, **auto-rebuilding structures**, and **hero-rallied squads**—seamlessly integrated with the *Vampire Survivors / DRG: Survivor / Megabonk* active combat loop.
 
 ---

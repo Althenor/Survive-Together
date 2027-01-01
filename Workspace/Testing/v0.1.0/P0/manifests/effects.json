@@ -1,0 +1,73 @@
+{
+  "title": "Status effects",
+  "about": "**Proposal: the game does not use this page yet.** One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.",
+  "effect_kinds": {
+    "burning": {
+      "name": "Burning",
+      "about": "Fire damage every second for a short time",
+      "role": "New. Today only the Ember Fire Staff burns someone: its own user, all at once"
+    },
+    "knockback": {
+      "name": "Knockback",
+      "about": "Pushed away from the attack",
+      "role": "Works today, but pushes every monster equally far"
+    },
+    "slowed": {
+      "name": "Slowed",
+      "about": "Walks slower",
+      "role": "Later. Works today with its own numbers: Angry Bee Jar, Wet Goop, Frozen Cannon Grease"
+    },
+    "stunned": {
+      "name": "Stunned",
+      "about": "Cannot move or attack",
+      "role": "Later. Works today with its own numbers: Screaming Mandrake"
+    },
+    "weakened": {
+      "name": "Weakened",
+      "about": "Takes more damage",
+      "role": "Later. Works today with its own numbers: Weaponized Wet Goop"
+    }
+  },
+  "rules": {
+    "burning": {
+      "name": "Burning",
+      "about": "The same for every source. Burning is fire damage, so fire resistance lowers it. It never crits and never triggers on-hit skills. A target burns once at a time: another hit starts the time again, and the stronger fire counts.",
+      "burning_seconds": 3,
+      "burning_enemy_share": 0.1,
+      "burning_player_damage": 2
+    },
+    "knockback": {
+      "name": "Knockback",
+      "about": "How hard each weapon pushes stays on the weapons page. The stronger of two pushes wins, as today.",
+      "most_push": 22
+    }
+  },
+  "burning_sources": {
+    "ember_staff": { "burn_on_hit": 0.2 },
+    "fire_brigade_whistle": { "burn_on_hit": 0.2 },
+    "spontaneous_muffin": { "burn_on_hit": 0.2 },
+    "willow": { "burn_on_hit": 0.2 },
+    "bombard": { "burn_on_hit": 0.3 },
+    "unlicensed_firewall": { "burn_on_hit": 1 }
+  },
+  "effect_resists": {
+    "swarmer": {
+      "withstands": {}
+    },
+    "spider_warrior": {
+      "withstands": { "knockback": 0.2 }
+    },
+    "hound": {
+      "withstands": { "knockback": -0.25 },
+      "note": "Light"
+    },
+    "clockwork_knight": {
+      "withstands": { "burning": 1, "knockback": 0.6 },
+      "note": "Metal does not burn, and it is heavy. Today a gun can hold one off for 6 to 9 seconds"
+    },
+    "butcher_mole": {
+      "withstands": { "burning": 0.5, "knockback": 0.5 },
+      "note": "Diving into wet soil puts the fire out"
+    }
+  }
+}

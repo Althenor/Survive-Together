@@ -5,7 +5,7 @@
 
 All numbers are starting values. **Work:** S = one rule added to code that exists, M = a new behaviour, L = also needs new drawings or a new system.
 
-## Where the gaps are
+## Where the gaps were, before the first batch
 
 1. **Guns and magic have skills of their own, swords and bows have none.** Wolfgang and Wurt both start with a sword-type weapon.
 2. **No skill belongs to one character.** The passives are all that sets the four apart after the first few cards.
@@ -72,7 +72,7 @@ Slightly. Simulated with 20 skill cards per player, today's chances and a random
 
 | Cards a player can be offered | Biggest stack | Different skills |
 |---|---|---|
-| Now | 6.1 copies | 7.6 |
+| Before the first batch | 6.1 copies | 7.6 |
 | With the first batch below | 6.0 copies | 7.9 |
 | With every idea here | 5.3 copies | 8.9 |
 

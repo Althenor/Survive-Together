@@ -1,5 +1,7 @@
 # 02 — Development Strategy & Roadmap
 
+> **Written before the playtests.** Where this differs from the [conflict tracker](../conflict-tracker.md) or the numbers in the [balance review](../Testing/v0.1.0/P0/review/README.md), those count.
+
 ## 1. Strategic Approach: Build the Fun Loop First (Locked Scope Guardrails)
 
 Total conversions fail when creators spend 3 months rewriting worldgen, terrain destruction, and custom Spriter art before testing whether the 5-minute loop feels addictive. These **4 Non-Negotiable Production Rules** now govern development:

@@ -1,5 +1,7 @@
 # 05 — Wave Director, Spawn Tables & Castle Siege Pacing
 
+> **Written before the playtests.** Where this differs from the [conflict tracker](../conflict-tracker.md) or the numbers in the [balance review](../Testing/v0.1.0/P0/review/README.md), those count.
+
 This document defines the complete **20-Minute Run Structure (Waves 1–12 + Endless Mode)**, enemy archetype behaviors, boss siege mechanics, and map objective cadence for `wave_director.lua`.
 
 ---

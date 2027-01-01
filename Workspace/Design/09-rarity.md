@@ -49,7 +49,7 @@ Attack speed from a common skill against a unique one:
 
 Impatient War Horn (unique) gives up to +50%, but only right after five kills in a row, and never grows. Four Jellybeans match it, and they always work.
 
-Weapons, damage per second to one enemy: the Halberd (unique) ends at 69 on level 5. The Iron Broadsword (common) has 67 on level 5 and ends at 96 on level 7.
+Weapons, damage per second to one enemy: the Halberd (unique) ended at 69 on level 5. The Iron Broadsword (common) has 67 on level 5 and ends at 96 on level 7. Since C59 the Halberd ends at 86 and the Sledgehammer at 111, but with 20 ideal cards the Broadsword still leads them by 8 to 9% ([character balance](../Testing/v0.1.0/P0/review/character-balance.md)).
 
 Can players really build such stacks? A simulation of 20,000 runs in which a player alone takes 20 skill cards, with every skill unlocked:
 
@@ -90,5 +90,5 @@ Cards, Forge and skill plan use one colour for each tier: grey, violet and gold.
 
 - Stacking could get too strong late in a run. If so, lower mastery first.
 - All skills are weaker on average early on, since commons come up more often.
-- Unique materials drop far more often than they can be used: one horn is enough for the whole team. They need more uses.
-- There are only three unique skills (two when playing alone) and two unique fortress upgrades. More are needed before 7% feels exciting.
+- Unique materials drop far more often than they can be used: one horn is enough for the whole team. The Curiosity Trade-In takes one a day; they still need more uses (TODO-18).
+- There are few unique skills: three for everyone (two when playing alone) and one for each of the four characters, plus three unique fortress upgrades.

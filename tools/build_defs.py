@@ -18,12 +18,13 @@ from pathlib import Path
 
 from bench_lua import active_sandbox, lua51
 
-NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
+NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
 PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
+TYPES = ("blade", "blunt", "piercing", "fire", "arcane")  # of damage
 HEAVIEST = 10  # top of the weight scale
 
 
@@ -77,6 +78,11 @@ def problem(field, value, weapons):
         return None if value in weapons else f"no weapon called {value}"
     if field["kind"] == "tier":
         return None if value in TIERS else f"{value} is not common, rare or unique"
+    if field["kind"] == "damage_type":
+        return None if value in TYPES else f"{value} is not one of {', '.join(TYPES)}"
+    if field["kind"] == "resists":
+        bad = [k for k, v in value.items() if k not in field.get("types", TYPES) or not field["min"] <= v <= field["max"]]
+        return f"unknown type or more than 100%: {', '.join(bad)}" if bad else None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return f"{value!r} is not a number"
     if value < field.get("min", 0) or value > field.get("max", float("inf")):
@@ -109,6 +115,11 @@ def validate(data, fields):
         listed = data["rarity"][group]
         errors += [f"rarity.json {group}: {id_} has no tier" for id_ in items if id_ not in listed]
         errors += [f"rarity.json {group}: {id_} does not exist" for id_, x in listed.items() if id_ not in items]
+    for file, find in (("damage_types", damage_groups), ("effects", effect_groups)):
+        for group, (_, items, every) in find(data).items():
+            listed = data[file][group]
+            errors += [f"{file}.json {group}: {id_} is missing" for id_ in items if every and id_ not in listed]
+            errors += [f"{file}.json {group}: {id_} does not exist" for id_ in listed if id_ not in items]
     for id_, x in data["rarity"]["chances"].items():
         if "common_card" in x and abs(sum(x[f"{t}_card"] for t in TIERS) - 1) > 1e-6:
             errors.append(f"rarity.json {id_}: the three chances must add up to 100%")
@@ -126,6 +137,30 @@ def tier_groups(d):
         "forge_tiers": ("Forge", d["forge"]["gear"]),
         "armour_tiers": ("Armour", d["equipment"]["armour"]),
     }
+
+
+def damage_groups(d):
+    """The groups of damage_types.json: a title, the items they describe, and whether each of those must be listed."""
+    people, fort = {k: {**v, "name": cap(k)} for k, v in d["characters"]["passives"].items()}, d["fortress"]
+    skills = {k: v for k, v in d["powerups"]["powerups"].items()}
+    levels = {k: {"name": n} for k, n in zip(("hay", "wood", "stone"), ("Hay", "Wood", "Stone"))}
+    return {
+        "weapon_types": ("Weapons", {**d["weapons"]["weapons"], "werewolf": {**d["characters"]["forms"]["werewolf"], "name": "Werewolf claws"}}, True),
+        "skill_types": ("Skills and traits", {**skills, "willow": {**d["characters"]["passives"]["willow"], "name": "Firestarter (Willow's explosions)"}}, False),
+        "fortress_types": ("Fortress", {**skills, **fort["towers"], "GATE": {"name": "Gate spikes"}}, False),
+        "monster_types": ("Monsters", d["enemies"]["enemies"], True),
+        "character_resists": ("Characters", people, True),
+        "armour_resists": ("Armour", d["equipment"]["armour"], False),
+        "monster_resists": ("Monsters", d["enemies"]["enemies"], True),
+        "wall_resists": ("Walls, gates and towers", levels, True),
+    }
+
+
+def effect_groups(d):
+    """The same for effects.json."""
+    attacks = damage_groups(d)
+    return {"burning_sources": ("What sets monsters on fire", {**attacks["fortress_types"][1], **attacks["skill_types"][1], **attacks["weapon_types"][1]}, False),
+            "effect_resists": ("What monsters withstand", d["enemies"]["enemies"], True)}
 
 
 # ---------------------------------------------------------------- Lua
@@ -208,6 +243,8 @@ def show(field, value):
     kind = field["kind"]
     if kind == "cost":
         return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value).replace("any_unique", "unique material of any kind") or "free"
+    if kind == "resists":
+        return ", ".join(f"{value[t] * 100:.6g}% {t}" for t in value if value[t]) or "none"
     if kind == "percent":
         return f"{value * 100:.6g}%"
     if kind == "mult":
@@ -221,8 +258,15 @@ def parse(field, text):
     text, kind = text.strip(), field["kind"]
     if kind == "weapon":
         return text
-    if kind == "tier":
+    if kind in ("tier", "damage_type"):
         return text.lower()
+    if kind == "resists":
+        if text == "none":
+            return {}
+        parts = [re.fullmatch(r"(-?\d+(?:\.\d+)?)% (\w+)", p.strip()) for p in text.split(",")]
+        if not all(parts):
+            raise ValueError("write resistances like: 20% blade, -25% fire")
+        return {m[2]: round(float(m[1]) / 100, 6) for m in parts}
     if kind == "cost":
         if text == "free":
             return {}
@@ -445,6 +489,72 @@ def tier_lists(d, body):
     return lists
 
 
+def damage_lists(d):
+    """The summary of the damage types page, and one table per kind of attack or target."""
+    t, kinds, limits = d["damage_types"], damage_groups(d), d["damage_types"]["rules"]["rules"]
+    name = lambda group, id_: cap(kinds[group][1][id_]["name"])
+    attacks, targets = [[g for g in kinds if g.endswith(end)] for end in ("_types", "_resists")]
+    sign = lambda v: f"{v * 100:+.6g}%" if v else ""
+    out = ["## The five types", ""] + table(["Type", "What it is", *("Fortress" if g == "fortress_types" else kinds[g][0] for g in attacks)], [
+        [x["name"], x["about"], *(", ".join(name(g, k) for k, a in t[g].items() if a["type"] == id_) or "None yet" for g in attacks)] for id_, x in t["damage_kinds"].items()])
+    out += ["Skills that add shots, jumps or swings to a weapon have the type of that weapon. This is separate from the weapon's school (Sword, Bow, Gun, Magic), which still decides which skills work with it.", ""]
+    out += ["## Who resists what", "", "Plus means less damage taken, minus means more. Empty means normal damage.", ""]
+    out += table(["", *(x["name"] for x in t["damage_kinds"].values())], [[f"**{kinds[g][0]}**", *[""] * len(TYPES)] if k is None else [name(g, k), *(sign(x["resists"].get(y, 0)) for y in TYPES)]
+                 for g in targets for k, x in [(None, None), *t[g].items()]])
+    out += ["## How it is worked out", "",
+            f"1. Armour works as today and lowers every type of damage: damage x 100 / (100 + armour).",
+            f"2. All resistances of the target to this type are added up, and kept between {limits['most_resistance'] * 100:.6g}% and -{limits['most_weakness'] * 100:.6g}%.",
+            "3. The damage is multiplied by (1 - that sum).", ""]
+    both = t["character_resists"]["willow"]["resists"].get("fire", 0) + t["armour_resists"]["armorwood"]["resists"].get("fire", 0)
+    out += [f"Example: Willow in a Log Suit resists {both * 100:.6g}% of fire, because the wood burns.", ""]
+    monsters, rule = d["enemies"]["enemies"], d["enemies"]["rules"]["waves"]
+    def worth(kind, wave):  # how much faster or slower a horde of this wave dies, weighted by health
+        share = 0 if wave < 3 else min(rule["new_share_max"], rule["new_share"] + rule["new_share_per_wave"] * (wave - 3))
+        new = {k: m["mix"] for k, m in monsters.items() if m.get("appears_wave", 99) <= wave}
+        mix = {"swarmer": 1 - share, **{k: share * n / sum(new.values()) for k, n in new.items()}}
+        health = {k: s * monsters[k]["health"] for k, s in mix.items()}
+        return sum(health.values()) / sum(h / (1 - t["monster_resists"][k]["resists"].get(kind, 0)) for k, h in health.items()) - 1
+    out += ["## What it would change", "", "Damage to a whole wave compared with today, if only this type is used. Worked out from the monsters' health and how many of each come, without overkill.", ""]
+    out += table(["", *(x["name"] for x in t["damage_kinds"].values())], [[f"Wave {w}", *(f"{worth(y, w) * 100:+.0f}%" for y in TYPES)] for w in (1, 3, 7, 11)]
+                 + [[monsters[k]["name"], *(f"{-t['monster_resists'][k]['resists'].get(y, 0) * 100:+.0f}%" for y in TYPES)] for k in ("clockwork_knight", "butcher_mole")])
+    lists = {"damage types": out, "damage_kinds": []}
+    for g, (title, items, _) in kinds.items():
+        setting = "type" if g in attacks else "resists"
+        kind = {"kind": "damage_type" if g in attacks else "resists"}
+        rows = [[f"{name(g, k)} `{g}.{k}.{setting}`", look(k, items[k]), cap(show(kind, x[setting])), "", x.get("note", "")] for k, x in t[g].items()]
+        lists[g] = [f"## {title}: {'the type of their attacks' if g in attacks else 'what they resist'}", ""]
+        lists[g] += table(["Item", "Look", "Type" if g in attacks else "Resists", "Change to", "Note"], rows)
+    return lists
+
+
+PUSH_TIME = 0.14  # seconds of a knockback, as in components/horde_unit.lua
+
+
+def effect_lists(d):
+    """The same for the effects page."""
+    x, kinds = d["effects"], effect_groups(d)
+    burn, monsters = x["rules"]["burning"], d["enemies"]["enemies"]
+    out = ["## The effects", ""] + table(["Effect", "What it does", "State"], [[k["name"], k["about"], k["role"]] for k in x["effect_kinds"].values()])
+    weapons = {**{k: w for k, w in d["weapons"]["weapons"].items()}, "werewolf": kinds["burning_sources"][1]["werewolf"]}
+    some = ("swarmer", "hound", "clockwork_knight", "butcher_mole")
+    out += ["## How far each weapon pushes", "", "In units; a wall piece is 1 unit wide. Today every monster moves as far as the spider does here. Monsters hit while walking in their hole do not move.", ""]
+    out += table(["Weapon", "Look", "Strength", *(monsters[k]["name"] for k in some)], [
+        [w["name"], look(k, w), f"{w['knockback']:.6g}", *(f"{min(w['knockback'], x['rules']['knockback']['most_push']) * PUSH_TIME * (1 - x['effect_resists'][m]['withstands'].get('knockback', 0)):.1f}" for m in some)]
+        for k, w in sorted(weapons.items(), key=lambda kv: -kv[1]["knockback"])])
+    out += ["## Burning and the Ember Fire Staff", "",
+            f"The staff still fails on {d['weapons']['weapons']['ember_staff']['burn_chance'] * 100:.6g}% of attacks and burns its user. Instead of {d['weapons']['weapons']['ember_staff']['burn_damage']} damage at once, the user would catch fire: "
+            f"{burn['burning_player_damage']} per second for {burn['burning_seconds']} seconds, {burn['burning_player_damage'] * burn['burning_seconds']} in all. Teammates who touch a wall of fire would catch fire the same way.", ""]
+    lists = {"effects": out, "effect_kinds": []}
+    def row(g, k, setting, kind, *more):
+        item = x[g][k]
+        return [f"{cap(kinds[g][1][k]['name'])} `{g}.{k}.{setting}`", look(k, kinds[g][1][k]), cap(show({"kind": kind}, item[setting])), "", *more, item.get("note", "")]
+    lists["burning_sources"] = [f"## {kinds['burning_sources'][0]}", ""] + table(["Item", "Look", "Chance per hit", "Change to", "Extra damage on average", "Note"],
+        [row("burning_sources", k, "burn_on_hit", "percent", f"up to +{s['burn_on_hit'] * burn['burning_enemy_share'] * burn['burning_seconds'] * 100:.6g}%") for k, s in x["burning_sources"].items()])
+    lists["effect_resists"] = [f"## {kinds['effect_resists'][0]}", "", "Burning lasts shorter and pushes are weaker by this much; 100% is immune, below 0 is worse. Players are not pushed by anything today.", ""]
+    lists["effect_resists"] += table(["Item", "Look", "Withstands", "Change to", "Note"], [row("effect_resists", k, "withstands", "resists") for k in x["effect_resists"]])
+    return lists
+
+
 NIGHTFALL = 0.875  # night starts after this part of an autumn day
 
 
@@ -472,7 +582,7 @@ GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "stru
 
 
 GALLERY = {"weapons": ["weapons", "tools"], "powerups": ["powerups"], "forge": ["gear"], "enemies": ["enemies"]}  # pages that open with all their pictures
-INTRO = {"rarity": "rarity", "fortress": "fortress", "enemies": "night by night"}  # lists that open a page
+INTRO = {"rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects"}  # lists that open a page
 
 
 def page(name, manifest, fields, body, lists, every=0):
@@ -537,6 +647,7 @@ def overview(d, body):
             f"| Weapon damage | base x (1 + {r['LEVEL_DAMAGE_BONUS'] * 100:.6g}% per level after the first) | [Weapons](weapons.md) |",
             "| Damage bonuses | 1 + all of them added together | Honed Edge, Best-Friend Bracelets, full weapon slots |",
             f"| Strength | up to x{1 + wolf['damage_at_full']:.6g} | Wolfgang's passive |",
+            "| Werewolf | 1 + his claw bonuses added together | Only while changed: Overdue Manicure, Who's a Good Boy?, Paws for Applause, Studded Collar |",
             f"| Fallen fortress | x{p['fallen']['damage']:.6g} | Only while the Citadel is destroyed |",
             f"| Critical hit | 1 + {p['combat']['crit_damage'] * 100:.6g}% per critical level | {p['combat']['crit_chance'] * 100:.6g}% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |",
             "| Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |", "",
@@ -562,7 +673,7 @@ def outputs(box, data, fields):
     read_pictures(box)
     SAME_LOOK.update({k: w["icon"] for k, w in data["weapons"]["weapons"].items()})
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), "night by night": wave_table(data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data)}
     files["review/README.md"] = overview(data, body)
     for name, manifest in data.items():
         tiers = {k: x["tier"] for g in ("weapon_tiers", "skill_tiers", "fortress_tiers", "forge_tiers") for k, x in data["rarity"][g].items()} if name in ("weapons", "powerups", "forge") else {}

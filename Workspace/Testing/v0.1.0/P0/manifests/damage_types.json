@@ -1,0 +1,148 @@
+{
+  "title": "Damage types and resistances",
+  "about": "**Proposal: the game does not use this page yet.** One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.",
+  "damage_kinds": {
+    "blade": {
+      "name": "Blade",
+      "about": "Swords, axes and claws"
+    },
+    "blunt": {
+      "name": "Blunt",
+      "about": "Hammers, clubs, kicks and falling stone"
+    },
+    "piercing": {
+      "name": "Piercing",
+      "about": "Arrows, bolts, bullets, spikes, stings and bites"
+    },
+    "fire": {
+      "name": "Fire",
+      "about": "Fire staffs, explosions and walls of fire"
+    },
+    "arcane": {
+      "name": "Arcane",
+      "about": "Lightning, moonlight and holy light"
+    }
+  },
+  "rules": {
+    "rules": {
+      "name": "Limits",
+      "about": "All resistances of a target to one type are added up first, for example from the character and every worn piece. Then these limits apply.",
+      "most_resistance": 0.75,
+      "most_weakness": 0.5
+    }
+  },
+  "weapon_types": {
+    "iron_broadsword": { "type": "blade" },
+    "halberd": { "type": "blade" },
+    "werewolf": { "type": "blade" },
+    "sledgehammer": { "type": "blunt" },
+    "ham_bat": { "type": "blunt" },
+    "morning_star": { "type": "blunt" },
+    "handcannon": { "type": "blunt" },
+    "battle_spear": { "type": "piercing" },
+    "hunters_longbow": { "type": "piercing" },
+    "crossbow": { "type": "piercing" },
+    "flintlock_repeater": { "type": "piercing" },
+    "black_powder_revolver": { "type": "piercing" },
+    "ember_staff": { "type": "fire" },
+    "fire_brigade_whistle": { "type": "fire" }
+  },
+  "skill_types": {
+    "spontaneous_muffin": { "type": "fire" },
+    "unlicensed_firewall": { "type": "fire" },
+    "willow": { "type": "fire" },
+    "angry_bee_jar": { "type": "piercing" },
+    "volt_goat_socks": { "type": "arcane" },
+    "holy_smackdown": { "type": "arcane" }
+  },
+  "fortress_types": {
+    "ballista": { "type": "piercing" },
+    "bombard": { "type": "fire" },
+    "pylon": { "type": "arcane" },
+    "sawkeep": { "type": "blade" },
+    "GATE": { "type": "piercing" },
+    "pop_up_spikes": { "type": "piercing" },
+    "explosive_rubble": { "type": "blunt" }
+  },
+  "monster_types": {
+    "swarmer": { "type": "piercing" },
+    "spider_warrior": { "type": "piercing" },
+    "hound": { "type": "piercing" },
+    "clockwork_knight": { "type": "blunt" },
+    "butcher_mole": { "type": "blade" }
+  },
+  "character_resists": {
+    "wilson": {
+      "resists": {},
+      "note": "The yardstick. His beard already protects him from everything"
+    },
+    "willow": {
+      "resists": { "fire": 0.75 },
+      "note": "In the game today, but only against a burning staff and a teammate's wall of fire"
+    },
+    "wolfgang": {
+      "resists": { "blunt": 0.2 },
+      "note": "Built like a wall"
+    },
+    "wurt": {
+      "resists": { "arcane": 0.2, "fire": -0.2 },
+      "note": "Used to magic from the swamp, but dries out quickly"
+    }
+  },
+  "armour_resists": {
+    "st_knight_plate": {
+      "resists": { "blade": 0.15 }
+    },
+    "st_bascinet": {
+      "resists": { "blade": 0.1 }
+    },
+    "st_houndskull": {
+      "resists": { "blade": 0.15, "piercing": 0.15 }
+    },
+    "footballhat": {
+      "resists": { "blunt": 0.15 }
+    },
+    "armorwood": {
+      "resists": { "piercing": 0.15, "fire": -0.25 },
+      "note": "Wood burns"
+    },
+    "armormarble": {
+      "resists": { "blade": 0.2, "piercing": 0.2, "blunt": -0.15 },
+      "note": "Hard, but it cracks"
+    }
+  },
+  "monster_resists": {
+    "swarmer": {
+      "resists": { "fire": -0.25 },
+      "note": "Burns easily"
+    },
+    "spider_warrior": {
+      "resists": { "blunt": 0.2, "fire": -0.25 },
+      "note": "A harder shell, but it burns too"
+    },
+    "hound": {
+      "resists": {},
+      "note": "Fast instead of tough"
+    },
+    "clockwork_knight": {
+      "resists": { "blade": 0.3, "piercing": 0.3, "fire": 0.3, "blunt": -0.3, "arcane": -0.3 },
+      "note": "Metal: smash it or shock it"
+    },
+    "butcher_mole": {
+      "resists": { "blunt": 0.25, "fire": -0.2 },
+      "note": "Thick fat under dry fur"
+    }
+  },
+  "wall_resists": {
+    "hay": {
+      "resists": { "fire": -0.5 },
+      "note": "Walls, gates and towers of this level"
+    },
+    "wood": {
+      "resists": { "fire": -0.25 }
+    },
+    "stone": {
+      "resists": { "fire": 0.5, "blade": 0.5, "blunt": -0.25 }
+    }
+  }
+}

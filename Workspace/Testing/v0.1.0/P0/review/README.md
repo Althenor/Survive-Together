@@ -14,6 +14,8 @@ Every skill, effect and multiplier in the mod, one page per manifest, with a pic
 - [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 - [Player rules](player.md): These apply to every character.
 - [Rarity](rarity.md): How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
+- [Damage types and resistances](damage_types.md): **Proposal: the game does not use this page yet.** One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
+- [Status effects](effects.md): **Proposal: the game does not use this page yet.** One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
 - [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python tools/balance.py`; run it again after changing numbers.
 
 ## Changing a number
@@ -33,6 +35,7 @@ These are multiplied, in this order:
 | Weapon damage | base x (1 + 18% per level after the first) | [Weapons](weapons.md) |
 | Damage bonuses | 1 + all of them added together | Honed Edge, Best-Friend Bracelets, full weapon slots |
 | Strength | up to x1.6 | Wolfgang's passive |
+| Werewolf | 1 + his claw bonuses added together | Only while changed: Overdue Manicure, Who's a Good Boy?, Paws for Applause, Studded Collar |
 | Fallen fortress | x0.75 | Only while the Citadel is destroyed |
 | Critical hit | 1 + 100% per critical level | 10% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |
 | Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |

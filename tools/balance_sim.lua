@@ -120,6 +120,7 @@ local function Dummy()
     return { m }, function() end
 end
 
+-- loaded: Wolfgang carries a full backpack of rocks
 -- o: who, health, weapon, level, powerups = { id = copies }, gear = { id = level }, armour, traits_grown, form, kinds (nil: one tough monster), size, seconds, seed
 function Fight(o)
     math.randomseed(o.seed)
@@ -168,6 +169,11 @@ function Fight(o)
         p.components.bastion_werewolf = wolf
     end
     if o.form then attacker:SetForm(FORMS[o.form]) end
+
+    if o.loaded and p.components.bastion_berserk then
+        p.components.bastion_backpack = { counts = { rocks = require("materials").BackpackSize(p) } }
+        p.components.bastion_berserk:Refresh()
+    end
 
     local warm_up, frame = o.kinds and 5 or 0, 0 -- until the first wave is where it stays
     local start_damage, start_kills, start_taken, start_healed = 0, 0, 0, 0

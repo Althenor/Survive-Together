@@ -21,6 +21,8 @@ Slowdown = 40% x (weight of everything carried / 300). 300 is a full backpack of
 
 It grows with every item, so half a backpack of rocks slows you by 20%. Emptying the backpack at the storage box ends it. Food, weapons, tools and the team's gold weigh nothing.
 
+**Wolfgang** carries 2 times as much. The weight makes him up to 60% stronger and only up to 15% slower, both reached with 60 rocks. He drops it all when he becomes a werewolf.
+
 ## Materials
 
 | Material | Look | Weight | Slowdown with 30 of them | Change to | Used for |

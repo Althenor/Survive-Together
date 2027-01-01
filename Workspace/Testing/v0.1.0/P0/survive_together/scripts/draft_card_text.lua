@@ -133,11 +133,11 @@ local PASSIVE_TEXT = {
         return string.format("Enemies you kill with fire explode for %s of the hit's damage. Fire hurts you %s less.", Pct(d.blast_share), Pct(d.fire_resistance))
     end,
     wolfgang = function(d)
-        return string.format("Kills make you stronger but heavier: up to +%s damage, %s slower. It fades %d seconds after your last kill. Badly hurt: werewolf form.",
-            Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
+        return string.format("Kills and a heavy backpack, %s the size, make you stronger but slower: up to +%s damage, %s slower. Kills fade after %d seconds. Badly hurt: werewolf form.",
+            d.backpack_times == 2 and "twice" or string.format("%.3g times", d.backpack_times), Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
     end,
     werewolf = function(d)
-        return string.format("Each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Also hurts teammates and the fort.",
+        return string.format("Each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Drops your backpack, hurts teammates and the fort.",
             Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest)
     end,
     wurt = function(d)

@@ -23,7 +23,7 @@ return {
     },
     wolfgang = {
         calm_after = 4,
-        slow_at_full = 0.12,
+        slow_at_full = 0.15,
         component = "bastion_berserk",
         damage_at_full = 0.6,
         name = "Berserk",
@@ -33,6 +33,7 @@ return {
         icon = "dumbbell",
         colour = { 0.85, 0.3, 0.25, 1 },
         skin = "wolfgang_wrestler",
+        backpack_times = 2,
     },
     wurt = {
         kills_per_heal = 10,

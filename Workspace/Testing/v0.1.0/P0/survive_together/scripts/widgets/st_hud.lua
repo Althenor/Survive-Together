@@ -17,7 +17,6 @@ local XP_COLOUR, CITADEL_COLOUR = { 0.35, 0.62, 0.95, 1 }, { 0.85, 0.33, 0.27, 1
 local GREY_EDGE, GREY_WASH = { 0.31, 0.30, 0.27, 1 }, { 0.32, 0.31, 0.30, 0.69 }
 local BACK = { 0.05, 0.04, 0.03, 0.8 }
 local MATERIAL_COLUMNS = 9
-local BACKPACK_SIZE = require("defs/player").GATHERING.backpack_size
 local BACKPACK_ROWS = 6
 
 local function Bar(parent, y, h, colour)
@@ -163,20 +162,23 @@ function HUD:ShowBackpack()
     end
     table.sort(kinds, function(a, b) return counts[a] == counts[b] and a < b or counts[a] > counts[b] end)
 
-    self.backpack_full = total >= BACKPACK_SIZE
-    Card.Box(self.backpack_rows, 84, 58, BACK, 0, -9)
+    local size, slower, stronger = Materials.BackpackSize(self.owner), Materials.Slowdown(counts, self.owner)
+    local more = stronger > 0 and 16 or 0 -- room for Wolfgang's extra line
+    self.backpack_full = total >= size
+    Card.Box(self.backpack_rows, 84, 58 + more, BACK, 0, -9 - more / 2)
     Card.Label(self.backpack_rows, CHATFONT, 16, "Backpack", Card.CREAM, 0, 10, 84, 18)
-    Card.Label(self.backpack_rows, HEADERFONT, 20, string.format("%d / %d", total, BACKPACK_SIZE), self.backpack_full and Card.RED or Card.GOLD, 0, -8, 84, 20)
-    local slower = math.floor(Materials.Slowdown(counts) * 100 + 0.5)
+    Card.Label(self.backpack_rows, HEADERFONT, 20, string.format("%d / %d", total, size), self.backpack_full and Card.RED or Card.GOLD, 0, -8, 84, 20)
+    slower, stronger = math.floor(slower * 100 + 0.5), math.floor(stronger * 100 + 0.5)
+    if stronger > 0 then self.backpack_stronger = Card.Label(self.backpack_rows, CHATFONT, 16, string.format("+%d%% damage", stronger), Card.GOLD, 0, -42, 90, 18) end
     self.backpack_slower = Card.Label(self.backpack_rows, CHATFONT, 16, slower > 0 and string.format("%d%% slower", slower) or "", Card.RED, 0, -26, 84, 18)
     for i = 1, math.min(#kinds, BACKPACK_ROWS) do
-        local y = -20 - i * 40
+        local y = -20 - more - i * 40
         Card.Box(self.backpack_rows, 84, 36, BACK, 0, y)
         if GetInventoryItemAtlas(kinds[i] .. ".tex", true) then Card.Icon(self.backpack_rows, kinds[i], 32, -20, y) end
         Card.Label(self.backpack_rows, HEADERFONT, 22, tostring(counts[kinds[i]]), Card.CREAM, 20, y, 40, 24)
     end
     if #kinds > BACKPACK_ROWS then
-        Card.Label(self.backpack_rows, CHATFONT, 16, string.format("and %d more", #kinds - BACKPACK_ROWS), Card.CREAM, 0, -46 - BACKPACK_ROWS * 40, 90, 18)
+        Card.Label(self.backpack_rows, CHATFONT, 16, string.format("and %d more", #kinds - BACKPACK_ROWS), Card.CREAM, 0, -46 - more - BACKPACK_ROWS * 40, 90, 18)
     end
 end
 

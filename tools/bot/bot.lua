@@ -1220,8 +1220,20 @@ function steps.werewolf()
     check("a hit below a quarter of his health does not always change him", not wolf.active)
     wolf.random = function() return 0 end
     health:SetPercent(0.5)
+    local pack = w.components.bastion_backpack
+    local function lying()
+        local x, _, z = w.Transform:GetWorldPosition()
+        local n = 0
+        for _, e in ipairs(TheSim:FindEntities(x, 0, z, 12, { "_inventoryitem" }, { "INLIMBO" })) do
+            if e.prefab == "rocks" or e.prefab == "log" then n = n + e.components.stackable:StackSize() end
+        end
+        return n
+    end
+    local before = lying()
+    pack:Add("rocks", 45); pack:Add("log", 5)
     health:DoDelta(-health.maxhealth * 0.3)
     Sleep(0.3)
+    check("everything in his backpack falls to the ground when he changes", pack:GetTotal() == 0 and lying() - before == 50 and math.abs(w.components.proc_engine.rage_bonus - 0.6 * w.components.bastion_berserk:GetRage()) < 0.001, string.format("%d items on the ground, %d left in it, +%.1f%% damage left, strength from kills and work %.1f", lying() - before, pack:GetTotal(), w.components.proc_engine.rage_bonus * 100, w.components.mightiness:GetCurrent()))
     check("badly hurt he becomes The Wolfman, fast and without his weapon", wolf.active and skinner.skin_name == "wolfgang_wolfman" and STRINGS.SKIN_NAMES.wolfgang_wolfman == "The Wolfman"
         and w.components.locomotor:GetRunSpeed() > speed * 1.4 and not shows(w, "st_sledgehammer"), string.format("speed %.1f to %.1f", speed, w.components.locomotor:GetRunSpeed()))
     local mob = SpawnPrefab("horde_swarmer")
@@ -1441,6 +1453,16 @@ function steps.berserk()
         string.format("+%d%% damage, speed %.1f to %.1f", procs.rage_bonus * 100, speed, w.components.locomotor:GetRunSpeed()))
     berserk.last_kill = -1000 -- skip the wait before it fades
     check("and calms down to normal", wait_until(function() return berserk:GetRage() == 0 and w.components.mightiness:IsNormal() end, 14))
+    local pack = w.components.bastion_backpack
+    for _ = 1, 2 do
+        local rocks = SpawnPrefab("rocks")
+        rocks.components.stackable:SetStackSize(35)
+        w.components.inventory:GiveItem(rocks)
+    end
+    check("he carries twice as much, and a heavy backpack makes him just as strong", pack:GetTotal() == 60 and berserk:GetRage() == 0 and math.abs(procs.rage_bonus - 0.6) < 0.001
+        and math.abs(w.components.locomotor:GetRunSpeed() / speed - 0.85) < 0.01, string.format("%d items, +%d%% damage, speed %.1f to %.1f", pack:GetTotal(), procs.rage_bonus * 100, speed, w.components.locomotor:GetRunSpeed()))
+    for _ = 1, 13 do w:PushEvent("bastion_kill", {}) end
+    check("kills on top of it add nothing more", math.abs(procs.rage_bonus - 0.6) < 0.001)
     w:Remove()
 end
 
@@ -1545,6 +1567,11 @@ function steps.interface()
         me:PushEvent("bastion_backpack_updated")
         assert(hint():find("Backpack full"), "no warning about a full backpack")
         assert(hud.backpack_slower:GetString() == "20% slower", "wrong slowdown: " .. hud.backpack_slower:GetString())
+        local who = me.prefab
+        me.prefab, me._bastion_backpack = "wolfgang", { rocks = 30 }
+        me:PushEvent("bastion_backpack_updated")
+        me.prefab = who
+        assert(not hud.backpack_full and hud.backpack_slower:GetString() == "8% slower" and hud.backpack_stronger:GetString() == "+30% damage", "wrong backpack for Wolfgang: " .. hud.backpack_slower:GetString())
         me._bastion_respawn = 42
         assert(hint():find("42 seconds"), "no respawn countdown")
         me._bastion_respawn = nil

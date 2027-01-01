@@ -14,14 +14,28 @@ local NAMES = {
 local WEIGHT = require("defs/materials")
 local UNIQUE = require("defs/rarity").UNIQUE_MATERIALS
 local BACKPACK_SIZE = require("defs/player").GATHERING.backpack_size
+local CHARACTERS = require("defs/characters")
 
 local M = { ORDER = ORDER }
 
--- The share of speed lost by carrying these materials: 0 to WEIGHT.max_slowdown
-function M.Slowdown(counts)
+-- Works on server and client
+function M.BackpackSize(player)
+    local trait = CHARACTERS[player.prefab]
+    return BACKPACK_SIZE * (trait and trait.backpack_times or 1)
+end
+
+-- How heavy the backpack is: 0 to 1, a full one with only the heaviest material
+function M.Load(counts, player)
     local load = 0
     for item, n in pairs(counts) do load = load + n * (WEIGHT.WEIGHTS[item] or WEIGHT.other_weight) end
-    return math.min(1, load / (BACKPACK_SIZE * WEIGHT.HEAVIEST)) * WEIGHT.max_slowdown
+    return math.min(1, load / (M.BackpackSize(player) * WEIGHT.HEAVIEST))
+end
+
+-- The share of speed lost by carrying these materials, and the extra damage Wolfgang gets from it
+function M.Slowdown(counts, player)
+    local load, trait = M.Load(counts, player), CHARACTERS[player.prefab]
+    if trait and trait.backpack_times then return load * trait.slow_at_full, load * trait.damage_at_full end
+    return load * WEIGHT.max_slowdown, 0
 end
 
 local function Amount(item, n)

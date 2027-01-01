@@ -1,8 +1,10 @@
 -- scripts/components/bastion_berserk.lua
--- Wolfgang: every kill builds strength. The stronger he is, the harder everything he does hits, and the slower he walks.
+-- Wolfgang: every kill builds strength, and so does a heavy backpack. The stronger he is, the harder everything he does hits,
+-- and the slower he walks. Together they never go above full strength.
 -- Replaces DST's rule that his strength only drains, so he never drops below normal. DST still draws him bigger from 75.
 
 local DEF = require("defs/characters").wolfgang
+local Materials = require("materials")
 
 local BastionBerserk = Class(function(self, inst)
     self.inst = inst
@@ -28,15 +30,21 @@ function BastionBerserk:Tick()
     end
 end
 
--- 0 at rest, 1 at full strength
+-- From kills: 0 at rest, 1 at full strength
 function BastionBerserk:GetRage()
     return math.max(0, math.min(1, (self.inst.components.mightiness:GetCurrent() - DEF.rest) / (100 - DEF.rest)))
 end
 
+-- From kills and the backpack together
+function BastionBerserk:GetStrength()
+    local pack = self.inst.components.bastion_backpack
+    return math.min(1, self:GetRage() + (pack and Materials.Load(pack.counts, self.inst) or 0))
+end
+
 function BastionBerserk:Refresh()
-    local rage = self:GetRage()
-    self.inst.components.proc_engine.rage_bonus = DEF.damage_at_full * rage
-    self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_berserk", 1 - DEF.slow_at_full * rage)
+    local strength = self:GetStrength()
+    self.inst.components.proc_engine.rage_bonus = DEF.damage_at_full * strength
+    self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_berserk", 1 - DEF.slow_at_full * strength)
 end
 
 return BastionBerserk

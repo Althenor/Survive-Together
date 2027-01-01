@@ -66,11 +66,11 @@ def most(skill):
     return 1 if D["rarity"]["skill_tiers"][skill]["tier"] == "unique" else D["powerups"]["powerups"][skill].get("max_copies", 999)
 
 
-def fight(who, weapon, build, seeds, maxed=True, form=None, trait=True):
+def fight(who, weapon, build, seeds, maxed=True, form=None, trait=True, loaded=True):
     """Average damage and kills per second in the crowd, and damage per second to one tough monster."""
     gear = {k: len(g["costs"]) for k, g in D["forge"]["gear"].items() if "might_per_level" in g or "attack_speed_per_level" in g or "armor_per_level" in g or "max_health_per_level" in g or "jam_less_per_level" in g or "claw_damage_per_level" in g}
     o = {"who": who if trait else "nobody", "health": HEALTH[who], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
-         "gear": gear if maxed else {}, "traits_grown": maxed, "size": CROWD,
+         "gear": gear if maxed else {}, "traits_grown": maxed, "loaded": loaded and maxed and not form, "size": CROWD,
          "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in (D["characters"]["passives"][who].get("outfit", []) if not maxed or any("needs_outfit" in D["powerups"]["powerups"][k] for k in build) else armour(who)))}
     if form:
         o["form"] = form
@@ -94,7 +94,7 @@ def wolf_share(build):
 
 def measure(hero, weapon, build, seeds, **kw):
     who = hero.split(",")[0]
-    r = fight(who, weapon, build, seeds, **kw)
+    r = fight(who, weapon, build, seeds, loaded=hero != WOLF, **kw)  # the werewolf has dropped his backpack
     if hero == WOLF:
         w, share = fight(who, weapon, build, seeds, form="werewolf", **kw), wolf_share(build)
         r.update({k: share * w[k] + (1 - share) * r[k] for k in ("crowd", "kills", "boss")}, share=share, claws=w)
@@ -307,7 +307,8 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
         out.append(f"| {weapon_name(w)}{' (starting weapon)' if 'only' in D['weapons']['weapons'][w] else ''} | " + " | ".join(cells) + " |")
     out += ["", "## How it was worked out", "",
             f"- **Crowd:** {CROWD} monsters on all sides at all times, as strong and as mixed as in wave {WAVE}. They walk up, bite, get knocked back, and a killed one is replaced at once. Only damage a monster still had health for counts, so very strong builds level off: the monsters cannot reach them any faster.",
-            "- **Tough enemy:** one monster two steps away that does not die. So close, all shots of a split gun hit it. Nothing that needs kills works here: Wolfgang's strength, the Impatient War Horn, and Willow's explosions.",
+            "- **Tough enemy:** one monster two steps away that does not die. So close, all shots of a split gun hit it. Nothing that needs kills works here: Wolfgang's strength from kills, the Impatient War Horn, and Willow's explosions.",
+            "- **Wolfgang's backpack:** except at the start, he fights with 60 rocks in it, which alone gives him his full strength. Playing for the werewolf he has dropped them.",
             f"- **Werewolf:** he takes a hit every {BITE_EVERY} seconds while he waits for the change.",
             f"- **Best build:** the highest crowd damage times tough-enemy damage. From {mid} cards on, one card goes to Beard Insurance, and to Friendly Fire Department if Willow has the Unlicensed Firewall. They add safety, not damage.",
             "- **Left out:** towers, teammates and the Best-Friend Bracelets, dodging, food and the daily frog. The Ember Fire Staff burning its user costs health, not damage, so it does not show in these tables. The player stands still, so a real player with a short-range weapon does better by walking towards the monsters.",

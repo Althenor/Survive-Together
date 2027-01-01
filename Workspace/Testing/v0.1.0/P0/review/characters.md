@@ -43,16 +43,17 @@ Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 7
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="64">
 
-Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4 seconds after your last kill. Badly hurt: werewolf form.
+Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Fades after `calm_after` | 4s |  | Without a kill |
-| Slowdown at full strength `slow_at_full` | 12% |  | Movement speed lost; grows the same way |
-| Damage at full strength `damage_at_full` | 60% |  | Grows evenly from the resting strength; multiplies all other bonuses |
+| Slowdown at full strength `slow_at_full` | 15% |  | Movement speed lost; grows the same way. Replaces the slowdown other characters get from a heavy backpack |
+| Damage at full strength `damage_at_full` | 60% |  | Kills and the weight in the backpack add up to it; multiplies all other bonuses |
 | Fades by `fade_per_second` | 5 |  | Strength per second |
 | Strength per kill `gain_per_kill` | 4 |  |  |
 | Resting strength `rest` | 50 |  | Out of 100. DST draws him bigger from 75 and smaller below 25 |
+| Backpack size `backpack_times` | x2 |  | Of everyone else's: more items, and more weight until it is at its heaviest |
 
 ### Paladin's Oath
 
@@ -76,7 +77,7 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="64">
 
-Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 2s rest. Also hurts teammates and the fort.
+Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 2s rest. Drops your backpack, hurts teammates and the fort.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

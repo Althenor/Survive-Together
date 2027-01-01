@@ -44,7 +44,7 @@ function BastionBackpack:Store(item, src_pos)
     if item.components.inventoryitem:OnPickup(self.inst, src_pos) then return end
 
     local size = item.components.stackable and item.components.stackable:StackSize() or 1
-    local fits = math.min(size, math.max(0, GATHERING.backpack_size - self:GetTotal()))
+    local fits = math.min(size, math.max(0, Materials.BackpackSize(self.inst) - self:GetTotal()))
     if fits > 0 then self:Add(item.prefab, fits) end
     if fits == size then
         item:Remove()
@@ -63,7 +63,28 @@ end
 
 function BastionBackpack:Changed()
     self.dirty = true
-    self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_backpack", 1 - Materials.Slowdown(self.counts))
+    local berserk = self.inst.components.bastion_berserk
+    if berserk then return berserk:Refresh() end -- makes Wolfgang stronger, and slower in its own way
+    self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_backpack", 1 - Materials.Slowdown(self.counts, self.inst))
+end
+
+-- Everything falls to the ground around the player
+function BastionBackpack:DropAll()
+    local x, _, z = self.inst.Transform:GetWorldPosition()
+    for name, n in pairs(self.counts) do
+        while n > 0 do
+            local item = SpawnPrefab(name)
+            if item == nil then break end
+            local stack = item.components.stackable
+            local size = stack and math.min(n, stack.maxsize) or 1
+            if stack then stack:SetStackSize(size) end
+            item.Transform:SetPosition(x, 0, z)
+            item.components.inventoryitem:OnDropped(true)
+            n = n - size
+        end
+    end
+    self.counts = {}
+    self:Changed()
 end
 
 -- Empties the backpack into the storage box when the player stands next to it. Returns how many items moved.

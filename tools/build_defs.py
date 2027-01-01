@@ -349,6 +349,7 @@ def fortress_list(d, counts, start):
 
 def material_list(d):
     m, size = d["materials"], d["player"]["rules"]["gathering"]["backpack_size"]
+    wolf = d["characters"]["passives"]["wolfgang"]
     top = m["rules"]["rules"]["max_slowdown"]
     priced = [(cap(x["name"]), c) for g in (d["fortress"]["structures"], d["forge"]["gear"]) for x in g.values() for c in x["costs"]]
     priced += [(f"unlocking {x['name']}", x["unlock"]) for x in d["powerups"]["powerups"].values() if "unlock" in x]
@@ -360,6 +361,7 @@ def material_list(d):
             f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is a full backpack of {size} items at weight {HEAVIEST}.", "",
             f"It grows with every item, so half a backpack of rocks slows you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "
             "Food, weapons, tools and the team's gold weigh nothing.", "",
+            f"**Wolfgang** carries {wolf['backpack_times']:.6g} times as much. The weight makes him up to {wolf['damage_at_full'] * 100:.6g}% stronger and only up to {wolf['slow_at_full'] * 100:.6g}% slower, both reached with {size * wolf['backpack_times']:.6g} rocks. He drops it all when he becomes a werewolf.", "",
             "## Materials", ""] + table(["Material", "Look", "Weight", f"Slowdown with {size} of them", "Change to", "Used for"], rows)
 
 

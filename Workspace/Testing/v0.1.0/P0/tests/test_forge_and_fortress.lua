@@ -830,7 +830,7 @@ test("backpack: takes materials up to its size and leaves the rest; food, tools 
 end)
 
 test("weight: a full backpack of rocks slows by 40%, lighter loads by less, and never more", function()
-    local function slow(counts) return math.floor(Materials.Slowdown(counts) * 1000 + 0.5) / 10 end
+    local function slow(counts) return math.floor(Materials.Slowdown(counts, { prefab = "wilson" }) * 1000 + 0.5) / 10 end
     eq(slow({}), 0); eq(slow({ rocks = 30 }), 40); eq(slow({ rocks = 15 }), 20)
     eq(slow({ twigs = 30 }), 8); eq(slow({ log = 30 }), 20); eq(slow({ rocks = 10, twigs = 20 }), 18.7)
     eq(slow({ rocks = 500 }), 40)
@@ -990,10 +990,36 @@ test("wolfgang: every kill adds damage and a little weight, and calming down tak
     on.bastion_kill()
     eq(hit(), 105); eq(speed < 1, true)
     for _ = 1, 20 do on.bastion_kill() end
-    eq(hit(), 160); eq(string.format("%.2f", speed), "0.88")
+    eq(hit(), 160); eq(string.format("%.2f", speed), "0.85")
     now = 3; b:Tick(); eq(strength, 100)
     for t = 4, 60 do now = t; b:Tick() end
     eq(strength, 50); eq(speed, 1); eq(hit(), 100)
+    -- A heavy backpack does the same, and both together stop at full strength
+    p.prefab, p.components.bastion_berserk = "wolfgang", b
+    GivePack(p)
+    local pack = p.components.bastion_backpack
+    pack:Add("rocks", 30); eq(hit(), 130); eq(string.format("%.3f", speed), "0.925"); eq(p.components.locomotor.bastion_backpack, nil)
+    on.bastion_kill(); eq(hit(), 135)
+    for _ = 1, 20 do on.bastion_kill() end
+    eq(hit(), 160)
+    strength = 50; on.mightinessdelta()
+    pack:Add("rocks", 30); eq(hit(), 160); eq(string.format("%.2f", speed), "0.85"); eq(pack:GetTotal(), 60)
+    eq(Materials.BackpackSize(p), 60); eq(Materials.BackpackSize({ prefab = "wilson" }), 30)
+    local stone = SpawnPrefab("rocks")
+    p.components.inventory:GiveItem(stone); eq(pack:GetTotal(), 60); eq(stone.removed, nil) -- full
+    -- Changing into the werewolf drops it all
+    local Spawn, dropped = SpawnPrefab, {}
+    SpawnPrefab = function(name)
+        local e, n = Spawn(name), 1
+        e.components.stackable = { maxsize = 40, SetStackSize = function(_, size) n = size end }
+        e.components.inventoryitem = { OnDropped = function() dropped[#dropped + 1] = name .. n end }
+        return e
+    end
+    pack:Add("log", 1)
+    pack:DropAll()
+    SpawnPrefab = Spawn
+    table.sort(dropped)
+    eq(table.concat(dropped, " "), "log1 rocks20 rocks40"); eq(pack:GetTotal(), 0); eq(speed, 1); eq(hit(), 100)
 end)
 
 test("cards: the first is a weapon, the second a skill, the third a fortress upgrade", function()

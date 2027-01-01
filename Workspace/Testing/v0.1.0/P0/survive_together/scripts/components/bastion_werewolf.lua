@@ -1,6 +1,7 @@
 -- scripts/components/bastion_werewolf.lua
 -- Wolfgang: every hit he takes while badly hurt may turn him into a werewolf for a while. He is much faster and fights with
 -- claws, which also hurt teammates and the fortress. Afterwards he needs a rest before it can happen again.
+-- Everything in his backpack falls to the ground when he changes.
 -- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint.
 
 local DEF = require("defs/forms").werewolf
@@ -77,6 +78,7 @@ function BastionWerewolf:Begin()
     else
         inst.components.colouradder:PushColour("bastion_werewolf", 0.28, 0.02, 0, 0)
     end
+    if inst.components.bastion_backpack then inst.components.bastion_backpack:DropAll() end
     self:Apply()
     inst.SoundEmitter:PlaySound("dontstarve/creatures/werepig/howl")
     if inst.components.talker then inst.components.talker:Say("AWOOOO!") end

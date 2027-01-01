@@ -4,12 +4,18 @@
 local LOOT = require("defs/enemies").LOOT
 local RARITY = require("defs/rarity")
 local Rarity = require("rarity")
+local FortUpgrades = require("fort_upgrades")
 
 local M = {}
 
 function M.Drop(tier, x, z)
     local list = RARITY.DROPS[tier]
     local id = list[math.random(#list)]
+    if FortUpgrades.Power("courier_pigeons") > 0 then -- flown to the storage box
+        TheWorld.components.bastion_storage:Add(id, 1)
+        TheWorld:QueueBastionAttack("courier_pigeons", x, z, x, z)
+        return id
+    end
     local item = SpawnPrefab(id)
     if item == nil then return end
     item.Transform:SetPosition(x, 0, z)

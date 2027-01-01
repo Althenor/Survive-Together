@@ -133,6 +133,88 @@
       "fort_damage": 20,
       "max_copies": 4
     },
+    "unnecessary_spin": {
+      "name": "Unnecessary Spin",
+      "icon": "trinket_19",
+      "flavor": "Style points count double.",
+      "needs": "Sword",
+      "spin_every": 5,
+      "spin_damage": 0.6,
+      "spin_per_copy": 0.2,
+      "spin_radius": 5,
+      "max_copies": 4
+    },
+    "commitment_issues": {
+      "name": "Arrow with Commitment Issues",
+      "icon": "boomerang",
+      "flavor": "It is not you, it is the next spider.",
+      "needs": "Bow",
+      "jumps_per_copy": 1,
+      "jump_damage": 0.5,
+      "jump_range": 8,
+      "max_copies": 4
+    },
+    "beard_insurance": {
+      "name": "Beard Insurance",
+      "icon": "razor",
+      "flavor": "Covers one life. Read the small hairs.",
+      "only": "wilson",
+      "survive_health": 0.3
+    },
+    "friendly_fire_department": {
+      "name": "Friendly Fire Department",
+      "icon": "wateringcan",
+      "flavor": "Finally, a permit.",
+      "only": "willow",
+      "needs": "Magic",
+      "after": "unlicensed_firewall"
+    },
+    "full_moon_subscription": {
+      "name": "Full Moon Subscription",
+      "icon": "moonglass",
+      "flavor": "Cancel any time. Except now.",
+      "only": "wolfgang",
+      "below_health": 0.4,
+      "seconds_per_kill": 0.5,
+      "most_extra_seconds": 15
+    },
+    "anger_mismanagement": {
+      "name": "Anger Mismanagement",
+      "icon": "hotchili",
+      "flavor": "Count to ten. Or do not.",
+      "only": "wolfgang",
+      "chance_per_stack": 0.25,
+      "max_copies": 3
+    },
+    "overdue_manicure": {
+      "name": "Overdue Manicure",
+      "icon": "trinket_20",
+      "flavor": "The nail salon has banned him.",
+      "only": "wolfgang",
+      "claw_damage_per_stack": 0.2
+    },
+    "moonlight_savings_time": {
+      "name": "Moonlight Savings Time",
+      "icon": "pocketwatch_heal",
+      "flavor": "The moon goes back ten seconds.",
+      "only": "wolfgang",
+      "seconds_per_stack": 10,
+      "max_copies": 3
+    },
+    "holy_smackdown": {
+      "name": "Holy Smackdown",
+      "icon": "yellowgem",
+      "flavor": "Blessed are those who duck.",
+      "only": "wurt",
+      "smite_damage": 50,
+      "smite_radius": 5
+    },
+    "courier_pigeons": {
+      "name": "Courier Pigeons",
+      "icon": "robin_winter",
+      "group": "fortress",
+      "flavor": "They do not ask what is in the parcel."
+    },
     "unionized_wrench": {
       "name": "Unionized Catapult Wrench",
       "icon": "winona_catapult_item",

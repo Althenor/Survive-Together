@@ -9,6 +9,7 @@ return {
         school = "Sword",
         pattern = "cleave",
         below_health = 0.25,
+        form_chance = 0.25,
         form_seconds = 30,
         form_rest = 60,
         speed_bonus = 0.6,

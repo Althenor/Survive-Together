@@ -2,6 +2,7 @@
 -- Wilson: every night he survives grows his beard one size, which makes him tougher.
 
 local DEF = require("defs/characters").wilson
+local INSURANCE = require("defs/powerups").beard_insurance
 
 local BastionBeard = Class(function(self, inst)
     self.inst = inst
@@ -9,6 +10,12 @@ local BastionBeard = Class(function(self, inst)
     inst.components.beard:EnableGrowth(false) -- DST grows it by day count
     inst:ListenForEvent("bastion_dawn", function() self:Grow() end, TheWorld)
     inst:ListenForEvent("ms_respawnedfromghost", function() self:Show() end) -- DST shaves him on revival
+    local health = inst.components.health
+    local Before = health.deltamodifierfn
+    health.deltamodifierfn = function(player, amount, ...)
+        if Before then amount = Before(player, amount, ...) end
+        return self:Insure(amount)
+    end
 end)
 
 function BastionBeard:Grow()
@@ -17,6 +24,21 @@ function BastionBeard:Grow()
     self.inst.components.bastion_gear:Apply(DEF)
     self:Show()
     self.inst:PushEvent("bastion_passive_changed")
+end
+
+-- Beard Insurance: a deadly loss of health costs the whole beard instead. Returns the change of health to make.
+function BastionBeard:Insure(amount)
+    local health, procs = self.inst.components.health, self.inst.components.proc_engine
+    if amount >= 0 or self.level <= 0 or health:IsDead() or health.currenthealth + amount > 0 or procs:GetPower("beard_insurance") <= 0 then
+        return amount
+    end
+    procs.armor = procs.armor - DEF.armor_per_level * self.level
+    health:SetMaxHealth(health.maxhealth - DEF.max_health_per_level * self.level) -- also fills it up
+    self.level = 0
+    self.inst.components.beard:Reset()
+    if self.inst.components.talker then self.inst.components.talker:Say("My beard! It took the blow for me!") end
+    self.inst:PushEvent("bastion_passive_changed")
+    return health.maxhealth * INSURANCE.survive_health - health.currenthealth
 end
 
 function BastionBeard:Show()

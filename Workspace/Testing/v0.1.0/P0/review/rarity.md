@@ -11,7 +11,7 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | Tier | Colour | What it is | Stacks? |
 |---|---|---|---|
 | Common | Grey | Small bonuses that always help. The base of every build | Yes, without a limit |
-| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes. A few stop at 4 or 5 copies |
+| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes. A few stop at 3 to 5 copies |
 | Unique | Gold | Changes how you play. Strong at once, but never grows | No, one copy only |
 
 ## Chances at a glance
@@ -29,9 +29,9 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 |---|---|---|---|
 | Materials | Rocks, Cut Stone, Gold Nugget, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
 | Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hand Cannon | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |
-| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn |
-| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Pop-Up Spikes | Explosive Rubble, Cosy Hearth |
-| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Healing Salve, Axe, Pickaxe | Marble Suit | Houndskull Helmet |
+| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans, Overdue Manicure | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription |
+| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
+| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Healing Salve, Axe, Pickaxe | Marble Suit, Curiosity Trade-In | Houndskull Helmet |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
 
 ## How a skill or fortress card is chosen
@@ -192,7 +192,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Skills
 
-5 common, 7 rare, 3 unique. The numbers are on the [powerups page](powerups.md).
+6 common, 12 rare, 6 unique. The numbers are on the [powerups page](powerups.md).
 
 | Item | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|
@@ -201,6 +201,7 @@ Weapons stack by levelling up. Common ones go further.
 | Angry Bee in a Mason Jar `skill_tiers.angry_bee_jar.tier` | Common |  | Hits have up to a 12% chance to sting for 24 and slow the enemy. |  |
 | Coward's Running Shoes `skill_tiers.cowards_shoes.tier` | Common |  | You move 12% faster. |  |
 | Overcaffeinated Jellybeans `skill_tiers.overcaffeinated_jellybeans.tier` | Common |  | All your weapons attack 10% faster. |  |
+| Overdue Manicure `skill_tiers.overdue_manicure.tier` | Common |  | Your werewolf claws deal 20% more damage to enemies. | Wolfgang only |
 | Loaded Maxwell Dice `skill_tiers.loaded_maxwell_dice.tier` | Rare |  | +15% crit chance. Double crits have a 15% chance to drop 1 gold. |  |
 | Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
@@ -208,13 +209,21 @@ Weapons stack by levelling up. Common ones go further.
 | Buy One Bullet, Get Two Free `skill_tiers.bonus_bullets.tier` | Rare |  | Your guns fire 3 shots at once. Each extra one deals 35% of the damage. | Up to 4 copies. Only offered when you have a gun |
 | Echoing Fire Alarm `skill_tiers.echoing_fire_alarm.tier` | Rare |  | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Up to 5 copies. Only offered when you have a magic weapon |
 | Unlicensed Firewall `skill_tiers.unlicensed_firewall.tier` | Rare |  | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Up to 4 copies. Only offered when you have a magic weapon |
+| Unnecessary Spin `skill_tiers.unnecessary_spin.tier` | Rare |  | Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage. | Up to 4 copies. Only offered when you have a sword-type weapon |
+| Arrow with Commitment Issues `skill_tiers.commitment_issues.tier` | Rare |  | After its last hit, your arrow jumps to 1 more enemy for 50% of the damage. | Up to 4 copies. Only offered when you have a bow or crossbow |
+| Anger Mismanagement `skill_tiers.anger_mismanagement.tier` | Rare |  | Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%. | Wolfgang only, up to 3 copies |
+| Moonlight Savings Time `skill_tiers.moonlight_savings_time.tier` | Rare |  | You stay a werewolf for 40 seconds instead of 30. | Wolfgang only, up to 3 copies |
+| Holy Smackdown `skill_tiers.holy_smackdown.tier` | Rare |  | When your oath heals, golden light deals 50 damage to enemies close to you. | Wurt only |
 | Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | Unique |  | When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s. |  |
 | Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Only offered when you play with others |
 | Impatient War Horn `skill_tiers.impatient_war_horn.tier` | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |
+| Beard Insurance `skill_tiers.beard_insurance.tier` | Unique |  | A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night. | Wilson only |
+| Friendly Fire Department `skill_tiers.friendly_fire_department.tier` | Unique |  | Your walls of fire no longer burn teammates or the fort. | Willow only, once she has the Unlicensed Firewall |
+| Full Moon Subscription `skill_tiers.full_moon_subscription.tier` | Unique |  | You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s. | Wolfgang only |
 
 ## Fortress upgrades
 
-5 common, 4 rare, 2 unique. They work for the whole team.
+5 common, 4 rare, 3 unique. They work for the whole team.
 
 | Item | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|
@@ -229,10 +238,11 @@ Weapons stack by levelling up. Common ones go further.
 | Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | Rare |  | Every 3 seconds, spikes shoot out of gates and walls and deal 18 damage to enemies close by. |  |
 | Explosive Rubble `fortress_tiers.explosive_rubble.tier` | Unique |  | A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearby. |  |
 | Cosy Hearth `fortress_tiers.cosy_hearth.tier` | Unique |  | Players inside the walls heal 1.0 health every second. |  |
+| Courier Pigeons `fortress_tiers.courier_pigeons.tier` | Unique |  | Materials that monsters drop fly straight into the storage box. |  |
 
 ## Forge
 
-9 common, 1 rare, 1 unique. No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.
+9 common, 2 rare, 1 unique. No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.
 
 | Item | Tier | Change to | Price | Note |
 |---|---|---|---|---|
@@ -246,6 +256,7 @@ Weapons stack by levelling up. Common ones go further.
 | Axe `forge_tiers.axe.tier` | Common |  | 1 flint, 1 twigs |  |
 | Pickaxe `forge_tiers.pickaxe.tier` | Common |  | 2 flint, 2 twigs |  |
 | Marble Suit `forge_tiers.marble_suit.tier` | Rare |  | 20 rocks, 4 flint, 1 marble |  |
+| Curiosity Trade-In `forge_tiers.curiosity_trade_in.tier` | Rare |  | 1 unique material of any kind | Once a day for the team |
 | Houndskull Helmet `forge_tiers.houndskull.tier` | Unique |  | 10 rocks, 6 flint, 1 minotaurhorn | Once per team |
 
 ## Armour

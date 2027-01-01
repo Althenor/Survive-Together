@@ -65,6 +65,14 @@
       "heal": 40,
       "costs": [{ "cutgrass": 3 }]
     },
+    "curiosity_trade_in": {
+      "name": "Curiosity Trade-In",
+      "icon": "redpouch",
+      "group": "Supply",
+      "bonus_cards": "trade_in",
+      "per_day": 1,
+      "costs": [{ "any_unique": 1 }]
+    },
     "axe": {
       "name": "Axe",
       "icon": "axe",

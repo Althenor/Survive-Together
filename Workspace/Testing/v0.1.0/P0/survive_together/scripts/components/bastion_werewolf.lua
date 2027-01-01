@@ -1,22 +1,47 @@
 -- scripts/components/bastion_werewolf.lua
--- Wolfgang: a hit that leaves him badly hurt turns him into a werewolf for a while. He is much faster and fights with claws,
--- which also hurt teammates and the fortress. Afterwards he needs a rest before it can happen again.
+-- Wolfgang: every hit he takes while badly hurt may turn him into a werewolf for a while. He is much faster and fights with
+-- claws, which also hurt teammates and the fortress. Afterwards he needs a rest before it can happen again.
 -- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint.
 
 local DEF = require("defs/forms").werewolf
+local POWERUPS = require("defs/powerups")
 local SKIN = "wolfgang_wolfman"
 
 local BastionWerewolf = Class(function(self, inst)
     self.inst = inst
     self.active = false
     self.ready_at = 0
+    self.random = math.random -- tests replace it
     inst:ListenForEvent("healthdelta", function(_, data) self:OnHealth(data) end)
+    inst:ListenForEvent("bastion_kill", function() self:OnKill() end)
     inst:ListenForEvent("death", function() self:End() end)
 end)
 
+function BastionWerewolf:Power(id) return self.inst.components.proc_engine:GetPower(id) end
+
+function BastionWerewolf:Below()
+    return self:Power("full_moon_subscription") > 0 and POWERUPS.full_moon_subscription.below_health or DEF.below_health
+end
+
+function BastionWerewolf:Chance()
+    return math.min(1, DEF.form_chance + self:Power("anger_mismanagement") * POWERUPS.anger_mismanagement.chance_per_stack)
+end
+
+function BastionWerewolf:Seconds()
+    return DEF.form_seconds + self:Power("moonlight_savings_time") * POWERUPS.moonlight_savings_time.seconds_per_stack
+end
+
+-- overtime: slow losses such as hunger are not hits
 function BastionWerewolf:OnHealth(data)
-    if self.active or GetTime() < self.ready_at or data.newpercent >= data.oldpercent then return end
-    if data.newpercent > 0 and data.newpercent < DEF.below_health then self:Begin() end
+    if self.active or data.overtime or GetTime() < self.ready_at or data.newpercent >= data.oldpercent then return end
+    if data.newpercent > 0 and data.newpercent < self:Below() and self.random() < self:Chance() then self:Begin() end
+end
+
+function BastionWerewolf:OnKill()
+    if not self.active or self:Power("full_moon_subscription") <= 0 then return end
+    local more = math.min(POWERUPS.full_moon_subscription.seconds_per_kill, POWERUPS.full_moon_subscription.most_extra_seconds - self.extra)
+    self.extra = self.extra + more
+    self.ends_at = self.ends_at + more
 end
 
 function BastionWerewolf:OwnsSkin()
@@ -44,7 +69,16 @@ function BastionWerewolf:Begin()
     self:Apply()
     inst.SoundEmitter:PlaySound("dontstarve/creatures/werepig/howl")
     if inst.components.talker then inst.components.talker:Say("AWOOOO!") end
-    self.task = inst:DoTaskInTime(DEF.form_seconds, function() self:End() end)
+    self.extra = 0
+    self.ends_at = GetTime() + self:Seconds()
+    self:Wait()
+end
+
+-- Kills can move the end while it waits
+function BastionWerewolf:Wait()
+    self.task = self.inst:DoTaskInTime(self.ends_at - GetTime(), function()
+        if GetTime() < self.ends_at - 0.01 then self:Wait() else self:End() end
+    end)
 end
 
 function BastionWerewolf:End()

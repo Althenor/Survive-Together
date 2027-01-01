@@ -56,6 +56,23 @@ local POWERUP_TEXT = {
     unlicensed_firewall = function(d, n)
         return string.format("Magic attacks have a %s chance to raise a wall of fire: %d damage a second. It also burns teammates and the fort!", Pct(d.cast_chance * n), d.fire_damage * n)
     end,
+    unnecessary_spin = function(d, n) return string.format("Every %dth attack with a sword-type weapon also hits everything around you for %s of its damage.", d.spin_every, Pct(d.spin_damage + d.spin_per_copy * (n - 1))) end,
+    commitment_issues = function(d, n)
+        return string.format("After its last hit, your arrow jumps to %d more %s for %s of the damage.", d.jumps_per_copy * n, d.jumps_per_copy * n == 1 and "enemy" or "enemies", Pct(d.jump_damage))
+    end,
+    beard_insurance = function(d) return string.format("A deadly hit costs you your beard, not your life: you survive with %s health. The beard grows back night by night.", Pct(d.survive_health)) end,
+    friendly_fire_department = function() return "Your walls of fire no longer burn teammates or the fort." end,
+    full_moon_subscription = function(d)
+        return string.format("You can turn into a werewolf below %s health instead of %s. Each kill as one adds %.1fs, up to %ds.",
+            Pct(d.below_health), Pct(FORMS.werewolf.below_health), d.seconds_per_kill, d.most_extra_seconds)
+    end,
+    anger_mismanagement = function(d, n)
+        return string.format("Each hit while you are badly hurt has a %s chance to turn you into a werewolf, instead of %s.", Pct(math.min(1, FORMS.werewolf.form_chance + d.chance_per_stack * n)), Pct(FORMS.werewolf.form_chance))
+    end,
+    overdue_manicure = function(d) return string.format("Your werewolf claws deal %s more damage to enemies.", Pct(d.claw_damage_per_stack)) end,
+    moonlight_savings_time = function(d, n) return string.format("You stay a werewolf for %d seconds instead of %d.", FORMS.werewolf.form_seconds + d.seconds_per_stack * n, FORMS.werewolf.form_seconds) end,
+    holy_smackdown = function(d) return string.format("When your oath heals, golden light deals %d damage to enemies close to you.", d.smite_damage) end,
+    courier_pigeons = function() return "Materials that monsters drop fly straight into the storage box." end,
     best_friend_bracelets = function(d) return string.format("+%s damage and +%s crit chance for each teammate who also has these.", Pct(d.coop_might_per_ally), Pct(d.coop_crit_per_ally)) end,
 }
 
@@ -70,6 +87,8 @@ local function GearBody(d, level)
         return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_level * level))
     elseif d.heal then
         return string.format("Restores %d health right away.", d.heal)
+    elseif d.bonus_cards then
+        return "Everyone in the team picks a card, with the Butcher Mole's good chances. Once a day."
     end
     local piece = ARMOUR[d.gives]
     if piece then
@@ -87,12 +106,12 @@ local PASSIVE_TEXT = {
     end,
     willow = function(d) return string.format("Enemies you kill with fire explode for %s of the hit's damage.", Pct(d.blast_share)) end,
     wolfgang = function(d)
-        return string.format("Kills make you stronger but heavier: up to +%s damage, %s slower. It fades %ds after the last kill. Badly hurt, you turn into a werewolf.",
+        return string.format("Kills make you stronger but heavier: up to +%s damage, %s slower. It fades %d seconds after your last kill.",
             Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
     end,
     werewolf = function(d)
-        return string.format("A hit that leaves you below %s health turns you into a werewolf for %ds: %s faster, with claws that also hurt teammates and the fort.",
-            Pct(d.below_health), d.form_seconds, Pct(d.speed_bonus))
+        return string.format("Each hit below %s health has a %s chance to turn you into a werewolf for %ds: %s faster, with claws that also hurt teammates and the fort.",
+            Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus))
     end,
     wurt = function(d)
         local armor = 0
@@ -138,7 +157,7 @@ function M.Describe(kind, id, owned, slots_full, current)
     if kind == "passive" and (CHARACTERS[id] or FORMS[id]) then
         local d = CHARACTERS[id] or FORMS[id]
         return {
-            icon = d.icon, title = d.name, tag = "Your passive", colour = d.colour, body = PASSIVE_TEXT[id](d),
+            icon = d.icon, title = d.name, tag = "Your default trait", colour = d.colour, body = PASSIVE_TEXT[id](d),
             status = d.levels and string.format("Level %d of %d", owned, d.levels) or d.form_rest and string.format("Then %ds of rest", d.form_rest) or "Always on",
         }
     end
@@ -206,12 +225,22 @@ end
 -- The school of weapon that something needs to work. Everything else works with any weapon, and one is always held.
 local NEEDS = { passive = { willow = "Magic" } }
 
+-- What the server reports as doing nothing right now (SendBuild in modmain.lua)
+local INACTIVE = {
+    best_friend_bracelets = "Inactive: no teammate has it",
+    beard_insurance = "Inactive: no beard yet",
+    overdue_manicure = "Waits until you are a werewolf",
+}
+
 -- Why something the player owns does nothing right now, or nil while it works. held: id of the held weapon.
 function M.WhyInactive(entry, held)
-    if entry.kind == "weapon" then return entry.id ~= held and "Not in use. Click to hold it." or nil end
+    if entry.kind == "weapon" then
+        if held == nil then return "On hold: a werewolf only uses his claws" end
+        return entry.id ~= held and "Not in use. Click to hold it." or nil
+    end
     local form = entry.kind == "passive" and FORMS[entry.id]
-    if form then return entry.inactive and string.format("Waits until you are below %s health", Pct(form.below_health)) or nil end
-    if entry.inactive then return "Inactive: no teammate has it" end
+    if form then return entry.inactive and string.format("Waits for a hit below %s health", Pct(form.below_health)) or nil end
+    if entry.inactive then return INACTIVE[entry.id] or "Inactive" end
     local needs, def = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id] or entry.kind == "powerup" and POWERUPS[entry.id].needs, WEAPONS[held]
     if needs and (def == nil or def.school ~= needs) then return string.format("Inactive: needs a %s weapon", needs) end
 end

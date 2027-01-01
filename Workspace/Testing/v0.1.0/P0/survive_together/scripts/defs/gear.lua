@@ -77,6 +77,15 @@ return {
             heal = 40,
             costs = { { cutgrass = 3 } },
         },
+        curiosity_trade_in = {
+            id = "curiosity_trade_in",
+            name = "Curiosity Trade-In",
+            icon = "redpouch",
+            group = "Supply",
+            bonus_cards = "trade_in",
+            per_day = 1,
+            costs = { { any_unique = 1 } },
+        },
         axe = {
             id = "axe",
             name = "Axe",
@@ -106,6 +115,7 @@ return {
         "honed_edge",
         "quickdraw_rig",
         "healing_salve",
+        "curiosity_trade_in",
         "axe",
         "pickaxe",
     },

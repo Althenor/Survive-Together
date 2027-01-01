@@ -28,6 +28,7 @@ PARTS = {
     "crowd": "crowd keep_weapons",
     "characters": "cards firestarter berserk paladin",
     "new": "new_weapons firewall werewolf knockback",
+    "skills": "new_skills",
     "screens": "dst_skills interface frog respawn",
 }
 

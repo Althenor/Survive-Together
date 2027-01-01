@@ -1,15 +1,18 @@
 -- scripts/materials.lua
 -- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else comes from the team's storage box.
+-- "any_unique" is a unique material of any kind.
 
-local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn" }
+local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique" }
 local NAMES = {
     log = { "log", "logs" }, rocks = { "rock", "rocks" }, flint = { "flint", "flint" },
     twigs = { "twig", "twigs" }, cutgrass = { "grass", "grass" }, gold = { "gold", "gold" },
     berries = { "berry", "berries" }, carrot = { "carrot", "carrots" }, petals = { "petal", "petals" },
     marble = { "marble", "marble" }, minotaurhorn = { "Guardian's Horn", "Guardian's Horns" },
+    any_unique = { "unique material", "unique materials" },
 }
 
 local WEIGHT = require("defs/materials")
+local UNIQUE = require("defs/rarity").UNIQUE_MATERIALS
 local BACKPACK_SIZE = require("defs/player").GATHERING.backpack_size
 
 local M = { ORDER = ORDER }
@@ -66,12 +69,19 @@ function M.Owned(player, item)
     return (M.GetStorage(player)[item] or 0) + (M.GetBackpack(player)[item] or 0) + (carried or 0)
 end
 
+local function Stored(storage, item)
+    if item ~= "any_unique" then return storage[item] or 0 end
+    local total = 0
+    for _, id in ipairs(UNIQUE) do total = total + (storage[id] or 0) end
+    return total
+end
+
 -- Only storage counts. nil when affordable, otherwise what is still needed, e.g. "2 logs, 1 gold"
 function M.Missing(cost, player, gold)
     local short, storage = {}, M.GetStorage(player)
     for _, item in ipairs(ORDER) do
         if cost[item] then
-            local have = item == "gold" and (gold or 0) or storage[item] or 0
+            local have = item == "gold" and (gold or 0) or Stored(storage, item)
             if have < cost[item] then short[item] = cost[item] - have end
         end
     end
@@ -85,6 +95,13 @@ function M.Pay(cost, player)
     for item, n in pairs(cost) do
         if item == "gold" then
             TheWorld:AddBastionGold(-n)
+        elseif item == "any_unique" then -- what the team has most of
+            local storage = TheWorld.components.bastion_storage
+            for _ = 1, n do
+                local most = UNIQUE[1]
+                for _, id in ipairs(UNIQUE) do if (storage.counts[id] or 0) > (storage.counts[most] or 0) then most = id end end
+                storage:Add(most, -1)
+            end
         else
             TheWorld.components.bastion_storage:Add(item, -n)
         end

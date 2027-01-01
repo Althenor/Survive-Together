@@ -1126,6 +1126,11 @@ function steps.werewolf()
     wolf.OwnsSkin = function() return true end -- the bot has no account; this only tests the change of look
     health:SetPercent(0.5)
     check("Wolfgang is himself at half health", not wolf.active)
+    wolf.random = function() return 0.99 end
+    health:DoDelta(-health.maxhealth * 0.3)
+    check("a hit below a quarter of his health does not always change him", not wolf.active)
+    wolf.random = function() return 0 end
+    health:SetPercent(0.5)
     health:DoDelta(-health.maxhealth * 0.3)
     Sleep(0.3)
     check("badly hurt he becomes The Wolfman, fast and without his weapon", wolf.active and skinner.skin_name == "wolfgang_wolfman" and STRINGS.SKIN_NAMES.wolfgang_wolfman == "The Wolfman"
@@ -1137,6 +1142,8 @@ function steps.werewolf()
     local hp = friend.components.health.currenthealth
     local punched = wait_until(function() return w.AnimState:IsCurrentAnimation("punch") end, 3)
     Sleep(1)
+    attacker:AddWeapon("iron_broadsword")
+    check("all his weapons are on hold", not attacker:HoldWeapon("iron_broadsword") and attacker.held == "sledgehammer" and require("weapon_work").Job(w) == nil)
     check("his claws hit enemies, and teammates too", punched and mob.components.health.currenthealth < 1000000 - 60 and friend.components.health.currenthealth < hp,
         string.format("%.0f to the enemy, %.0f to the teammate", 1000000 - mob.components.health.currenthealth, hp - friend.components.health.currenthealth))
     mob:Remove()
@@ -1153,6 +1160,118 @@ function steps.werewolf()
     check("without the skin he keeps his own look", wolf.active and skinner.skin_name == skin, skinner.skin_name)
     w:Remove()
     friend:Remove()
+end
+
+-- The skills from Design/10-skill-ideas.md, in the real engine
+function steps.new_skills()
+    local dealt = {}
+    local function hero(who, dx, dz)
+        local p = SpawnPrefab(who)
+        p.entity:SetCanSleep(false)
+        p.Transform:SetPosition(ax + dx, 0, az + dz)
+        Sleep(0.5)
+        p:StopUpdatingComponent(p.components.auto_attacker)
+        local procs = p.components.proc_engine
+        local Deal = procs.DealDamage
+        function procs:DealDamage(mob, opts) -- counts what players do; towers shoot these monsters too
+            local damage, tier = Deal(self, mob, opts)
+            dealt[mob] = (dealt[mob] or 0) + damage
+            return damage, tier
+        end
+        return p, procs, p.components.auto_attacker, p.components.health
+    end
+    local function target(dx, dz)
+        local mob = SpawnPrefab("horde_swarmer")
+        mob.components.health:SetMaxHealth(1000000)
+        mob.components.horde_unit:ApplyStun(60)
+        mob.Transform:SetPosition(ax + dx, 0, az + dz)
+        return mob
+    end
+    local function lost(mob) return dealt[mob] or 0 end
+
+    local w, procs, attacker, health = hero("wilson", 5, 0)
+    local top, beard = health.maxhealth, w.components.bastion_beard
+    procs:AddPowerup("beard_insurance")
+    beard:Grow(); beard:Grow()
+    local grown = health.maxhealth
+    health:DoDelta(-10000)
+    check("Beard Insurance: a deadly hit takes the beard instead", not health:IsDead() and beard.level == 0 and grown == top + 30 and health.maxhealth == top and math.abs(health:GetPercent() - 0.3) < 0.01,
+        string.format("%d of %d health left", health.currenthealth, health.maxhealth))
+    health:SetPercent(1)
+
+    for _, id in ipairs({ "iron_broadsword", "hunters_longbow" }) do attacker:AddWeapon(id) end
+    local front, back = target(8, 0), target(2, 0)
+    Sleep(0.3)
+    procs:AddPowerup("unnecessary_spin")
+    local before
+    for i = 1, 5 do
+        if i == 5 then before = lost(back) end
+        front.Transform:SetPosition(ax + 7, 0, az); back.Transform:SetPosition(ax + 0.8, 0, az) -- the front one stays the nearest even when pushed
+        Sleep(0.15)
+        attacker:FireWeapon(attacker.slots[2])
+    end
+    check("Unnecessary Spin: the fifth swing also hits the enemy behind", before == 0 and lost(back) > 0 and lost(front) > 0, lost(back))
+    front.Transform:SetPosition(ax + 9, 0, az); back.Transform:SetPosition(ax + 9, 0, az + 5)
+    Sleep(0.3)
+    before = lost(back)
+    attacker:FireWeapon(attacker.slots[3])
+    local without = lost(back) - before
+    procs:AddPowerup("commitment_issues")
+    front.Transform:SetPosition(ax + 9, 0, az); back.Transform:SetPosition(ax + 9, 0, az + 5)
+    Sleep(0.3)
+    attacker:FireWeapon(attacker.slots[3])
+    check("Arrow with Commitment Issues: jumps to an enemy beside the line", without == 0 and lost(back) - before > 0, lost(back) - before)
+    health:DoDelta(-10000)
+    check("without a beard a deadly hit kills", health:IsDead())
+    w:Remove(); front:Remove(); back:Remove()
+
+    local willow, friend = hero("willow", 5, 0), hero("wilson", 9, 1)
+    local mob = target(9, -1)
+    Sleep(0.3)
+    for _, id in ipairs({ "unlicensed_firewall", "friendly_fire_department" }) do willow.components.proc_engine:AddPowerup(id) end
+    local hp = friend.components.health.currenthealth
+    require("firewall").Try(willow, ax + 5, az, ax + 9, az, 0)
+    Sleep(1.2)
+    check("Friendly Fire Department: the fire burns enemies but not teammates", lost(mob) > 0 and friend.components.health.currenthealth >= hp - 0.5, string.format("%d to the enemy", lost(mob)))
+    for _, e in ipairs({ willow, friend, mob }) do e:Remove() end
+
+    local wurt, oath = hero("wurt", 5, 0)
+    mob = target(8, 0)
+    Sleep(0.3)
+    oath:AddPowerup("holy_smackdown")
+    for _ = 1, 10 do wurt:PushEvent("bastion_kill") end
+    check("Holy Smackdown: the oath hurts enemies close by", lost(mob) > 0, lost(mob))
+    wurt:Remove(); mob:Remove()
+
+    local wolfgang, rage, _, life = hero("wolfgang", 5, 0)
+    local wolf = wolfgang.components.bastion_werewolf
+    wolf.random = function() return 0.74 end
+    rage:AddPowerup("anger_mismanagement", 2); rage:AddPowerup("moonlight_savings_time"); rage:AddPowerup("full_moon_subscription")
+    life:SetPercent(0.6)
+    life:DoDelta(-life.maxhealth * 0.25)
+    local ends = wolf.ends_at
+    wolfgang:PushEvent("bastion_kill")
+    check("the werewolf cards: below 40%, a 75% chance, 40 seconds, longer with kills", wolf.active and math.abs(ends - GetTime() - 40) < 0.1 and wolf.ends_at == ends + 0.5,
+        string.format("%.1f seconds", wolf.ends_at - GetTime()))
+    wolfgang:Remove()
+
+    local storage = world.components.bastion_storage
+    bot.components.proc_engine:AddPowerup("courier_pigeons")
+    local horns = storage.counts.minotaurhorn or 0
+    require("loot").Drop("unique", ax + 30, az)
+    check("Courier Pigeons: a drop goes straight into storage", storage.counts.minotaurhorn == horns + 1)
+    while bot._bastion_draft do rpc("PickDraftChoice", 1) end
+    rpc("CraftGear", "curiosity_trade_in")
+    local traded = bot._bastion_draft ~= nil and bot._bastion_draft.source == "trade_in" and storage.counts.minotaurhorn == horns
+    while bot._bastion_draft do rpc("PickDraftChoice", 1) end
+    stock("minotaurhorn", 1)
+    rpc("CraftGear", "curiosity_trade_in")
+    check("Curiosity Trade-In: a horn for a set of cards, once a day", traded and bot._bastion_draft == nil and storage.counts.minotaurhorn == horns + 1)
+    world:PushEvent("ms_setphase", "night"); Sleep(0.5)
+    world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    rpc("CraftGear", "curiosity_trade_in")
+    check("and again after dawn", bot._bastion_draft ~= nil and storage.counts.minotaurhorn == horns)
+    while bot._bastion_draft do rpc("PickDraftChoice", 1) end
 end
 
 function steps.berserk()
@@ -1388,7 +1507,15 @@ function steps.interface()
             Plan.Attach(loadout)
             assert(not loadout.loadout_root.wardrobe_root.shown and not loadout.switch_context_button.shown and not loadout.portraitbutton.shown, "part of the wardrobe is still there")
             assert(applied == ({ wurt = "wurt_shadow", wilson = "wilson_victorian", willow = "willow_survivorp", wolfgang = "wolfgang_none" })[character] and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
-            for _, tile in ipairs(loadout.st_plan.tiles) do
+            local plan = loadout.st_plan
+            assert(plan.bottom > -182, character .. "'s skills run into the line below them: " .. plan.bottom)
+            local starts = { wilson = "Flintlock Repeater", willow = "Fire Brigade Whistle", wolfgang = "Sledgehammer", wurt = "Halberd, Knight's Plate, Bascinet" }
+            assert(plan.start:GetString() == starts[character], character .. " starts with " .. plan.start:GetString())
+            assert(plan.detail.status:GetString() == "You start with this", "the starting weapon's card is not open: " .. plan.detail.status:GetString())
+            local first = plan.trait
+            plan.trait.button.onclick()
+            assert((plan.trait ~= first) == (character == "wolfgang"), "the trait card of " .. character)
+            for _, tile in ipairs(plan.tiles) do
                 tile.root.button.ongainfocusfn()
                 local before = tile.star.shown
                 tile.root.button.onclick()

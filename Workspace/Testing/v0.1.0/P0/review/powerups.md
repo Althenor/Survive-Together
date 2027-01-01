@@ -193,6 +193,114 @@ Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It a
 | Damage to the fortress `fort_damage` | 20 |  |  |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off |
 | Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
 
+### Unnecessary Spin
+
+`powerups.unnecessary_spin` (Rare)
+
+Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Every `spin_every` | 5 |  | This many attacks with a sword-type weapon |
+| Damage of the spin `spin_damage` | 60% |  | Share of the weapon's damage, with one copy |
+| More damage per further copy `spin_per_copy` | 20% |  | Added by each copy after the first |
+| Reach of the spin `spin_radius` | 5 units |  | Around the player |
+| Most copies `max_copies` | 4 |  | How many copies one player can have. These never count double |
+
+### Arrow with Commitment Issues
+
+`powerups.commitment_issues` (Rare)
+
+After its last hit, your arrow jumps to 1 more enemy for 50% of the damage.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Jumps `jumps_per_copy` | 1 | 2 | 3 |  | To enemies that this arrow has not hit yet |
+| Damage of a jump `jump_damage` | 50% |  |  |  | Share of the weapon's damage |
+| Reach of a jump `jump_range` | 8 units |  |  |  | From the last enemy it hit |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
+
+### Beard Insurance
+
+`powerups.beard_insurance` (Unique, only Wilson)
+
+A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health left `survive_health` | 30% |  | Of maximum health, after the beard took the blow |
+
+### Friendly Fire Department
+
+`powerups.friendly_fire_department` (Unique, only Willow)
+
+Your walls of fire no longer burn teammates or the fort.
+
+It has no settings of its own.
+
+### Full Moon Subscription
+
+`powerups.full_moon_subscription` (Unique, only Wolfgang)
+
+You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Starts below `below_health` | 40% |  | Of maximum health, when a hit leaves him there |
+| Longer per kill `seconds_per_kill` | 0.5s |  | Added for each kill while transformed |
+| Most extra time `most_extra_seconds` | 15s |  | From kills, for one transformation |
+
+### Anger Mismanagement
+
+`powerups.anger_mismanagement` (Rare, only Wolfgang)
+
+Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Chance to transform `chance_per_stack` | 25% | 50% | 75% |  | Added to the chance for each hit |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have. These never count double |
+
+### Overdue Manicure
+
+`powerups.overdue_manicure` (Common, only Wolfgang)
+
+Your werewolf claws deal 20% more damage to enemies.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Claw damage `claw_damage_per_stack` | 20% | 40% | 80% |  | Against enemies. Teammates and the fortress do not take more |
+
+### Moonlight Savings Time
+
+`powerups.moonlight_savings_time` (Rare, only Wolfgang)
+
+You stay a werewolf for 40 seconds instead of 30.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Longer transformation `seconds_per_stack` | 10s | 20s | 30s |  |  |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have. These never count double |
+
+### Holy Smackdown
+
+`powerups.holy_smackdown` (Rare, only Wurt)
+
+When your oath heals, golden light deals 50 damage to enemies close to you.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Damage `smite_damage` | 50 | 100 | 200 |  | To each enemy in reach, every time the oath heals |
+| Reach `smite_radius` | 5 units |  |  |  | Around Wurt |
+
+### Courier Pigeons
+
+`powerups.courier_pigeons` (Unique, fortress)
+
+Materials that monsters drop fly straight into the storage box.
+
+It has no settings of its own.
+
 ### Unionized Catapult Wrench
 
 `powerups.unionized_wrench` (Common, fortress)

@@ -2,6 +2,7 @@
 -- Wurt: kills heal the paladin and the teammates nearby. The starting armour is in components/bastion_worn.lua.
 
 local DEF = require("defs/characters").wurt
+local SMITE = require("defs/powerups").holy_smackdown
 
 local BastionPaladin = Class(function(self, inst)
     self.inst = inst
@@ -10,6 +11,7 @@ local BastionPaladin = Class(function(self, inst)
 end)
 
 function BastionPaladin:OnKill()
+    if self.smiting then return end -- or one smackdown could set off the next
     self.kills = self.kills + 1
     if self.kills < DEF.kills_per_heal then return end
     self.kills = 0
@@ -21,6 +23,20 @@ function BastionPaladin:OnKill()
             if (px - x) ^ 2 + (pz - z) ^ 2 < DEF.oath_radius ^ 2 then self:Heal(p) end
         end
     end
+    self:Smite(x, z)
+end
+
+-- Holy Smackdown: the healing light hurts the enemies close by
+function BastionPaladin:Smite(x, z)
+    local procs = self.inst.components.proc_engine
+    local copies = procs:GetPower("holy_smackdown")
+    if copies <= 0 then return end
+    self.smiting = true
+    for _, enemy in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, SMITE.smite_radius)) do
+        procs:DealDamage(enemy, { base_damage = SMITE.smite_damage * copies, proc_coeff = 0, proc_depth = 1, weapon_id = "holy_smackdown" })
+    end
+    self.smiting = false
+    TheWorld:QueueBastionAttack("holy_smackdown", x, z, x, z)
 end
 
 function BastionPaladin:Heal(player)

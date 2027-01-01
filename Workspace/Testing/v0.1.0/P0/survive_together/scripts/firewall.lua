@@ -1,6 +1,6 @@
 -- scripts/firewall.lua
 -- Unlicensed Firewall: a magic attack sometimes leaves a burning line across its path. It hurts everything that stands in it,
--- also teammates and the fortress, but not the player who made it.
+-- also teammates and the fortress unless Willow has the Friendly Fire Department, but not the player who made it.
 
 local DEF = require("defs/powerups").unlicensed_firewall
 local FriendlyFire = require("friendly_fire")
@@ -31,7 +31,9 @@ function M.Cast(player, copies, x, z, ux, uz)
                 })
             end
         end
-        FriendlyFire.Hit(player, Inside, DEF.player_damage * TICK, DEF.fort_damage * TICK, "unlicensed_firewall")
+        if player.components.proc_engine:GetPower("friendly_fire_department") <= 0 then
+            FriendlyFire.Hit(player, Inside, DEF.player_damage * TICK, DEF.fort_damage * TICK, "unlicensed_firewall")
+        end
         left = left - 1
         if left <= 0 then task:Cancel() end
     end

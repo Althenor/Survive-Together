@@ -11,6 +11,7 @@ manifests/fields.json describes every setting: label, unit, meaning and allowed 
 """
 import argparse
 import json
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -19,14 +20,20 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who"}
-MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn"]
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards"}
+MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
 HEAVIEST = 10  # top of the weight scale
 
 
 # ---------------------------------------------------------------- manifests
+
+def stamp(box):
+    """Changes with every number that matters in a fight. tools/balance.py writes it into review/character-balance.md."""
+    names = ("weapons", "powerups", "characters", "forge", "enemies", "equipment", "player", "rarity")
+    return hashlib.sha256(b"".join((box / "manifests" / f"{n}.json").read_bytes().replace(b"\r\n", b"\n") for n in names)).hexdigest()[:10]
+
 
 def load(box):
     folder = box / "manifests"
@@ -94,6 +101,9 @@ def validate(data, fields):
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
     errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if ("appears_wave" in m) != ("mix" in m)]
+    skills = data["powerups"]["powerups"]
+    errors += [f"powerups.json {id_} after: there is no {x['after']}" for id_, x in skills.items() if x.get("after", id_) not in skills]
+    errors += [f"powerups.json {id_} only: there is no {x['only']}" for id_, x in skills.items() if "only" in x and x["only"] not in data["characters"]["passives"]]
     for group, (_, items) in tier_groups(data).items():
         listed = data["rarity"][group]
         errors += [f"rarity.json {group}: {id_} has no tier" for id_ in items if id_ not in listed]
@@ -149,7 +159,7 @@ def lua_modules(d):
     """What each scripts/defs module returns."""
     gear = clean(d["forge"]["gear"])
     for g in gear.values():
-        if not ("heal" in g or "gives" in g):
+        if not ("heal" in g or "gives" in g or "bonus_cards" in g):
             g["levels"] = len(g["costs"])  # absent means it never runs out
     fort, enemies, player = d["fortress"], d["enemies"], d["player"]["rules"]
     return {
@@ -161,7 +171,7 @@ def lua_modules(d):
         "forms": clean(d["characters"]["forms"]),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
-        "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
+        "equipment": {"ARMOUR": {k: {"name": v["name"], "slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
         "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"]), "LOOT": rules(enemies["rules"]["loot"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
@@ -178,7 +188,8 @@ def rarity_module(d):
     return {"ODDS": odds, "OWNED_CHANCE": copies["owned_chance"], "MASTERY_EVERY": copies["mastery_every"],
             "TIER": {"weapon": tier("weapon_tiers"), "powerup": tier("skill_tiers", "fortress_tiers"), "gear": tier("forge_tiers")},
             "DROPS": {t: sorted(k for k, v in dropped.items() if v == t) for t in TIERS},
-            "DROP_NAMES": {k: names[k]["name"] for k in dropped}}
+            "DROP_NAMES": {k: names[k]["name"] for k in dropped},
+            "UNIQUE_MATERIALS": sorted(k for k, v in d["rarity"]["material_tiers"].items() if v["tier"] == "unique")}
 
 
 SOURCE = {"rarity": "rarity.json and materials.json", "gear": "forge.json", "weapons": "weapons.json and characters.json", "forms": "characters.json"}
@@ -195,7 +206,7 @@ def lua_files(d):
 def show(field, value):
     kind = field["kind"]
     if kind == "cost":
-        return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value) or "free"
+        return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value).replace("any_unique", "unique material of any kind") or "free"
     if kind == "percent":
         return f"{value * 100:.6g}%"
     if kind == "mult":
@@ -466,6 +477,7 @@ def overview(d, body):
     out = ["# Balance review", "", "<!-- GENERATED by tools/build_defs.py. Do not edit. -->", "",
            "Every skill, effect and multiplier in the mod, one page per manifest:", ""]
     out += [f"- [{m['title']}]({n}.md): {m['about']}" for n, m in d.items()]
+    out += ["- [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python tools/balance.py`; run it again after changing numbers."]
     out += ["", "## Changing a number", "",
             '1. Open a page and write the new value under "Change to", in the same form as the old one (`30%`, `1.2s`, `4 log, 2 rocks`).',
             "2. Run `python tools/build_defs.py --apply`. It checks the value, updates the manifest and the game, and clears the column.",
@@ -588,5 +600,8 @@ if __name__ == "__main__":
     problems = run((args.target or active_sandbox()).resolve(), "apply" if args.apply else "check" if args.check else "write")
     for text in problems:
         print("FAIL", text)
+    compared = (args.target or active_sandbox()).resolve() / "review/character-balance.md"
+    if compared.exists() and stamp(compared.parents[1]) not in compared.read_text(encoding="utf-8"):
+        print("NOTE review/character-balance.md is from older numbers: run python tools/balance.py")
     print("FAIL: nothing was written" if problems and not args.check else "FAIL" if problems else "PASS: manifests, Lua and review pages agree")
     sys.exit(bool(problems))

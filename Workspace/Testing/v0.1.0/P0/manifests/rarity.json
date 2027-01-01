@@ -12,7 +12,7 @@
       "name": "Rare",
       "colour": "Violet",
       "role": "Stronger, but tied to a condition, such as a chance on hit",
-      "stacks": "Yes. A few stop at 4 or 5 copies"
+      "stacks": "Yes. A few stop at 3 to 5 copies"
     },
     "unique": {
       "name": "Unique",
@@ -133,7 +133,22 @@
     "impatient_war_horn": { "tier": "unique" },
     "bonus_bullets": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a gun" },
     "echoing_fire_alarm": { "tier": "rare", "note": "Up to 5 copies. Only offered when you have a magic weapon" },
-    "unlicensed_firewall": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a magic weapon" }
+    "unlicensed_firewall": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a magic weapon" },
+    "unnecessary_spin": {
+      "tier": "rare",
+      "note": "Up to 4 copies. Only offered when you have a sword-type weapon"
+    },
+    "commitment_issues": {
+      "tier": "rare",
+      "note": "Up to 4 copies. Only offered when you have a bow or crossbow"
+    },
+    "beard_insurance": { "tier": "unique", "note": "Wilson only" },
+    "friendly_fire_department": { "tier": "unique", "note": "Willow only, once she has the Unlicensed Firewall" },
+    "full_moon_subscription": { "tier": "unique", "note": "Wolfgang only" },
+    "anger_mismanagement": { "tier": "rare", "note": "Wolfgang only, up to 3 copies" },
+    "overdue_manicure": { "tier": "common", "note": "Wolfgang only" },
+    "moonlight_savings_time": { "tier": "rare", "note": "Wolfgang only, up to 3 copies" },
+    "holy_smackdown": { "tier": "rare", "note": "Wurt only" }
   },
   "fortress_tiers": {
     "unionized_wrench": { "tier": "common" },
@@ -146,7 +161,8 @@
     "frozen_cannon_grease": { "tier": "rare" },
     "explosive_rubble": { "tier": "unique" },
     "cosy_hearth": { "tier": "unique" },
-    "pop_up_spikes": { "tier": "rare" }
+    "pop_up_spikes": { "tier": "rare" },
+    "courier_pigeons": { "tier": "unique" }
   },
   "forge_tiers": {
     "armour_padding": { "tier": "common" },
@@ -159,7 +175,8 @@
     "healing_salve": { "tier": "common" },
     "axe": { "tier": "common" },
     "pickaxe": { "tier": "common" },
-    "houndskull": { "tier": "unique", "note": "Once per team" }
+    "houndskull": { "tier": "unique", "note": "Once per team" },
+    "curiosity_trade_in": { "tier": "rare", "note": "Once a day for the team" }
   },
   "armour_tiers": {
     "st_knight_plate": { "tier": "unique" },

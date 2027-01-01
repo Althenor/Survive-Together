@@ -14,6 +14,7 @@ Every skill, effect and multiplier in the mod, one page per manifest:
 - [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 - [Player rules](player.md): These apply to every character.
 - [Rarity](rarity.md): How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
+- [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python tools/balance.py`; run it again after changing numbers.
 
 ## Changing a number
 

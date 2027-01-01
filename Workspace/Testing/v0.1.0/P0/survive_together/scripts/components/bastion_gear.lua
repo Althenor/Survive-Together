@@ -35,10 +35,17 @@ function BastionGear:Craft(id)
     local unique = Rarity.IsUnique("gear", id)
     if unique and TheWorld.st_made and TheWorld.st_made[id] then return false, "There can be only one of these, and our team has it." end
 
+    local today = TheWorld.st_today or {} -- emptied at dawn
+    if def.per_day and (today[id] or 0) >= def.per_day then return false, "We did that today. Again after the next dawn." end
+
     local ok, msg = Materials.Pay(def.costs[def.levels and level + 1 or 1], self.inst)
     if not ok then return false, msg end
 
     if def.levels then self.levels[id] = level + 1 end
+    if def.per_day then
+        today[id] = (today[id] or 0) + 1
+        TheWorld.st_today = today
+    end
     if unique then
         TheWorld.st_made = TheWorld.st_made or {}
         TheWorld.st_made[id] = true
@@ -59,6 +66,7 @@ function BastionGear:Apply(def)
         health:SetCurrentHealth(current + def.max_health_per_level)
         health:ForceUpdateHUD(true)
     end
+    if def.bonus_cards then TheWorld:PushEvent("bastion_bonus_cards", def.bonus_cards) end
     if def.heal then health:DoDelta(def.heal, false, def.id) end
     if def.gives then
         local inventory, item, piece = self.inst.components.inventory, SpawnPrefab(def.gives), ARMOUR[def.gives]

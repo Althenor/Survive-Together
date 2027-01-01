@@ -109,6 +109,17 @@ Restores 40 health right away.
 | Health restored `heal` | 40 |  | At once |
 | Price, level 1 `costs.1` | 3 cutgrass |  |  |
 
+### Curiosity Trade-In
+
+`gear.curiosity_trade_in` (Rare, Supply)
+
+Everyone in the team picks a card, with the Butcher Mole's good chances. Once a day.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Times per day `per_day` | 1 |  | For the whole team |
+| Price, level 1 `costs.1` | 1 unique material of any kind |  |  |
+
 ### Axe
 
 `gear.axe` (Common, Tool)

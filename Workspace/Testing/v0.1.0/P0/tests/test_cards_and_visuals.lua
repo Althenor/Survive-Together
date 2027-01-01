@@ -68,11 +68,11 @@ end)
 test("attack fx: every weapon and tower has a visual, and its anim file is loaded", function()
     local files = {}
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
-    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "ballista", "bombard", "pylon", "sawkeep" }
+    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]
-        eq(spec ~= nil and (spec.claws or spec.flames or files[spec.sweep or spec.build] or (spec.slash and not spec.sweep)), true)
+        eq(spec ~= nil and (spec.claws or spec.flames or spec.smite or spec.bird or files[spec.sweep or spec.build] or (spec.slash and not spec.sweep)), true)
     end
 end)
 
@@ -143,12 +143,15 @@ test("hud: the weapon in use and everything that works with it is in colour, the
     local function why(kind, id, held, inactive) return CardText.WhyInactive({ kind = kind, id = id, owned = 1, inactive = inactive }, held) end
     eq(why("weapon", "halberd", "halberd"), nil)
     eq(why("weapon", "halberd", "battle_spear", true), "Not in use. Click to hold it.")
-    eq(why("powerup", "volt_goat_socks", "halberd"), nil)
+    eq(why("weapon", "sledgehammer", nil, true), "On hold: a werewolf only uses his claws")
+    eq(why("powerup", "volt_goat_socks", "halberd"), nil); eq(why("powerup", "volt_goat_socks", nil), nil)
     eq(why("passive", "willow", "iron_broadsword"), "Inactive: needs a Magic weapon")
     eq(why("passive", "willow", "ember_staff"), nil)
     eq(why("passive", "wilson", "halberd"), nil)
+    eq(why("powerup", "beard_insurance", "halberd", true), "Inactive: no beard yet"); eq(why("powerup", "overdue_manicure", "halberd", true), "Waits until you are a werewolf"); eq(why("powerup", "overdue_manicure", "halberd", false), nil)
+    eq(why("powerup", "unnecessary_spin", "crossbow"), "Inactive: needs a Sword weapon"); eq(why("powerup", "commitment_issues", "crossbow"), nil)
     eq(why("powerup", "bonus_bullets", "halberd"), "Inactive: needs a Gun weapon"); eq(why("powerup", "bonus_bullets", "handcannon"), nil)
-    eq(why("passive", "werewolf", "sledgehammer", true), "Waits until you are below 25% health"); eq(why("passive", "werewolf", "sledgehammer", false), nil)
+    eq(why("passive", "werewolf", "sledgehammer", true), "Waits for a hit below 25% health"); eq(why("passive", "werewolf", "sledgehammer", false), nil)
     eq(why("gear", "armour_padding", "halberd"), nil)
     eq(why("powerup", "best_friend_bracelets", "halberd", true), "Inactive: no teammate has it")
     eq(CardText.Unpack(CardText.Pack({ { kind = "powerup", id = "best_friend_bracelets", owned = 2, inactive = true } }))[1].inactive, true)

@@ -11,7 +11,8 @@ local JOBS = {
 local M = { JOBS = JOBS }
 
 local function HeldWeapon(player)
-    if player.components.auto_attacker then return WEAPONS[player.components.auto_attacker.held] end
+    local attacker = player.components.auto_attacker
+    if attacker then return not attacker.form and WEAPONS[attacker.held] or nil end -- claws are no tool
     for _, entry in ipairs(player._bastion_build or {}) do
         if entry.kind == "weapon" and not entry.inactive then return WEAPONS[entry.id] end
     end

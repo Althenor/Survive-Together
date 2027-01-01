@@ -36,6 +36,9 @@ local FX = {
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
     pylon    = With(GUNSHOT, { colour = { 0.45, 0.70, 1.0 }, scale = 0.9 }),
     explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
+    commitment_issues = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.1, delay = 0.3 }, -- once the arrow has landed
+    holy_smackdown = { smite = true }, -- a golden ring and a flash of light
+    courier_pigeons = { bird = true }, -- takes off from where a monster died
     pop_up_spikes = { spikes = true }, -- from a point at the foot of a wall, along the direction to the target
     frog_kiss = { kiss = true }, -- hearts and a warm glow around a player
     sawkeep  = { slash = true, scale = 2.0, colour = { 1.0, 0.90, 0.70 } },
@@ -45,7 +48,12 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build" } }
+
+-- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
+for id, def in pairs(require("defs/weapons").WEAPONS) do
+    if def.school == "Sword" then FX["spin_" .. id] = { sweep = FX[id].sweep, arc = 380, delay = 0.2 } end
+end
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -223,6 +231,48 @@ local function PlayFlames(ax, az, bx, bz)
     end)
 end
 
+-- A golden ring that spreads over the ground, in a light that fades with it
+local SMITE_TIME = 0.6
+
+local function PlaySmite(x, z)
+    local ring, elapsed = NewFX("bearger_ring_fx", "bearger_ring_fx", "idle", false, 0.9), 0
+    ring.entity:AddLight()
+    ring.entity:AddSoundEmitter()
+    ring.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+    ring.AnimState:SetAddColour(0.7, 0.5, 0.05, 0)
+    ring.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    ring.Transform:SetPosition(x, 0.1, z)
+    ring.Light:SetFalloff(0.6)
+    ring.Light:SetColour(1.0, 0.85, 0.45)
+    ring.Light:Enable(true)
+    ring.SoundEmitter:PlaySound("dontstarve/common/rebirth_amulet_poof")
+    local function Place()
+        local left = 1 - elapsed / SMITE_TIME
+        ring.Light:SetRadius(6 * left + 0.1)
+        ring.Light:SetIntensity(0.9 * left)
+    end
+    Place()
+    ring:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed < SMITE_TIME then Place() else ring:Remove() end
+    end)
+end
+
+-- A bird that flies off with what a monster dropped
+local BIRD_TIME = 1.2
+
+local function PlayBird(x, z)
+    local fx, elapsed = NewFX("crow", "robin_winter_build", "takeoff_vertical_pre", false, 1), 0
+    fx.AnimState:PushAnimation("takeoff_vertical_loop", true)
+    fx.Transform:SetPosition(x, 0, z)
+    fx:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        local t = elapsed / BIRD_TIME
+        if t >= 1 then return fx:Remove() end
+        fx.Transform:SetPosition(x, 12 * t * t, z)
+    end)
+end
+
 function M.Play(id, sx, sz, tx, tz, now)
     local spec = FX[id]
     if spec == nil then return end
@@ -232,6 +282,8 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.kiss then return PlayKiss(sx, sz) end
     if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
     if spec.claws then return PlayClaws(sx, sz, tx, tz) end
+    if spec.smite then return PlaySmite(sx, sz) end
+    if spec.bird then return PlayBird(sx, sz) end
     if spec.flames then return PlayFlames(sx, sz, tx, tz) end
 
     if spec.sweep then PlaySweep(spec, sx, sz, tx, tz) end

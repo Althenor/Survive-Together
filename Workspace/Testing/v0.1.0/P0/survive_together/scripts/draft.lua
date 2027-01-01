@@ -47,6 +47,11 @@ function M.Weapon(levels, character, random, odds)
     return { kind = "weapon", id = next(levels) or WEAPON_IDS[1], full = true }
 end
 
+-- Whether a powerup is of any use to this player. schools: { [school] = true } for the weapons they have.
+function M.Suits(def, character, schools, copies)
+    return (def.only == nil or def.only == character) and (def.needs == nil or schools[def.needs] == true) and (def.after == nil or copies(def.after) > 0)
+end
+
 -- Rolls the tier first. Within it, there is a good chance of another copy of something the player (or for the fortress: the team) has.
 -- Left out: what is still locked, unique or limited ones that are taken, and what needs teammates when there are none.
 function M.Powerup(fortress, unlocked, random, odds, copies)

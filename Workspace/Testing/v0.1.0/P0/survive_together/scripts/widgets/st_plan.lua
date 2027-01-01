@@ -1,6 +1,6 @@
 -- scripts/widgets/st_plan.lua
 -- The skill plan in the character selection, in place of DST's wardrobe and skill tree.
--- Shows the character's passive and every weapon and powerup. Point at one to read its card, click to star it.
+-- Shows the character's passive, what they start with, and every weapon and powerup. Point at one to read its card, click to star it.
 
 local Widget = require("widgets/widget")
 local Image = require("widgets/image")
@@ -9,10 +9,13 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local SkillPlan = require("skill_plan")
 local CHARACTERS = require("defs/characters")
+local FORMS = require("defs/forms")
 local WEAPON_DATA = require("defs/weapons")
+local ARMOUR = require("defs/equipment").ARMOUR
 local POWERUPS = require("defs/powerups")
 
-local COLUMNS, TILE, STEP = 12, 40, 43
+local COLUMNS, TILE, STEP = 13, 34, 37
+local START_Y, TOP = 50, 20 -- below the two cards: what the character starts with, then the first title
 local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
 local Rarity = require("rarity")
@@ -36,25 +39,58 @@ local Plan = Class(Widget, function(self, character)
     self.character = character
     self.tiles = {}
 
-    local passive = CardText.Describe("passive", character, 0)
-    if passive then
-        Card.Card(self, passive):SetPosition(-(Card.W + Card.GAP) / 2, CARD_Y)
-    else
-        Card.Label(self, CHATFONT, 20, "No new passive yet. This character keeps the abilities from Don't Starve Together.",
-            Card.CREAM, -(Card.W + Card.GAP) / 2, CARD_Y, Card.W - 20, Card.H)
-    end
+    self:ShowTrait(1)
+    self:ShowStart()
 
-    self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function(d) return Rarity.Rank("weapon", d.id) end), 54)
     local function ByRarity(d) return Rarity.Rank("powerup", d.id) end
-    self:AddRow("powerup", "Skills: the second card", Sorted(POWERUPS, character, ByRarity), -32)
-    self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), -118)
+    local y = TOP
+    y = self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function(d) return Rarity.Rank("weapon", d.id) end), y)
+    y = self:AddRow("powerup", "Skills: the second card", Sorted(POWERUPS, character, ByRarity), y)
+    self.bottom = self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), y) + 12
     self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -206, WIDTH, 48)
     self:LinkTiles()
     self:ShowSummary()
-    self:ShowDetail(self.tiles[1])
+    local first = self.tiles[1]
+    for _, tile in ipairs(self.tiles) do if tile.id == WEAPON_DATA.CHARACTER_STARTERS[character] then first = tile end end
+    self:ShowDetail(first)
     self.focus_forward = self.tiles[1].root.button
 end)
 
+-- The default traits of the character. Wolfgang has two: click the card to read the other one.
+function Plan:ShowTrait(n)
+    if self.trait then self.trait:Kill() end
+    local traits = { self.character }
+    for id, def in pairs(FORMS) do if def.who == self.character then traits[#traits + 1] = id end end
+    local info = CardText.Describe("passive", traits[n], 0)
+    if info then
+        local other = n % #traits + 1
+        if other ~= n then info.status = "Click: your other trait, " .. CardText.Describe("passive", traits[other], 0).title end
+        self.trait = Card.Card(self, info, nil, function() if other ~= n then self:ShowTrait(other) end end)
+        self.trait:SetPosition(-(Card.W + Card.GAP) / 2, CARD_Y)
+    else
+        self.trait = Card.Label(self, CHATFONT, 20, "No new passive yet. This character keeps the abilities from Don't Starve Together.",
+            Card.CREAM, -(Card.W + Card.GAP) / 2, CARD_Y, Card.W - 20, Card.H)
+    end
+end
+
+-- One line with the starting weapon, and the armour if there is any
+function Plan:ShowStart()
+    local weapon = WEAPON_DATA.WEAPONS[WEAPON_DATA.CHARACTER_STARTERS[self.character]]
+    local icons, names = {}, {}
+    if weapon then icons[1], names[1] = weapon.icon, weapon.name end
+    for _, id in ipairs(CHARACTERS[self.character] and CHARACTERS[self.character].outfit or {}) do
+        icons[#icons + 1], names[#names + 1] = id, ARMOUR[id].name
+    end
+    local left, size = -WIDTH / 2, 32
+    Card.Box(self, WIDTH, size + 4, { 0.13, 0.10, 0.08, 0.96 }, 0, START_Y)
+    Card.Label(self, HEADERFONT, 20, "You start with", Card.GOLD, left + 62, START_Y, 112, 26)
+    left = left + 122
+    for i, icon in ipairs(icons) do Card.Icon(self, icon, size, left + size / 2 + (i - 1) * (size + 4), START_Y) end
+    left = left + #icons * (size + 4) + 6
+    self.start = Card.Label(self, CHATFONT, 20, table.concat(names, ", "), Card.CREAM, (left + WIDTH / 2) / 2, START_Y, WIDTH / 2 - left, 26, ANCHOR_LEFT)
+end
+
+-- A title and as many lines of tiles as it takes. Returns where the next title goes.
 function Plan:AddRow(kind, title, ids, y)
     Card.Label(self, HEADERFONT, 22, title, Card.CREAM, 0, y, WIDTH, 26)
     for i, id in ipairs(ids) do
@@ -62,7 +98,7 @@ function Plan:AddRow(kind, title, ids, y)
         local tile = { kind = kind, id = id }
         local info = CardText.Describe(kind, id, 0, false)
         tile.root = Card.Button(self, TILE, TILE, info.colour, function() self:Toggle(tile) end)
-        tile.root:SetPosition((column - (COLUMNS - 1) / 2) * STEP, y - 37 - row * STEP)
+        tile.root:SetPosition((column - (COLUMNS - 1) / 2) * STEP, y - 29 - row * STEP)
         Card.Icon(tile.root.button, info.icon, TILE - 4)
         tile.star = tile.root.button:AddChild(Image("images/global_redux.xml", "star_checked.tex"))
         tile.star:SetSize(22, 22)
@@ -77,6 +113,7 @@ function Plan:AddRow(kind, title, ids, y)
         self.tiles[#self.tiles + 1] = tile
         self:ShowStar(tile)
     end
+    return y - 29 - math.floor((#ids - 1) / COLUMNS) * STEP - TILE / 2 - 12
 end
 
 -- Lets a controller move between the tiles
@@ -125,7 +162,7 @@ function Plan:ShowDetail(tile)
     if tile.kind == "weapon" then
         info.status = WEAPON_DATA.CHARACTER_STARTERS[self.character] == tile.id and "You start with this" or "From level-up cards"
     else
-        info.status = def.unlock and "Gather first: " .. Materials.Text(def.unlock) or "From level-up cards"
+        info.status = def.unlock and "Gather first: " .. Materials.Text(def.unlock) or def.after and "First you need: " .. POWERUPS[def.after].name or "From level-up cards"
     end
     self.detail = Card.Card(self, info)
     self.detail:SetPosition((Card.W + Card.GAP) / 2, CARD_Y)

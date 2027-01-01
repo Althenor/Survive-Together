@@ -89,6 +89,13 @@ local function Copies(player, id)
     return FortUpgrades.Is(id) and FortUpgrades.Stacks(id) or player.components.proc_engine:GetStacks(id)
 end
 
+-- Powerups that sometimes do nothing, apart from those that need another weapon in hand. The reasons: INACTIVE in draft_card_text.lua
+local INACTIVE = {
+    best_friend_bracelets = function(player) return player._bastion_allies == 0 end,
+    beard_insurance = function(player) return player.components.bastion_beard == nil or player.components.bastion_beard.level == 0 end,
+    overdue_manicure = function(player) return player.components.bastion_werewolf == nil or not player.components.bastion_werewolf.active end,
+}
+
 -- Tells one client everything its player owns, for the HUD and the Forge
 local function SendBuild(player)
     local attacker, procs, gear = player.components.auto_attacker, player.components.proc_engine, player.components.bastion_gear
@@ -103,7 +110,7 @@ local function SendBuild(player)
         if def.who == player.prefab then list[#list + 1] = { kind = "passive", id = id, owned = 1, inactive = not player.components["bastion_" .. id].active } end
     end
     for _, slot in ipairs(attacker:GetWeapons()) do
-        list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level, inactive = slot.id ~= attacker.held }
+        list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level, inactive = attacker.form ~= nil or slot.id ~= attacker.held }
     end
     for _, id in ipairs(GEAR_DATA.ORDER) do
         if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id) } end
@@ -111,8 +118,8 @@ local function SendBuild(player)
     for _, choice in ipairs(DRAFT_POOL) do
         local stacks = choice.kind == "powerup" and Copies(player, choice.id) or 0
         if stacks > 0 then
-            list[#list + 1] = { kind = "powerup", id = choice.id, owned = stacks,
-                inactive = choice.id == "best_friend_bracelets" and player._bastion_allies == 0 }
+            local Inactive = INACTIVE[choice.id]
+            list[#list + 1] = { kind = "powerup", id = choice.id, owned = stacks, inactive = Inactive ~= nil and Inactive(player) }
         end
     end
     GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "BuildState"), player.userid, CardText.Pack(list))
@@ -178,12 +185,11 @@ local function CheckUnlocks(player)
 end
 
 local function IsUnlocked(player)
-    -- Gathered what it asks for, and has a weapon it works with
+    -- Gathered what it asks for, and can make use of it
     local unlocks, schools = player.components.bastion_unlocks, {}
     for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do schools[WEAPON_DEFS[slot.id].school] = true end
     return function(id)
-        local needs = POWERUP_DEFS[id].needs
-        return (needs == nil or schools[needs] == true) and (unlocks == nil or unlocks:IsUnlocked(id))
+        return Draft.Suits(POWERUP_DEFS[id], player.prefab, schools, function(other) return Copies(player, other) end) and (unlocks == nil or unlocks:IsUnlocked(id))
     end
 end
 
@@ -259,7 +265,8 @@ local function DescribeOwned(player, choices)
 end
 
 -- source: what the cards are for. The mole's cards have their own chances for each tier, a gift box has those of a level-up.
-local DRAFT_TITLES = { level_up_cards = "LEVEL UP!", mole_cards = "BUTCHER SLAIN!", gift_box = "A GIFT!" }
+local DRAFT_TITLES = { level_up_cards = "LEVEL UP!", mole_cards = "BUTCHER SLAIN!", gift_box = "A GIFT!", trade_in = "TRADE-IN!" }
+local DRAFT_ODDS = { level_up_cards = "level_up_cards", mole_cards = "mole_cards", gift_box = "level_up_cards", trade_in = "mole_cards" }
 
 function StartPlayerDraft(player, source)
     if player == nil or not player:IsValid() then return end
@@ -274,7 +281,7 @@ function StartPlayerDraft(player, source)
     -- A weapon, a skill and a fortress upgrade (draft.lua)
     local levels = {}
     for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do levels[slot.id] = slot.level end
-    local chosen = Draft.Roll(levels, player.prefab, IsUnlocked(player), function(id) return Copies(player, id) end, RARITY_DATA.ODDS[source])
+    local chosen = Draft.Roll(levels, player.prefab, IsUnlocked(player), function(id) return Copies(player, id) end, RARITY_DATA.ODDS[DRAFT_ODDS[source]])
 
     player._bastion_draft = {
         choices = chosen,
@@ -720,6 +727,7 @@ local function InitializeBastionArena(world)
                 end
             end
             world:PushEvent("bastion_dawn")
+            world.st_today = nil -- what the Forge does a limited number of times a day
             for _, p in ipairs(AllPlayers) do Frog.Ready(p) end
             SyncState()
             TheNet:Announce(string.format("Dawn (Day %d)! The fortress is repaired. Treasury: %dg", world.bastion_wave, world.bastion_gold))

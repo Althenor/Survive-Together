@@ -71,6 +71,11 @@ function ProcEngine:GetExtraShots(school)
     return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg
 end
 
+-- Wolfgang's claws as a werewolf
+function ProcEngine:GetClawMultiplier()
+    return 1 + self:GetPower("overdue_manicure") * POWERUPS.overdue_manicure.claw_damage_per_stack
+end
+
 function ProcEngine:CountCoopBraceletAllies()
     if self:GetPower("best_friend_bracelets") <= 0 then return 0 end
     local allies = 0

@@ -40,6 +40,15 @@ return {
             bonus_bullets = "rare",
             echoing_fire_alarm = "rare",
             unlicensed_firewall = "rare",
+            unnecessary_spin = "rare",
+            commitment_issues = "rare",
+            beard_insurance = "unique",
+            friendly_fire_department = "unique",
+            full_moon_subscription = "unique",
+            anger_mismanagement = "rare",
+            overdue_manicure = "common",
+            moonlight_savings_time = "rare",
+            holy_smackdown = "rare",
             unionized_wrench = "common",
             illegal_gate_spikes = "rare",
             trampoline_battlements = "common",
@@ -51,6 +60,7 @@ return {
             explosive_rubble = "unique",
             cosy_hearth = "unique",
             pop_up_spikes = "rare",
+            courier_pigeons = "unique",
         },
         gear = {
             armour_padding = "common",
@@ -64,6 +74,7 @@ return {
             axe = "common",
             pickaxe = "common",
             houndskull = "unique",
+            curiosity_trade_in = "rare",
         },
     },
     DROPS = {
@@ -81,4 +92,5 @@ return {
         cutgrass = "Cut Grass",
         minotaurhorn = "Guardian's Horn",
     },
+    UNIQUE_MATERIALS = { "deerclops_eyeball", "dragon_scales", "minotaurhorn", "opalpreciousgem" },
 }

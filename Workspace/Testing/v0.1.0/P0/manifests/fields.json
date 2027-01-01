@@ -173,5 +173,22 @@
   "below_health": {"label": "Starts below", "kind": "percent", "text": "Of maximum health, when a hit leaves him there", "min": 0, "max": 1},
   "form_seconds": {"label": "How long", "kind": "seconds", "text": "", "min": 1, "max": 600},
   "form_rest": {"label": "Rest afterwards", "kind": "seconds", "text": "It cannot happen again before this", "min": 0, "max": 3600},
-  "speed_bonus": {"label": "Running speed", "kind": "percent", "text": "Added while transformed", "min": 0, "max": 3}
+  "speed_bonus": {"label": "Running speed", "kind": "percent", "text": "Added while transformed", "min": 0, "max": 3},
+  "spin_every": {"label": "Every", "kind": "number", "text": "This many attacks with a sword-type weapon", "min": 1, "max": 50},
+  "spin_damage": {"label": "Damage of the spin", "kind": "percent", "text": "Share of the weapon's damage, with one copy", "min": 0, "max": 5},
+  "spin_per_copy": {"label": "More damage per further copy", "kind": "percent", "text": "Added by each copy after the first", "min": 0, "max": 5},
+  "spin_radius": {"label": "Reach of the spin", "kind": "units", "text": "Around the player", "min": 1, "max": 20},
+  "jumps_per_copy": {"label": "Jumps", "kind": "number", "text": "To enemies that this arrow has not hit yet", "min": 1, "max": 20, "stacks": true},
+  "jump_damage": {"label": "Damage of a jump", "kind": "percent", "text": "Share of the weapon's damage", "min": 0, "max": 2},
+  "jump_range": {"label": "Reach of a jump", "kind": "units", "text": "From the last enemy it hit", "min": 1, "max": 30},
+  "survive_health": {"label": "Health left", "kind": "percent", "text": "Of maximum health, after the beard took the blow", "min": 0.01, "max": 1},
+  "form_chance": {"label": "Chance", "kind": "percent", "text": "For each hit that leaves him below that health", "min": 0, "max": 1},
+  "seconds_per_kill": {"label": "Longer per kill", "kind": "seconds", "text": "Added for each kill while transformed", "min": 0, "max": 30},
+  "most_extra_seconds": {"label": "Most extra time", "kind": "seconds", "text": "From kills, for one transformation", "min": 0, "max": 600},
+  "chance_per_stack": {"label": "Chance to transform", "kind": "percent", "text": "Added to the chance for each hit", "min": 0, "max": 1, "stacks": true},
+  "claw_damage_per_stack": {"label": "Claw damage", "kind": "percent", "text": "Against enemies. Teammates and the fortress do not take more", "min": 0, "max": 5, "stacks": true},
+  "seconds_per_stack": {"label": "Longer transformation", "kind": "seconds", "text": "", "min": 0, "max": 300, "stacks": true},
+  "smite_damage": {"label": "Damage", "kind": "number", "text": "To each enemy in reach, every time the oath heals", "min": 0, "max": 10000, "stacks": true},
+  "smite_radius": {"label": "Reach", "kind": "units", "text": "Around Wurt", "min": 1, "max": 30},
+  "per_day": {"label": "Times per day", "kind": "number", "text": "For the whole team", "min": 1, "max": 20}
 }

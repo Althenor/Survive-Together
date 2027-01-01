@@ -360,36 +360,177 @@ test("wall of fire: burns enemies, teammates and the fort on its line, but not i
     eq(hp - wall.hp, 100)
     procs:AddPowerup("unlicensed_firewall", 9)
     eq(Firewall.Chance(procs:GetPower("unlicensed_firewall")), 0.2)
+    procs:AddPowerup("friendly_fire_department") -- spares friends and the fort from now on
+    local lost, left, burnt = friend.components.health.lost, wall.hp, #mobs[1].hits
+    eq(Firewall.Try(p, 0, 0, 8, 0, 0), true); burn()
+    eq(friend.components.health.lost, lost); eq(wall.hp, left); eq(#mobs[1].hits, burnt + 1)
 end)
 
-test("werewolf: a hit below a quarter of his health, fast and with claws, for half a minute, then a rest", function()
-    local p, mobs, shots, attacker = Range("sledgehammer", { { 3, 0 }, { -3, 0 } })
-    local now, real, on, later, sounds = 0, GetTime, {}, nil, 0
-    GetTime = function() return now end
+-- Wolfgang with his claws, an enemy on each side, and control over time and chance
+local function Wolf()
+    local p, mobs, shots, attacker, procs = Range("sledgehammer", { { 3, 0 }, { -3, 0 } })
+    local w = { p = p, mobs = mobs, shots = shots, attacker = attacker, procs = procs, now = 0, real = GetTime, roll = 0 }
+    local on = {}
+    GetTime = function() return w.now end
     p.ListenForEvent = function(_, name, fn) on[name] = fn end
-    p.DoTaskInTime = function(_, t, fn) eq(t, 30); later = fn; return { Cancel = function() end } end
-    p.SoundEmitter = { PlaySound = function() sounds = sounds + 1 end }
+    p.DoTaskInTime = function(_, t, fn) w.wait, w.later = t, fn; return { Cancel = function() end } end
+    p.SoundEmitter = { PlaySound = function() end }
     p.components.auto_attacker = attacker
     p.components.colouradder = { PushColour = function() end, PopColour = function() end }
-    local wolf = require("components/bastion_werewolf")(p)
-    local function hurt(from, to) on.healthdelta(p, { oldpercent = from, newpercent = to }) end
-    hurt(0.5, 0.25); eq(wolf.active, false)
-    hurt(0.1, 0.2); eq(wolf.active, false) -- healed
-    hurt(0.3, 0); eq(wolf.active, false) -- dead
-    hurt(0.3, 0.24); eq(wolf.active, true); eq(p.components.locomotor.bastion_werewolf, 1.6)
-    local friend = NewEntity(2, 1); friend.components.health = NewHealth()
+    w.wolf = require("components/bastion_werewolf")(p)
+    w.wolf.random = function() return w.roll end
+    function w.hurt(from, to, overtime) on.healthdelta(p, { oldpercent = from, newpercent = to, overtime = overtime }) end
+    function w.kill() on.bastion_kill() end
+    function w.die() on.death() end
+    return w
+end
+
+test("werewolf: each hit below a quarter of his health has a 25% chance; fast, with claws, for half a minute, then a rest", function()
+    local w = Wolf()
+    local wolf, p, friend = w.wolf, w.p, NewEntity(2, 1)
+    w.hurt(0.5, 0.25); eq(wolf.active, false)
+    w.hurt(0.1, 0.2); eq(wolf.active, false) -- healed
+    w.hurt(0.3, 0); eq(wolf.active, false) -- dead
+    w.hurt(0.3, 0.2, true); eq(wolf.active, false) -- hunger is not a hit
+    w.roll = 0.25; w.hurt(0.3, 0.24); eq(wolf.active, false) -- bad luck
+    w.roll = 0.249; w.hurt(0.24, 0.2); eq(wolf.active, true); eq(p.components.locomotor.bastion_werewolf, 1.6); eq(w.wait, 30)
+    friend.components.health = NewHealth()
     AllPlayers = { p, friend }
-    attacker:OnUpdate(0.1)
-    eq(shots[1].id, "werewolf"); eq(mobs[1].hits[1], 38); eq(#mobs[2].hits, 0); eq(friend.components.health.lost, 5); eq(p.components.health.lost, 0)
-    attacker:OnUpdate(0.1); eq(#mobs[1].hits, 1)
-    attacker:OnUpdate(0.2); eq(#mobs[1].hits, 2)
-    now = 30; later()
+    w.attacker:OnUpdate(0.1)
+    eq(w.shots[1].id, "werewolf"); eq(w.mobs[1].hits[1], 38); eq(#w.mobs[2].hits, 0); eq(friend.components.health.lost, 5); eq(p.components.health.lost, 0)
+    w.attacker:OnUpdate(0.1); eq(#w.mobs[1].hits, 1)
+    w.attacker:OnUpdate(0.2); eq(#w.mobs[1].hits, 2)
+    -- Every weapon is on hold: none attacks, mines, or can be picked up
+    w.attacker:AddWeapon("iron_broadsword"); w.procs:AddPowerup("unnecessary_spin")
+    eq(w.attacker:HoldWeapon("iron_broadsword"), false); eq(w.attacker.held, "sledgehammer"); eq(WeaponWork.Job(p), nil)
+    for _ = 1, 100 do w.attacker:OnUpdate(0.1) end
+    for _, shot in ipairs(w.shots) do eq(shot.id, "werewolf") end
+    w.kill(); w.now = 30; w.later()
     eq(wolf.active, false); eq(p.components.locomotor.bastion_werewolf, 1)
-    attacker:OnUpdate(1); eq(shots[#shots].id, "sledgehammer")
-    hurt(0.3, 0.1); eq(wolf.active, false)
-    now = 90; hurt(0.3, 0.1); eq(wolf.active, true)
-    on.death(); eq(wolf.active, false)
-    GetTime = real
+    w.attacker:OnUpdate(1); eq(w.shots[#w.shots].id, "sledgehammer"); eq(WeaponWork.Job(p).action, "MINE")
+    eq(w.attacker:HoldWeapon("iron_broadsword"), true)
+    w.roll = 0; w.hurt(0.3, 0.1); eq(wolf.active, false)
+    w.now = 90; w.hurt(0.3, 0.1); eq(wolf.active, true)
+    w.die(); eq(wolf.active, false)
+    GetTime = w.real
+end)
+
+test("werewolf cards: more chance, damage and time, and a full moon that comes sooner and lasts longer with kills", function()
+    local w = Wolf()
+    local wolf, procs = w.wolf, w.procs
+    for _, want in ipairs({ 0.25, 0.5, 0.75, 1, 1 }) do eq(wolf:Chance(), want); procs:AddPowerup("anger_mismanagement") end
+    for _, want in ipairs({ 30, 40, 50, 60, 60 }) do eq(wolf:Seconds(), want); procs:AddPowerup("moonlight_savings_time") end
+    procs:AddPowerup("overdue_manicure", 2); eq(procs:GetClawMultiplier(), 1.4)
+    w.hurt(0.5, 0.39); eq(wolf.active, false)
+    procs:AddPowerup("full_moon_subscription")
+    w.hurt(0.5, 0.39); eq(wolf.active, true); eq(w.wait, 60)
+    local friend = NewEntity(2, 1); friend.components.health = NewHealth(); AllPlayers = { w.p, friend }
+    w.attacker:OnUpdate(0.1)
+    eq(math.floor(w.mobs[1].hits[1] * 10 + 0.5), 532); eq(friend.components.health.lost, 5) -- friends do not take more
+    for _ = 1, 4 do w.kill() end
+    w.now = 60; w.later(); eq(wolf.active, true); eq(w.wait, 2)
+    for _ = 1, 100 do w.kill() end
+    w.now = 62; w.later(); eq(wolf.active, true); eq(w.wait, 13)
+    w.now = 75; w.later(); eq(wolf.active, false)
+    GetTime = w.real
+end)
+
+test("spin: every fifth swing of a sword-type weapon also hits behind the player, harder with more copies", function()
+    local _, mobs, shots, attacker, procs = Range("iron_broadsword", { { 3, 0 }, { -3, 0 } })
+    for _ = 1, 10 do attacker:FireWeapon(attacker.slots[1]) end
+    eq(#mobs[2].hits, 0)
+    procs:AddPowerup("unnecessary_spin")
+    for _ = 1, 4 do attacker:FireWeapon(attacker.slots[1]) end
+    eq(#mobs[2].hits, 0)
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[2].hits, 1); eq(mobs[2].hits[1], 28 * 0.6); eq(shots[#shots].id, "spin_iron_broadsword")
+    procs:AddPowerup("unnecessary_spin", 2)
+    for _ = 1, 5 do attacker:FireWeapon(attacker.slots[1]) end
+    eq(#mobs[2].hits, 2); eq(mobs[2].hits[2], 28 * 1)
+    attacker:AddWeapon("crossbow")
+    for _ = 1, 10 do attacker:FireWeapon(attacker.slots[2]) end
+    eq(#mobs[2].hits, 2) -- not with a bow
+end)
+
+test("arrow jumps: on to enemies it has not hit yet, one more per copy, at half damage", function()
+    local _, mobs, shots, attacker, procs = Range("hunters_longbow", { { 6, 0 }, { 6, 5 }, { 6, 11 }, { 6, 30 } })
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[1].hits, 1); eq(#mobs[2].hits, 0)
+    procs:AddPowerup("commitment_issues")
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[1].hits, 2); eq(#mobs[2].hits, 1); eq(mobs[2].hits[1], 16); eq(#mobs[3].hits, 0)
+    procs:AddPowerup("commitment_issues", 3)
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[1].hits, 3); eq(#mobs[2].hits, 2); eq(#mobs[3].hits, 1); eq(#mobs[4].hits, 0) -- never back, never too far
+    eq(shots[#shots].id, "hunters_longbow"); eq(shots[#shots - 1].id, "commitment_issues"); eq(shots[#shots - 1].z, 11)
+end)
+
+test("beard insurance: a deadly hit takes the beard instead, once per beard", function()
+    local p, gear = crafter({})
+    local procs, health, shaved = p.components.proc_engine, p.components.health, 0
+    p.components.beard = { callbacks = {}, EnableGrowth = function() end, Reset = function() shaved = shaved + 1 end }
+    local beard = BastionBeard(p)
+    beard:Grow(); beard:Grow(); eq(health.maxhealth, 180); eq(procs.armor, 10)
+    eq(health.deltamodifierfn(p, -1000), -1000) -- without the skill
+    procs:AddPowerup("beard_insurance")
+    eq(health.deltamodifierfn(p, -5), -5); eq(health.deltamodifierfn(p, 5), 5); eq(shaved, 0)
+    local change = health.deltamodifierfn(p, -1000)
+    eq(health.currenthealth + change, 45); eq(health.maxhealth, 150); eq(procs.armor, 0); eq(beard.level, 0); eq(shaved, 1)
+    eq(health.deltamodifierfn(p, -1000), -1000) -- no beard left
+    beard:Grow(); eq(health.maxhealth, 165)
+end)
+
+test("holy smackdown: the oath's healing also hurts enemies close by, and cannot set itself off", function()
+    local p, mobs, shots, _, procs = Range("halberd", { { 3, 0 }, { 20, 0 } })
+    local kill
+    p.ListenForEvent = function(_, _, fn) kill = fn end
+    p.components.health = NewHealth()
+    AllPlayers = { p }
+    require("components/bastion_paladin")(p)
+    for _ = 1, 10 do kill() end
+    eq(#mobs[1].hits, 0)
+    procs:AddPowerup("holy_smackdown")
+    local deal = procs.DealDamage
+    function procs:DealDamage(...) deal(self, ...); for _ = 1, 20 do kill() end end
+    for _ = 1, 10 do kill() end
+    eq(#mobs[1].hits, 1); eq(mobs[1].hits[1], 50); eq(#mobs[2].hits, 0); eq(shots[#shots].id, "holy_smackdown")
+end)
+
+test("courier pigeons: what monsters drop goes straight into storage", function()
+    local p, Loot, spawned, spawn = crafter({}), require("loot"), 0, SpawnPrefab
+    AllPlayers = { p }
+    function TheWorld:QueueBastionAttack() end
+    SpawnPrefab = function(name) spawned = spawned + 1; return spawn(name) end
+    p.components.proc_engine:AddPowerup("courier_pigeons")
+    eq(Loot.Drop("unique", 3, 4), "minotaurhorn")
+    eq(spawned, 0); eq(TheWorld.components.bastion_storage.counts.minotaurhorn, 1)
+    SpawnPrefab = spawn
+end)
+
+test("trade-in: takes the unique material the team has most of, gives everyone cards, once a day", function()
+    local _, gear = crafter({ minotaurhorn = 1, deerclops_eyeball = 2 })
+    local counts, told = TheWorld.components.bastion_storage.counts, 0
+    function TheWorld:PushEvent(name, source) if name == "bastion_bonus_cards" and source == "trade_in" then told = told + 1 end end
+    TheWorld.st_today = nil
+    eq(gear:Craft("curiosity_trade_in"), true); eq(told, 1); eq(counts.deerclops_eyeball, 1); eq(counts.minotaurhorn, 1)
+    local ok, msg = gear:Craft("curiosity_trade_in")
+    eq(ok, false); eq(msg, "We did that today. Again after the next dawn."); eq(counts.deerclops_eyeball, 1)
+    TheWorld.st_today = nil
+    gear:Craft("curiosity_trade_in"); TheWorld.st_today = nil; eq((gear:Craft("curiosity_trade_in")), true); TheWorld.st_today = nil
+    ok, msg = gear:Craft("curiosity_trade_in")
+    eq(ok, false); eq(msg, "We still need 1 unique material in storage."); eq(TheWorld.st_today, nil); eq(told, 3)
+    eq(CardText.Describe("gear", "curiosity_trade_in", 0).status, "1 unique material")
+end)
+
+test("cards: nobody is offered a skill they cannot use", function()
+    local Draft = require("draft")
+    local function suits(id, who, schools, copies) return Draft.Suits(POWERUPS[id], who, schools or {}, function(x) return copies and copies[x] or 0 end) end
+    eq(suits("beard_insurance", "wilson"), true); eq(suits("beard_insurance", "willow"), false)
+    for _, id in ipairs({ "full_moon_subscription", "anger_mismanagement", "overdue_manicure", "moonlight_savings_time" }) do eq(suits(id, "wolfgang"), true); eq(suits(id, "wurt"), false) end
+    eq(suits("holy_smackdown", "wurt"), true); eq(suits("holy_smackdown", "wilson"), false)
+    eq(suits("unnecessary_spin", "wilson", { Gun = true }), false); eq(suits("unnecessary_spin", "wilson", { Gun = true, Sword = true }), true)
+    eq(suits("friendly_fire_department", "willow", { Magic = true }), false); eq(suits("friendly_fire_department", "willow", { Magic = true }, { unlicensed_firewall = 1 }), true)
+    eq(suits("courier_pigeons", "wilson"), true)
 end)
 
 test("limited skills: never more than their copies, none counts double, and only with a weapon they work with", function()
@@ -531,6 +672,7 @@ test("wurt: starts in the chest plate and helm, and every tenth kill heals livin
     local near, far = NewEntity(5, 0), NewEntity(50, 0)
     for _, one in ipairs({ p, near, far }) do one.components.health = NewHealth() end
     AllPlayers = { p, near, far }
+    p.components.proc_engine.GetPower = function() return 0 end
     require("components/bastion_paladin")(p)
     for _ = 1, DEF.kills_per_heal - 1 do on.bastion_kill() end
     eq(p.components.health.lost, 0)
@@ -656,7 +798,7 @@ end)
 test("cards: half of the time another copy of what you have; a unique one only once; bracelets only with teammates", function()
     local Draft, Rarity, ODDS = require("draft"), require("rarity"), require("defs/rarity").ODDS
     local players, random = AllPlayers, Seeded()
-    local function open() return true end
+    local function open(id) return POWERUPS[id].only == nil end
     local have = { overcaffeinated_jellybeans = 1, impatient_war_horn = 1 }
     local function count(id) -- share of common cards, and how often a unique one came up
         local hits, common, unique, bracelets = 0, 0, 0, 0

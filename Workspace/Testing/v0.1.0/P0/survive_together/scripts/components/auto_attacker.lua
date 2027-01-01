@@ -10,6 +10,7 @@ local WeaponPose = require("weapon_pose")
 local WeaponWork = require("weapon_work")
 local FriendlyFire = require("friendly_fire")
 local Firewall = require("firewall")
+local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
 
 local AutoAttacker = Class(function(self, inst)
     self.inst = inst
@@ -51,10 +52,10 @@ function AutoAttacker:AddWeapon(weapon_id)
     return true
 end
 
--- Switches to another of the player's own weapons
+-- Switches to another of the player's own weapons. Not while transformed: then all of them are on hold.
 function AutoAttacker:HoldWeapon(weapon_id)
     if self.inst.components.health and self.inst.components.health:IsDead() then return false end
-    if self:GetLevel(weapon_id) == 0 or self.held == weapon_id then return false end
+    if self.form or self:GetLevel(weapon_id) == 0 or self.held == weapon_id then return false end
     self.held = weapon_id
     self:RefreshHeld()
     return true
@@ -108,7 +109,7 @@ function AutoAttacker:Hit(enemy, def, damage, origin)
     })
 end
 
--- One shot along the direction (ux, uz). Returns where it ends.
+-- One shot along the direction (ux, uz). Returns where it ends, and the enemies it hit.
 function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
     local hits = {}
     for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55)) do
@@ -121,7 +122,7 @@ function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
     end
     table.sort(hits, function(a, b) return a.dist < b.dist end)
     local last = math.min(def.pierce or 1, #hits)
-    local end_x, end_z = px + ux * def.range, pz + uz * def.range
+    local end_x, end_z, struck = px + ux * def.range, pz + uz * def.range, {}
     for i = 1, last do
         local hit_ent = hits[i].ent
         if i == last and hit_ent:IsValid() then
@@ -129,8 +130,40 @@ function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
             end_x, end_z = x, z
         end
         self:Hit(hit_ent, def, damage)
+        struck[i] = hit_ent
     end
-    return end_x, end_z
+    return end_x, end_z, struck
+end
+
+-- Arrow with Commitment Issues: from the last enemy it hit on to the nearest one it has not
+function AutoAttacker:Jump(def, damage, x, z, struck)
+    local jumps, seen = self.inst.components.proc_engine:GetPower("commitment_issues") * JUMP.jumps_per_copy, {}
+    if #struck == 0 then return end
+    for _, e in ipairs(struck) do seen[e] = true end
+    for _ = 1, jumps do
+        local nearest, best_d2, nx, nz = nil, 1e12, nil, nil
+        for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, JUMP.jump_range)) do
+            local ex, _, ez = e.Transform:GetWorldPosition()
+            local d2 = (ex - x) ^ 2 + (ez - z) ^ 2
+            if not seen[e] and d2 < best_d2 then nearest, best_d2, nx, nz = e, d2, ex, ez end
+        end
+        if nearest == nil then return end
+        seen[nearest] = true
+        self:Hit(nearest, def, damage * JUMP.jump_damage)
+        self:Show(JUMP, x, z, nx, nz)
+        x, z = nx, nz
+    end
+end
+
+-- Unnecessary Spin: every few swings also hit everything around the player
+function AutoAttacker:Spin(def, damage, px, pz, tx, tz)
+    local copies = self.inst.components.proc_engine:GetPower("unnecessary_spin")
+    if copies <= 0 then return end
+    self.swings = (self.swings or 0) + 1
+    if self.swings % SPIN.spin_every ~= 0 then return end
+    local share = SPIN.spin_damage + SPIN.spin_per_copy * (copies - 1)
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px, pz, SPIN.spin_radius)) do self:Hit(e, def, damage * share) end
+    TheWorld:QueueBastionAttack("spin_" .. def.id, px, pz, tx, tz)
 end
 
 function AutoAttacker:Blast(def, damage, x, z, origin)
@@ -172,7 +205,7 @@ function AutoAttacker:FireWeapon(slot, form)
     end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
-    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level)
+    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level) * (form and proc:GetClawMultiplier() or 1)
     local ux, uz, dist = Length(tx - px, tz - pz)
     local end_x, end_z = tx, tz
 
@@ -192,7 +225,9 @@ function AutoAttacker:FireWeapon(slot, form)
                 def.player_damage, def.fort_damage, def.id)
         end
     elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
-        end_x, end_z = self:Shoot(def, dmg, px, pz, ux, uz)
+        local struck
+        end_x, end_z, struck = self:Shoot(def, dmg, px, pz, ux, uz)
+        if def.school == "Bow" then self:Jump(def, dmg, end_x, end_z, struck) end
     else -- "fireburst" and "slam" hit everything near the target
         self:Blast(def, dmg, tx, tz, nearest)
     end
@@ -207,6 +242,7 @@ function AutoAttacker:FireWeapon(slot, form)
             self:Show(def, px, pz, x, z)
         end
     end
+    if def.school == "Sword" and not form then self:Spin(def, dmg, px, pz, tx, tz) end
     if def.school == "Magic" then Firewall.Try(self.inst, px, pz, tx, tz) end
     return true
 end

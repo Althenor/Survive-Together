@@ -1,6 +1,6 @@
 # 10: Ideas for new skills, fortress upgrades and unique items
 
-**Status:** proposal, nothing here is in the game. The owner picks; only then do numbers move into the manifests.
+**Status:** the owner approved the first batch on 2027-01-01; those eight, marked "Built", are in the game, together with three cards for the werewolf (Anger Mismanagement, Overdue Manicure, Moonlight Savings Time). Their numbers now live in the manifests. Everything else is still a proposal.
 **What exists today:** [skills and fortress upgrades](../Testing/v0.1.0/P0/review/powerups.md), [rarity](../Testing/v0.1.0/P0/review/rarity.md).
 
 All numbers are starting values. **Work:** S = one rule added to code that exists, M = a new behaviour, L = also needs new drawings or a new system.
@@ -17,8 +17,8 @@ All numbers are starting values. **Work:** S = one rule added to code that exist
 
 | Idea | Tier | Needs | Effect | Work |
 |---|---|---|---|---|
-| **Arrow with Commitment Issues** | Rare, 4 copies | Bow | After its last hit the arrow jumps to another enemy nearby for 50% damage. +1 jump per copy | M |
-| **Unnecessary Spin** | Rare, 4 copies | Sword | Every 5th swing also hits all the way around you for 60% damage. +20% per copy | S |
+| **Arrow with Commitment Issues** (built) | Rare, 4 copies | Bow | After its last hit the arrow jumps to another enemy nearby for 50% damage. +1 jump per copy | M |
+| **Unnecessary Spin** (built) | Rare, 4 copies | Sword | Every 5th swing also hits all the way around you for 60% damage. +20% per copy | S |
 | **Quick-Change Artist** | Rare | Two weapons | The first attack after swapping weapons deals +60% damage, at most once every 4 seconds | S |
 
 ## Character skills
@@ -27,13 +27,13 @@ Only offered to that character, like their weapons.
 
 | Idea | For | Tier | Effect | Work |
 |---|---|---|---|---|
-| **Beard Insurance** | Wilson | Unique | A deadly hit shaves off the whole beard instead: he survives with 30% health and grows it back night by night. Needs at least one beard level | S |
+| **Beard Insurance** (built) | Wilson | Unique | A deadly hit shaves off the whole beard instead: he survives with 30% health and grows it back night by night. Needs at least one beard level | S |
 | **Peer-Reviewed Ballistics** | Wilson | Rare | Each beard level also gives +5% critical chance | S |
-| **Friendly Fire Department** | Willow | Unique | Her fire walls no longer hurt teammates or the fortress | S |
+| **Friendly Fire Department** (built) | Willow | Unique | Her fire walls no longer hurt teammates or the fortress | S |
 | **Chain Reaction** | Willow | Rare, 3 copies | Enemies killed by her explosions explode too. One more link in the chain per copy | S |
-| **Full Moon Subscription** | Wolfgang | Unique | The werewolf comes out below 40% health instead of 25%, and every kill makes it last 0.5 seconds longer, up to 15 seconds | S |
+| **Full Moon Subscription** (built) | Wolfgang | Unique | The werewolf comes out below 40% health instead of 25%, and every kill makes it last 0.5 seconds longer, up to 15 seconds | S |
 | **Obedience School** | Wolfgang | Unique | The werewolf no longer hurts teammates or the fortress, but his claws deal 20% less damage | S |
-| **Holy Smackdown** | Wurt | Rare | When the Paladin's Oath heals, golden light also deals 50 damage to enemies close by. More per copy | S |
+| **Holy Smackdown** (built) | Wurt | Rare | When the Paladin's Oath heals, golden light also deals 50 damage to enemies close by. More per copy | S |
 | **Guardian of the Gate** | Wurt | Unique | Near a standing wall or gate, Wurt deals 25% more damage and takes 15% less | S |
 
 ## Skills for everyone
@@ -53,7 +53,7 @@ Only offered to that character, like their weapons.
 | **Express Lane** | Common | Running through a gate makes you 20% faster for 3 seconds | S |
 | **Home Advantage** | Rare | +10% damage for every player inside the walls | S |
 | **Overtime Pay** | Rare | When a wall or gate breaks, all towers fire 50% faster for 10 seconds | S |
-| **Courier Pigeons** | Unique | Materials dropped by monsters go straight to the storage box. Solves drops lying outside the walls at night | S |
+| **Courier Pigeons** (built) | Unique | Materials dropped by monsters go straight to the storage box. Solves drops lying outside the walls at night | S |
 
 ## Uses for unique materials
 
@@ -64,7 +64,7 @@ Made in the Forge. The first three once per team, like the Houndskull.
 | **Scaled Battlements** | Scales | All walls and gates have 40% more health and cannot be burned | M |
 | **Evil Eye** | Deerclops Eyeball | The Citadel sends out a cold wave every 8 seconds that slows enemies close to it | M |
 | **Prismatic Whetstone** | Iridescent Gem | One weapon of your choice can go 2 levels higher | M |
-| **Curiosity Trade-In** | Any one unique material | One set of cards with the Butcher Mole's chances. Once per day for the team, so spare Horns are worth something | S |
+| **Curiosity Trade-In** (built) | Any one unique material | One set of cards with the Butcher Mole's chances. Once per day for the team, so spare Horns are worth something | S |
 
 ## Does a bigger pool hurt stacking?
 

@@ -35,7 +35,7 @@ Enemies you kill with fire explode for 35% of the hit's damage.
 
 `passives.wolfgang`
 
-Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4s after the last kill. Badly hurt, you turn into a werewolf.
+Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4 seconds after your last kill.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -64,11 +64,12 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 `forms.werewolf` (Sword)
 
-A hit that leaves you below 25% health turns you into a werewolf for 30s: 60% faster, with claws that also hurt teammates and the fort.
+Each hit below 25% health has a 25% chance to turn you into a werewolf for 30s: 60% faster, with claws that also hurt teammates and the fort.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Starts below `below_health` | 25% |  | Of maximum health, when a hit leaves him there |
+| Chance `form_chance` | 25% |  | For each hit that leaves him below that health |
 | How long `form_seconds` | 30s |  |  |
 | Rest afterwards `form_rest` | 60s |  | It cannot happen again before this |
 | Running speed `speed_bonus` | 60% |  | Added while transformed |

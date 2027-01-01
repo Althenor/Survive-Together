@@ -18,13 +18,13 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 13 weapons to switch between, 15 skills and 11 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | Choosing which tower goes where |
+| 13 weapons to switch between, 24 skills (7 of them for one character only) and 12 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | Choosing which tower goes where |
 | A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone, drawn for this mod and shown solid from every camera direction. Walls that hide you turn see-through | |
 | A 30-item backpack that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
 | A character screen with only the ready characters lit up, and a skill plan that puts a star on the cards you want, and a minimap that points to the fort | |
 | Frogs you can kiss once a day to get health back | |
 | A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
-| Wilson, Willow, Wolfgang and Wurt, who is a paladin, each with a passive and a starting weapon that only they can have. Badly hurt, Wolfgang turns into a werewolf whose claws also hurt friends | Passives for the other characters |
+| Wilson, Willow, Wolfgang and Wurt, who is a paladin, each with a passive and a starting weapon that only they can have. Badly hurt, Wolfgang may turn into a werewolf whose claws also hurt friends | Passives for the other characters |
 | 5 enemy types; every wave brings more of them, each very slightly stronger, with new kinds from wave 3. Some drop building materials. The Butcher Mole tunnels under the walls to ambush a player; killing it gives cards or a rare material. Now and then a monster drops a gift box with cards for everyone | Bosses, attack patterns that change from night to night |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |
@@ -38,6 +38,7 @@ You need Python 3. The checks run without the game:
 ```sh
 pip install -r tools/requirements.txt
 python tools/build_defs.py   # balance numbers: manifests/*.json to Lua and review pages
+python tools/balance.py      # the best build of each character, compared (about a minute)
 python tools/check_lua.py    # Lua compiles, uses only names DST provides, entry files load
 python tools/run_tests.py    # gameplay logic tests
 python tools/playtest_bot.py # a simulated player on a private server (needs the game and the linked mod)
@@ -45,7 +46,7 @@ python tools/playtest_bot.py # a simulated player on a private server (needs the
 
 Tests marked `KNOWN-BUG` are expected to fail.
 
-Every skill, effect and multiplier is listed in the [balance review](Workspace/Testing/v0.1.0/P0/review/README.md), which also explains how to change one.
+Every skill, effect and multiplier is listed in the [balance review](Workspace/Testing/v0.1.0/P0/review/README.md), which also explains how to change one. [Character balance](Workspace/Testing/v0.1.0/P0/review/character-balance.md) compares the best builds.
 
 To try the mod in your own copy of the game, link it into the `mods` folder. On Windows this needs Developer Mode or an administrator terminal. Without `--apply` the command only shows what it would do:
 

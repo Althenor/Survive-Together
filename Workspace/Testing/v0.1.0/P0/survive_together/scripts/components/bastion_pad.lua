@@ -12,6 +12,7 @@ local FORT = require("defs/fortress")
 local TOWER_BRANCHES, STRUCTURES, RULES = FORT.TOWERS, FORT.STRUCTURES, FORT.RULES
 local REPAIRED = { WALL = true, GATE = true, TOWER = true } -- at dawn, when damaged but still standing
 local GATE_CHECK = 0.15 -- seconds between looks for players
+local HURT_BELOW = 0.5   -- share of its health at which a piece starts to look damaged
 
 local function OnTierDirty(inst)
     local bp = inst.components.bastion_pad
@@ -52,6 +53,7 @@ local BastionPad = Class(function(self, inst)
     self._net_branch    = net_string(inst.GUID,   "bastion_pad.branch", "bastionpaddirty")
     self._net_padtype   = net_string(inst.GUID,   "bastion_pad.padtype", "bastionpaddirty")
     self._net_open      = net_bool(inst.GUID,     "bastion_pad.open", "bastionpaddirty")
+    self._net_hurt      = net_bool(inst.GUID,     "bastion_pad.hurt", "bastionpaddirty")
 
     if not TheWorld.ismastersim then
         inst:ListenForEvent("bastionpaddirty", OnTierDirty)
@@ -83,6 +85,7 @@ function BastionPad:SyncNetVars()
     if not TheWorld.ismastersim then return end
     self._net_tier:set(self.tier)
     self._net_destroyed:set(self.is_destroyed)
+    self._net_hurt:set(self:IsHurt())
     self._net_branch:set(self.branch_id or "")
     self._net_padtype:set(self.pad_type or "TOWER")
 
@@ -97,6 +100,11 @@ function BastionPad:GetState()
         return self.tier, self.is_destroyed, self.pad_type, self.branch_id
     end
     return self._net_tier:value(), self._net_destroyed:value(), self._net_padtype:value(), self._net_branch:value()
+end
+
+function BastionPad:IsHurt()
+    if not TheWorld.ismastersim then return self._net_hurt:value() end
+    return self.tier > 0 and not self.is_destroyed and self.hp < self.max_hp * HURT_BELOW
 end
 
 function BastionPad:GetUpgradeCost()
@@ -187,6 +195,8 @@ function BastionPad:OnDawn()
     elseif REPAIRED[self.pad_type] then
         -- Free for now. Later this costs half of what building the piece from scratch costs (TODO-14).
         self.hp = self.hp + (self.max_hp - self.hp) * RULES.dawn_repair
+        self:SyncNetVars()
+        self:RefreshVisuals()
     elseif self.pad_type == "ECONOMY" then
         local yield = STRUCTURES.ECONOMY.gold_per_dawn[self.tier]
         if TheWorld.AddBastionGold then
@@ -262,59 +272,69 @@ function BastionPad:IsOpen()
     return self._net_open:value()
 end
 
--- Walls and gates are three pieces wide: this entity in the middle and one local child on each side
-function BastionPad:RefreshSides(art, anim_name, tint)
-    if art.side == nil then return end
+-- Walls, gates and towers have extra pieces beside the middle one (this entity), as local children
+function BastionPad:RefreshSides(art, offsets, tint)
     if self.sides == nil then
         self.sides = {}
-        for i, dx in ipairs({ -1, 1 }) do
+        for i, at in ipairs(offsets) do
             local piece = CreateEntity()
             piece.entity:AddTransform()
             piece.entity:AddAnimState()
             piece:AddTag("FX")
             piece:AddTag("NOCLICK")
             piece.persists = false
-            piece.Transform:SetEightFaced()
             piece.entity:SetParent(self.inst.entity)
-            piece.Transform:SetPosition(dx, 0, 0)
+            piece.Transform:SetPosition(at[1], 0, at[2])
             self.sides[i] = piece
         end
     end
     for _, piece in ipairs(self.sides) do
-        piece.AnimState:SetBank(art.bank)
-        piece.AnimState:SetBuild(art.build)
-        piece.AnimState:PlayAnimation(anim_name)
+        piece.AnimState:SetBank(art.side_build)
+        piece.AnimState:SetBuild(art.side_build)
+        piece.AnimState:PlayAnimation(art.side_anim)
         piece.AnimState:SetMultColour(unpack(tint))
     end
 end
 
+-- fn(entity, kind) for everything that stands upright and could hide a player
+function BastionPad:ForEachPiece(fn)
+    local _, _, kind = self:GetState()
+    if PadArt.PIECES[kind] == nil then return end
+    if not self.inst.st_hidden then fn(self.inst, kind) end
+    for _, piece in ipairs(self.sides or {}) do fn(piece, "WALL") end
+end
+
 function BastionPad:RefreshVisuals()
     local tier, destroyed, ptype, branch = self:GetState()
-    local art = PadArt.Get(ptype, branch, tier)
-    PadBody.Set(self.inst, tier > 0 and not destroyed and ptype or nil)
-    local anim = self.inst.AnimState
-    if art.side then self.inst.Transform:SetEightFaced() end
-    self:RefreshSides(art, destroyed and art.broken or art.side, destroyed and { 0.35, 0.20, 0.20, 0.9 } or { 1, 1, 1, 1 })
+    local hurt, open = self:IsHurt(), self:IsOpen()
+    -- A piece under attack is refreshed with every bite, but most bites change nothing you can see
+    local look = table.concat({ tier, ptype, branch or "", tostring(destroyed), tostring(hurt), tostring(open) }, " ")
+    if look == self.look then return end
+    self.look = look
 
+    local art = PadArt.Get(ptype, branch, tier, destroyed, hurt)
+    local tint = art.tint or { 1, 1, 1, 1 }
+    PadBody.Set(self.inst, tier > 0 and not destroyed and ptype or nil)
+    if art.side_build then self:RefreshSides(art, PadArt.PIECES[ptype], tint) end
+
+    local anim = self.inst.AnimState
     anim:SetBank(art.bank)
     anim:SetBuild(art.build)
-    anim:PlayAnimation(destroyed and art.broken or art.anim, true)
+    anim:PlayAnimation(art.anim, true)
     anim:SetOrientation(art.ground and ANIM_ORIENTATION.OnGround or ANIM_ORIENTATION.Default)
     anim:SetLayer(art.ground and LAYER_BACKGROUND or LAYER_WORLD)
     anim:SetSortOrder(art.ground and 1 or 0)
-    local s = art.scale * (1 + 0.08 * math.max(0, tier - 1))
+    anim:SetFinalOffset(ptype == "TOWER" and 1 or 0) -- in front of the wall pieces at its sides
+    -- Walls and gates show their level by their material; towers and chests grow a little
+    local grows = ptype == "TOWER" or ptype == "ECONOMY"
+    local s = (art.scale or 1) * (grows and 1 + 0.08 * math.max(0, tier - 1) or 1)
     self.inst.Transform:SetScale(s, s, s)
 
-    if destroyed then
-        anim:SetMultColour(0.35, 0.20, 0.20, 0.9)
-    elseif art.ground then
-        -- Only flat ground markers are tinted by type; buildings keep their own colours
-        local c = PadArt.MARKER_COLOUR[ptype] or PadArt.MARKER_COLOUR.TOWER
-        anim:SetMultColour(c[1], c[2], c[3], 0.8)
-    elseif self:IsOpen() then
-        anim:SetMultColour(0, 0, 0, 0) -- the middle piece is out of the way
+    self.inst.st_hidden = open and not destroyed or nil -- the door is out of the way
+    if self.inst.st_hidden then
+        anim:SetMultColour(0, 0, 0, 0)
     else
-        anim:SetMultColour(1, 1, 1, 1)
+        anim:SetMultColour(unpack(tint))
     end
 end
 

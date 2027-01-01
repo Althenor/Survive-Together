@@ -31,10 +31,11 @@ return {
     },
     wurt = {
         kills_per_heal = 10,
-        oath_heal = 5,
+        oath_heal = 10,
         oath_radius = 10,
         component = "bastion_paladin",
         outfit = { "st_knight_plate", "st_bascinet" },
+        skin = "wurt_shadow",
         name = "Paladin's Oath",
         icon = "st_knight_plate",
         colour = { 1, 0.84, 0.3, 1 },

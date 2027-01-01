@@ -103,7 +103,7 @@ Restores 40 health right away.
 
 `gear.axe` (Tool)
 
-Chops trees for logs. Also a weak weapon: 14 damage every 1.30s.
+Chops trees for logs. It goes in your free hand, and your weapon keeps fighting.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -113,7 +113,7 @@ Chops trees for logs. Also a weak weapon: 14 damage every 1.30s.
 
 `gear.pickaxe` (Tool)
 
-Mines boulders for rocks and flint. Also a weak weapon: 12 damage every 1.45s.
+Mines boulders for rocks and flint. It goes in your free hand, and your weapon keeps fighting.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

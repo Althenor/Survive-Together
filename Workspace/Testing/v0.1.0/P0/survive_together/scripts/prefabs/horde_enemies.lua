@@ -12,6 +12,9 @@ local LOOKS = {
                          anims = { idle = "idle", walk = "run_loop", bite = { "atk_pre", "atk" }, bite_length = 0.77 } },
     clockwork_knight = { bank = "knight", build = "knight_build", files = { "knight", "knight_build" }, shadow = { 1.5, 0.75 },
                          anims = { idle = "idle_loop", walk = "walk_loop", bite = { "atk" }, bite_length = 1.0 } },
+    -- Driven by bastion_burrower
+    butcher_mole     = { bank = "mole", build = "mole_build", files = { "mole_basic", "mole_build" }, sound = "mole", scale = 1.9, tint = { 1, 0.62, 0.62, 1 }, burrows = true,
+                         anims = { idle = "idle_under", walk = "walk_loop", bite = { "action" }, bite_length = 0.9 } },
 }
 
 local function OnDeath(inst)
@@ -38,23 +41,27 @@ end
 local function MakeEnemy(id)
     local look, stats, assets = LOOKS[id], ENEMIES[id], {}
     for _, file in ipairs(look.files) do assets[#assets + 1] = Asset("ANIM", "anim/" .. file .. ".zip") end
+    if look.sound then assets[#assets + 1] = Asset("SOUND", "sound/" .. look.sound .. ".fsb") end
 
     local function fn()
         local inst = CreateEntity()
 
         inst.entity:AddTransform()
         inst.entity:AddAnimState()
-        inst.entity:AddDynamicShadow()
+        if look.shadow then inst.entity:AddDynamicShadow() end
+        if look.sound then inst.entity:AddSoundEmitter() end
         inst.entity:AddNetwork()
 
         MakeCharacterPhysics(inst, 10, 0.4)
         inst.Physics:ClearCollidesWith(COLLISION.SMALLOBSTACLES) -- fortress bodies are for the players; horde_unit stops enemies itself
-        inst.DynamicShadow:SetSize(unpack(look.shadow))
+        if look.shadow then inst.DynamicShadow:SetSize(unpack(look.shadow)) end
+        if look.burrows then inst.Physics:SetCollisionMask(COLLISION.WORLD) end -- digs under everything except water
         inst.Transform:SetFourFaced()
 
         inst.AnimState:SetBank(look.bank)
         inst.AnimState:SetBuild(look.build)
         inst.AnimState:PlayAnimation(look.anims.idle, true)
+        if look.tint then inst.AnimState:SetMultColour(unpack(look.tint)) end
         if look.scale then inst.Transform:SetScale(look.scale, look.scale, look.scale) end
 
         inst:AddTag("horde_enemy")
@@ -73,7 +80,9 @@ local function MakeEnemy(id)
         inst.components.horde_unit:Setup(stats, look.anims)
         inst:ListenForEvent("death", OnDeath)
 
-        if TheWorld.components.spatial_grid then
+        if look.burrows then
+            inst:AddComponent("bastion_burrower") -- registers itself while it is above ground
+        elseif TheWorld.components.spatial_grid then
             TheWorld.components.spatial_grid:Register(inst)
         end
 

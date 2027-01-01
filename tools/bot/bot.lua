@@ -11,11 +11,8 @@ local function rpc(name, ...) return GetModRPCHandler("SurviveTogether", name)(b
 local function in_pack(item) return bot.components.bastion_backpack.counts[item] or 0 end
 local function stock(item, n) world.components.bastion_storage:Add(item, n) end
 local function carried(item) return select(2, bot.components.inventory:Has(item, 1)) end
-local function equip(prefab)
-    local item = bot.components.inventory:FindItem(function(i) return i.prefab == prefab end)
-    if item then bot.components.inventory:Equip(item) end
-    return bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-end
+local function free_hand(player) return player.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS) end
+local function shows(player, build) return player.AnimState:GetSymbolOverride("swap_object") == hash(build) end
 local function give(item, n)
     while n > 0 do
         local e = SpawnPrefab(item)
@@ -56,22 +53,70 @@ function steps.fortress()
     end
     check("the whole fortress stands at its starting level", n.GATE == 4 and n.WALL == 8 and n.TOWER == 4,
         string.format("level %d: %d gates, %d walls, %d towers", start, n.GATE or 0, n.WALL or 0, n.TOWER or 0))
+    local floor = 0
+    for i = 0, 5 do
+        for j = 0, 5 do
+            if world.Map:GetTileAtPoint(ax - 10 + i * 4, 0, az - 10 + j * 4) == WORLD_TILES.DESERT_DIRT then floor = floor + 1 end
+        end
+    end
+    check("the fort has 32 floor tiles", floor == 32, floor)
+    local portal = TheSim:FindFirstEntityWithTag("multiplayer_portal")
+    check("the portal stands in the middle", portal ~= nil and portal:GetDistanceSqToPoint(ax, 0, az) < 0.01)
+end
+
+-- Every look of every part of the fort, in the real engine: the animation plays, and the build has its picture
+function steps.fort_art()
+    local PadArt, wrong, n, e = require("defs/pad_art"), {}, 0, CreateEntity()
+    e.entity:AddTransform()
+    e.entity:AddAnimState()
+    for _, file in ipairs(PadArt.ANIM_FILES) do
+        if resolvefilepath_soft("anim/" .. file .. ".zip") == nil then wrong[#wrong + 1] = "no file " .. file end
+    end
+    local function try(build, bank, anim)
+        n = n + 1
+        e.AnimState:SetBank(bank); e.AnimState:SetBuild(build); e.AnimState:PlayAnimation(anim)
+        if e.AnimState:GetBuild() ~= build or not e.AnimState:IsCurrentAnimation(anim) or (build:find("^st_") and not e.AnimState:BuildHasSymbol(anim)) then
+            wrong[#wrong + 1] = build .. " " .. anim
+        end
+    end
+    for _, kind in ipairs({ "WALL", "GATE", "TOWER", "ECONOMY", "CITADEL" }) do
+        for _, branch in ipairs(kind == "TOWER" and { "ballista", "bombard", "pylon", "sawkeep" } or { "ballista" }) do
+            for tier = 0, 3 do
+                for state = 0, 2 do
+                    local art = PadArt.Get(kind, branch, tier, state == 2, state == 1)
+                    try(art.build, art.bank, art.anim)
+                    if art.side_build then try(art.side_build, art.side_build, art.side_anim) end
+                end
+            end
+        end
+    end
+    e:Remove()
+    check("every part of the fort has its drawing", #wrong == 0, n .. " looks. " .. table.concat(wrong, ", "))
+    -- The pieces beside a tower reach the walls on both sides of it
+    local tower, far = find_pad("TOWER", 10, -10), 0
+    for _, piece in ipairs(tower.sides) do
+        local x, _, z = piece.Transform:GetWorldPosition()
+        x, z = x - ax, z - az
+        far = math.max(far, math.min(math.abs(x - 9) + math.abs(z + 11), math.abs(x - 11) + math.abs(z + 9)))
+    end
+    check("the wall closes the corners", #tower.sides == 2 and far < 0.1, string.format("%.2f units off", far))
 end
 
 function steps.gather()
+    local attacker = bot.components.auto_attacker
+    check("the starting weapon is held, and not an item", attacker.held == "flintlock_repeater" and free_hand(bot) == nil and shows(bot, "swap_houndstooth_blowpipe"))
     stock("twigs", 1); stock("flint", 1)
     rpc("CraftGear", "axe")
-    local weapon = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    check("starting weapon is in hand", weapon ~= nil and weapon.st_weapon_id ~= nil, weapon)
-    local axe = equip("axe")
-    check("forge makes an axe", axe ~= nil and axe.prefab == "axe")
-    if axe == nil or axe.prefab ~= "axe" or weapon == nil then return end
-    check("the weapon waits in the inventory while the axe is out", carried(weapon.prefab) == 1)
+    local axe = free_hand(bot)
+    check("the forge puts an axe in the free hand", axe ~= nil and axe.prefab == "axe")
+    if axe == nil then return end
+    check("the weapon stays visible and in use", attacker.held == "flintlock_repeater" and shows(bot, "swap_houndstooth_blowpipe"))
     local x, _, z = bot.Transform:GetWorldPosition()
     local tree = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })[1]
     if tree == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
-    local kind = tree.prefab
+    local kind, axe_seen = tree.prefab, false
     local felled = wait_until(function()
+        axe_seen = axe_seen or shows(bot, "swap_axe")
         if not tree:IsValid() or tree:HasTag("stump") then return true end
         if bot.bufferedaction == nil and bot.sg:HasStateTag("idle") then
             bot.components.locomotor:PushAction(BufferedAction(bot, tree, ACTIONS.CHOP, axe), true)
@@ -79,6 +124,7 @@ function steps.gather()
     end, 30)
     check("chop a tree", felled, kind)
     Sleep(1.5)
+    check("the axe is seen while it chops, then the weapon again", axe_seen and shows(bot, "swap_houndstooth_blowpipe"))
     wait_until(function()
         if bot.bufferedaction ~= nil or not bot.sg:HasStateTag("idle") then return end
         x, _, z = bot.Transform:GetWorldPosition()
@@ -92,12 +138,6 @@ function steps.gather()
     end, 10)
     local wood = in_pack("log") + in_pack("twigs")
     check("picked up wood goes to the backpack", wood > 0 and carried("log") + carried("twigs") == 0, wood .. " logs and twigs")
-    equip(weapon.prefab)
-    check("the weapon is back in hand", bot.components.auto_attacker:GetEquippedId() == weapon.st_weapon_id)
-    bot.components.inventory:DropItem(weapon)
-    Sleep(0.3)
-    check("a dropped weapon comes back", carried(weapon.prefab) == 1)
-    equip(weapon.prefab)
 end
 
 function steps.backpack()
@@ -124,22 +164,22 @@ function steps.backpack()
     check("and gives the speed back", bot.components.locomotor:GetRunSpeed() > free * 0.99)
 end
 
--- A pickaxe has no trees or rocks to distract it, so it shows that tools fight too
+-- With a pickaxe in the free hand the weapon goes on fighting
 function steps.tool_fight()
-    local weapon = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
     stock("twigs", 2); stock("flint", 2)
     rpc("CraftGear", "pickaxe")
-    equip("pickaxe")
+    local pick = bot.components.inventory:FindItem(function(i) return i.prefab == "pickaxe" end)
+    check("a second tool waits in the inventory", pick ~= nil)
+    if pick then bot.components.inventory:Equip(pick) end
     local x, _, z = bot.Transform:GetWorldPosition()
     local mob = SpawnPrefab("horde_swarmer")
     mob.components.health:SetMaxHealth(5000)
     mob.components.horde_unit:ApplyStun(30)
     mob.Transform:SetPosition(x + 2, 0, z)
-    seen.atk = nil
-    local hit = wait_until(function() return mob.components.health.currenthealth < 5000 and seen.atk end, 6)
-    check("a pickaxe fights, with a swing", hit, string.format("%d damage dealt", 5000 - mob.components.health.currenthealth))
+    seen.dart = nil
+    local hit = wait_until(function() return mob.components.health.currenthealth < 5000 and seen.dart end, 6)
+    check("the gun fights while a pickaxe is in the free hand", hit and free_hand(bot).prefab == "pickaxe", string.format("%d damage dealt", 5000 - mob.components.health.currenthealth))
     mob:Remove()
-    equip(weapon.prefab)
 end
 
 function steps.eat()
@@ -218,25 +258,48 @@ local function run_straight(x, z, tx, tz, seconds)
 end
 
 function steps.doors()
-    local d = run_straight(4, 14, 4, 0, 2)
-    check("a wall stops the player", d > 10 and d < 12, string.format("%.1f units from the Citadel", d))
-    d = run_straight(14, 14, 0, 0, 3)
-    check("so does the corner with its tower", d > 7.5, string.format("%.1f units", d))
-    local gate = find_pad("GATE", 0, 10)
+    local d = run_straight(5, 16, 5, 0, 2)
+    check("a wall stops the player", d > 12 and d < 14, string.format("%.1f units from the Citadel", d))
+    d = run_straight(16, 16, 0, 0, 3)
+    check("so does the corner with its tower", d > 9.5, string.format("%.1f units", d))
+    d = math.min(run_straight(12.2, 15, 7, 7, 3), run_straight(15, 12.2, 7, 7, 3))
+    check("and nobody slips past the side of the tower", d > 9, string.format("%.1f units", d))
+    local gate = find_pad("GATE", 0, 12)
     check("a gate is closed when nobody is near", not gate:IsOpen())
-    d = run_straight(0, 14, 0, 0, 1)
-    d = math.min(d, run_straight(0, 14, 0, 0, 2))
+    d = run_straight(0, 16, 0, 0, 1)
+    d = math.min(d, run_straight(0, 16, 0, 0, 2))
     check("the player runs in through a gate", d < 6, string.format("%.1f units", d))
-    bot.Transform:SetPosition(ax, 0, az + 11.5)
+    bot.Transform:SetPosition(ax, 0, az + 13.5)
     check("which opens for them", wait_until(function() return gate:IsOpen() end, 2))
-    bot.Transform:SetPosition(ax + 4, 0, az + 14)
+    bot.Transform:SetPosition(ax + 5, 0, az + 16)
     Sleep(0.3)
-    check("click to move finds the way through the gate", walk_to(ax + 4, az + 7, 10))
-    local wall = find_pad("WALL", 4, 10)
+    check("click to move finds the way through the gate", walk_to(ax + 5, az + 8, 10))
+    local wall = find_pad("WALL", 5, 12)
     wall:TakeDamage(1000000)
-    d = run_straight(4, 14, 4, 0, 2)
-    check("a broken wall lets the player through", d < 7, string.format("%.1f units", d))
+    d = run_straight(5, 16, 5, 0, 2)
+    check("a broken wall lets the player through", d < 9, string.format("%.1f units", d))
     wall:OnDawn()
+end
+
+-- Runs once around the fort, close along the inside of the walls
+function steps.ring()
+    local corner, side = 8.3, 10.7
+    local way = { { 6, side }, { corner, corner }, { side, 6 }, { side, -6 }, { corner, -corner }, { 6, -side }, { -6, -side },
+        { -corner, -corner }, { -side, -6 }, { -side, 6 }, { -corner, corner }, { -6, side }, { 0, side } }
+    bot.components.health:SetInvincible(true)
+    bot.Transform:SetPosition(ax, 0, az + side)
+    Sleep(0.3)
+    local stuck
+    for _, p in ipairs(way) do
+        local there = wait_until(function()
+            local px, _, pz = bot.Transform:GetWorldPosition()
+            if (px - ax - p[1]) ^ 2 + (pz - az - p[2]) ^ 2 < 0.5 then return true end
+            bot.components.locomotor:RunInDirection(math.deg(math.atan2(pz - az - p[2], ax + p[1] - px)))
+        end, 5)
+        if not there then stuck = string.format("stuck on the way to %.0f, %.0f", p[1], p[2]) break end
+    end
+    bot.components.locomotor:Stop()
+    check("the player can walk around along the inside of the walls", stuck == nil, stuck)
 end
 
 function steps.siege()
@@ -247,17 +310,17 @@ function steps.siege()
         mobs[i] = SpawnPrefab("horde_swarmer")
         mobs[i].components.health:SetMaxHealth(1000000)
         mobs[i].components.horde_unit.role = i % 2 == 0 and "SIEGER" or "HUNTER"
-        mobs[i].Transform:SetPosition(ax - 1.5 + i * 0.5, 0, az + 16)
+        mobs[i].Transform:SetPosition(ax - 1.5 + i * 0.5, 0, az + 18)
     end
     local function inside()
         local n = 0
         for _, m in ipairs(mobs) do
             local x, _, z = m.Transform:GetWorldPosition()
-            if math.max(math.abs(x - ax), math.abs(z - az)) < 9 then n = n + 1 end
+            if math.max(math.abs(x - ax), math.abs(z - az)) < 11 then n = n + 1 end
         end
         return n
     end
-    local gate, citadel = find_pad("GATE", 0, 10), find_pad("CITADEL")
+    local gate, citadel = find_pad("GATE", 0, 12), find_pad("CITADEL")
     Sleep(5)
     check("an intact gate holds enemies back and takes the damage", inside() == 0 and gate.hp < gate.max_hp,
         string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp))
@@ -272,15 +335,15 @@ function steps.siege()
     for _, m in ipairs(mobs) do m:Remove() end
 end
 
--- Our own art (art/README.md): in the hand, on the ground and as an icon
+-- Our own art (art/README.md): on the character, as an icon and, for what is an item, on the ground
 local function check_drawing(holder, weapon, name, step, worn_as, symbol)
     symbol = symbol or name
     local held_build, held_symbol = holder.AnimState:GetSymbolOverride(worn_as or "swap_object") -- the engine answers with hashes
     local art = {
         ["held build"] = held_build == hash(name),
         ["held symbol"] = held_symbol == hash(symbol),
-        ["drawing on the ground"] = weapon ~= nil and weapon.AnimState:GetBuild() == name and weapon.AnimState:BuildHasSymbol(symbol),
-        ["ground animation"] = weapon ~= nil and weapon.AnimState:IsCurrentAnimation("idle"),
+        ["drawing on the ground"] = weapon == nil or (weapon.AnimState:GetBuild() == name and weapon.AnimState:BuildHasSymbol(symbol)),
+        ["ground animation"] = weapon == nil or weapon.AnimState:IsCurrentAnimation("idle"),
         ["icon"] = GetInventoryItemAtlas(name .. ".tex") == "images/" .. name .. ".xml" and resolvefilepath_soft("images/" .. name .. ".xml") ~= nil,
     }
     local wrong = {}
@@ -296,10 +359,10 @@ function steps.fight()
     local counter = world:DoPeriodicTask(0, function() ticks = ticks + 1 end)
     local most = 0
     for i = 1, 100 do
-        if i == 50 then equip("st_weapon_iron_broadsword") end -- the gun first, then the sword
+        if i == 50 then bot.components.auto_attacker:HoldWeapon("iron_broadsword") end -- the gun first, then the sword
         if i % 40 < 25 then
             local a = i * 0.16 -- run around outside the wall, then stand for a while
-            bot.components.locomotor:GoToPoint(Vector3(ax + math.cos(a) * 14, 0, az + math.sin(a) * 14), nil, true)
+            bot.components.locomotor:GoToPoint(Vector3(ax + math.cos(a) * 17, 0, az + math.sin(a) * 17), nil, true)
         else
             bot.components.locomotor:Stop()
         end
@@ -326,14 +389,16 @@ function steps.fight()
     bot:StartUpdatingComponent(bot.components.auto_attacker)
     -- Which weapon swung while standing still is luck too, so stand next to one more enemy with the sword
     if not seen.atk then
-        equip("st_weapon_iron_broadsword")
+        bot.components.auto_attacker:HoldWeapon("iron_broadsword")
         local target = SpawnPrefab("horde_swarmer")
         target.components.health:SetMaxHealth(5000)
         target.Transform:SetPosition(x + 2, 0, z)
         wait_until(function() return seen.atk end, 8)
         target:Remove()
     end
-    check_drawing(bot, equip("st_weapon_iron_broadsword"), "st_knight_sword", "the broadsword shows our own drawing")
+    bot.components.auto_attacker:HoldWeapon("iron_broadsword")
+    Sleep(0.1)
+    check_drawing(bot, nil, "st_knight_sword", "the broadsword shows our own drawing")
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
     check("level up and pick cards", world.bastion_level > start_level and picks > 0,
@@ -354,7 +419,7 @@ function steps.crowd()
             local mob = SpawnPrefab(#alive % 7 == 0 and "horde_hound" or "horde_swarmer")
             mob.entity:SetCanSleep(false)
             mob.components.health:SetMaxHealth(100000)
-            mob.Transform:SetPosition(ax + math.cos(a) * (14 + #alive % 9), 0, az + math.sin(a) * (14 + #alive % 9))
+            mob.Transform:SetPosition(ax + math.cos(a) * (18 + #alive % 9), 0, az + math.sin(a) * (18 + #alive % 9))
             alive[#alive + 1] = mob
         end
         Sleep(1)
@@ -371,6 +436,58 @@ function steps.crowd()
 end
 
 -- A late night: every kind of monster comes, at full strength, and each of them walks, bites and dies
+-- The Butcher Mole: first against a player who stands still, then against one who steps aside
+function steps.mole()
+    local Ambush, RULES = require("ambush"), require("defs/enemies").AMBUSH
+    local health, grid = bot.components.health, world.components.spatial_grid
+    health:SetInvincible(false)
+    health:SetMaxHealth(50000)
+    bot.components.locomotor:Stop()
+    bot.Transform:SetPosition(ax + 6, 0, az + 2) -- inside the walls
+    Sleep(0.3)
+    local mole = Ambush.Start(bot, 1)
+    check("a mole starts digging", mole ~= nil)
+    if mole == nil then return end
+    local digger, before = mole.components.bastion_burrower, damage_taken
+    local function in_grid()
+        local x, _, z = mole.Transform:GetWorldPosition()
+        for _, unit in ipairs(grid:QueryRadius(x, z, 3)) do if unit == mole then return true end end
+        return false
+    end
+    Sleep(0.3)
+    mole.components.health:DoDelta(-50)
+    check("nothing can hit it below ground", digger.state == "dig" and not in_grid() and mole.components.health.currenthealth == 300 and mole.AnimState:IsCurrentAnimation("walk_loop"), digger.state)
+    local warned = wait_until(function() return digger.state == "warn" end, 8)
+    check("it digs under the wall to the player and warns first", warned and damage_taken == before)
+    mole.components.health:SetMaxHealth(100000)
+    wait_until(function() return digger.state == "burst" end, 3)
+    local burst = damage_taken - before
+    Sleep(0.2)
+    check("it bursts out, hurts, and can be hit", burst > 0 and in_grid(), string.format("%.0f damage", burst))
+    local slashed = wait_until(function() return mole.AnimState:IsCurrentAnimation("action") end, 3)
+    wait_until(function() return digger.state == "dive" end, 8)
+    check("it slashes, and your weapon hits it", slashed and damage_taken - before > burst + 14 and mole.components.health.currenthealth < 100000,
+        string.format("%.0f damage taken, %.0f dealt", damage_taken - before, 100000 - mole.components.health.currenthealth))
+    check("then dives and comes again", wait_until(function() return digger.state == "warn" end, 8) and not in_grid())
+    bot.Transform:SetPosition(ax + 6, 0, az - 3)
+    before = damage_taken
+    wait_until(function() return digger.state == "up" end, 3)
+    check("stepping aside dodges it", damage_taken == before)
+    check("and it follows", wait_until(function() return digger.state == "dig" end, 5))
+    wait_until(function() return digger.state == "up" end, 8)
+    mole.components.health:SetVal(0)
+    Sleep(0.3)
+    local gem = TheSim:FindEntities(ax, 0, az, 25)
+    local found
+    for _, e in ipairs(gem) do if e.prefab == "xp_gem" then found = true end end
+    Sleep(1.2)
+    check("it dies and leaves XP", not mole:IsValid() and (found or world.bastion_xp > 0))
+    mole = Ambush.Start(bot, 1)
+    mole.components.health:SetMaxHealth(100000)
+    mole.components.bastion_burrower.rounds = RULES.ambush_rounds - 1
+    check("it gives up in the end", wait_until(function() return not mole:IsValid() end, 20))
+end
+
 function steps.waves()
     local ENEMIES, wave = require("defs/enemies").ENEMIES, world.bastion_wave
     bot.components.health:SetMaxHealth(50000)
@@ -383,6 +500,7 @@ function steps.waves()
         end
     end
     for id, def in pairs(ENEMIES) do
+        if def.role ~= "ambusher" then
         local mob = SpawnPrefab("horde_" .. id)
         local unit = mob.components.horde_unit
         local build, broken = mob.AnimState:GetBuild(), {}
@@ -402,6 +520,7 @@ function steps.waves()
         Sleep(1.2)
         check(def.name .. " walks, bites and dies", #broken == 0 and walked and bitten and not mob:IsValid(),
             string.format("build %s, walked %s, bitten %s, missing animations: %s", tostring(build), tostring(walked), tostring(bitten), table.concat(broken, " ")))
+        end
     end
     world.bastion_wave = 11
     world:PushEvent("ms_setphase", "night")
@@ -414,7 +533,7 @@ function steps.waves()
                 if math.abs(mob.components.health.maxhealth - ENEMIES[id].health * strongest) < 1 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
             end
         end
-        for id in pairs(ENEMIES) do if not seen_kinds[id] then return false end end
+        for id, def in pairs(ENEMIES) do if def.role ~= "ambusher" and not seen_kinds[id] then return false end end
         return true
     end
     local all = wait_until(look, 40)
@@ -429,8 +548,13 @@ end
 function steps.dawn()
     local wave, tower = world.bastion_wave, find_pad("TOWER")
     tower:TakeDamage(100)
+    local wall = find_pad("WALL", -5, -12)
+    wall.hp, wall.is_destroyed = wall.max_hp, false
+    wall:TakeDamage(wall.max_hp * 0.6)
+    check("a wall below half of its health looks damaged", wall.inst.AnimState:IsCurrentAnimation("hurt") and wall.sides[1].AnimState:IsCurrentAnimation("hurt"))
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
+    check("and whole again at dawn", wall.inst.AnimState:IsCurrentAnimation("full"))
     check("dawn repairs what is damaged", tower.hp == tower.max_hp, tower.hp .. " health")
     check("dawn rebuilds the fortress and ends the weakness", not find_pad("CITADEL").is_destroyed and bot.components.proc_engine.fallen_mult == 1)
     check("Wilson's beard grows", bot.components.bastion_beard.level == 1, bot.components.health.maxhealth .. " maximum health")
@@ -467,116 +591,40 @@ function steps.firestarter()
     w:Remove()
 end
 
--- Whatever happens, every weapon a player has earned stays with them
+-- Weapons are not items: whatever happens to the inventory or the player, they stay, and the held one stays visible
 function steps.keep_weapons()
-    local HANDS = EQUIPSLOTS.HANDS
-    local function try(name, act)
-        local w = SpawnPrefab("wurt")
-        w.entity:SetCanSleep(false)
-        w.Transform:SetPosition(ax + 6, 0, az + 6)
+    local w, hold = SpawnPrefab("wurt"), GetModRPCHandler("SurviveTogether", "HoldWeapon")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 6, 0, az + 2)
+    Sleep(0.3)
+    local inv, attacker, poses = w.components.inventory, w.components.auto_attacker, require("weapon_pose").POSES
+    local function intact(name, held)
         Sleep(0.3)
-        local inv, attacker = w.components.inventory, w.components.auto_attacker
-        local function item(id) return inv:FindItem(function(i) return i.st_weapon_id == id end) end
-        act(w, inv, attacker, item)
-        Sleep(2.5)
-        local lost = {}
-        for _, slot in ipairs(attacker.slots) do
-            local held, n = inv:GetEquippedItem(HANDS), 0
-            for _, i in pairs(inv.itemslots) do if i.st_weapon_id == slot.id then n = n + 1 end end
-            if held and held.st_weapon_id == slot.id then n = n + 1 end
-            if inv.activeitem and inv.activeitem.st_weapon_id == slot.id then n = n + 1 end
-            if n ~= 1 then lost[#lost + 1] = slot.id .. " x" .. n end
-        end
-        check("weapons stay: " .. name, #lost == 0, table.concat(lost, ", "))
-        w:Remove()
+        local carried_weapon = inv:FindItem(function(i) return i.prefab:find("^st_weapon") ~= nil end)
+        check("weapons stay: " .. name, #attacker.slots == 4 and attacker.held == held and shows(w, poses[held].build) and carried_weapon == nil, attacker.held)
     end
-    local NEW = { "morning_star", "battle_spear", "iron_broadsword" }
-    local function fill(inv)
-        for _ = 1, inv.maxslots do if not inv:IsFull() then inv:GiveItem(SpawnPrefab("strawhat")) end end
+    for _, id in ipairs({ "morning_star", "battle_spear", "iron_broadsword" }) do attacker:AddWeapon(id) end
+    intact("new ones wait", "halberd")
+    for _, id in ipairs({ "iron_broadsword", "morning_star", "battle_spear" }) do
+        hold(w, id)
+        intact("switching to " .. id, id)
     end
-    try("swapping by click", function(w, inv, attacker, item)
-        for _, id in ipairs(NEW) do
-            attacker:AddWeapon(id)
-            inv:Equip(item(id))
-            Sleep(0.1)
-            inv:Equip(item("halberd"))
-        end
-    end)
-    try("swapping with the icons on the left", function(w, inv, attacker)
-        local hold = GetModRPCHandler("SurviveTogether", "HoldWeapon")
-        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
-        fill(inv)
-        for _, id in ipairs({ "iron_broadsword", "halberd", "morning_star", "battle_spear" }) do
-            hold(w, id)
-            check("an icon puts the weapon in hand: " .. id, attacker:GetEquippedId() == id)
-            Sleep(0.1)
-        end
-        hold(w, "ham_bat") -- not owned
-        check("an icon cannot give a weapon you do not own", attacker:GetEquippedId() == "battle_spear")
-        w.components.health:Kill()
-        hold(w, "halberd")
-        check("the dead do not swap weapons", attacker:GetEquippedId() ~= "halberd")
-    end)
-    try("swapping with the weapon on the cursor", function(w, inv, attacker, item)
-        for _, id in ipairs(NEW) do
-            attacker:AddWeapon(id)
-            inv:SetActiveItem(inv:RemoveItem(item(id), true))
-            inv:EquipActiveItem()
-            Sleep(0.1)
-            if inv.activeitem then inv:DropActiveItem() end
-        end
-    end)
-    try("new weapons with a full inventory", function(w, inv, attacker)
-        fill(inv)
-        for _, id in ipairs(NEW) do attacker:AddWeapon(id) Sleep(0.1) end
-    end)
-    try("dropping one with a full inventory", function(w, inv, attacker, item)
-        attacker:AddWeapon("iron_broadsword")
-        fill(inv)
-        inv:Equip(item("iron_broadsword"))
-        local halberd = item("halberd")
-        inv:DropItem(halberd, true, true)
-        fill(inv)
-    end)
-    try("swapping with a full inventory", function(w, inv, attacker, item)
-        attacker:AddWeapon("morning_star")
-        attacker:AddWeapon("battle_spear")
-        fill(inv)
-        for _ = 1, 3 do
-            for _, id in ipairs({ "morning_star", "battle_spear", "halberd" }) do
-                inv:SetActiveItem(inv:RemoveItem(item(id), true))
-                fill(inv) -- something else was picked up into the free slot
-                inv:EquipActiveItem()
-                Sleep(0.1)
-                if inv.activeitem then inv:DropActiveItem() end
-                Sleep(0.1)
-                if item(id) == nil and inv:GetEquippedItem(HANDS).st_weapon_id ~= id then return end
-            end
-        end
-    end)
-    try("putting one into a chest, and losing another", function(w, inv, attacker, item)
-        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
-        local chest = SpawnPrefab("treasurechest")
-        chest.Transform:SetPosition(w.Transform:GetWorldPosition())
-        chest.components.container:GiveItem(inv:RemoveItem(item("morning_star"), true))
-        item("battle_spear"):Remove()
-        w:DoTaskInTime(2, function() chest:Remove() end)
-    end)
-    try("dropping all of them", function(w, inv, attacker)
-        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
-        inv:DropEverything()
-    end)
-    try("dying", function(w, inv, attacker, item)
-        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
-        inv:Equip(item("battle_spear"))
-        w.components.health:Kill()
-        Sleep(3)
-    end)
-    try("new weapons while dead", function(w, inv, attacker)
-        w.components.health:Kill()
-        Sleep(3)
-        for _, id in ipairs(NEW) do attacker:AddWeapon(id) end
-    end)
+    hold(w, "ham_bat")
+    intact("one you do not own", "battle_spear")
+    for _, tool in ipairs({ "axe", "pickaxe" }) do inv:Equip(SpawnPrefab(tool)) intact("with an " .. tool .. " in the free hand", "battle_spear") end
+    for _ = 1, inv.maxslots do if not inv:IsFull() then inv:GiveItem(SpawnPrefab("strawhat")) end end
+    hold(w, "halberd")
+    intact("with a full inventory", "halberd")
+    inv:DropEverything()
+    intact("after dropping everything", "halberd")
+    w.components.health:Kill()
+    hold(w, "battle_spear")
+    check("the dead do not switch weapons", attacker.held == "halberd")
+    Sleep(4)
+    w:PushEvent("respawnfromcorpse")
+    wait_until(function() return not w.components.health:IsDead() and w.sg:HasStateTag("idle") end, 12)
+    intact("after death", "halberd")
+    w:Remove()
 end
 
 function steps.paladin()
@@ -585,29 +633,53 @@ function steps.paladin()
     w.Transform:SetPosition(ax + 4, 0, az - 4)
     Sleep(1)
     local inv, health, procs = w.components.inventory, w.components.health, w.components.proc_engine
-    local weapon, helm, chest = inv:GetEquippedItem(EQUIPSLOTS.HANDS), inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
-    check("Wurt starts with the halberd, plate armour and bascinet", weapon and weapon.st_weapon_id == "halberd" and helm and helm.prefab == "st_bascinet"
-        and chest and chest.prefab == "st_knight_plate", tostring(weapon) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
-    check_drawing(w, weapon, "st_halberd", "the halberd shows our own drawing")
+    local attacker, helm, chest = w.components.auto_attacker, inv:GetEquippedItem(EQUIPSLOTS.HEAD), inv:GetEquippedItem(EQUIPSLOTS.BODY)
+    check("Wurt starts with the halberd, plate armour and bascinet", attacker.held == "halberd" and free_hand(w) == nil and helm and helm.prefab == "st_bascinet"
+        and chest and chest.prefab == "st_knight_plate", tostring(attacker.held) .. ", " .. tostring(helm) .. ", " .. tostring(chest))
+    check_drawing(w, nil, "st_halberd", "the halberd shows our own drawing")
     check_drawing(w, chest, "st_knight_plate", "the plate armour shows our own drawing", "swap_body", "swap_body")
     check_drawing(w, helm, "st_bascinet", "the bascinet shows our own drawing", "swap_hat", "swap_hat")
     local visor = SpawnPrefab("st_houndskull")
     inv:Unequip(EQUIPSLOTS.HEAD):Remove()
     inv:Equip(visor)
     check_drawing(w, visor, "st_houndskull", "the houndskull shows our own drawing", "headbase_hat", "swap_hat")
-    -- The halberd fells a real tree through DST's own chop action
-    local tree = SpawnPrefab("evergreen_short")
-    tree.Transform:SetPosition(ax + 6, 0, az - 4)
-    local felled = false
-    tree:ListenForEvent("workfinished", function() felled = true end)
-    for _ = 1, 30 do
-        if felled or not tree:IsValid() then break end
-        local act = BufferedAction(w, tree, ACTIONS.CHOP, weapon)
-        if act:TestForStart() then act:Do() end
+    -- Trees through DST's own chop action: with the halberd alone, then together with an axe, then an axe without the halberd
+    local function strokes(tool)
+        local tree, n, felled = SpawnPrefab("evergreen_normal"), 0, false
+        tree.Transform:SetPosition(ax + 6, 0, az - 2)
+        tree:ListenForEvent("workfinished", function() felled = true end)
+        local actions = {}
+        tree:CollectActions("SCENE", w, actions, false)
+        while not felled and n < 60 do
+            local act = BufferedAction(w, tree, ACTIONS.CHOP, tool)
+            if not act:TestForStart() then break end
+            act:Do()
+            n = n + 1
+        end
+        if tree:IsValid() then tree:Remove() end
+        return felled and n or 0, table.contains(actions, ACTIONS.CHOP)
     end
-    check("the halberd chops down a tree", felled)
-    check("the halberd stays after chopping", weapon:IsValid() and inv:GetEquippedItem(EQUIPSLOTS.HANDS) == weapon)
-    if tree:IsValid() then tree:Remove() end
+    local alone, offered = strokes()
+    check("the halberd chops down a tree, and clicking one offers it", alone > 0 and offered, alone .. " strokes")
+    local axe = SpawnPrefab("axe")
+    inv:Equip(axe)
+    local both, offered_twice = strokes(axe)
+    check("with an axe it takes half the strokes", both > 0 and both <= math.ceil(alone / 2) and not offered_twice, both .. " strokes")
+    attacker:AddWeapon("battle_spear"); attacker:HoldWeapon("battle_spear")
+    local plain = strokes(axe)
+    check("an axe next to another weapon has no bonus", plain == alone, plain .. " strokes")
+    inv:Unequip(EQUIPSLOTS.HANDS):Remove()
+    check("and the spear alone cannot chop", not select(2, strokes()))
+    attacker:HoldWeapon("halberd")
+    -- The action button, with DST's checks for a real client switched off
+    if w.components.playeractionpicker == nil then w:AddComponent("playeractionpicker") end
+    if w.components.playercontroller == nil then w:AddComponent("playercontroller") end
+    local controller, tree = w.components.playercontroller, SpawnPrefab("evergreen_normal")
+    tree.Transform:SetPosition(ax + 6, 0, az - 4)
+    controller.IsEnabled = function() return true end
+    local act = controller:GetActionButtonAction(tree)
+    check("the action button finds the tree", act ~= nil and act.action == ACTIONS.CHOP and act.target == tree, act)
+    tree:Remove()
     -- The Forge's tools have no wear left, and show no percentage in the inventory
     for _, id in ipairs({ "axe", "pickaxe" }) do
         local tool = SpawnPrefab(id)
@@ -619,12 +691,10 @@ function steps.paladin()
     end
     check("both pieces protect", procs.armor > 20, procs.armor .. " armour")
     -- The new weapons: each hits what its card says
-    local attacker = w.components.auto_attacker
     for _, t in ipairs({ { "battle_spear", 2, 4 }, { "ham_bat", 2, 3 }, { "morning_star", 2, -2 } }) do
         local id = t[1]
         attacker:AddWeapon(id)
-        local item = inv:FindItem(function(i) return i.st_weapon_id == id end)
-        if item then inv:Equip(item) end
+        attacker:HoldWeapon(id)
         local mobs, px, _, pz = {}, w.Transform:GetWorldPosition()
         for i = 1, 2 do
             mobs[i] = SpawnPrefab("horde_swarmer")
@@ -638,7 +708,7 @@ function steps.paladin()
             if mobs[i].components.health.currenthealth < 100000 then hit = hit + 1 end
             mobs[i]:Remove()
         end
-        check(id .. " is held and hits both enemies", attacker:GetEquippedId() == id and hit == 2, hit .. " hit")
+        check(id .. " is held and hits both enemies", attacker.held == id and hit == 2, hit .. " hit")
     end
     -- Every piece in the equipment list exists, can be worn by Wurt, and counts only while worn
     local EQUIPMENT, wrong, pieces = require("defs/equipment"), {}, 0
@@ -671,7 +741,7 @@ function steps.paladin()
         mob.Transform:SetPosition(ax + 6, 0, az - 4)
         procs:DealDamage(mob, { base_damage = 100000, school = "Sword" })
     end
-    check("ten kills heal", health.currenthealth > 50, health.currenthealth .. " health")
+    check("ten kills heal by 10", health.currenthealth >= 59.5 and health.currenthealth <= 60.5, health.currenthealth .. " health")
     w:Remove()
 end
 
@@ -740,15 +810,19 @@ function steps.dst_skills()
 end
 
 function steps.interface()
-    local held
     local me = CreateEntity()
     me.entity:AddTransform()
     me.Transform:SetPosition(ax + 40, 0, az)
-    me.replica = { inventory = { Has = function() return false, 1 end, GetEquippedItem = function() return held end } }
-    me._bastion_build = {
-        { kind = "passive", id = "wolfgang", owned = 1 }, { kind = "weapon", id = "iron_broadsword", owned = 2 },
-        { kind = "gear", id = "armour_padding", owned = 1 }, { kind = "powerup", id = "angry_bee_jar", owned = 3 },
-    }
+    me.replica = { inventory = { Has = function() return false, 1 end, GetEquippedItem = function() end } }
+    local function hold(id)
+        me._bastion_build = {
+            { kind = "passive", id = "willow", owned = 1 }, { kind = "weapon", id = "iron_broadsword", owned = 2, inactive = id ~= "iron_broadsword" },
+            { kind = "weapon", id = "ember_staff", owned = 1, inactive = id ~= "ember_staff" },
+            { kind = "gear", id = "armour_padding", owned = 1 }, { kind = "powerup", id = "angry_bee_jar", owned = 3 },
+        }
+        me:PushEvent("bastion_build_updated")
+    end
+    hold("ember_staff")
     me._bastion_gathered = { cutgrass = 3 }
     local function try(name, fn)
         local ok, detail = pcall(fn)
@@ -762,26 +836,15 @@ function steps.interface()
         for _, event in ipairs({ "backpack", "storage", "unlocks", "build" }) do me:PushEvent("bastion_" .. event .. "_updated") end
         for slot in pairs(hud.slots.children) do slot.button.ongainfocusfn(); slot.button.onlosefocusfn() end
         local function hint() hud.wait = 0; hud:OnUpdate(1); return hud.hint:GetString() end
-        assert(hint():find("not attacking"), "no warning without a weapon")
-        held = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-        assert(hint() == "", "a warning with a weapon in hand: " .. hint())
+        assert(hint() == "", "an unexpected hint: " .. hint())
         local function grey()
             local out = {}
             for _, slot in ipairs(hud.icons) do out[#out + 1] = slot.why and "grey" or "colour" end
             return table.concat(out, " ")
         end
-        local real = held -- passive, broadsword, padding, bee jar
-        assert(grey() == "colour grey colour colour", "wrong icons with the starting weapon: " .. grey())
-        held = nil; hint()
-        assert(grey() == "grey grey colour grey", "wrong icons with empty hands: " .. grey())
+        assert(grey() == "colour grey colour colour colour", "wrong icons with the staff: " .. grey())
         hud.icons[2].button.ongainfocusfn()
         assert(hud.details.status:GetString():find("Click to hold it"), "the card does not say the icon can be clicked")
-        held = SpawnPrefab("st_weapon_iron_broadsword"); hint()
-        assert(not hud.details.status:GetString():find("Click to hold it"), "the open card is out of date after a swap")
-        hud.icons[2].button.onlosefocusfn()
-        assert(grey() == "colour colour colour colour", "wrong icons with the broadsword: " .. grey())
-        assert(not hud.icons[1].wash.shown and hud.icons[2].edge_colour[1] == hud.icons[2].colour[1], "the icon is still grey")
-        held:Remove(); held = real; hint()
         local sent
         local send = SendModRPCToServer
         rawset(_G, "SendModRPCToServer", function(rpc_id, id) sent = id end)
@@ -789,6 +852,11 @@ function steps.interface()
         hud.icons[2].button.onclick()
         rawset(_G, "SendModRPCToServer", send)
         assert(passive == nil and sent == "iron_broadsword", "clicking the sword's icon asks for " .. tostring(sent))
+        hold("iron_broadsword")
+        assert(hud.details and not hud.details.status:GetString():find("Click to hold it"), "the open card closed or is out of date after a switch")
+        hud.icons[2].button.onlosefocusfn()
+        assert(grey() == "grey colour grey colour colour", "wrong icons with the broadsword: " .. grey())
+        assert(not hud.icons[2].wash.shown and hud.icons[2].edge_colour[1] == hud.icons[2].colour[1], "the icon is still grey")
         me._bastion_backpack = { log = 30 }
         me:PushEvent("bastion_backpack_updated")
         assert(hint():find("Backpack full"), "no warning about a full backpack")
@@ -830,32 +898,86 @@ function steps.interface()
         me:PushEvent("bastion_draft_updated", { is_open = false })
         return header
     end)
+    try("see-through walls", function()
+        local SeeThrough, real = require("see_through"), TheCamera
+        rawset(_G, "TheCamera", { GetDownVec = function() return Vector3(0, 0, 1) end, GetRightVec = function() return Vector3(1, 0, 0) end })
+        local function look(x, z)
+            me.Transform:SetPosition(ax + x, 0, az + z)
+            for _ = 1, 20 do SeeThrough.Update(me, 1) end
+            local n, lowest = 0, 1
+            for _, alpha in pairs(SeeThrough.alphas) do n, lowest = n + 1, math.min(lowest, alpha) end
+            return n, lowest
+        end
+        local behind, alpha = look(5, 10.7)
+        local open, tower = look(0, 0), look(10, 7.5)
+        rawset(_G, "TheCamera", real)
+        assert(behind >= 2 and behind <= 4 and alpha == SeeThrough.FADED, "behind a wall " .. behind .. " pieces fade to " .. alpha)
+        assert(open == 0, open .. " pieces are still faded in the middle of the fort")
+        assert(tower >= 1, "the tower does not fade")
+        return behind .. " wall pieces fade"
+    end)
+    try("character selection", function()
+        local Lobby, clicked = require("widgets/st_lobby"), nil
+        local CharacterSelect, CharacterButton = require("widgets/redux/characterselect"), require("widgets/redux/characterbutton")
+        local Build = CharacterSelect._BuildCharactersList
+        Lobby.PatchList(CharacterSelect)
+        local buttons = {}
+        local select_screen = CharacterSelect({ name = "bot" }, function(...)
+            local button = CharacterButton(...)
+            Lobby.PatchButton(button)
+            buttons[#buttons + 1] = button
+            return button
+        end, 108, nil, nil, nil, function(hero) clicked = hero end, { "random" }, 12)
+        CharacterSelect._BuildCharactersList = Build
+        local open, shut = {}, 0
+        for _, button in ipairs(buttons) do
+            clicked = nil
+            if button.parent.data then
+                button:ongainfocus(true)
+                button.onclick()
+                if clicked then open[#open + 1] = clicked else shut = shut + 1 end
+                assert((clicked ~= nil) == (Lobby.READY[button.herocharacter] ~= nil), "wrong for " .. button.herocharacter)
+            end
+        end
+        assert(table.concat(open, " ") == "wilson willow wolfgang wurt", "these can be picked: " .. table.concat(open, " "))
+        assert(select_screen:GetCharacter() == "wurt", "a dark character took the portrait")
+        return shut .. " are dark"
+    end)
+    local panels, titles = {}, 0
     try("skill plan", function()
-        -- The real lobby needs a client, so this uses a stand-in for its loadout panel
+        -- The real loadout panel needs a client, so this uses a stand-in for it
         local Widget = require("widgets/widget")
         local Plan = require("widgets/st_plan")
-        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt", "wendy" }) do
-            local loadout = Widget("loadout")
-            loadout.is_screen = true
+        local inventory, applied = TheInventory, nil
+        rawset(_G, "TheInventory", { HasSupportForOfflineSkins = function() return true end, CheckOwnership = function(_, skin) return skin == "wurt_shadow" end })
+        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt" }) do
+            local panel = Widget("panel")
+            panels[#panels + 1] = panel
+            function panel:ChangeTitle(str) if str == "Skill plan" then titles = titles + 1 end end
+            local loadout = panel:AddChild(Widget("loadout"))
             loadout.currentcharacter = character
             loadout.loadout_root = loadout:AddChild(Widget("root"))
             loadout.loadout_root.wardrobe_root = loadout.loadout_root:AddChild(Widget("wardrobe"))
+            loadout.portraitbutton = loadout.loadout_root:AddChild(Widget("view"))
             loadout.switch_context_button = loadout:AddChild(require("widgets/redux/templates").StandardButton(function() end, "", { 200, 50 }))
+            function loadout:_ApplySkins(skins) applied = skins.base end
             Plan.Attach(loadout)
-            loadout:SwitchContext()
-            local screen = loadout.st_plan
-            for _, tile in ipairs(screen.tiles) do
+            assert(not loadout.loadout_root.wardrobe_root.shown and not loadout.switch_context_button.shown and not loadout.portraitbutton.shown, "part of the wardrobe is still there")
+            assert(applied == (character == "wurt" and "wurt_shadow" or character .. "_none") and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
+            for _, tile in ipairs(loadout.st_plan.tiles) do
                 tile.root.button.ongainfocusfn()
                 local before = tile.star.shown
                 tile.root.button.onclick()
                 assert(tile.star.shown ~= before, "no star change on " .. tile.id)
                 tile.root.button.onclick()
             end
-            loadout:SwitchContext()
-            assert(loadout.st_plan == nil and loadout.loadout_root.wardrobe_root.shown, "the skins did not come back")
-            loadout:Kill()
         end
+        rawset(_G, "TheInventory", inventory)
+        assert(PrefabExists("wurt_shadow") and STRINGS.SKIN_NAMES.wurt_shadow == "The Triumphant", "wrong skin name: " .. tostring(STRINGS.SKIN_NAMES.wurt_shadow))
     end)
+    Sleep(0.1) -- the title is set a moment later; no Sleep inside try
+    check("interface: the panel is called Skill plan", titles == 4, titles)
+    for _, panel in ipairs(panels) do panel:Kill() end
     try("attack effects", function()
         local fx = require("attack_fx")
         for id in pairs(fx.FX) do fx.Play(id, ax, az, ax + 3, az + 1) end
@@ -875,8 +997,8 @@ function steps.respawn()
     local back = wait_until(function() return not bot.components.health:IsDead() and bot.sg:HasStateTag("idle") end, 15)
     check("the player returns at the Citadel", back and bot:GetDistanceSqToPoint(ax, 0, az) < 36 and bot.components.hunger:GetPercent() > 0.4,
         string.format("%d health, %d%% hunger", bot.components.health.currenthealth, bot.components.hunger:GetPercent() * 100))
-    local held = bot.components.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    check("and still holds a weapon", held ~= nil and held.st_weapon_id ~= nil, held)
+    local held = bot.components.auto_attacker.held
+    check("and still holds the weapon", held ~= nil and shows(bot, require("weapon_pose").POSES[held].build), held)
 end
 
 world:StartThread(function()

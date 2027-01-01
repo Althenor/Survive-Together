@@ -8,7 +8,7 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local POWERUPS = require("defs/powerups")
 local Waves = require("waves")
-local TOOLS = require("defs/weapons").TOOLS
+local SeeThrough = require("see_through")
 
 local BAR_W = 380
 local SLOT, STEP = 44, 54
@@ -67,14 +67,25 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
 end)
 
 function HUD:ShowBuild()
+    -- After a change of weapon the icons stay, so that a card that is open stays open
+    local build, same = self.owner._bastion_build or {}, self.icons ~= nil
+    for i = 1, same and math.max(#build, #self.icons) or 0 do
+        local old, new = self.icons[i] and self.icons[i].entry, build[i]
+        same = same and old ~= nil and new ~= nil and old.kind == new.kind and old.id == new.id and old.owned == new.owned
+    end
+    if same then
+        for i, slot in ipairs(self.icons) do slot.entry = build[i] end
+        return self:ShowActive()
+    end
+
     if self.slots then self.slots:Kill() end
     self.slots = self.build:AddChild(Widget("st_slots"))
     self.details, self.hovered, self.icons = nil, nil, {}
-    for i, entry in ipairs(self.owner._bastion_build or {}) do
+    for i, entry in ipairs(build) do
         local info = CardText.Describe(entry.kind, entry.id, entry.owned, false, true)
         if info then
             local edge = { unpack(info.colour) }
-            -- A click on a weapon puts it in the character's hands
+            -- A click on a weapon makes it the one in use
             local slot = Card.Button(self.slots, SLOT, SLOT, edge, entry.kind == "weapon" and function()
                 SendModRPCToServer(GetModRPC("SurviveTogether", "HoldWeapon"), entry.id)
             end or nil)
@@ -93,11 +104,12 @@ function HUD:ShowBuild()
 end
 
 function HUD:GetHeldId()
-    local held = self.owner.replica.inventory and self.owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    return held and (held.st_weapon_id or held.prefab) or nil
+    for _, entry in ipairs(self.owner._bastion_build or {}) do
+        if entry.kind == "weapon" and not entry.inactive then return entry.id end
+    end
 end
 
--- In colour while it works, grey while it does nothing, for example because its weapon is not in hand.
+-- In colour while it works, grey while it does nothing, for example because another weapon is in use.
 -- DST has no greyscale effect for icons, so a grey wash covers them.
 function HUD:ShowActive()
     self.held = self:GetHeldId()
@@ -210,10 +222,10 @@ function HUD:NearestPad()
 end
 
 function HUD:OnUpdate(dt)
+    if self.owner:IsValid() then SeeThrough.Update(self.owner, dt) end
     self.wait = (self.wait or 0) - dt
     if self.wait > 0 then return end
     self.wait = 0.2
-    if self:GetHeldId() ~= self.held then self:ShowActive() end
 
     local state = TheWorld and TheWorld.net and TheWorld.net.components.bastion_state
     if state == nil or not self.owner:IsValid() then return end
@@ -237,10 +249,7 @@ function HUD:GetHint(gold)
     end
     local pad = self:NearestPad()
     if pad then return pad:GetHint(owner, gold) end
-    if self.backpack_full then return "Backpack full. Empty it at the storage box in the fort." end
-    local held = owner.replica.inventory and owner.replica.inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    if held and TOOLS[held.prefab] then return "Fighting with a tool: weaker than your weapon." end
-    return not (held and held:HasTag("st_weapon")) and "No weapon in hand, so you are not attacking." or ""
+    return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." or ""
 end
 
 return HUD

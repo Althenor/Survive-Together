@@ -31,7 +31,7 @@ Worked out from the settings further down; change the numbers there.
 | Arcane Moon Pylon | Hits the nearest enemy within 12 units: 28 damage every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
 | Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies and players cannot pass until it breaks. |
 | Treasure chest | None | Pays 2, 4, 7 gold at dawn (level 1, 2, 3) if it survived the night. Besiegers who come within 6 units turn aside to rob it. |
-| Citadel | None | Lights the fort, and dead players return here. By day, enemies leave players within 14 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. |
+| Citadel | None | Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. |
 | Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take them from here. |
 
 ### Tower damage
@@ -63,7 +63,7 @@ Worked out from the settings further down; change the numbers there.
 | Tower attack speed per level `tower_speed_per_level` | 25% |  | Added for each level after the first |
 | Damage to attackers `thorns` | 15 |  | Per bite on a gate or wall, without any powerup |
 | From level `thorns_from_level` | 2 |  | Gates and walls below this level do not hurt attackers |
-| Safe distance by day `safe_radius` | 14 units |  | Enemies ignore players this close to the Citadel until night |
+| Safe distance by day `safe_radius` | 17 units |  | Enemies ignore players this close to the Citadel until night |
 | Chest robbing range `chest_rob_range` | 6 units |  | Besiegers this close to a treasure chest go for it first |
 | Gate opens at `gate_opens_at` | 3 units |  | How close a player must be |
 | Repaired at dawn `dawn_repair` | 100% |  | Share of the lost health that damaged walls, gates and towers get back, for free for now |

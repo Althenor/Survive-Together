@@ -1,42 +1,116 @@
 {
   "st_halberd": {
     "image": "halberd.png",
-    "hand": [62, 236],
-    "icon_cut": [150, 250]
+    "hand": [ 62, 236 ],
+    "icon_cut": [ 150, 250 ]
   },
   "st_knight_sword": {
     "image": "knight_sword.png",
-    "hand": [69, 288],
-    "icon_squeeze": [50, 236, 90]
+    "hand": [ 69, 288 ],
+    "icon_squeeze": [ 50, 236, 90 ]
   },
   "st_houndskull": {
     "symbol": "swap_hat",
-    "joint": [100, 196],
+    "joint": [ 100, 196 ],
     "views": [
-      { "image": "houndskull_front.png", "frames": { "0": 0, "3": 0, "4": 0 } },
-      { "image": "houndskull_side.png", "frames": { "1": 0 } },
-      { "image": "houndskull_back.png", "frames": { "2": 0 } }
+      {
+        "image": "houndskull_front.png",
+        "frames": { "0": 0, "3": 0, "4": 0 }
+      },
+      {
+        "image": "houndskull_side.png",
+        "frames": { "1": 0 }
+      },
+      {
+        "image": "houndskull_back.png",
+        "frames": { "2": 0 }
+      }
     ],
     "icon": "houndskull_side.png"
   },
   "st_bascinet": {
     "symbol": "swap_hat",
-    "joint": [100, 196],
+    "joint": [ 100, 196 ],
     "views": [
-      { "image": "bascinet_front.png", "frames": { "0": 0, "3": 0 } },
-      { "image": "bascinet_side.png", "frames": { "1": 0 } },
-      { "image": "bascinet_back.png", "frames": { "2": 0 } }
+      {
+        "image": "bascinet_front.png",
+        "frames": { "0": 0, "3": 0 }
+      },
+      {
+        "image": "bascinet_side.png",
+        "frames": { "1": 0 }
+      },
+      {
+        "image": "bascinet_back.png",
+        "frames": { "2": 0 }
+      }
     ],
     "icon": "bascinet_front.png"
   },
   "st_knight_plate": {
     "symbol": "swap_body",
-    "joint": [64, 112],
+    "joint": [ 64, 112 ],
     "views": [
-      { "image": "knight_plate_front.png", "frames": { "0": 0, "1": 4, "2": -4 } },
-      { "image": "knight_plate_side.png", "frames": { "3": 0, "4": -4, "5": 4 } },
-      { "image": "knight_plate_back.png", "frames": { "6": 0, "7": 4, "8": -4 } }
+      {
+        "image": "knight_plate_front.png",
+        "frames": { "0": 0, "1": 4, "2": -4 }
+      },
+      {
+        "image": "knight_plate_side.png",
+        "frames": { "3": 0, "4": -4, "5": 4 }
+      },
+      {
+        "image": "knight_plate_back.png",
+        "frames": { "6": 0, "7": 4, "8": -4 }
+      }
     ],
     "icon": "knight_plate_front.png"
+  },
+  "st_wall_hay": {
+    "scale": 2,
+    "anims": {
+      "full": { "image": "wall_hay_full.png", "foot": [100, 310] },
+      "hurt": { "image": "wall_hay_hurt.png", "foot": [100, 310] },
+      "broken": { "image": "wall_hay_broken.png", "foot": [100, 310] },
+      "post": { "image": "wall_hay_post.png", "foot": [100, 310] },
+      "gate": { "image": "wall_hay_gate.png", "foot": [100, 310] }
+    }
+  },
+  "st_wall_wood": {
+    "scale": 2,
+    "anims": {
+      "full": { "image": "wall_wood_full.png", "foot": [100, 310] },
+      "hurt": { "image": "wall_wood_hurt.png", "foot": [100, 310] },
+      "broken": { "image": "wall_wood_broken.png", "foot": [100, 310] },
+      "post": { "image": "wall_wood_post.png", "foot": [100, 310] },
+      "gate": { "image": "wall_wood_gate.png", "foot": [100, 310] }
+    }
+  },
+  "st_wall_stone": {
+    "scale": 2,
+    "anims": {
+      "full": { "image": "wall_stone_full.png", "foot": [100, 310] },
+      "hurt": { "image": "wall_stone_hurt.png", "foot": [100, 310] },
+      "broken": { "image": "wall_stone_broken.png", "foot": [100, 310] },
+      "post": { "image": "wall_stone_post.png", "foot": [100, 310] },
+      "gate": { "image": "wall_stone_gate.png", "foot": [100, 310] }
+    }
+  },
+  "st_towers": {
+    "scale": 2,
+    "anims": {
+      "ballista": { "image": "tower_ballista.png", "foot": [150, 430] },
+      "bombard": { "image": "tower_bombard.png", "foot": [150, 430] },
+      "pylon": { "image": "tower_pylon.png", "foot": [150, 430] },
+      "sawkeep": { "image": "tower_sawkeep.png", "foot": [150, 430] },
+      "ruins": { "image": "tower_ruins.png", "foot": [150, 430] },
+      "sign": { "image": "plot_sign.png", "foot": [80, 190] }
+    }
+  },
+  "st_plaza": {
+    "scale": 2,
+    "anims": {
+      "idle": { "image": "plaza.png", "foot": [210, 210] }
+    }
   }
 }

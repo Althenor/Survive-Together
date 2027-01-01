@@ -1,5 +1,5 @@
 -- scripts/weapon_pose.lua
--- How each weapon looks in the character's hands (prefabs/st_weapon.lua) and, on the server, its attack animation.
+-- How each weapon looks in the character's hands and, on the server, its attack animation.
 -- DST cannot play an attack over the run animation, so the pose only happens while standing still;
 -- attack_fx.lua covers the moving case with a sweeping sword and flying shots.
 
@@ -15,15 +15,33 @@ local POSES = {
     ember_staff        = { build = "swap_staffs", symbol = "swap_redstaff", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" },
     hunters_longbow    = { build = "swap_blowdart_pipe", symbol = "swap_blowdart_pipe", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" },
     flintlock_repeater = { build = "swap_houndstooth_blowpipe", symbol = "swap_blowdart_pipe", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" },
-    -- DST's own items, which already show themselves in the hand
-    axe     = { anims = SWING, sound = "dontstarve/wilson/attack_whoosh" },
-    pickaxe = { anims = SWING, sound = "dontstarve/wilson/attack_whoosh" },
 }
+-- DST's own drawings of the tools, shown only while they work
+local TOOL_ART = { axe = "swap_axe", pickaxe = "swap_pickaxe" }
+local WORKING = { "prechop", "chopping", "premine", "mining" }
 
 local M = {
     POSES = POSES,
     STATE = "bastion_attack",
+    ANIM_FILES = {},
 }
+for _, pose in pairs(POSES) do M.ANIM_FILES[#M.ANIM_FILES + 1] = pose.build end
+
+-- A character has one visible hand. It shows the held weapon, except while the tool in the free hand chops or mines.
+function M.Show(player, id)
+    local pose, inventory = POSES[id], player.components.inventory
+    if pose == nil or (inventory and inventory:IsHeavyLifting()) then return end
+    local build, symbol = pose.build, pose.symbol
+    local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
+    if item and TOOL_ART[item.prefab] and player.sg then
+        for _, tag in ipairs(WORKING) do
+            if player.sg:HasStateTag(tag) then build, symbol = TOOL_ART[item.prefab], TOOL_ART[item.prefab] end
+        end
+    end
+    player.AnimState:OverrideSymbol("swap_object", build, symbol)
+    player.AnimState:Show("ARM_carry")
+    player.AnimState:Hide("ARM_normal")
+end
 
 function M.Attack(player, id, tx, tz)
     local pose = POSES[id]

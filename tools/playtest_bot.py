@@ -19,13 +19,15 @@ from pathlib import Path
 GAME = "steamapps/common/Don't Starve Together"
 SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
-LIMIT = 120  # seconds for one part
+LIMIT = 150  # seconds for one part
 PARTS = {
-    "gather": "fortress doors gather backpack tool_fight eat craft upgrade",
-    "fight": "upgrade fight siege dawn waves",
-    "crowd": "crowd",
-    "weapons": "keep_weapons",
-    "characters": "cards firestarter berserk paladin dst_skills interface respawn",
+    "fort": "fortress fort_art doors ring",
+    "gather": "gather backpack tool_fight eat craft upgrade",
+    "fight": "upgrade fight siege dawn",
+    "waves": "waves mole",
+    "crowd": "crowd keep_weapons",
+    "characters": "cards firestarter berserk paladin",
+    "screens": "dst_skills interface respawn",
 }
 
 
@@ -49,6 +51,8 @@ def write_cluster(root, index):
         "[MISC]\nconsole_enabled = true\n\n[SHARD]\nshard_enabled = false\nbind_ip = 127.0.0.1\n")
     (shard / "server.ini").write_text(
         f"[NETWORK]\nserver_port = {11010 + index}\n\n[STEAM]\nmaster_server_port = {27116 + index}\nauthentication_port = {8866 + index}\n\n[SHARD]\nis_master = true\n")
+    # A small world is ready sooner; the fortress is the same in every world
+    (shard / "worldgenoverride.lua").write_text('return { override_enabled = true, worldgen_preset = "SURVIVAL_TOGETHER", overrides = { world_size = "small" } }\n')
     (shard / "modoverrides.lua").write_text(f'return {{ ["{MOD}"] = {{ enabled = true }} }}\n')
 
 

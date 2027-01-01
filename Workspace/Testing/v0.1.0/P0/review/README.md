@@ -4,7 +4,7 @@
 
 Every skill, effect and multiplier in the mod, one page per manifest:
 
-- [Weapons and tools](weapons.md): Only the item in the player's hand attacks. Weapons come from level-up cards and gain levels; tools come from the Forge and never do.
+- [Weapons and tools](weapons.md): The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
 - [Powerups](powerups.md): Picked from level-up cards. Copies stack without a limit.
 - [Forge](forge.md): Made with gathered materials, key C.
 - [Characters](characters.md): Passives and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
@@ -37,28 +37,26 @@ These are multiplied, in this order:
 
 Bonuses of the same step add up, and steps multiply each other. So the first bonus in a new step is worth more than another one in a step you already have.
 
-Time between attacks is the weapon's time / (1 + all attack speed bonuses), but never below its fastest possible time.
+Time between attacks is the weapon's time / (1 + all attack speed bonuses, including the weapon's own levels), but never below its fastest possible time.
 
 ## Damage per second, without any bonus
 
 One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 
-| | Damage per second | Range | Hits |
-|---|---|---|---|
-| Flintlock Repeater | 34.7 | 13.5 | 1 enemy |
-| Ballista Spire (tower) | 34.4 | 18 | 1 enemy |
-| Blade-Whirl Bastion (tower) | 33.3 | 6 | Everything near the target |
-| Hunter's Longbow | 30.5 | 15 | Up to 3 in a line |
-| Battle Spear | 30.0 | 6.5 | Up to 4 in a line |
-| Halberd | 25.0 | 5.2 | Everything in front |
-| Ham Bat | 24.4 | 4.2 | Everything in front |
-| Iron Broadsword | 24.3 | 4.5 | Everything in front |
-| Morning Star | 22.9 | 4 | Everything around you |
-| Ember Fire Staff | 21.8 | 12 | Everything near the target |
-| Bombard Cannon (tower) | 21.0 | 13 | Everything near the target |
-| Arcane Moon Pylon (tower) | 20.0 | 12 | 1 enemy |
-| Axe | 10.8 | 3.2 | Everything in front |
-| Pickaxe | 8.3 | 3.2 | Everything in front |
+| | Level 1 | Level 2 | Level 3 | Range | Hits |
+|---|---|---|---|---|---|
+| Flintlock Repeater | 34.7 | 40.9 | 47.1 | 13.5 | 1 enemy |
+| Ballista Spire (tower) | 34.4 | 58.0 | 87.7 | 18 | 1 enemy |
+| Blade-Whirl Bastion (tower) | 33.3 | 56.2 | 85.0 | 6 | Everything near the target |
+| Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
+| Battle Spear | 30.0 | 35.4 | 40.8 | 6.5 | Up to 4 in a line |
+| Halberd | 25.0 | 33.9 | 44.2 | 5.2 | Everything in front |
+| Ham Bat | 24.4 | 28.8 | 33.2 | 4.2 | Everything in front |
+| Iron Broadsword | 24.3 | 33.0 | 43.0 | 4.5 | Everything in front |
+| Morning Star | 22.9 | 27.0 | 31.1 | 4 | Everything around you |
+| Ember Fire Staff | 21.8 | 25.7 | 29.7 | 12 | Everything near the target |
+| Bombard Cannon (tower) | 21.0 | 35.4 | 53.5 | 13 | Everything near the target |
+| Arcane Moon Pylon (tower) | 20.0 | 33.8 | 51.0 | 12 | 1 enemy |
 
 ## Not working as designed
 

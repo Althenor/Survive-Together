@@ -120,4 +120,22 @@ return {
         coop_crit_per_ally = 0.05,
         coop_might_per_ally = 0.1,
     },
+    overcaffeinated_jellybeans = {
+        id = "overcaffeinated_jellybeans",
+        name = "Overcaffeinated Jellybeans",
+        icon = "jellybean",
+        rarity = "Common",
+        flavor = "Sleep is for the other team.",
+        attack_speed_per_stack = 0.1,
+    },
+    impatient_war_horn = {
+        id = "impatient_war_horn",
+        name = "Impatient War Horn",
+        icon = "horn",
+        rarity = "Uncommon",
+        flavor = "It blows itself if you stand still.",
+        frenzy_speed_per_stack = 0.05,
+        frenzy_kills = 5,
+        frenzy_duration = 4,
+    },
 }

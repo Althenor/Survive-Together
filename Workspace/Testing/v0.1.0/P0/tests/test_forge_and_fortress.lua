@@ -5,7 +5,7 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local WeaponPose = require("weapon_pose")
 local WEAPONS = require("defs/weapons").WEAPONS
-local TOOLS = require("defs/weapons").TOOLS
+local Chopping = require("chopping")
 local AutoAttacker = require("components/auto_attacker")
 local BastionBeard = require("components/bastion_beard")
 local BastionBerserk = require("components/bastion_berserk")
@@ -132,7 +132,7 @@ test("fortress: 4 gates, 8 walls and a tower in each corner; unbuilt walls and g
         if def.type == "WALL" or def.type == "GATE" then eq(e.AnimState.now.PlayAnimation, "broken") end
     end
     eq(count.GATE, 4); eq(count.WALL, 8); eq(count.TOWER, 4)
-    for _, c in ipairs({ "8,8", "8,-8", "-8,8", "-8,-8" }) do eq(corners[c] ~= nil, true) end
+    for _, c in ipairs({ "10,10", "10,-10", "-10,10", "-10,-10" }) do eq(corners[c] ~= nil, true) end
 end)
 
 test("pad hint: says what [E] does, the price, and what is missing", function()
@@ -152,7 +152,6 @@ end)
 
 test("pose: standing still plays the weapon's attack; walking, or an attack in progress, does not", function()
     for id in pairs(WEAPONS) do eq(WeaponPose.POSES[id] ~= nil, true) end
-    for id in pairs(TOOLS) do eq(WeaponPose.POSES[id] ~= nil, true) end
     local p = NewEntity(0, 0)
     local moving, attacking, state, anims = false, false, nil, nil
     p.components.locomotor = { WantsToMoveForward = function() return moving end }
@@ -170,25 +169,96 @@ test("pose: standing still plays the weapon's attack; walking, or an attack in p
     eq(state, nil)
 end)
 
-test("weapons: the starter is equipped, later ones wait in the inventory, and only the one in hand attacks", function()
+test("weapons: the starter is held, later ones wait, none of them is an item, and a tool in the free hand changes nothing", function()
     local p, fired = GivePack(NewEntity(0, 0)), {}
     local inv, attacker = p.components.inventory, AutoAttacker(p)
     attacker.FireWeapon = function(_, slot) fired[#fired + 1] = slot.id; return true end
     attacker:AddWeapon("iron_broadsword"); attacker:AddWeapon("ember_staff")
-    eq(inv.hands.prefab, "st_weapon_iron_broadsword")
-    eq(#inv.given, 1); eq(inv.given[1].prefab, "st_weapon_ember_staff")
+    eq(attacker.held, "iron_broadsword"); eq(#inv.given, 0); eq(inv.hands, nil)
     attacker:OnUpdate(1)
     eq(#fired, 1); eq(fired[1], "iron_broadsword")
-    inv.hands = SpawnPrefab("axe")
-    attacker:OnUpdate(0.1)
-    attacker:OnUpdate(0.3)
-    eq(fired[2], "axe")
-    inv.hands = SpawnPrefab("torch")
-    attacker:OnUpdate(10)
-    eq(#fired, 2)
-    inv.hands = inv.given[1]
+    inv.hands = SpawnPrefab("pickaxe")
+    attacker:OnUpdate(2)
+    eq(fired[2], "iron_broadsword")
+    eq(attacker:HoldWeapon("halberd"), false); eq(attacker:HoldWeapon("iron_broadsword"), false)
+    eq(attacker:HoldWeapon("ember_staff"), true)
     attacker:OnUpdate(0.1)
     eq(fired[3], "ember_staff")
+    p.components.health = { IsDead = function() return true end }
+    eq(attacker:HoldWeapon("iron_broadsword"), false)
+end)
+
+test("weapons: the hand shows the weapon, and the tool only while it works", function()
+    local p, working = GivePack(NewEntity(0, 0)), false
+    p.components.inventory.hands = SpawnPrefab("axe")
+    p.sg = { HasStateTag = function(_, tag) return working and tag == "chopping" end }
+    local shown
+    p.AnimState.OverrideSymbol = function(_, _, build) shown = build end
+    WeaponPose.Show(p, "halberd"); eq(shown, "st_halberd")
+    working = true
+    WeaponPose.Show(p, "halberd"); eq(shown, "swap_axe")
+    p.components.inventory.hands = nil
+    WeaponPose.Show(p, "halberd"); eq(shown, "st_halberd")
+end)
+
+test("attack speed: levels of the halberd and broadsword, jellybeans and the war horn all make attacks faster", function()
+    for _, id in ipairs({ "halberd", "iron_broadsword" }) do
+        local d = WEAPONS[id]
+        eq(CardText.WeaponTime(d, 1), d.base_cd)
+        eq(CardText.WeaponTime(d, 2), d.base_cd / 1.15); eq(CardText.WeaponTime(d, 3), d.base_cd / 1.3)
+        eq(CardText.WeaponTime(d, 3, 100), d.min_cd)
+    end
+    eq(CardText.WeaponTime(WEAPONS.ham_bat, 3), WEAPONS.ham_bat.base_cd)
+    local card = CardText.Describe("weapon", "halberd", 1)
+    eq(card.body:find("47 damage every 1.39s", 1, true) ~= nil, true); eq(card.status, "Level 1 to 2 (was 40 every 1.60s)")
+
+    local now, real = 0, GetTime
+    GetTime = function() return now end
+    local procs = ProcEngine(NewEntity(0, 0))
+    eq(procs:GetAttackSpeedBonus(), 0)
+    procs:AddPowerup("overcaffeinated_jellybeans", 2)
+    eq(procs:GetAttackSpeedBonus(), 0.2)
+    procs.powerups = {}
+    procs:AddPowerup("impatient_war_horn")
+    for _ = 1, 9 do
+        local mob, hp = NewEntity(1, 0), 1
+        mob.components.health = { IsDead = function() return hp <= 0 end, DoDelta = function(_, d) hp = hp + d end }
+        procs:DealDamage(mob, { base_damage = 100 })
+    end
+    eq(procs:GetAttackSpeedBonus(), 0.25) -- five kills count
+    now = 3.9; eq(procs:GetAttackSpeedBonus(), 0.25)
+    now = 4; eq(procs:GetAttackSpeedBonus(), 0)
+    procs:AddFrenzy(); eq(procs:GetAttackSpeedBonus(), 0.05) -- starts again
+    GetTime = real
+end)
+
+test("chopping: the halberd chops like an axe, and twice as fast together with one; other weapons need the axe", function()
+    local p, power = GivePack(NewEntity(0, 0)), nil
+    p.components.workmultiplier = { AddMultiplier = function(_, _, m) power = m end }
+    local attacker = AutoAttacker(p)
+    p.components.auto_attacker = attacker
+    attacker:AddWeapon("halberd"); attacker:AddWeapon("iron_broadsword")
+    local tree, actions = { HasTag = function(_, tag) return tag == "CHOP_workable" end }, {}
+    eq(Chopping.CanChop(p), true); eq(power, 1)
+    Chopping.SceneAction(tree, p, actions, false); eq(actions[1], ACTIONS.CHOP)
+    Chopping.SceneAction(tree, p, actions, true); eq(#actions, 1)
+    p.components.inventory.hands = SpawnPrefab("axe")
+    attacker:RefreshHeld(); eq(power, 2); eq(Chopping.CanChop(p), false)
+    attacker:HoldWeapon("iron_broadsword"); eq(power, 1)
+    p.components.inventory.hands = nil
+    eq(Chopping.CanChop(p), false)
+    -- A client only knows what the server sent
+    local client = NewEntity(0, 0)
+    client._bastion_build = { { kind = "weapon", id = "iron_broadsword", inactive = true }, { kind = "weapon", id = "halberd" } }
+    eq(Chopping.CanChop(client), true)
+    client._bastion_build[1].inactive, client._bastion_build[2].inactive = false, true
+    eq(Chopping.CanChop(client), false)
+end)
+
+test("forge: a tool goes into the free hand if that is empty, otherwise into the inventory", function()
+    local p, gear = crafter(plenty())
+    gear:Craft("axe"); gear:Craft("pickaxe")
+    eq(p.components.inventory.hands.prefab, "axe"); eq(p.components.inventory.given[1].prefab, "pickaxe")
 end)
 
 test("backpack: takes materials up to its size and leaves the rest; food, tools and healing items go to the inventory", function()
@@ -315,7 +385,7 @@ test("wurt: starts in the chest plate and helm, and every tenth kill heals livin
     for _ = 1, DEF.kills_per_heal - 1 do on.bastion_kill() end
     eq(p.components.health.lost, 0)
     on.bastion_kill()
-    eq(p.components.health.lost, -DEF.oath_heal); eq(near.components.health.lost, -DEF.oath_heal); eq(far.components.health.lost, 0)
+    eq(DEF.oath_heal, 10); eq(p.components.health.lost, -DEF.oath_heal); eq(near.components.health.lost, -DEF.oath_heal); eq(far.components.health.lost, 0)
 end)
 
 test("wilson: each night survived adds health and armour, three times at most, and none while dead", function()
@@ -379,21 +449,4 @@ test("wolfgang: every kill adds damage and a little weight, and calming down tak
     now = 3; b:Tick(); eq(strength, 100)
     for t = 4, 60 do now = t; b:Tick() end
     eq(strength, 50); eq(speed, 1); eq(hit(), 100)
-end)
-
-test("weapons: a full inventory puts down food before tools, and never a weapon", function()
-    local p = NewEntity(0, 0)
-    local inv = NewInventory({})
-    p.components.inventory = inv
-    p.components.talker = { Say = function() end }
-    local function item(name, equippable, weapon)
-        return { prefab = name, st_weapon_id = weapon, components = { equippable = equippable and {} or nil }, GetDisplayName = function() return name end }
-    end
-    local attacker = AutoAttacker(p)
-    for k = 1, 14 do inv.itemslots[k] = item("axe", true) end
-    attacker:MakeRoom(); eq(inv.dropped, nil)
-    inv.itemslots[15] = item("halberd", true, "halberd")
-    attacker:MakeRoom(); eq(inv.dropped, inv.itemslots[14])
-    inv.itemslots[3] = item("berries")
-    attacker:MakeRoom(); eq(inv.dropped.prefab, "berries")
 end)

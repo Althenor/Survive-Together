@@ -113,6 +113,44 @@ def anim_bin(name, symbol, image, joint, flat):
             + names(*dict.fromkeys((name, symbol, "idle", "layer"))))
 
 
+def building_bins(name, scale, parts, sheet):
+    """Still pictures of things that stand on the ground, one animation each. parts: [(animation, image, foot, spot on the sheet)]"""
+    frames, verts, anims = b"", [], b""
+    for anim, image, (fx, fy), (sx, sy) in sorted(parts, key=lambda p: strhash(p[0])):  # DST looks symbols up by hash
+        w, h = image.size
+        x0, y0, x1, y1 = -fx * scale, -fy * scale, (w - fx) * scale, (h - fy) * scale
+        u0, u1, v0, v1 = sx / sheet.width, (sx + w) / sheet.width, 1 - (sy + h) / sheet.height, 1 - sy / sheet.height
+        a, b, c, d = (x0, y0, u0, v1), (x1, y0, u1, v1), (x0, y1, u0, v0), (x1, y1, u1, v0)
+        box = struct.pack("<ffff", (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0)
+        frames += struct.pack("<IIII", strhash(anim), 1, 0, 1) + box + struct.pack("<II", len(verts), 6)
+        verts += [(x, y, 0, u, v, 0) for x, y, u, v in (a, b, c, b, d, c)]
+        anims += (packed(anim) + struct.pack("<BIfI", 255, strhash(name), 30, 1) + box + struct.pack("<II", 0, 1)
+                  + struct.pack("<III7f", strhash(anim), 0, strhash("layer"), 1, 0, 0, 1, 0, 0, -5))
+    symbols = [p[0] for p in parts]
+    build = (b"BILD" + struct.pack("<III", 6, len(parts), len(parts)) + packed(name) + struct.pack("<I", 1) + packed("atlas-0.tex")
+             + frames + struct.pack("<I", len(verts)) + b"".join(struct.pack("<6f", *v) for v in verts) + names(*symbols))
+    return b"ANIM" + struct.pack("<IIIII", 4, len(parts), len(parts), 0, len(parts)) + anims + names(name, "layer", *symbols), build
+
+
+def write_anim(mod, name, anim, sheet, build):
+    (mod / "anim").mkdir(exist_ok=True)
+    with zipfile.ZipFile(mod / f"anim/{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
+        for file, data in (("anim.bin", anim), ("atlas-0.tex", tex(sheet)), ("build.bin", build)):
+            z.writestr(zipfile.ZipInfo(file, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+
+
+def make_building(name, spec, mod):
+    parts = []
+    for anim, part in spec["anims"].items():
+        image = Image.open(BOX / "art" / part["image"]).convert("RGBA")
+        box = image.getbbox()
+        parts.append((anim, image.crop(box), (part["foot"][0] - box[0], part["foot"][1] - box[1])))
+    sheet, spots = pack([p[1] for p in parts])
+    anim, build = building_bins(name, spec["scale"], [(*p, spot) for p, spot in zip(parts, spots)], sheet)
+    write_anim(mod, name, anim, sheet, build)
+    print(f"wrote {name}: {len(parts)} pictures on a {sheet.width}x{sheet.height} sheet")
+
+
 def icon(image, cut=None, squeeze=None, turn=-45):
     if squeeze:
         y0, y1, height = squeeze
@@ -136,14 +174,12 @@ def icon(image, cut=None, squeeze=None, turn=-45):
 
 
 def make(name, spec, mod):
+    if "anims" in spec:
+        return make_building(name, spec, mod)
     pictures, symbol, weapon = views(spec), spec.get("symbol", name), "hand" in spec
     sheet, spots = pack([p[0] for p in pictures])
-    (mod / "anim").mkdir(exist_ok=True)
     (mod / "images").mkdir(exist_ok=True)
-    with zipfile.ZipFile(mod / f"anim/{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for file, data in (("anim.bin", anim_bin(name, symbol, *pictures[0][:2], weapon)), ("atlas-0.tex", tex(sheet)),
-                           ("build.bin", build_bin(name, symbol, pictures, sheet, spots))):
-            z.writestr(zipfile.ZipInfo(file, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+    write_anim(mod, name, anim_bin(name, symbol, *pictures[0][:2], weapon), sheet, build_bin(name, symbol, pictures, sheet, spots))
     small = icon(pictures[0][0], spec.get("icon_cut"), spec.get("icon_squeeze")) if weapon \
         else icon(Image.open(BOX / "art" / spec["icon"]).convert("RGBA"), turn=0)
     (mod / f"images/{name}.tex").write_bytes(tex(small))
@@ -165,7 +201,8 @@ def preview(art, mod, path):
     rows = []
     for name in art:
         with zipfile.ZipFile(mod / f"anim/{name}.zip") as z:
-            rows.append((read_tex(z.read("atlas-0.tex")), read_tex((mod / f"images/{name}.tex").read_bytes())))
+            small = mod / f"images/{name}.tex"
+            rows.append((read_tex(z.read("atlas-0.tex")), read_tex(small.read_bytes()) if small.exists() else Image.new("RGBA", (64, 64))))
     out = Image.new("RGBA", (max(r[0].width for r in rows) + 160, sum(r[0].height + 10 for r in rows)), (96, 120, 78, 255))
     y = 0
     for sheet, small in rows:

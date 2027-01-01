@@ -8,7 +8,7 @@ Setup: `pip install -r tools/requirements.txt` (installs `lupa`, a Lua runtime f
 | `make_art.py` | Turn the PNG drawings in the sandbox's `art/` folder into DST art and icons. Needs Pillow 12 or newer |
 | `check_lua.py` | G0: compile, check global names, load the entry files, and run `build_defs.py --check` |
 | `run_tests.py` | G1: headless tests |
-| `playtest_bot.py` | Start a private server where a simulated player gathers, eats, crafts, builds, fights and dies, and tries four characters. Three servers run side by side (about 1 minute); `--part gather`, `fight` or `characters` runs one. It has no screen, so looks and fun still need a person |
+| `playtest_bot.py` | Start a private server where a simulated player gathers, eats, crafts, builds, fights and dies, and tries four characters. Seven servers run side by side (about 1.5 minutes); `--part <name>` runs one, see `PARTS` in the script. It has no screen, so looks and fun still need a person |
 | `deploy.py --dst <game>` | Link the sandbox into DST's `mods` folder (symbolic link); dry run unless `--apply` |
 | `refresh_dst_names.py --dst <game>` | Re-read the names DST provides; run after a game update |
 

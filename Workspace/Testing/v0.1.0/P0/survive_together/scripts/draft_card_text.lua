@@ -35,6 +35,10 @@ local POWERUP_TEXT = {
     unionized_wrench = function(d) return string.format("All towers fire %s faster.", Pct(d.turret_rof_per_stack)) end,
     illegal_gate_spikes = function(d) return string.format("Gates and walls deal %d damage to enemies that hit them.", d.gate_thorns_per_stack) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
+    overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,
+    impatient_war_horn = function(d)
+        return string.format("Each kill makes you attack %s faster for %ds, up to %d kills in a row.", Pct(d.frenzy_speed_per_stack), d.frenzy_duration, d.frenzy_kills)
+    end,
     best_friend_bracelets = function(d) return string.format("+%s damage and +%s crit chance for each teammate who also has these.", Pct(d.coop_might_per_ally), Pct(d.coop_crit_per_ally)) end,
 }
 
@@ -68,8 +72,7 @@ local function GearBody(d, level)
         return string.format("Wear it on your %s to take %s less damage.%s It never breaks.", piece.slot, Pct(1 - 100 / (100 + piece.worn_armor)),
             piece.worn_speed and string.format(" You walk %s slower.", Pct(1 - piece.worn_speed)) or "")
     end
-    local tool = WEAPON_DATA.TOOLS[d.gives]
-    return string.format("%s Also a weak weapon: %s damage every %.2fs.", d.gathers, Num(tool.base_damage), tool.base_cd)
+    return d.gathers .. " It goes in your free hand, and your weapon keeps fighting."
 end
 
 local PASSIVE_TEXT = {
@@ -113,6 +116,11 @@ function M.WeaponDamage(def, level)
     return def.base_damage * (1 + WEAPON_DATA.LEVEL_DAMAGE_BONUS * (level - 1))
 end
 
+-- Seconds between attacks. bonus: attack speed from everything else, added to what the weapon's level gives.
+function M.WeaponTime(def, level, bonus)
+    return math.max(def.min_cd, def.base_cd / math.max(0.25, 1 + (bonus or 0) + (def.speed_per_level or 0) * (level - 1)))
+end
+
 -- owned: current weapon level or powerup stacks. slots_full: no free slot for a new weapon.
 -- current: describe what the player has now, instead of what the next copy would give.
 -- Returns { icon, title, tag, colour, body, status }, or nil for an unknown choice.
@@ -152,13 +160,14 @@ function M.Describe(kind, id, owned, slots_full, current)
             card.status = "Slots full"
             return card
         end
-        card.body = string.format("%s %s damage every %.2fs.", WEAPON_ACTION[d.pattern](d), Num(M.WeaponDamage(d, owned + 1)), d.base_cd)
+        card.body = string.format("%s %s damage every %.2fs.", WEAPON_ACTION[d.pattern](d), Num(M.WeaponDamage(d, owned + 1)), M.WeaponTime(d, owned + 1))
         if d.bonus_crit_chance then
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
-        if d.chop_power then card.body = card.body .. " It also chops trees." end
-        card.status = owned == 0 and "New. Equip it to use it."
-            or string.format("Level %d to %d (was %s damage)", owned, owned + 1, Num(M.WeaponDamage(d, owned)))
+        if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end
+        card.status = owned == 0 and "New. Click its icon to use it."
+            or string.format(d.speed_per_level and "Level %d to %d (was %s every %.2fs)" or "Level %d to %d (was %s damage)",
+                owned, owned + 1, Num(M.WeaponDamage(d, owned)), M.WeaponTime(d, owned))
         return card
     elseif kind == "powerup" and POWERUPS[id] then
         local d = POWERUPS[id]
@@ -170,25 +179,15 @@ function M.Describe(kind, id, owned, slots_full, current)
     end
 end
 
--- What must be in the player's hands for something to work: any weapon or tool, or one school. The rest always works.
-local NEEDS = {
-    passive = { willow = "Magic", wolfgang = "any", wurt = "any" },
-    gear = { honed_edge = "any", quickdraw_rig = "any" },
-    powerup = {
-        beefalo_boot = "any", magnifying_glass = "any", loaded_maxwell_dice = "any", volt_goat_socks = "any", spontaneous_muffin = "any",
-        angry_bee_jar = "any", weaponized_wet_goop = "any", best_friend_bracelets = "any",
-    },
-}
+-- The school of weapon that something needs to work. Everything else works with any weapon, and one is always held.
+local NEEDS = { passive = { willow = "Magic" } }
 
--- Why something the player owns does nothing right now, or nil while it works. held: id of the weapon or tool in hand.
+-- Why something the player owns does nothing right now, or nil while it works. held: id of the held weapon.
 function M.WhyInactive(entry, held)
+    if entry.kind == "weapon" then return entry.id ~= held and "Not in use. Click to hold it." or nil end
     if entry.inactive then return "Inactive: no teammate has it" end
-    if entry.kind == "weapon" then return entry.id ~= held and "Not in your hands. Click to hold it." or nil end
-    local needs = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id]
-    if needs == nil then return end
-    local def = WEAPONS[held] or WEAPON_DATA.TOOLS[held]
-    if def == nil then return "Inactive: no weapon in your hands" end
-    if needs ~= "any" and def.school ~= needs then return string.format("Inactive: needs a %s weapon", needs) end
+    local needs, def = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id], WEAPONS[held]
+    if needs and (def == nil or def.school ~= needs) then return string.format("Inactive: needs a %s weapon", needs) end
 end
 
 -- choices: array of { kind, id, owned, slots_full, inactive }

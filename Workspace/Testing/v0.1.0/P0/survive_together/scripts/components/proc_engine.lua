@@ -1,6 +1,6 @@
 -- scripts/components/proc_engine.lua
 -- Handles Overcrit math, multiplicative damage buckets, knockback impulses,
--- anti-loop proc cascades (MAX_PROC_DEPTH = 2), and all 12 Batch-1 funny powerups.
+-- anti-loop proc cascades (MAX_PROC_DEPTH = 2), and the powerups.
 
 local POWERUPS = require("defs/powerups")
 local COMBAT = require("defs/player").COMBAT
@@ -23,6 +23,7 @@ local ProcEngine = Class(function(self, inst)
     self.armor = 0 -- from the Forge; same formula as enemy armour
 
     self.mandrake_cd = 0
+    self.frenzy, self.frenzy_until = 0, 0 -- Impatient War Horn: kills in a row, and when they stop counting
 
     -- Screaming Mandrake Pocket triggers on taking damage (with cooldown)
     self.inst:ListenForEvent("bastion_hurt", function()
@@ -80,6 +81,19 @@ end
 function ProcEngine:GetTotalCritDamageBonus()
     local stacks_mag = self:GetStacks("magnifying_glass")
     return self.crit_damage_bonus + stacks_mag * POWERUPS.magnifying_glass.crit_damage_per_stack
+end
+
+function ProcEngine:GetAttackSpeedBonus()
+    local horn = POWERUPS.impatient_war_horn
+    return self.attack_speed_bonus
+        + self:GetStacks("overcaffeinated_jellybeans") * POWERUPS.overcaffeinated_jellybeans.attack_speed_per_stack
+        + (GetTime() < self.frenzy_until and self:GetStacks("impatient_war_horn") * self.frenzy * horn.frenzy_speed_per_stack or 0)
+end
+
+function ProcEngine:AddFrenzy()
+    local horn = POWERUPS.impatient_war_horn
+    self.frenzy = math.min(horn.frenzy_kills, (GetTime() < self.frenzy_until and self.frenzy or 0) + 1)
+    self.frenzy_until = GetTime() + horn.frenzy_duration
 end
 
 function ProcEngine:GetKnockbackMultiplier()
@@ -153,6 +167,7 @@ function ProcEngine:DealDamage(target, opts)
 
     target.components.health:DoDelta(-final_dmg, nil, opts.weapon_id or "bastion_weapon", false, self.inst, true)
     if target.components.health:IsDead() then
+        self:AddFrenzy()
         self.inst:PushEvent("bastion_kill", { target = target, school = school, base_damage = base_dmg, depth = proc_depth })
     end
 

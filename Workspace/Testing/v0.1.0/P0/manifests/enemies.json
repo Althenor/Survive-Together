@@ -58,6 +58,17 @@
       "siege_damage": 3,
       "xp": 20,
       "gold_chance": 1
+    },
+    "butcher_mole": {
+      "name": "Butcher Mole",
+      "role": "ambusher",
+      "about": "Hunts one player at a random time, day or night, and is not part of the waves. How it hunts is under Ambush.",
+      "health": 300,
+      "attack_damage": 14,
+      "attack_cd": 1,
+      "attack_range": 3,
+      "xp": 40,
+      "gold_chance": 1
     }
   },
   "rules": {
@@ -77,8 +88,22 @@
       "dusk_cap": 28,
       "night_group": 3,
       "night_group_per_wave": 2,
-      "min_distance": 22,
-      "max_distance": 34
+      "min_distance": 24,
+      "max_distance": 36
+    },
+    "ambush": {
+      "name": "Ambush",
+      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves.",
+      "ambush_from_wave": 2,
+      "check_every": 30,
+      "ambush_chance": 0.15,
+      "quiet_time": 120,
+      "dig_speed": 8,
+      "warning_time": 0.7,
+      "burst_damage": 15,
+      "burst_radius": 2.5,
+      "surface_time": 4.5,
+      "ambush_rounds": 4
     }
   }
 }

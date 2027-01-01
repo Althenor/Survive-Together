@@ -55,8 +55,9 @@ function BastionGear:Apply(def)
     if def.heal then health:DoDelta(def.heal, false, def.id) end
     if def.gives then
         local inventory, item, piece = self.inst.components.inventory, SpawnPrefab(def.gives), ARMOUR[def.gives]
-        if piece and inventory:GetEquippedItem(EQUIPSLOTS[string.upper(piece.slot)]) == nil then
-            inventory:Equip(item) -- armour goes on at once if that slot is free
+        local slot = piece and EQUIPSLOTS[string.upper(piece.slot)] or EQUIPSLOTS.HANDS
+        if inventory:GetEquippedItem(slot) == nil then
+            inventory:Equip(item) -- armour goes on, and a tool into the free hand, if that slot is empty
         else
             inventory:GiveItem(item)
         end

@@ -18,13 +18,13 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 8 weapons to equip and swap, and 12 powerups, chosen from level-up cards | Choosing which tower goes where |
-| A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone | |
+| 8 weapons to switch between and 14 powerups, chosen from level-up cards. Axe and pickaxe go in the free hand | Choosing which tower goes where |
+| A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone and drawn for this mod. Walls that hide you turn see-through | |
 | A 30-item backpack that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
-| A skill plan at character selection that puts a star on the cards you want, and a minimap that points to the fort | |
+| A character screen with only the ready characters lit up, and a skill plan that puts a star on the cards you want, and a minimap that points to the fort | |
 | A Forge for armour, weapon upgrades, tools and healing | Saving what you built |
 | Passives for Wilson, Willow, Wolfgang and Wurt, who is a paladin | Passives for the other characters |
-| 4 enemy types; every wave brings more of them, each a little stronger, with new kinds from wave 3 | Bosses, attack patterns that change from night to night |
+| 5 enemy types; every wave brings more of them, each a little stronger, with new kinds from wave 3. The Butcher Mole tunnels under the walls to ambush a player | Bosses, attack patterns that change from night to night |
 | Shared XP, gold and dawn rebuilds | Winning, losing and saving a run |
 | | Its own arena map |
 

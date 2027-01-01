@@ -19,7 +19,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
 HEAVIEST = 10  # top of the weight scale
@@ -89,13 +89,6 @@ def validate(data, fields):
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
     errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if ("appears_wave" in m) != ("mix" in m)]
-    def dps(d):
-        return d["base_damage"] / d["base_cd"]
-    weakest = min(weapons.values(), key=dps)
-    for tool in data["weapons"]["tools"].values():
-        if dps(tool) >= dps(weakest):
-            errors.append(f"weapons.json: {tool['name']} ({dps(tool):.1f} damage per second) must stay weaker than "
-                          f"every weapon; the weakest is {weakest['name']} ({dps(weakest):.1f})")
     return errors
 
 
@@ -144,7 +137,7 @@ def lua_modules(d):
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
-        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"])},
+        "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
     }
 
@@ -298,7 +291,7 @@ def equipment_lists(d):
 
 
 def wave_table(d):
-    monsters, w = d["enemies"]["enemies"], d["enemies"]["rules"]["waves"]
+    monsters, w = {k: m for k, m in d["enemies"]["enemies"].items() if m.get("role") != "ambusher"}, d["enemies"]["rules"]["waves"]
     spawning, rows, wave = d["enemies"]["rules"]["spawning"], [], 0
     base = None
     while True:
@@ -382,13 +375,16 @@ def overview(d, body):
             f"| Critical hit | 1 + {p['combat']['crit_damage'] * 100:.6g}% per critical level | {p['combat']['crit_chance'] * 100:.6g}% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |",
             "| Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |", "",
             "Bonuses of the same step add up, and steps multiply each other. So the first bonus in a new step is worth more than another one in a step you already have.",
-            "", "Time between attacks is the weapon's time / (1 + all attack speed bonuses), but never below its fastest possible time.",
+            "", "Time between attacks is the weapon's time / (1 + all attack speed bonuses, including the weapon's own levels), but never below its fastest possible time.",
             "", "## Damage per second, without any bonus", "", "One enemy; no criticals. Swings and blasts deal this to each enemy they hit.", "",
-            "| | Damage per second | Range | Hits |", "|---|---|---|---|"]
+            "| | Level 1 | Level 2 | Level 3 | Range | Hits |", "|---|---|---|---|---|---|"]
     kinds = {"cleave": "Everything in front", "pierce_line": "Up to {pierce} in a line", "bullet": "{pierce} enemy", "fireburst": "Everything near the target"}
-    rows = [(x["base_damage"] / x["base_cd"], x["name"], x["range"], "Everything around you" if x.get("arc_deg") == 360 else kinds[x["pattern"]].format(**x)) for g in ("weapons", "tools") for x in w[g].values()]
-    rows += [(x["base_damage"] / x["base_cd"], x["name"] + " (tower)", x["range"], "Everything near the target" if "aoe" in x else "1 enemy") for x in d["fortress"]["towers"].values()]
-    out += [f"| {n} | {dps:.1f} | {rng:.6g} | {hits} |" for dps, n, rng, hits in sorted(rows, reverse=True)]
+    def dps(x, damage, speed):
+        return [x["base_damage"] * (1 + damage * i) / max(x.get("min_cd", 0), x["base_cd"] / (1 + speed * i)) for i in range(3)]
+    fort = d["fortress"]["rules"]["rules"]
+    rows = [(dps(x, r["LEVEL_DAMAGE_BONUS"], x.get("speed_per_level", 0)), x["name"], x["range"], "Everything around you" if x.get("arc_deg") == 360 else kinds[x["pattern"]].format(**x)) for x in w["weapons"].values()]
+    rows += [(dps(x, fort["tower_damage_per_level"], fort["tower_speed_per_level"]), x["name"] + " (tower)", x["range"], "Everything near the target" if "aoe" in x else "1 enemy") for x in d["fortress"]["towers"].values()]
+    out += [f"| {n} | {a:.1f} | {b:.1f} | {c:.1f} | {rng:.6g} | {hits} |" for (a, b, c), n, rng, hits in sorted(rows, reverse=True)]
     issues = [(f"[{x['name']}]({n}.md)", x["issue"]) for n, m in d.items() for g in groups(m).values() for x in g.values() if "issue" in x]
     if issues:
         out += ["", "## Not working as designed", ""] + [f"- {a}: {b}" for a, b in issues]

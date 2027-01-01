@@ -149,3 +149,25 @@ You move 12% faster.
 |---|---|---|---|
 | Critical chance per ally `coop_crit_per_ally` | 5% |  | For each teammate who also has it. More copies add nothing |
 | Damage per ally `coop_might_per_ally` | 10% |  | For each teammate who also has it. More copies add nothing |
+
+### Overcaffeinated Jellybeans
+
+`powerups.overcaffeinated_jellybeans` (Common)
+
+All your weapons attack 10% faster.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Attack speed, all weapons `attack_speed_per_stack` | 10% | 20% | 30% |  |  |
+
+### Impatient War Horn
+
+`powerups.impatient_war_horn` (Uncommon)
+
+Each kill makes you attack 5% faster for 4s, up to 5 kills in a row.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Attack speed per kill `frenzy_speed_per_stack` | 5% | 10% | 15% |  | All weapons |
+| Kills that count `frenzy_kills` | 5 |  |  |  | More kills in a row add nothing |
+| Lasts `frenzy_duration` | 4s |  |  |  | Restarts with every kill |

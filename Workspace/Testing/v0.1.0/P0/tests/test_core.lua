@@ -89,12 +89,12 @@ end)
 test("walls: solid until they break; a gate has only its posts, and opens for a living player who comes near", function()
     Bodies = 0
     local wall = pad("WALL", 1)
-    eq(Bodies, 4)
-    wall:TakeDamage(99999); eq(Bodies, 0)
-    wall:OnDawn(); eq(Bodies, 4)
-    pad("WALL", 0); eq(Bodies, 4)
-    local gate = pad("GATE", 1)
     eq(Bodies, 6)
+    wall:TakeDamage(99999); eq(Bodies, 0)
+    wall:OnDawn(); eq(Bodies, 6)
+    pad("WALL", 0); eq(Bodies, 6)
+    local gate = pad("GATE", 1)
+    eq(Bodies, 8)
     local x, player = 8, NewEntity(0, 0)
     player.Transform.GetWorldPosition = function() return x, 0, 0 end
     player.components.health = NewHealth()
@@ -127,11 +127,11 @@ test("citadel: when it falls everyone is weakened, until it is rebuilt at dawn",
     eq(hit(), 100); eq(speed, 1); eq(hunger, 1)
 end)
 
--- A fortress around (0, 0) with one gate at z = 10
+-- A fortress around (0, 0) with one gate at z = 12
 local function fortress(gate_tier)
     TheWorld.state.isnight = true
     TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 0, 0
-    local gate, citadel = NewEntity(0, 10), NewEntity(0, 0)
+    local gate, citadel = NewEntity(0, 12), NewEntity(0, 0)
     for e, kind in pairs({ [gate] = "GATE", [citadel] = "CITADEL" }) do
         e.components.bastion_pad = Pad(e)
         e.components.bastion_pad:Setup(1, kind, nil, kind == "GATE" and gate_tier or 1)
@@ -150,7 +150,7 @@ test("walls: a hunter chasing a player inside bites the gate in its way, and wal
     local player = NewEntity(0, 0)
     player.components.health = NewHealth()
     AllPlayers = { player }
-    local mob = HordeUnit(NewEntity(0, 11))
+    local mob = HordeUnit(NewEntity(0, 13))
     mob.bucket = 1
     step(mob)
     eq(mob.moving_forward, false); eq(gate.hp < gate.max_hp, true); eq(player.components.health.lost, 0)
@@ -162,7 +162,7 @@ end)
 
 test("walls: besiegers head for the Citadel, are stopped by an intact gate, and pass through ruins", function()
     local gate, citadel = fortress(1)
-    local far, near, inside = HordeUnit(NewEntity(0, 20)), HordeUnit(NewEntity(0, 11)), HordeUnit(NewEntity(0, 1))
+    local far, near, inside = HordeUnit(NewEntity(0, 22)), HordeUnit(NewEntity(0, 13)), HordeUnit(NewEntity(0, 1))
     for _, mob in ipairs({ far, near, inside }) do mob.role, mob.bucket = "SIEGER", 1 end
     eq((far:PickTarget()) == citadel.inst, true)
     step(far); eq(far.moving_forward, true); eq(gate.hp, gate.max_hp)
@@ -234,4 +234,12 @@ test("waves: strength raises health and bite damage", function()
     unit:Setup(ENEMIES.hound, {})
     unit:SetStrength(1.5)
     eq(mob.components.health.max, ENEMIES.hound.health * 1.5); eq(unit.attack_damage, ENEMIES.hound.attack_damage * 1.5)
+end)
+
+test("ambush: a mole comes from wave 2, at random, and never soon after the last one", function()
+    local Ambush, RULES = require("ambush"), require("defs/enemies").AMBUSH
+    eq(Ambush.Comes(1, 9999, 0), false)
+    eq(Ambush.Comes(2, RULES.quiet_time - 1, 0), false)
+    eq(Ambush.Comes(2, RULES.quiet_time, 0), true); eq(Ambush.Comes(2, RULES.quiet_time, RULES.ambush_chance), false)
+    for i = 0, 99 do eq(require("waves").Pick(20, i / 100) ~= "butcher_mole", true) end
 end)

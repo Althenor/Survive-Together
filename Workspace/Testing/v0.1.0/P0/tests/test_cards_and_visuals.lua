@@ -26,7 +26,7 @@ end)
 
 test("cards: a weapon shows new, then its next level with the damage it will really deal", function()
     local c = CardText.Describe("weapon", "flintlock_repeater", 0, false)
-    eq(c.status, "New. Equip it to use it.")
+    eq(c.status, "New. Click its icon to use it.")
     has(c.body, "26 damage")
     c = CardText.Describe("weapon", "flintlock_repeater", 1, false)
     eq(c.status, "Level 1 to 2 (was 26 damage)")
@@ -71,7 +71,6 @@ test("attack fx: every weapon and tower has a visual, and its anim file is loade
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
     local ids = { "willow_blast", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
-    for id in pairs(WEAPON_DATA.TOOLS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]
         eq(spec ~= nil and (files[spec.sweep or spec.build] or (spec.slash and not spec.sweep)), true)
@@ -141,19 +140,47 @@ test("skill plan: weapon and powerup ids never clash, as a plan stores only the 
     for id in pairs(WEAPON_DATA.WEAPONS) do eq(POWERUPS[id], nil) end
 end)
 
-test("hud: what works with the weapon in hand is in colour, the rest is grey", function()
+test("hud: the weapon in use and everything that works with it is in colour, the rest is grey", function()
     local function why(kind, id, held, inactive) return CardText.WhyInactive({ kind = kind, id = id, owned = 1, inactive = inactive }, held) end
     eq(why("weapon", "halberd", "halberd"), nil)
-    eq(why("weapon", "halberd", "battle_spear"), "Not in your hands. Click to hold it.")
-    eq(why("weapon", "halberd", nil), "Not in your hands. Click to hold it.")
+    eq(why("weapon", "halberd", "battle_spear", true), "Not in use. Click to hold it.")
     eq(why("powerup", "volt_goat_socks", "halberd"), nil)
-    eq(why("powerup", "volt_goat_socks", "axe"), nil) -- tools trigger powerups too
-    eq(why("powerup", "volt_goat_socks", "torch"), "Inactive: no weapon in your hands")
-    eq(why("powerup", "cowards_shoes", nil), nil)
     eq(why("passive", "willow", "iron_broadsword"), "Inactive: needs a Magic weapon")
     eq(why("passive", "willow", "ember_staff"), nil)
-    eq(why("passive", "wilson", nil), nil)
-    eq(why("gear", "armour_padding", nil), nil); eq(why("gear", "honed_edge", nil), "Inactive: no weapon in your hands")
+    eq(why("passive", "wilson", "halberd"), nil)
+    eq(why("gear", "armour_padding", "halberd"), nil)
     eq(why("powerup", "best_friend_bracelets", "halberd", true), "Inactive: no teammate has it")
     eq(CardText.Unpack(CardText.Pack({ { kind = "powerup", id = "best_friend_bracelets", owned = 2, inactive = true } }))[1].inactive, true)
+end)
+
+test("pads: a piece looks damaged below half of its health, broken when destroyed, and whole again after dawn", function()
+    for kind, looks in pairs({ WALL = { "full", "hurt", "broken" }, TOWER = { "ballista", "ballista", "ruins" } }) do
+        local e = NewEntity(0, 0)
+        local bp = Pad(e)
+        bp:Setup(1, kind, "ballista", 2)
+        local function look() return e.AnimState.now.PlayAnimation end
+        eq(look(), looks[1])
+        bp:TakeDamage(bp.max_hp * 0.4); eq(look(), looks[1]); eq(bp:IsHurt(), false)
+        bp:TakeDamage(bp.max_hp * 0.2); eq(look(), looks[2]); eq(bp:IsHurt(), true)
+        eq(bp.sides[1].AnimState.now.PlayAnimation, "hurt")
+        bp:OnDawn(); eq(look(), looks[1]); eq(bp.sides[1].AnimState.now.PlayAnimation, "full")
+        bp:TakeDamage(99999); eq(look(), looks[3])
+        bp:OnDawn(); eq(look(), looks[1])
+    end
+end)
+
+test("see-through: only what stands between the camera and the player fades", function()
+    local Covers = require("see_through").Covers
+    local down, right = { x = 0, z = 1 }, { x = 1, z = 0 }
+    eq(Covers("WALL", 0, 12, 0, 10, down, right), true)
+    eq(Covers("WALL", 0, 8, 0, 10, down, right), false)  -- behind the player
+    eq(Covers("WALL", 4, 12, 0, 10, down, right), false) -- beside the player
+    eq(Covers("WALL", 0, 12, 0, 5, down, right), false)  -- too far away to cover anything
+    eq(Covers("TOWER", 0, 12, 0, 7, down, right), true)
+    eq(Covers("CITADEL", 0, 12, 0, 10, down, right), false)
+end)
+
+test("character selection: the four ready ones come first, and there is no random one", function()
+    local order = require("widgets/st_lobby").Order({ "wilson", "wendy", "willow", "wolfgang", "wx78", "wurt", "random" })
+    eq(table.concat(order, " "), "wilson willow wolfgang wurt wendy wx78")
 end)

@@ -23,8 +23,6 @@ local FX = {
     battle_spear       = { sweep = "swap_spear_wathgrithr", thrust = 2.6 },
     ham_bat            = { slash = true, sweep = "swap_ham_bat", scale = 1.8, colour = { 1.0, 0.75, 0.7 } },
     morning_star       = { sweep = "swap_nightstick", arc = 360 },
-    axe                = { slash = true, sweep = "swap_axe", scale = 1.2, colour = { 0.75, 0.75, 0.70 } },
-    pickaxe            = { slash = true, sweep = "swap_pickaxe", scale = 1.2, colour = { 0.75, 0.75, 0.70 } },
 
     ballista = With(DART, { scale = 1.8 }),
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
@@ -36,7 +34,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "swap_axe", "swap_pickaxe" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()

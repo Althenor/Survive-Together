@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/weapons.json. Only the "Change to" column is yours to edit. -->
 
-Only the item in the player's hand attacks. Weapons come from level-up cards and gain levels; tools come from the Forge and never do.
+The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
@@ -28,6 +28,7 @@ Slashes every enemy in front of you. 28 damage every 1.15s.
 |---|---|---|---|
 | Damage `base_damage` | 28 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.15s |  | Before attack speed bonuses |
+| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.25s |  | Attack speed cannot go below this |
 | Range `range` | 4.5 units |  | One ground tile is 4 units |
 | Swing width `arc_deg` | 140 |  | Degrees; 360 would hit all around |
@@ -38,16 +39,18 @@ Slashes every enemy in front of you. 28 damage every 1.15s.
 
 `weapons.halberd` (Sword, only Wurt)
 
-Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees.
+Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees, 100% faster with an axe.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Damage `base_damage` | 40 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.6s |  | Before attack speed bonuses |
+| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.35s |  | Attack speed cannot go below this |
 | Range `range` | 5.2 units |  | One ground tile is 4 units |
 | Swing width `arc_deg` | 140 |  | Degrees; 360 would hit all around |
 | Chopping power `chop_power` | 1 |  | It also chops trees. 1 is as fast as an axe |
+| Faster with an axe `axe_bonus` | 100% |  | Chopping speed added when an axe is in the free hand; 100% is twice as fast as an axe alone |
 | Knockback `knockback` | 14 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
 
@@ -152,32 +155,12 @@ A fireball that hits everything near its target. 24 damage every 1.10s.
 
 ### Axe
 
-`tools.axe` (Tool)
+`tools.axe`
 
-A short chop at everything right in front of you. Weaker than any weapon; made to survive a surprise while gathering.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| Damage `base_damage` | 14 |  | Per hit, before bonuses |
-| Time between attacks `base_cd` | 1.3s |  | Before attack speed bonuses |
-| Fastest possible `min_cd` | 0.5s |  | Attack speed cannot go below this |
-| Range `range` | 3.2 units |  | One ground tile is 4 units |
-| Swing width `arc_deg` | 100 |  | Degrees; 360 would hit all around |
-| Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |
-| Powerup trigger share `proc_coeff` | 35% |  | Multiplies the chance of on-hit powerups |
+It has no settings of its own.
 
 ### Pickaxe
 
-`tools.pickaxe` (Tool)
+`tools.pickaxe`
 
-Slower and weaker than the axe, but it knocks enemies back further.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| Damage `base_damage` | 12 |  | Per hit, before bonuses |
-| Time between attacks `base_cd` | 1.45s |  | Before attack speed bonuses |
-| Fastest possible `min_cd` | 0.5s |  | Attack speed cannot go below this |
-| Range `range` | 3.2 units |  | One ground tile is 4 units |
-| Swing width `arc_deg` | 80 |  | Degrees; 360 would hit all around |
-| Knockback `knockback` | 8 |  | Push strength; 22 is the most the game applies |
-| Powerup trigger share `proc_coeff` | 35% |  | Multiplies the chance of on-hit powerups |
+It has no settings of its own.

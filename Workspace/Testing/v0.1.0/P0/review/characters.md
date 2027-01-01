@@ -48,12 +48,12 @@ Every kill makes you stronger but heavier: up to +60% damage and 12% slower. It 
 
 `passives.wurt`
 
-Every 10 kills heal you and teammates nearby for 5. Your chest plate and helm stop 26% of the damage you take.
+Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 26% of the damage you take.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Kills for a heal `kills_per_heal` | 10 |  |  |
-| Health restored `oath_heal` | 5 |  | To the paladin and to teammates nearby |
+| Health restored `oath_heal` | 10 |  | To the paladin and to teammates nearby |
 | Heals teammates within `oath_radius` | 10 units |  |  |
 
 ## Starting weapons

@@ -1,20 +1,24 @@
 -- scripts/components/auto_attacker.lua
--- Vampire Survivors-style multi-slot auto-attacking weapon manager.
+-- The weapons a player owns. One of them is held and attacks by itself, whatever is in the free hand
+-- (DST's hand slot, for an axe or pickaxe). Weapons are not items, so they take no inventory space.
 -- BUGFIX #4: Queues attack visuals into TheWorld's 10 Hz proximity-filtered batch buffer.
 
 local WEAPON_DATA = require("defs/weapons")
 local WEAPON_DEFS = WEAPON_DATA.WEAPONS
-local TOOL_DEFS = WEAPON_DATA.TOOLS -- keyed by DST prefab; weaker than any weapon, and they never gain levels
-local ScaledWeaponDamage = require("draft_card_text").WeaponDamage
+local CardText = require("draft_card_text")
 local WeaponPose = require("weapon_pose")
+local Chopping = require("chopping")
 
 local AutoAttacker = Class(function(self, inst)
     self.inst = inst
     self.max_slots = WEAPON_DATA.MAX_SLOTS
     self.slots = {} -- array of { id, level, cooldown }
-    self.tool_slots = {} -- the same for tools, by id; they take no weapon slot
-    self.check_in = 1 -- seconds until KeepWeapons looks again
+    self.held = nil -- id of the weapon in use
     self.inst:StartUpdatingComponent(self)
+    local function Refresh() self:RefreshHeld() end
+    self.inst:ListenForEvent("equip", Refresh)
+    self.inst:ListenForEvent("unequip", Refresh)
+    self.inst:ListenForEvent("newstate", function() WeaponPose.Show(self.inst, self.held) end) -- the tool while it works, else the weapon
 end)
 
 function AutoAttacker:AddWeapon(weapon_id)
@@ -37,87 +41,32 @@ function AutoAttacker:AddWeapon(weapon_id)
         level = 1,
         cooldown = 0.25,
     }
-    self:GiveWeaponItem(self.slots[#self.slots])
+    if self.held == nil then
+        self.held = weapon_id -- the starting weapon; later ones wait until the player picks them
+        self:RefreshHeld()
+    end
     return true
 end
 
-function AutoAttacker:GiveWeaponItem(slot)
-    local inventory = self.inst.components.inventory
-    if inventory == nil then return end
-    slot.item = SpawnPrefab("st_weapon_" .. slot.id)
-    slot.item.st_owner = self.inst
-    if #self.slots == 1 then
-        inventory:Equip(slot.item) -- the starting weapon is ready at once; later ones wait in the inventory
-    else
-        self:MakeRoom()
-        inventory:GiveItem(slot.item)
-    end
-end
-
--- With a full inventory DST would leave the weapon on the ground, so something else goes there instead:
--- food and the like if there is any, otherwise a tool or a spare piece of armour, from the last slot backwards.
-function AutoAttacker:MakeRoom()
-    local inventory = self.inst.components.inventory
-    if not inventory:IsFull() then return end
-    local out
-    for k = inventory.maxslots, 1, -1 do
-        local item = inventory.itemslots[k]
-        if item and item.st_weapon_id == nil then
-            if item.components.equippable == nil then
-                out = item
-                break
-            end
-            out = out or item
-        end
-    end
-    if out == nil then return end
-    inventory:DropItem(out, true, true)
-    if self.inst.components.talker then
-        self.inst.components.talker:Say("My hands are full. I put down " .. out:GetDisplayName() .. ".")
-    end
-end
-
--- A weapon belongs to its player. One that was dropped, put into a chest or destroyed comes back.
-function AutoAttacker:KeepWeapons()
-    local inventory = self.inst.components.inventory
-    if inventory == nil then return end
-    for _, slot in ipairs(self.slots) do
-        local item = slot.item
-        if item == nil or not item:IsValid() then
-            self:GiveWeaponItem(slot)
-        elseif item.components.inventoryitem:GetGrandOwner() ~= self.inst then
-            if item.components.inventoryitem.owner then item.components.inventoryitem:RemoveFromOwner(true) end
-            self:MakeRoom()
-            inventory:GiveItem(item)
-        end
-    end
-end
-
--- Puts one of the player's own weapons in their hands; the one they held goes back into the inventory
+-- Switches to another of the player's own weapons
 function AutoAttacker:HoldWeapon(weapon_id)
     if self.inst.components.health and self.inst.components.health:IsDead() then return false end
-    if self:GetLevel(weapon_id) == 0 or self:GetEquippedId() == weapon_id then return false end
-    self:KeepWeapons()
-    for _, slot in ipairs(self.slots) do
-        if slot.id == weapon_id then return self.inst.components.inventory:Equip(slot.item) end
-    end
+    if self:GetLevel(weapon_id) == 0 or self.held == weapon_id then return false end
+    self.held = weapon_id
+    self:RefreshHeld()
+    return true
 end
 
--- Only the weapon or tool in the player's hands attacks
-function AutoAttacker:GetEquippedId()
-    local inventory = self.inst.components.inventory
-    local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
-    return item and (item.st_weapon_id or (TOOL_DEFS[item.prefab] and item.prefab)) or nil
+-- What the character shows in the hand, and how well it chops
+function AutoAttacker:RefreshHeld()
+    WeaponPose.Show(self.inst, self.held)
+    local work = self.inst.components.workmultiplier
+    if work then work:AddMultiplier(ACTIONS.CHOP, Chopping.Power(self.inst), "st_weapon") end
 end
 
 function AutoAttacker:GetActiveSlot()
-    local id = self:GetEquippedId()
-    if TOOL_DEFS[id] then
-        self.tool_slots[id] = self.tool_slots[id] or { id = id, level = 1, cooldown = 0.25 }
-        return self.tool_slots[id]
-    end
     for _, slot in ipairs(self.slots) do
-        if slot.id == id then return slot end
+        if slot.id == self.held then return slot end
     end
 end
 
@@ -140,7 +89,7 @@ local function QueueAttack(player, id, sx, sz, tx, tz)
 end
 
 function AutoAttacker:FireWeapon(slot)
-    local def = WEAPON_DEFS[slot.id] or TOOL_DEFS[slot.id]
+    local def = WEAPON_DEFS[slot.id]
     local grid = TheWorld and TheWorld.components.spatial_grid
     local proc = self.inst.components.proc_engine
     if def == nil or grid == nil or proc == nil then return false end
@@ -152,7 +101,7 @@ function AutoAttacker:FireWeapon(slot)
     end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
-    local dmg = ScaledWeaponDamage(def, slot.level)
+    local dmg = CardText.WeaponDamage(def, slot.level)
 
     if def.pattern == "cleave" then
         local aim_angle = math.atan2(tz - pz, tx - px)
@@ -235,21 +184,13 @@ function AutoAttacker:OnUpdate(dt)
     if self.inst.components.health and self.inst.components.health:IsDead() then
         return
     end
-    self.check_in = self.check_in - dt
-    if self.check_in <= 0 then
-        self.check_in = 1
-        self:KeepWeapons()
-    end
-    local atk_spd = self.inst.components.proc_engine and self.inst.components.proc_engine.attack_speed_bonus or 0
-
     for _, slot in ipairs(self.slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
-    for _, slot in pairs(self.tool_slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
 
     local slot = self:GetActiveSlot()
     if slot == nil or slot.cooldown > 0 then return end
     if self:FireWeapon(slot) then
-        local def = WEAPON_DEFS[slot.id] or TOOL_DEFS[slot.id]
-        slot.cooldown = math.max(def.min_cd, def.base_cd / math.max(0.25, 1.0 + atk_spd))
+        local proc = self.inst.components.proc_engine
+        slot.cooldown = CardText.WeaponTime(WEAPON_DEFS[slot.id], slot.level, proc and proc:GetAttackSpeedBonus())
     else
         slot.cooldown = 0.15 -- nothing in range, look again soon
     end

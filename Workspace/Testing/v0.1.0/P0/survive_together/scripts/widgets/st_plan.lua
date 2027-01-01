@@ -1,5 +1,5 @@
 -- scripts/widgets/st_plan.lua
--- The skill plan in the character selection, in place of DST's skill tree.
+-- The skill plan in the character selection, in place of DST's wardrobe and skill tree.
 -- Shows the character's passive and every weapon and powerup. Point at one to read its card, click to star it.
 
 local Widget = require("widgets/widget")
@@ -129,38 +129,42 @@ function Plan:ShowDetail(tile)
     self.detail:SetPosition((Card.W + Card.GAP) / 2, CARD_Y)
 end
 
--- Puts the plan behind the "skills" button of DST's loadout panel (widgets/redux/loadoutselect.lua)
-function Plan.Attach(loadout)
-    local character, button = loadout.currentcharacter, loadout.switch_context_button
-    loadout.can_show_skilltree = character ~= nil and character ~= "random"
-    button:SetText("Skill plan")
-    if loadout.can_show_skilltree and not TheInput:ControllerAttached() and not ThePlayer then button:Show() else button:Hide() end
+-- The look each character plays in: the one from defs/characters.lua if the player owns it, otherwise the plain one
+local function DefaultSkins(character)
+    local skin = CHARACTERS[character] and CHARACTERS[character].skin
+    local owned = skin and (TheInventory:HasSupportForOfflineSkins() or TheNet:IsOnlineMode()) and TheInventory:CheckOwnership(skin)
+    return { base = owned and skin or character .. "_none" }
+end
 
-    local function SetTitle(str)
-        if loadout.parent and loadout.parent.ChangeTitle then loadout.parent:ChangeTitle(str) end
+-- Replaces the whole right side of DST's loadout panel (widgets/redux/loadoutselect.lua): no wardrobe, only the plan.
+-- The skins the player saved for normal worlds are neither used nor changed.
+function Plan.Attach(loadout)
+    loadout.can_show_skilltree = false
+    loadout.switch_context_button:Hide()
+    local character = loadout.currentcharacter
+    if ThePlayer or character == nil or character == "random" then return end -- the wardrobe inside a world
+
+    for _, part in ipairs({ loadout.loadout_root.wardrobe_root, loadout.bg_group or false, loadout.portraitbutton or false }) do
+        if part then part:Hide() end
     end
-    function loadout:SwitchContext()
-        if self.st_plan == nil then
-            self.loadout_root.wardrobe_root:Hide()
-            if self.bg_group then self.bg_group:Hide() end -- the "offline" notice
-            self.st_plan = self.loadout_root:AddChild(Plan(character))
-            self.st_plan:SetPosition(385, 0)
-            self.currentContext = "skills"
-            self.focus_old, self.focus_forward = self.focus_forward, self.st_plan
-            button:SetText(STRINGS.UI.WARDROBESCREEN.TITLE)
-            SetTitle("Skill plan")
-        else
-            self.st_plan:Kill()
-            self.st_plan = nil
-            self.loadout_root.wardrobe_root:Show()
-            if self.bg_group then self.bg_group:Show() end
-            self.currentContext = "wardrobe"
-            self.focus_forward = self.focus_old
-            button:SetText("Skill plan")
-            SetTitle(STRINGS.UI.WARDROBESCREEN.TITLE)
-        end
-        self:SetFocus()
-    end
+    loadout.selected_skins = DefaultSkins(character)
+    loadout.preview_skins = shallowcopy(loadout.selected_skins)
+    loadout:_ApplySkins(loadout.preview_skins, true)
+
+    loadout.SetDefaultMenuOption = function() end
+    loadout._SaveLoadout = function() end
+    loadout.SwitchContext = function() end
+    loadout.OnControl = Widget.OnControl -- without the shortcuts to presets and views
+    loadout.GetHelpText = function() return "" end
+
+    loadout.st_plan = loadout.loadout_root:AddChild(Plan(character))
+    loadout.st_plan:SetScale(0.93)
+    loadout.st_plan:SetPosition(378, 0)
+    loadout.currentContext = "skills"
+    loadout.focus_forward = loadout.st_plan
+    loadout.inst:DoTaskInTime(0, function() -- the panel gets its parent after this
+        if loadout.parent and loadout.parent.ChangeTitle then loadout.parent:ChangeTitle("Skill plan") end
+    end)
 end
 
 return Plan

@@ -3,6 +3,7 @@
 Each weapon is one PNG with a transparent background, drawn upright: blade up, cutting edge to the right.
 Armour and helmets need three: front, side (facing right) and back.
 Weapons are about 330 to 350 pixels tall, a helmet 240 by 256, body armour 128 by 140.
+Buildings are one PNG per look, and several looks share one game file.
 
 **Style:** realistic shapes, drawn the Don't Starve way: flat tones (light, middle, dark), uneven black ink outlines,
 scratchy hatching, and nothing perfectly straight or symmetrical. No smooth gradients.
@@ -20,6 +21,8 @@ To change a drawing, replace the PNG and run `python tools/make_art.py` (needs P
 | `icon` | Armour only: the PNG used as the inventory icon |
 | `hand` | The point the character holds, in pixels from the top left |
 | `icon_cut` | Rows of shaft left out of the inventory icon, so the blade stays readable (optional) |
+| `scale` | Buildings only: game units per pixel, compared with DST's own art |
+| `anims` | Buildings only: each look's name, its PNG, and its `foot`: the point that stands on the ground, in pixels from the top left |
 | `icon_squeeze` | Rows of blade made shorter in the icon: from, to, new height (optional) |
 
 Use only drawings made for this mod, or ones whose licence allows it; note the source here.
@@ -30,3 +33,4 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `houndskull_*.png` | Drawn for this mod with a script; the same helmet with a closed visor. It works in the game, but nobody gets it yet |
 | `knight_sword.png` | Drawn for this mod with a script; used by the Iron Broadsword |
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
+| `wall_*.png`, `tower_*.png`, `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: hay, wooden and stone walls and gates, the four towers and their ruins, the sign of an empty treasure plot, and the Citadel's paving |

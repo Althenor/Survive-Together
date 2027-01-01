@@ -17,7 +17,6 @@ PrefabFiles = {
     "horde_enemies",
     "st_armour",
     "xp_gem",
-    "st_weapon",
     "bastion_box",
 }
 
@@ -29,34 +28,36 @@ local PRESTIGE = require("defs/prestige")
 local CardText = require("draft_card_text")
 local AttackFX = require("attack_fx")
 local WeaponPose = require("weapon_pose")
+local Chopping = require("chopping")
 local GEAR_DATA = require("defs/gear")
 local FORTRESS = require("defs/pads").FORTRESS
 local PLAYER_DEFS = require("defs/player")
 local CHARACTERS = require("defs/characters")
 local SPAWNING = require("defs/enemies").SPAWNING
+local AMBUSH = require("defs/enemies").AMBUSH
 local Waves = require("waves")
+local Ambush = require("ambush")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
-for _, name in ipairs(AttackFX.ANIM_FILES) do
-    Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip")
+for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES }) do
+    for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
 for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_knight_plate", "st_bascinet", "st_houndskull" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
 end
-for id, w in pairs(WEAPON_DEFS) do
-    GLOBAL.STRINGS.NAMES[string.upper("st_weapon_" .. id)] = w.name
-end
 GLOBAL.STRINGS.NAMES.ST_KNIGHT_PLATE = "Knight's Plate"
 GLOBAL.STRINGS.NAMES.ST_BASCINET = "Bascinet"
 GLOBAL.STRINGS.NAMES.ST_HOUNDSKULL = "Houndskull Helmet"
 AddStategraphState("wilson", WeaponPose.MakeState())
+AddComponentAction("SCENE", "workable", Chopping.SceneAction)
+AddComponentPostInit("playercontroller", Chopping.PatchController)
 
 local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
 
--- Build flat pool of draftable choices (4 Core Weapons + 12 Batch-1 Funny Powerups)
+-- Build flat pool of draftable choices (weapons and powerups)
 local DRAFT_POOL = {}
 for id, w in pairs(WEAPON_DEFS) do
     DRAFT_POOL[#DRAFT_POOL + 1] = { kind = "weapon", id = id, label = "[Weapon] " .. w.name, only = w.only }
@@ -76,7 +77,7 @@ local function SendBuild(player)
         list[1] = { kind = "passive", id = player.prefab, owned = beard and beard.level or 1 }
     end
     for _, slot in ipairs(attacker:GetWeapons()) do
-        list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level }
+        list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level, inactive = slot.id ~= attacker.held }
     end
     for _, id in ipairs(GEAR_DATA.ORDER) do
         if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id) } end
@@ -334,7 +335,7 @@ end)
 
 AddModRPCHandler("SurviveTogether", "HoldWeapon", function(player, id)
     if player == nil or not player:IsValid() or type(id) ~= "string" or player.components.auto_attacker == nil then return end
-    player.components.auto_attacker:HoldWeapon(id)
+    if player.components.auto_attacker:HoldWeapon(id) then SendBuild(player) end
 end)
 
 AddModRPCHandler("SurviveTogether", "CraftGear", function(player, id)
@@ -392,6 +393,9 @@ local function PickDraft(index)
 end
 
 if not TheNet:IsDedicated() then
+    local Lobby = require("widgets/st_lobby")
+    Lobby.PatchList(require("widgets/redux/characterselect"))
+    AddClassPostConstruct("widgets/redux/characterbutton", Lobby.PatchButton)
     AddClassPostConstruct("widgets/redux/loadoutselect", function(self)
         require("widgets/st_plan").Attach(self)
     end)
@@ -493,10 +497,10 @@ end)
 -- Paves the fortress floor and removes trees and boulders that would stand inside its walls
 local function PrepareGround(world, cx, cz)
     local n = FORTRESS.tiles
-    for i = -n, n do
-        for j = -n, n do
-            local is_corner = math.abs(i) == n and math.abs(j) == n
-            local x, z = cx + i * 4, cz + j * 4
+    for i = 1, n do
+        for j = 1, n do
+            local is_corner = (i == 1 or i == n) and (j == 1 or j == n)
+            local x, z = cx + (i - (n + 1) / 2) * 4, cz + (j - (n + 1) / 2) * 4
             if not is_corner and world.Map:IsLandTileAtPoint(x, 0, z) then
                 local tx, ty = world.Map:GetTileCoordsAtPoint(x, 0, z)
                 world.Map:SetTile(tx, ty, GLOBAL.WORLD_TILES[FORTRESS.floor])
@@ -552,8 +556,11 @@ local function InitializeBastionArena(world)
     if portal ~= nil and portal:IsValid() then
         cx, _, cz = portal.Transform:GetWorldPosition()
     end
-    -- Line the fortress up with the ground tiles it paves
-    cx, _, cz = world.Map:GetTileCenterPoint(cx, 0, cz)
+    -- Line the fortress up with the ground tiles it paves: its centre is the nearest point where four tiles meet.
+    -- The portal is the Citadel's body, so it moves there too.
+    local tx, _, tz = world.Map:GetTileCenterPoint(cx, 0, cz)
+    cx, cz = tx + (cx >= tx and 2 or -2), tz + (cz >= tz and 2 or -2)
+    if portal ~= nil then portal.Transform:SetPosition(cx, 0, cz) end
     world.bastion_anchor_x = cx
     world.bastion_anchor_z = cz
 
@@ -702,9 +709,24 @@ local function InitializeBastionArena(world)
             end
         end
     end)
+
+    -- The Butcher Mole: at random times, day or night, one at a time
+    local calm = 0
+    world:DoPeriodicTask(AMBUSH.check_every, function()
+        local players = Ambush.Living(AllPlayers)
+        if #players == 0 then return end
+        if world._ambusher and world._ambusher:IsValid() then
+            calm = 0
+            return
+        end
+        calm = calm + AMBUSH.check_every
+        if Ambush.Comes(world.bastion_wave, calm) then
+            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(world.bastion_wave))
+        end
+    end)
 end
 
--- The Forge's axe and pickaxe never wear out (DST: 100 and 33 uses). The mod's own weapons have no wear at all.
+-- The Forge's axe and pickaxe never wear out (DST: 100 and 33 uses). The mod's own weapons are not items.
 for id in pairs(WEAPON_DATA.TOOLS) do
     AddPrefabPostInit(id, function(inst)
         if GLOBAL.TheWorld.ismastersim and inst.components.finiteuses then

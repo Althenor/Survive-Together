@@ -94,6 +94,21 @@ Worked out from the settings further down. After the last row the strength and t
 | XP per kill `xp` | 20 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
 
+### Butcher Mole
+
+`enemies.butcher_mole`
+
+Hunts one player at a random time, day or night, and is not part of the waves. How it hunts is under Ambush.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health `health` | 300 |  |  |
+| Bite damage `attack_damage` | 14 |  | Before the player's armour |
+| Time between bites `attack_cd` | 1s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 3 units |  |  |
+| XP per kill `xp` | 40 |  |  |
+| Chance to drop 1 gold `gold_chance` | 100% |  |  |
+
 ### Waves
 
 `rules.waves`
@@ -119,5 +134,24 @@ Waves grow mostly in numbers (see Spawning); each monster gets only a little tou
 | Most enemies at dusk `dusk_cap` | 28 |  | At night the mod option decides, 250 by default |
 | Night group size `night_group` | 3 |  | Plus the next line for each wave |
 | Group growth per wave `night_group_per_wave` | 2 |  |  |
-| Nearest spawn `min_distance` | 22 units |  | From the Citadel; the walls are at 10 |
-| Furthest spawn `max_distance` | 34 units |  | From the Citadel |
+| Nearest spawn `min_distance` | 24 units |  | From the Citadel; the walls are at 12, the corners at 17 |
+| Furthest spawn `max_distance` | 36 units |  | From the Citadel |
+
+### Ambush
+
+`rules.ambush`
+
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground, and walls do not stop it there. Its strength grows with the waves.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `ambush_from_wave` | 2 |  | Never comes before this wave |
+| Time between rolls `check_every` | 30s |  | How often the chance below is rolled |
+| Chance per roll `ambush_chance` | 15% |  | That one comes |
+| Quiet time `quiet_time` | 120s |  | At least this long between two of them |
+| Tunnelling speed `dig_speed` | 8 units |  | Per second. Players run at 6 |
+| Warning `warning_time` | 0.7s |  | The ground rumbles before it bursts out. Step aside to dodge |
+| Burst damage `burst_damage` | 15 |  | To every player too close when it bursts out, before armour |
+| Burst radius `burst_radius` | 2.5 units |  | Around the hole |
+| Time above ground `surface_time` | 4.5s |  | It dives sooner when nobody is in reach |
+| Attacks `ambush_rounds` | 4 |  | Bursts out this many times, then leaves |

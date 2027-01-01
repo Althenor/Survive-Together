@@ -79,6 +79,7 @@ function HordeUnit:PlayDeath()
 end
 
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
+    if self.burrower then return end -- sits in its hole
     self.knockback_timer = 0.14
     local clamped = math.min(22, math.max(0, speed))
     self.kb_vx = dir_x * clamped
@@ -111,6 +112,13 @@ function HordeUnit:TriggerHitFlash()
             end
         end)
     end
+end
+
+function HordeUnit:Hurt(player, damage)
+    local procs = player.components.proc_engine
+    if procs then damage = procs:DamageTaken(damage) end
+    player.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst, true)
+    player:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
 end
 
 function HordeUnit:PickTarget()
@@ -215,6 +223,8 @@ function HordeUnit:OnUpdate(dt)
         return
     end
 
+    if self.burrower then return self.burrower:Update(dt) end
+
     self.attack_timer = math.max(0, self.attack_timer - dt)
     self.bite_timer = math.max(0, self.bite_timer - dt)
     self.tick_counter = (self.tick_counter + 1) % 4
@@ -254,10 +264,7 @@ function HordeUnit:OnUpdate(dt)
                         local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst)
                     elseif target.components.health then
-                        local procs = target.components.proc_engine
-                        local damage = procs and procs:DamageTaken(self.attack_damage) or self.attack_damage
-                        target.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst, true)
-                        target:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
+                        self:Hurt(target, self.attack_damage)
                     end
                 end
             else

@@ -3,15 +3,15 @@
 -- A player's movement is worked out on their own computer as well as on the server, so both build these bodies.
 -- A gate has only its two posts: players can always pass between them.
 
--- along: distance from the middle, in the direction of the wall. r: radius. Player radius is 0.5.
--- The tower is wide enough that nobody fits between it and the ends of the walls.
+-- x: along the wall. z: across it. r: radius. Player radius is 0.5.
+-- A tower comes with the two wall pieces that join it to the walls.
 local SHAPES = {
-    WALL  = { { along = -1.5, r = 0.5 }, { along = -0.5, r = 0.5 }, { along = 0.5, r = 0.5 }, { along = 1.5, r = 0.5 } },
-    GATE  = { { along = -1.5, r = 0.5 }, { along = 1.5, r = 0.5 } },
-    TOWER = { { along = 0, r = 1.4 } },
+    WALL  = { { x = -2.5, r = 0.5 }, { x = -1.5, r = 0.5 }, { x = -0.5, r = 0.5 }, { x = 0.5, r = 0.5 }, { x = 1.5, r = 0.5 }, { x = 2.5, r = 0.5 } },
+    GATE  = { { x = -1.5, r = 0.5 }, { x = 1.5, r = 0.5 } },
+    TOWER = { { x = 0, r = 1.4 }, { x = -1, z = 1, r = 0.5 }, { x = 1, z = -1, r = 0.5 } },
 }
 -- Squares that click-to-move must walk around: under each body, and for a tower also the gaps next to it
-local TOWER_SQUARES = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 } }
+local TOWER_SQUARES = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { -1, -1 }, { 1, -1 }, { -1, 1 }, { 2, -2 }, { -2, 2 } }
 
 local M = {}
 
@@ -27,8 +27,11 @@ local function Build(inst, kind)
     local angle = math.rad(inst.Transform:GetRotation() or 0)
     local body = { kind = kind, pieces = {}, squares = {} }
     inst._st_body = body
+    local function Turned(sx, sz)
+        return x + math.cos(angle) * sx + math.sin(angle) * sz, z - math.sin(angle) * sx + math.cos(angle) * sz
+    end
     for i, shape in ipairs(SHAPES[kind]) do
-        local px, pz = x + math.cos(angle) * shape.along, z - math.sin(angle) * shape.along
+        local px, pz = Turned(shape.x, shape.z or 0)
         local piece = CreateEntity()
         piece.entity:AddTransform()
         piece.entity:AddPhysics()
@@ -41,9 +44,10 @@ local function Build(inst, kind)
         piece.Physics:SetCapsule(shape.r, 2)
         piece.Transform:SetPosition(px, 0, pz)
         body.pieces[i] = piece
-        for _, sq in ipairs(kind == "TOWER" and TOWER_SQUARES or { { 0, 0 } }) do
-            body.squares[#body.squares + 1] = { px + sq[1], pz + sq[2] }
-        end
+        if kind ~= "TOWER" then body.squares[i] = { px, pz } end
+    end
+    if kind == "TOWER" then
+        for i, sq in ipairs(TOWER_SQUARES) do body.squares[i] = { Turned(sq[1], sq[2]) } end
     end
     for _, sq in ipairs(body.squares) do TheWorld.Pathfinder:AddWall(sq[1], 0, sq[2]) end
 end

@@ -177,19 +177,26 @@ def icon(image, cut=None, squeeze=None, turn=-45):
     return out
 
 
-def make(name, spec, mod):
-    if "anims" in spec:
-        return make_building(name, spec, mod)
-    pictures, symbol, weapon = views(spec), spec.get("symbol", name), "hand" in spec
-    sheet, spots = pack([p[0] for p in pictures])
+def write_icon(mod, name, small):
     (mod / "images").mkdir(exist_ok=True)
-    write_anim(mod, name, anim_bin(name, symbol, *pictures[0][:2], weapon), sheet, build_bin(name, symbol, pictures, sheet, spots))
-    small = icon(pictures[0][0], spec.get("icon_cut"), spec.get("icon_squeeze")) if weapon \
-        else icon(Image.open(BOX / "art" / spec["icon"]).convert("RGBA"), turn=0)
     (mod / f"images/{name}.tex").write_bytes(tex(small))
     (mod / f"images/{name}.xml").write_text(
         f'<Atlas><Texture filename="{name}.tex" /><Elements><Element name="{name}.tex" u1="0.0078125" u2="0.9921875" '
         f'v1="0.0078125" v2="0.9921875" /></Elements></Atlas>\n', encoding="ascii", newline="\n")
+
+
+def make(name, spec, mod):
+    if "anims" in spec:
+        return make_building(name, spec, mod)
+    if set(spec) == {"icon"}:  # only a picture on a card
+        write_icon(mod, name, icon(Image.open(BOX / "art" / spec["icon"]).convert("RGBA"), turn=0))
+        return print(f"wrote {name}: an icon")
+    pictures, symbol, weapon = views(spec), spec.get("symbol", name), "hand" in spec
+    sheet, spots = pack([p[0] for p in pictures])
+    write_anim(mod, name, anim_bin(name, symbol, *pictures[0][:2], weapon), sheet, build_bin(name, symbol, pictures, sheet, spots))
+    small = icon(pictures[0][0], spec.get("icon_cut"), spec.get("icon_squeeze")) if weapon \
+        else icon(Image.open(BOX / "art" / spec["icon"]).convert("RGBA"), turn=0)
+    write_icon(mod, name, small)
     print(f"wrote {name}: {len(pictures)} picture{'s' if len(pictures) > 1 else ''} on a {sheet.width}x{sheet.height} sheet")
 
 
@@ -204,6 +211,9 @@ def read_tex(data):
 def preview(art, mod, path):
     rows = []
     for name in art:
+        if not (mod / f"anim/{name}.zip").exists():
+            rows.append((Image.new("RGBA", (64, 64)), read_tex((mod / f"images/{name}.tex").read_bytes())))
+            continue
         with zipfile.ZipFile(mod / f"anim/{name}.zip") as z:
             small = mod / f"images/{name}.tex"
             rows.append((read_tex(z.read("atlas-0.tex")), read_tex(small.read_bytes()) if small.exists() else Image.new("RGBA", (64, 64))))

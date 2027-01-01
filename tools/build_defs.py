@@ -20,7 +20,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
@@ -103,6 +103,7 @@ def validate(data, fields):
     errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if ("appears_wave" in m) != ("mix" in m)]
     skills = data["powerups"]["powerups"]
     errors += [f"powerups.json {id_} after: there is no {x['after']}" for id_, x in skills.items() if x.get("after", id_) not in skills]
+    errors += [f"powerups.json {id_} needs_weapon: there is no {x['needs_weapon']}" for id_, x in skills.items() if x.get("needs_weapon", "halberd") not in weapons]
     errors += [f"powerups.json {id_} only: there is no {x['only']}" for id_, x in skills.items() if "only" in x and x["only"] not in data["characters"]["passives"]]
     for group, (_, items) in tier_groups(data).items():
         listed = data["rarity"][group]

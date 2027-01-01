@@ -98,6 +98,19 @@ All your weapons attack 10% faster.
 | Price, level 2 `costs.2` | 8 twigs, 8 cutgrass |  |  |  |  |
 | Price, level 3 `costs.3` | 12 twigs, 12 cutgrass |  |  |  |  |
 
+### Weapon Cleaning Oil
+
+`gear.cleaning_oil` (Common, Weapon upgrade)
+
+Your guns jam on 9% of shots instead of 10%.
+
+| Setting | Value | At level 2 | At level 3 | Change to | What it does |
+|---|---|---|---|---|---|
+| Guns jam less `jam_less_per_level` | 1% | 2% | 3% |  | Taken off the chance to jam |
+| Price, level 1 `costs.1` | 1 flint, 3 cutgrass |  |  |  |  |
+| Price, level 2 `costs.2` | 2 flint, 6 cutgrass |  |  |  |  |
+| Price, level 3 `costs.3` | 4 flint, 10 cutgrass |  |  |  |  |
+
 ### Healing Salve
 
 `gear.healing_salve` (Common, Supply)

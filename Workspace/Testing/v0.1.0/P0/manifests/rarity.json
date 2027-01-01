@@ -148,7 +148,12 @@
     "anger_mismanagement": { "tier": "rare", "note": "Wolfgang only, up to 3 copies" },
     "overdue_manicure": { "tier": "common", "note": "Wolfgang only" },
     "moonlight_savings_time": { "tier": "rare", "note": "Wolfgang only, up to 3 copies" },
-    "holy_smackdown": { "tier": "rare", "note": "Wurt only" }
+    "holy_smackdown": { "tier": "rare", "note": "Wurt only" },
+    "aura_of_personal_space": { "tier": "rare", "note": "Wurt only, works with the Halberd in hand. Up to 4 copies" },
+    "more_the_mermier": { "tier": "rare", "note": "Wurt only, works with the Halberd in hand. Up to 4 copies" },
+    "lay_on_fins": { "tier": "rare", "note": "Wurt only, works with the Halberd in hand. Up to 4 copies" },
+    "generous_tithe": { "tier": "common", "note": "Wurt only, works with the Halberd in hand" },
+    "divine_snooze_button": { "tier": "unique", "note": "Wurt only, works with the Halberd in hand" }
   },
   "fortress_tiers": {
     "unionized_wrench": { "tier": "common" },
@@ -172,6 +177,7 @@
     "marble_suit": { "tier": "rare" },
     "honed_edge": { "tier": "common" },
     "quickdraw_rig": { "tier": "common" },
+    "cleaning_oil": { "tier": "common", "note": "Only helps with guns" },
     "healing_salve": { "tier": "common" },
     "axe": { "tier": "common" },
     "pickaxe": { "tier": "common" },

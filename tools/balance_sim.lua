@@ -1,5 +1,5 @@
 -- A simulated fight for tools/balance.py. It runs the mod's own attack, skill and trait code; only the engine and the
--- way monsters walk are stand-ins. The player stands still in the open and never dies.
+-- way monsters walk and bite are stand-ins. The player stands still in the open, and starts again with full health after falling.
 
 local AutoAttacker, ProcEngine = require("components/auto_attacker"), require("components/proc_engine")
 local CHARACTERS, FORMS, GEAR = require("defs/characters"), require("defs/forms"), require("defs/gear").GEAR
@@ -30,11 +30,17 @@ end
 local function Player(who, max_health)
     local p = Entity(0, 0)
     p.prefab = who
-    p.healed = 0
     p.components.health = {
         maxhealth = max_health, currenthealth = max_health, IsDead = function() return false end, ForceUpdateHUD = function() end,
         SetMaxHealth = function(self, n) self.maxhealth, self.currenthealth = n, n end, SetCurrentHealth = function(self, n) self.currenthealth = n end,
-        GetPercent = function() return 1 end, DoDelta = function(_, d) p.healed = p.healed + math.max(0, d) end,
+        GetPercent = function(self) return self.currenthealth / self.maxhealth end,
+        DoDelta = function(self, d, overtime)
+            local old = self:GetPercent()
+            if d > 0 then rt.healed = rt.healed + d else rt.taken = rt.taken - d end
+            self.currenthealth = math.min(self.maxhealth, self.currenthealth + d)
+            if self.currenthealth <= 0 then self.currenthealth, rt.falls = self.maxhealth, rt.falls + 1 return end
+            p:PushEvent("healthdelta", { oldpercent = old, newpercent = self:GetPercent(), overtime = overtime })
+        end,
     }
     p.components.locomotor = { SetExternalSpeedMultiplier = function() end }
     p.components.mightiness = { now = 50, Pause = function() end, GetCurrent = function(self) return self.now end, IsNormal = function() return true end,
@@ -44,12 +50,14 @@ local function Player(who, max_health)
     p.components.proc_engine = ProcEngine(p)
     p.components.bastion_gear = require("components/bastion_gear")(p)
     p.components.auto_attacker = AutoAttacker(p)
+    p.DoTaskInTime = function() end -- only effects
+    SpawnPrefab = function() local e = Entity(0, 0); e.entity.SetParent = function() end; e.kill_fx = function() end; return e end
     local trait = CHARACTERS[who] and CHARACTERS[who].component
     if trait then p.components[trait] = require("components/" .. trait)(p) end
     return p
 end
 
--- kinds: { { health, speed, weight }, ... }
+-- kinds: { { health, speed, weight, bite damage, seconds between bites, reach }, ... }
 local function Crowd(kinds, size)
     local mobs, total = {}, 0
     for _, k in ipairs(kinds) do total = total + k[3] end
@@ -61,6 +69,7 @@ local function Crowd(kinds, size)
         end
         local angle, dist = math.random() * 2 * math.pi, 3 + 13 * math.random()
         m.x, m.z, m.hp, m.speed = math.cos(angle) * dist, math.sin(angle) * dist, kind[1], kind[2]
+        m.bite, m.every, m.reach, m.ready = kind[4], kind[5], kind[6], 0
         m.stop = 1.6 + 3.4 * math.random() -- they stand in each other's way
         m.push, m.stun, m.slow, m.slow_until, m.bastion_vuln, m.bastion_vuln_until = 0, 0, 1, 0, nil, nil
     end
@@ -78,7 +87,7 @@ local function Crowd(kinds, size)
             ApplyStun = function(_, s) m.stun = math.max(m.stun, now + s) end,
             ApplySlow = function(_, mult, s) m.slow, m.slow_until = math.min(m.slow_until > now and m.slow or 1, mult), math.max(m.slow_until, now + s) end }
     end
-    return mobs, function(dt)
+    return mobs, function(dt, player)
         for _, m in ipairs(mobs) do
             if m.hp <= 0 then
                 Place(m) -- the next one; there is no end to them
@@ -89,6 +98,11 @@ local function Crowd(kinds, size)
                 if d > m.stop then
                     local go = math.min(d - m.stop, m.speed * (m.slow_until > now and m.slow or 1) * dt) / d
                     m.x, m.z = m.x - m.x * go, m.z - m.z * go
+                end
+                m.ready = m.ready - dt
+                if d <= m.reach and m.ready <= 0 then
+                    m.ready = m.every
+                    player.components.health:DoDelta(-player.components.proc_engine:DamageTaken(m.bite))
                 end
             end
         end
@@ -105,7 +119,7 @@ end
 -- o: who, health, weapon, level, powerups = { id = copies }, gear = { id = level }, armour, traits_grown, form, kinds (nil: one tough monster), size, seconds, seed
 function Fight(o)
     math.randomseed(o.seed)
-    now, tasks, rt.damage, rt.kills = 0, {}, 0, 0
+    now, tasks, rt.damage, rt.kills, rt.taken, rt.healed, rt.falls = 0, {}, 0, 0, 0, 0, 0
     NewWorld()
     local mobs, Move
     if o.kinds then mobs, Move = Crowd(o.kinds, o.size) else mobs, Move = Dummy() end
@@ -143,10 +157,10 @@ function Fight(o)
     if o.form then attacker:SetForm(FORMS[o.form]) end
 
     local warm_up, frame = o.kinds and 5 or 0, 0 -- until the first wave is where it stays
-    local start_damage, start_kills, start_healed = 0, 0, 0
+    local start_damage, start_kills, start_taken, start_healed = 0, 0, 0, 0
     while now < o.seconds + warm_up do
         now, frame = now + STEP, frame + 1
-        if start_damage == 0 and now >= warm_up then start_damage, start_kills, start_healed = rt.damage + 1e-9, rt.kills, p.healed end
+        if start_damage == 0 and now >= warm_up then start_damage, start_kills, start_taken, start_healed = rt.damage + 1e-9, rt.kills, rt.taken, rt.healed end
         local due = false
         for i = 1, #tasks do
             local t = tasks[i]
@@ -160,8 +174,8 @@ function Fight(o)
         end
         procs:OnUpdate(STEP)
         attacker:OnUpdate(STEP)
-        if frame % 3 == 0 then Move(3 * STEP) end
+        if frame % 3 == 0 then Move(3 * STEP, p) end
     end
-    return { damage = (rt.damage - start_damage) / o.seconds, kills = (rt.kills - start_kills) / o.seconds, healed = (p.healed - start_healed) / o.seconds,
-        max_health = p.components.health.maxhealth, taken = procs:DamageTaken(100) / 100 }
+    return { damage = (rt.damage - start_damage) / o.seconds, kills = (rt.kills - start_kills) / o.seconds, healed = (rt.healed - start_healed) / o.seconds, taken = (rt.taken - start_taken) / o.seconds,
+        max_health = p.components.health.maxhealth, armor = procs.armor }
 end

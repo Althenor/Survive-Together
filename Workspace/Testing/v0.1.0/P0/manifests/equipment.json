@@ -7,14 +7,14 @@
       "slot": "body",
       "dst_protection": "Our own item",
       "dst_effect": "",
-      "worn_armor": 22
+      "worn_armor": 20
     },
     "st_bascinet": {
       "name": "Bascinet",
       "slot": "head",
       "dst_protection": "Our own item",
       "dst_effect": "",
-      "worn_armor": 14
+      "worn_armor": 13
     },
     "st_houndskull": {
       "name": "Houndskull Helmet",

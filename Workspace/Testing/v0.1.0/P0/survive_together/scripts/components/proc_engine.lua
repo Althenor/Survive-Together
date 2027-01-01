@@ -5,6 +5,7 @@
 local POWERUPS = require("defs/powerups")
 local COMBAT = require("defs/player").COMBAT
 local Rarity = require("rarity")
+local Auras = require("auras")
 local MAX_PROC_DEPTH = 2
 
 local SPLIT = {} -- [school] = the powerup that adds shots to its weapons
@@ -22,6 +23,7 @@ local ProcEngine = Class(function(self, inst)
     self.crit_chance = COMBAT.crit_chance
     self.crit_damage_bonus = COMBAT.crit_damage -- +1.0 = 2.0x on Tier 1 crit
     self.attack_speed_bonus = 0.0
+    self.jam_less = 0 -- taken off the chance that a gun jams
     self.knockback_bonus = 0.0
     self.luck_bonus = 0.0
     self.armor = 0 -- from the Forge; same formula as enemy armour
@@ -124,7 +126,7 @@ function ProcEngine:GetKnockbackMultiplier()
 end
 
 function ProcEngine:DamageTaken(damage)
-    return damage * 100 / (100 + math.max(0, self.armor))
+    return damage * 100 / (100 + math.max(0, self.armor)) * Auras.DamageShare(self.inst)
 end
 
 function ProcEngine:RollOvercrit(crit_chance)

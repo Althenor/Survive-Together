@@ -194,5 +194,6 @@
     "anims": {
       "spikes": { "image": "wall_spikes.png", "foot": [130, 150] }
     }
-  }
+  },
+  "st_cleaning_oil": { "icon": "cleaning_oil.png" }
 }

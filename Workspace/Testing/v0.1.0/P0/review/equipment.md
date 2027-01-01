@@ -12,8 +12,8 @@ DST's protection would make players nearly immortal here, so each piece has its 
 
 | Piece | Worn on | Protection in DST | Armour here | Less damage taken | Change to | Other effects in DST | In this mod |
 |---|---|---|---|---|---|---|---|
-| Knight's Plate `armour.st_knight_plate.worn_armor` | Body | Our own item | 22 | 18% |  |  | Wurt starts with it |
-| Bascinet `armour.st_bascinet.worn_armor` | Head | Our own item | 14 | 12% |  |  | Wurt starts with it |
+| Knight's Plate `armour.st_knight_plate.worn_armor` | Body | Our own item | 20 | 17% |  |  | Wurt starts with it |
+| Bascinet `armour.st_bascinet.worn_armor` | Head | Our own item | 13 | 12% |  |  | Wurt starts with it |
 | Houndskull Helmet `armour.st_houndskull.worn_armor` | Head | Our own item | 25 | 20% |  | Hides the face | Sold in the Forge |
 | Grass Suit `armour.armorgrass.worn_armor` | Body | 60% | 15 | 13% |  |  |  |
 | Log Suit `armour.armorwood.worn_armor` | Body | 80% | 20 | 17% |  |  | Sold in the Forge |

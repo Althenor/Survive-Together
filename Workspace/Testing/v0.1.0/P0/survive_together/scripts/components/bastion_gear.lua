@@ -59,6 +59,7 @@ function BastionGear:Apply(def)
     if def.armor_per_level then procs.armor = procs.armor + def.armor_per_level end
     if def.might_per_level then procs.might_bonus = procs.might_bonus + def.might_per_level end
     if def.attack_speed_per_level then procs.attack_speed_bonus = procs.attack_speed_bonus + def.attack_speed_per_level end
+    if def.jam_less_per_level then procs.jam_less = procs.jam_less + def.jam_less_per_level end
     if def.max_health_per_level then
         -- SetMaxHealth also heals to full, so put the old health back, plus the new points
         local current = health.currenthealth

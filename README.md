@@ -18,7 +18,7 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 13 weapons to switch between, 24 skills (7 of them for one character only) and 12 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | Choosing which tower goes where |
+| 13 weapons to switch between, 29 skills (12 of them for one character only) and 12 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | Choosing which tower goes where |
 | A fortress whose walls and gates hold enemies back until they break, with 4 corner towers, upgraded with wood and stone, drawn for this mod and shown solid from every camera direction. Walls that hide you turn see-through | |
 | A 30-item backpack that slows you down by the weight of what you carry, emptied into the team's storage box in the fort | |
 | A character screen with only the ready characters lit up, and a skill plan that puts a star on the cards you want, and a minimap that points to the fort | |

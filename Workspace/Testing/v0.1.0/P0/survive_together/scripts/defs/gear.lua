@@ -69,6 +69,15 @@ return {
             costs = { { twigs = 4, cutgrass = 4 }, { twigs = 8, cutgrass = 8 }, { twigs = 12, cutgrass = 12 } },
             levels = 3,
         },
+        cleaning_oil = {
+            id = "cleaning_oil",
+            name = "Weapon Cleaning Oil",
+            icon = "st_cleaning_oil",
+            group = "Weapon upgrade",
+            jam_less_per_level = 0.01,
+            costs = { { cutgrass = 3, flint = 1 }, { cutgrass = 6, flint = 2 }, { cutgrass = 10, flint = 4 } },
+            levels = 3,
+        },
         healing_salve = {
             id = "healing_salve",
             name = "Healing Salve",
@@ -114,6 +123,7 @@ return {
         "houndskull",
         "honed_edge",
         "quickdraw_rig",
+        "cleaning_oil",
         "healing_salve",
         "curiosity_trade_in",
         "axe",

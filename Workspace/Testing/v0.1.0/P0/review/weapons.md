@@ -16,6 +16,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | Damage per weapon level `LEVEL_DAMAGE_BONUS` | 18% |  | Added for each level after the first |
 | Consolation bonus `SLOTS_FULL_MIGHT` | 10% |  | Damage instead of a weapon, once every slot is fully upgraded |
 | Chance of a new weapon `NEW_WEAPON_CHANCE` | 25% |  | On the first card, while a slot is free. Otherwise the card upgrades a weapon the player has |
+| Chance that a gun jams `JAM_CHANCE` | 10% |  | For every shot with a gun. A jammed shot does nothing |
+| A jam takes `JAM_SECONDS` | 1s |  | On top of the normal time between shots. Attack speed does not shorten it |
 
 ## Weapons
 
@@ -160,7 +162,7 @@ An arrow that goes through up to 5 enemies. 62 damage every 1.90s. +10% crit cha
 
 `weapons.flintlock_repeater` (Unique, Gun, only Wilson)
 
-Fast shots at the nearest enemy. 26 damage every 0.75s.
+Fast shots at the nearest enemy. 26 damage every 0.75s. 10% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -177,7 +179,7 @@ Fast shots at the nearest enemy. 26 damage every 0.75s.
 
 `weapons.black_powder_revolver` (Rare, Gun)
 
-Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance.
+Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 10% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -185,6 +187,7 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance.
 | Time between attacks `base_cd` | 0.55s |  | Before attack speed bonuses |
 | Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.1s |  | Attack speed cannot go below this |
+| Slower with split shots `slow_per_extra_shot` | 25% |  | Longer wait between shots, for each extra bullet of Buy One Bullet, Get Two Free |
 | Range `range` | 11 units |  | One ground tile is 4 units |
 | Enemies hit per shot `pierce` | 1 |  | The shot stops after this many |
 | Knockback `knockback` | 4 |  | Push strength; 22 is the most the game applies |
@@ -195,7 +198,7 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance.
 
 `weapons.handcannon` (Rare, Gun)
 
-A cannonball that blows up everything near its target. 58 damage every 2.10s.
+A cannonball that blows up everything near its target. 58 damage every 2.10s. 10% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

@@ -58,6 +58,13 @@
       "attack_speed_per_level": 0.1,
       "costs": [{ "twigs": 4, "cutgrass": 4 }, { "twigs": 8, "cutgrass": 8 }, { "twigs": 12, "cutgrass": 12 }]
     },
+    "cleaning_oil": {
+      "name": "Weapon Cleaning Oil",
+      "icon": "st_cleaning_oil",
+      "group": "Weapon upgrade",
+      "jam_less_per_level": 0.01,
+      "costs": [{ "cutgrass": 3, "flint": 1 }, { "cutgrass": 6, "flint": 2 }, { "cutgrass": 10, "flint": 4 }]
+    },
     "healing_salve": {
       "name": "Healing Salve",
       "icon": "healingsalve",

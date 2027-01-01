@@ -17,6 +17,7 @@ local AutoAttacker = Class(function(self, inst)
     self.max_slots = WEAPON_DATA.MAX_SLOTS
     self.slots = {} -- array of { id, level, cooldown }
     self.held = nil -- id of the weapon in use
+    self.random = math.random -- tests replace it
     self.inst:StartUpdatingComponent(self)
     local function Refresh() self:RefreshHeld() end
     self.inst:ListenForEvent("equip", Refresh)
@@ -191,7 +192,25 @@ function AutoAttacker:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest
     return out
 end
 
+-- A gun that jams fires nothing
+function AutoAttacker:Jam(px, pz)
+    if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("gun_jam", px, pz, px, pz) end
+    if self.inst.components.talker and GetTime() >= (self.next_moan or 0) then
+        self.next_moan = GetTime() + 10
+        self.inst.components.talker:Say("Jammed!")
+    end
+end
+
+-- Seconds until the next attack with this weapon
+function AutoAttacker:WaitAfter(slot)
+    local def, proc = WEAPON_DEFS[slot.id], self.inst.components.proc_engine
+    local wait = CardText.WeaponTime(def, slot.level, proc and proc:GetAttackSpeedBonus())
+    if def.slow_per_extra_shot and proc then wait = wait * (1 + def.slow_per_extra_shot * proc:GetExtraShots(def.school)) end
+    return wait
+end
+
 -- form: what a transformed character fights with instead of the weapon
+-- Returns whether it used its turn, and whether the gun jammed
 function AutoAttacker:FireWeapon(slot, form)
     local def = form or WEAPON_DEFS[slot.id]
     local grid = TheWorld and TheWorld.components.spatial_grid
@@ -202,6 +221,11 @@ function AutoAttacker:FireWeapon(slot, form)
     local nearest = grid:FindNearest(px, pz, def.range)
     if nearest == nil then
         return false
+    end
+
+    if def.school == "Gun" and self.random() < WEAPON_DATA.JAM_CHANCE - (proc.jam_less or 0) then
+        self:Jam(px, pz)
+        return true, true
     end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
@@ -216,10 +240,15 @@ function AutoAttacker:FireWeapon(slot, form)
             local ang = math.atan2(z - pz, x - px)
             return math.abs(math.atan2(math.sin(ang - aim_angle), math.cos(ang - aim_angle))) <= half_arc
         end
+        local hits = 0
         for _, e in ipairs(grid:QueryRadius(px, pz, def.range)) do
             local ex, _, ez = e.Transform:GetWorldPosition()
-            if InArc(ex, ez) then self:Hit(e, def, dmg) end
+            if InArc(ex, ez) then
+                self:Hit(e, def, dmg)
+                hits = hits + 1
+            end
         end
+        self.inst:PushEvent("bastion_swing", { hits = hits })
         if def.player_damage then -- claws do not tell friend from foe
             FriendlyFire.Hit(self.inst, function(x, z) return (x - px) ^ 2 + (z - pz) ^ 2 <= def.range ^ 2 and InArc(x, z) end,
                 def.player_damage, def.fort_damage, def.id)
@@ -273,9 +302,9 @@ function AutoAttacker:OnUpdate(dt)
 
     local slot = self:GetActiveSlot()
     if slot == nil or slot.cooldown > 0 then return end
-    if self:FireWeapon(slot) then
-        local proc = self.inst.components.proc_engine
-        slot.cooldown = CardText.WeaponTime(WEAPON_DEFS[slot.id], slot.level, proc and proc:GetAttackSpeedBonus())
+    local fired, jammed = self:FireWeapon(slot)
+    if fired then
+        slot.cooldown = self:WaitAfter(slot) + (jammed and WEAPON_DATA.JAM_SECONDS or 0)
     else
         slot.cooldown = 0.15 -- nothing in range, look again soon
     end

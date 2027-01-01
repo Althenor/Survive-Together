@@ -38,6 +38,8 @@ local FX = {
     explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
     commitment_issues = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.1, delay = 0.3 }, -- once the arrow has landed
     holy_smackdown = { smite = true }, -- a golden ring and a flash of light
+    gun_jam = { jam = true, build = "smoke_puff_small" }, -- a click and a puff of smoke, no shot
+    paladin_aura = { smite = true, quiet = true }, -- the same ring, fainter
     courier_pigeons = { bird = true }, -- takes off from where a monster died
     pop_up_spikes = { spikes = true }, -- from a point at the foot of a wall, along the direction to the target
     frog_kiss = { kiss = true }, -- hearts and a warm glow around a player
@@ -48,7 +50,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small" } }
 
 -- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
 for id, def in pairs(require("defs/weapons").WEAPONS) do
@@ -232,10 +234,20 @@ local function PlayFlames(ax, az, bx, bz)
 end
 
 -- A golden ring that spreads over the ground, in a light that fades with it
+local function PlayJam(x, z)
+    local puff = NewFX("small_puff", "smoke_puff_small", "puff", false, 0.9)
+    puff.entity:AddSoundEmitter()
+    puff.AnimState:SetMultColour(0.35, 0.33, 0.3, 0.9)
+    puff.Transform:SetPosition(x, 1.3, z)
+    puff.SoundEmitter:PlaySound("dontstarve/wilson/use_break")
+    puff:DoTaskInTime(0.8, puff.Remove)
+end
+
 local SMITE_TIME = 0.6
 
-local function PlaySmite(x, z)
+local function PlaySmite(x, z, quiet)
     local ring, elapsed = NewFX("bearger_ring_fx", "bearger_ring_fx", "idle", false, 0.9), 0
+    if quiet then ring.AnimState:SetMultColour(0.5, 0.5, 0.5, 0.5) end
     ring.entity:AddLight()
     ring.entity:AddSoundEmitter()
     ring.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
@@ -245,11 +257,11 @@ local function PlaySmite(x, z)
     ring.Light:SetFalloff(0.6)
     ring.Light:SetColour(1.0, 0.85, 0.45)
     ring.Light:Enable(true)
-    ring.SoundEmitter:PlaySound("dontstarve/common/rebirth_amulet_poof")
+    if not quiet then ring.SoundEmitter:PlaySound("dontstarve/common/rebirth_amulet_poof") end
     local function Place()
         local left = 1 - elapsed / SMITE_TIME
         ring.Light:SetRadius(6 * left + 0.1)
-        ring.Light:SetIntensity(0.9 * left)
+        ring.Light:SetIntensity((quiet and 0.4 or 0.9) * left)
     end
     Place()
     ring:DoPeriodicTask(0, function()
@@ -282,7 +294,8 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.kiss then return PlayKiss(sx, sz) end
     if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
     if spec.claws then return PlayClaws(sx, sz, tx, tz) end
-    if spec.smite then return PlaySmite(sx, sz) end
+    if spec.jam then return PlayJam(sx, sz) end
+    if spec.smite then return PlaySmite(sx, sz, spec.quiet) end
     if spec.bird then return PlayBird(sx, sz) end
     if spec.flames then return PlayFlames(sx, sz, tx, tz) end
 

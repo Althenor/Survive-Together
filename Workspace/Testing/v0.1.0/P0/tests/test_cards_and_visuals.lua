@@ -68,7 +68,7 @@ end)
 test("attack fx: every weapon and tower has a visual, and its anim file is loaded", function()
     local files = {}
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
-    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
+    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "gun_jam", "paladin_aura", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]
@@ -90,6 +90,7 @@ test("attack fx: firing sends a shot from the shooter to the enemy", function()
         shots = {}
         local attacker = AutoAttacker(player)
         attacker:AddWeapon(id)
+        attacker.random = function() return 1 end -- no jams
         attacker:FireWeapon(attacker.slots[1])
         eq(#shots, 1)
         local s = AttackFX.Unpack(AttackFX.Pack(shots))[1]
@@ -149,6 +150,10 @@ test("hud: the weapon in use and everything that works with it is in colour, the
     eq(why("passive", "willow", "ember_staff"), nil)
     eq(why("passive", "wilson", "halberd"), nil)
     eq(why("powerup", "beard_insurance", "halberd", true), "Inactive: no beard yet"); eq(why("powerup", "overdue_manicure", "halberd", true), "Waits until you are a werewolf"); eq(why("powerup", "overdue_manicure", "halberd", false), nil)
+    eq(why("powerup", "generous_tithe", "black_powder_revolver"), "Inactive: needs the Halberd in hand"); eq(why("powerup", "generous_tithe", "halberd"), nil)
+    eq(CardText.Describe("passive", "wolfgang", 0).body, "Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4 seconds after your last kill. Badly hurt: werewolf form.")
+    eq(CardText.Describe("passive", "wurt", 0).body, "Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take.")
+    eq(why("gear", "cleaning_oil", "halberd"), "Inactive: needs a Gun weapon"); eq(why("gear", "cleaning_oil", "handcannon"), nil); eq(why("gear", "honed_edge", "halberd"), nil)
     eq(why("powerup", "unnecessary_spin", "crossbow"), "Inactive: needs a Sword weapon"); eq(why("powerup", "commitment_issues", "crossbow"), nil)
     eq(why("powerup", "bonus_bullets", "halberd"), "Inactive: needs a Gun weapon"); eq(why("powerup", "bonus_bullets", "handcannon"), nil)
     eq(why("passive", "werewolf", "sledgehammer", true), "Waits for a hit below 25% health"); eq(why("passive", "werewolf", "sledgehammer", false), nil)

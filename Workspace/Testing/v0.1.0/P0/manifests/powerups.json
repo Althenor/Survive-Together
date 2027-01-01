@@ -209,6 +209,55 @@
       "smite_damage": 50,
       "smite_radius": 5
     },
+    "aura_of_personal_space": {
+      "name": "Aura of Personal Space",
+      "icon": "yellowamulet",
+      "flavor": "Please stay two fins away.",
+      "only": "wurt",
+      "needs_weapon": "halberd",
+      "aura_guard_per_stack": 0.08,
+      "aura_pulse": 3,
+      "max_copies": 4
+    },
+    "more_the_mermier": {
+      "name": "The More the Mermier",
+      "icon": "wathgrithr_shield",
+      "flavor": "Surrounded? Excellent.",
+      "only": "wurt",
+      "needs_weapon": "halberd",
+      "guard_per_enemy": 0.01,
+      "guard_most_enemies": 10,
+      "guard_radius": 6,
+      "max_copies": 4
+    },
+    "lay_on_fins": {
+      "name": "Lay on Fins",
+      "icon": "bandage",
+      "flavor": "Like laying on hands, but damper.",
+      "only": "wurt",
+      "needs_weapon": "halberd",
+      "leech_per_hit": 0.5,
+      "leech_most_hits": 6,
+      "max_copies": 4
+    },
+    "generous_tithe": {
+      "name": "Generous Tithe",
+      "icon": "royal_jelly",
+      "flavor": "Ten kills in, a little extra out.",
+      "only": "wurt",
+      "needs_weapon": "halberd",
+      "oath_heal_per_stack": 3
+    },
+    "divine_snooze_button": {
+      "name": "Divine Snooze Button",
+      "icon": "nightlight",
+      "flavor": "Death can wait five more minutes.",
+      "only": "wurt",
+      "needs_weapon": "halberd",
+      "shield_below": 0.3,
+      "shield_seconds": 4,
+      "shield_rest": 60
+    },
     "courier_pigeons": {
       "name": "Courier Pigeons",
       "icon": "robin_winter",

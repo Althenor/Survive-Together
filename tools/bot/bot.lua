@@ -719,6 +719,7 @@ function steps.knockback()
         mob:Remove()
     end
     local mob = SpawnPrefab("horde_swarmer")
+    mob.components.health:SetMaxHealth(100000)
     mob.Transform:SetPosition(ax + ox * 30, 0, az + oz * 30)
     mob.Physics:SetMotorVelOverride(5, 0, 0)
     Sleep(0.1)
@@ -1045,6 +1046,7 @@ function steps.new_weapons()
     Sleep(0.3)
     local real, shots = world.QueueBastionAttack, {}
     world.QueueBastionAttack = function(self, id, ...) shots[#shots + 1] = id return real(self, id, ...) end
+    attacker.random = function() return 1 end -- no jams yet
     for _, slot in ipairs(attacker.slots) do
         attacker:HoldWeapon(slot.id)
         local before = mob.components.health.currenthealth
@@ -1058,6 +1060,11 @@ function steps.new_weapons()
     procs:AddPowerup("bonus_bullets")
     attacker:FireWeapon(attacker.slots[1])
     check("a gun with extra bullets fires three", #shots == 3, #shots)
+    shots = {}
+    attacker.random = function() return 0 end
+    local hp, _, jammed = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
+    check("a gun can jam, and then hits nothing", jammed == true and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
+    attacker.random = math.random
     world.QueueBastionAttack = real
     mob:Remove()
     w:Remove()
@@ -1241,7 +1248,30 @@ function steps.new_skills()
     oath:AddPowerup("holy_smackdown")
     for _ = 1, 10 do wurt:PushEvent("bastion_kill") end
     check("Holy Smackdown: the oath hurts enemies close by", lost(mob) > 0, lost(mob))
-    wurt:Remove(); mob:Remove()
+    -- His Halberd skills, with a teammate close by
+    local pal, paladin = hero("wilson", 7, 1), wurt.components.bastion_paladin
+    local arms, body = wurt.components.auto_attacker, wurt.components.health
+    local function share(p) return p.components.proc_engine:DamageTaken(100) end
+    local mine, theirs = share(wurt), share(pal)
+    for id, n in pairs({ aura_of_personal_space = 4, more_the_mermier = 4, lay_on_fins = 4, generous_tithe = 2, divine_snooze_button = 1 }) do oath:AddPowerup(id, n) end
+    -- The best aura counts, and a paladin that is not a real player is not in AllPlayers, so add Wurt for a moment
+    table.insert(AllPlayers, wurt)
+    local near = { share(wurt) / mine, share(pal) / theirs }
+    check("the paladin's aura: Wurt and a teammate take less damage", near[1] < 0.68 and math.abs(near[2] - 0.68) < 0.01, string.format("%.0f%% and %.0f%%", near[1] * 100, near[2] * 100))
+    body:SetPercent(0.5)
+    mob.Transform:SetPosition(ax + 8, 0, az)
+    Sleep(0.2)
+    local hp = body.currenthealth
+    arms:FireWeapon(arms.slots[1])
+    check("Lay on Fins: a swing that hits heals", body.currenthealth > hp + 1.5, string.format("%.1f", body.currenthealth - hp))
+    body:DoDelta(-body.maxhealth * 0.3)
+    check("Divine Snooze Button: nothing hurts Wurt and the teammate", paladin:IsShielding() and share(wurt) == 0 and share(pal) == 0)
+    Sleep(4.5)
+    check("for 4 seconds", share(pal) > 0)
+    arms:AddWeapon("black_powder_revolver"); arms:HoldWeapon("black_powder_revolver")
+    check("and no aura without the Halberd", math.abs(share(wurt) - mine) < 0.01 and math.abs(share(pal) - theirs) < 0.01)
+    for i = #AllPlayers, 1, -1 do if AllPlayers[i] == wurt then table.remove(AllPlayers, i) end end
+    pal:Remove(); wurt:Remove(); mob:Remove()
 
     local wolfgang, rage, _, life = hero("wolfgang", 5, 0)
     local wolf = wolfgang.components.bastion_werewolf

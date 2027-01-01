@@ -4,6 +4,8 @@ return {
     LEVEL_DAMAGE_BONUS = 0.18,
     SLOTS_FULL_MIGHT = 0.1,
     NEW_WEAPON_CHANCE = 0.25,
+    JAM_CHANCE = 0.1,
+    JAM_SECONDS = 1,
     WEAPONS = {
         iron_broadsword = {
             id = "iron_broadsword",
@@ -173,6 +175,7 @@ return {
             base_cd = 0.55,
             speed_per_level = 0.15,
             min_cd = 0.1,
+            slow_per_extra_shot = 0.25,
             range = 11,
             pierce = 1,
             knockback = 4,

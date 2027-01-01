@@ -294,9 +294,47 @@ local function Range(id, places)
     p.components.proc_engine = procs
     function procs:DealDamage(target, opts) target.hits[#target.hits + 1] = opts.base_damage end
     local attacker = AutoAttacker(p)
+    attacker.random = function() return 1 end -- no jams
     if id then attacker:AddWeapon(id) end
     return p, mobs, shots, attacker, procs
 end
+
+test("guns: one shot in ten jams them, cleaning oil makes it less, and other weapons never jam", function()
+    local p, mobs, shots, attacker, procs = Range("black_powder_revolver", { { 5, 0 } })
+    local function has(text, part) if not string.find(text, part, 1, true) then error(text) end end
+    local roll, slot = 0.0999, attacker.slots[1]
+    attacker.random = function() return roll end
+    local function wait() return string.format("%.3f", slot.cooldown) end
+    attacker:OnUpdate(1)
+    eq(#mobs[1].hits, 0); eq(shots[1].id, "gun_jam"); eq(#shots, 1); eq(wait(), "1.550") -- the normal wait and a second more
+    roll = 0.1
+    attacker:OnUpdate(2); eq(#mobs[1].hits, 1); eq(wait(), "0.550")
+    local gear = require("components/bastion_gear")(p)
+    for level, jams in ipairs({ 0.09, 0.08, 0.07 }) do
+        gear:Apply(require("defs/gear").GEAR.cleaning_oil)
+        local hits = #mobs[1].hits
+        roll = jams + 0.0001; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
+        roll = jams - 0.0001; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
+        has(CardText.Describe("gear", "cleaning_oil", level - 1).body, string.format("%d%% of shots instead of 10%%", jams * 100 + 0.5))
+    end
+    for _, id in ipairs({ "halberd", "crossbow", "ember_staff" }) do
+        local _, others, _, arms = Range(id, { { 3, 0 } })
+        arms.random = function() return 0 end
+        arms:FireWeapon(arms.slots[1]); eq(#others[1].hits, 1)
+    end
+end)
+
+test("extra bullets slow the Black Powder Revolver down, and no other gun", function()
+    local function has(text, part) if not string.find(text, part, 1, true) then error(text) end end
+    for id, waits in pairs({ black_powder_revolver = { 0.55, 0.825, 0.9625, 1.1, 1.2375 }, flintlock_repeater = { 0.75, 0.75, 0.75, 0.75, 0.75 } }) do
+        local _, _, _, attacker, procs = Range(id, { { 5, 0 } })
+        for copies, want in ipairs(waits) do
+            eq(string.format("%.4f", attacker:WaitAfter(attacker.slots[1])), string.format("%.4f", want))
+            procs:AddPowerup("bonus_bullets")
+        end
+    end
+    has(CardText.Describe("powerup", "bonus_bullets", 0).body, "waits 50% longer"); has(CardText.Describe("powerup", "bonus_bullets", 3).body, "waits 125% longer")
+end)
 
 test("extra bullets: three shots at first, up to six, the extra ones weaker and to both sides", function()
     local _, mobs, shots, attacker, procs = Range("flintlock_repeater", { { 10, 0 }, { 10 * math.cos(math.rad(12)), 10 * math.sin(math.rad(12)) }, { 10 * math.cos(math.rad(12)), -10 * math.sin(math.rad(12)) } })
@@ -483,7 +521,7 @@ end)
 test("holy smackdown: the oath's healing also hurts enemies close by, and cannot set itself off", function()
     local p, mobs, shots, _, procs = Range("halberd", { { 3, 0 }, { 20, 0 } })
     local kill
-    p.ListenForEvent = function(_, _, fn) kill = fn end
+    p.ListenForEvent = function(_, name, fn) if name == "bastion_kill" then kill = fn end end
     p.components.health = NewHealth()
     AllPlayers = { p }
     require("components/bastion_paladin")(p)
@@ -494,6 +532,53 @@ test("holy smackdown: the oath's healing also hurts enemies close by, and cannot
     function procs:DealDamage(...) deal(self, ...); for _ = 1, 20 do kill() end end
     for _ = 1, 10 do kill() end
     eq(#mobs[1].hits, 1); eq(mobs[1].hits[1], 50); eq(#mobs[2].hits, 0); eq(shots[#shots].id, "holy_smackdown")
+end)
+
+test("paladin skills: less damage and more healing, for teammates too, but only with the Halberd in hand", function()
+    local p, mobs, shots, attacker, procs = Range("halberd", { { 3, 0 }, { 3, 1 }, { 3, -1 }, { -3, 0 }, { 30, 0 } })
+    local real, now, on = GetTime, 100, {}
+    GetTime = function() return now end
+    p.ListenForEvent = function(_, name, fn) on[name] = fn end
+    p.PushEvent = function(_, name, data) if on[name] then on[name](p, data) end end
+    p.components.health = NewHealth()
+    local friend, far = Range(nil, {}), Range(nil, {})
+    friend.Transform.GetWorldPosition = function() return 5, 0, 0 end
+    far.Transform.GetWorldPosition = function() return 50, 0, 0 end
+    for _, one in ipairs({ friend, far }) do one.components.health = NewHealth() end
+    TheWorld.components.spatial_grid = { QueryRadius = function(_, x, z, r)
+        local found = {}
+        for _, m in ipairs(mobs) do local mx, _, mz = m.Transform:GetWorldPosition(); if (mx - x) ^ 2 + (mz - z) ^ 2 <= r * r then found[#found + 1] = m end end
+        return found
+    end, FindNearest = function() return mobs[1] end }
+    AllPlayers = { p, friend, far }
+    p.components.auto_attacker = attacker
+    local paladin = require("components/bastion_paladin")(p)
+    p.components.bastion_paladin = paladin
+    local function takes(one) return math.floor(one.components.proc_engine:DamageTaken(100) * 10 + 0.5) / 10 end
+    eq(takes(p), 100)
+    procs:AddPowerup("aura_of_personal_space", 2); eq(takes(p), 84); eq(takes(friend), 84); eq(takes(far), 100)
+    procs:AddPowerup("more_the_mermier", 3); eq(takes(p), math.floor(840 * 0.88 + 0.5) / 10); eq(takes(friend), 84) -- four enemies close by
+    procs:AddPowerup("lay_on_fins", 2); attacker:FireWeapon(attacker.slots[1]); eq(p.components.health.lost, -3) -- three in front, one behind
+    procs:AddPowerup("generous_tithe", 2)
+    for _ = 1, 10 do on.bastion_kill() end
+    eq(p.components.health.lost, -19); eq(friend.components.health.lost, -16); eq(far.components.health.lost, 0)
+    procs:AddPowerup("divine_snooze_button")
+    local hurt = { oldpercent = 0.4, newpercent = 0.25 }
+    SpawnPrefab = (function(spawn) return function(name) local e = spawn(name); e.entity.SetParent = function() end; e.kill_fx = function() end; return e end end)(SpawnPrefab)
+    p.DoTaskInTime = function() end
+    on.healthdelta(p, { oldpercent = 0.4, newpercent = 0.25, overtime = true }); eq(takes(p) > 0, true) -- hunger
+    on.healthdelta(p, hurt); eq(takes(p), 0); eq(takes(friend), 0); eq(takes(far), 100)
+    now = 104.1; eq(takes(friend), 84)
+    on.healthdelta(p, hurt); eq(takes(friend), 84) -- not ready yet
+    now = 160.1; on.healthdelta(p, hurt); eq(takes(friend), 0)
+    now = 300
+    attacker:AddWeapon("black_powder_revolver"); attacker:HoldWeapon("black_powder_revolver")
+    eq(takes(p), 100); eq(takes(friend), 100)
+    local before = p.components.health.lost
+    for _ = 1, 10 do on.bastion_kill() end
+    eq(p.components.health.lost, before - 10) -- the oath itself works with every weapon
+    on.healthdelta(p, hurt); eq(takes(p), 100)
+    GetTime = real
 end)
 
 test("courier pigeons: what monsters drop goes straight into storage", function()
@@ -527,6 +612,7 @@ test("cards: nobody is offered a skill they cannot use", function()
     local function suits(id, who, schools, copies) return Draft.Suits(POWERUPS[id], who, schools or {}, function(x) return copies and copies[x] or 0 end) end
     eq(suits("beard_insurance", "wilson"), true); eq(suits("beard_insurance", "willow"), false)
     for _, id in ipairs({ "full_moon_subscription", "anger_mismanagement", "overdue_manicure", "moonlight_savings_time" }) do eq(suits(id, "wolfgang"), true); eq(suits(id, "wurt"), false) end
+    for _, id in ipairs({ "aura_of_personal_space", "more_the_mermier", "lay_on_fins", "generous_tithe", "divine_snooze_button" }) do eq(suits(id, "wurt"), true); eq(suits(id, "willow"), false) end
     eq(suits("holy_smackdown", "wurt"), true); eq(suits("holy_smackdown", "wilson"), false)
     eq(suits("unnecessary_spin", "wilson", { Gun = true }), false); eq(suits("unnecessary_spin", "wilson", { Gun = true, Sword = true }), true)
     eq(suits("friendly_fire_department", "willow", { Magic = true }), false); eq(suits("friendly_fire_department", "willow", { Magic = true }, { unlicensed_firewall = 1 }), true)

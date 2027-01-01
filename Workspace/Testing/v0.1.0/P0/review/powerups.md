@@ -153,7 +153,7 @@ Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 
 `powerups.bonus_bullets` (Rare)
 
-Your guns fire 3 shots at once. Each extra one deals 35% of the damage.
+Your guns fire 3 shots at once. Each extra one deals 35% of the damage. The revolver then waits 50% longer between shots.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -292,6 +292,65 @@ When your oath heals, golden light deals 50 damage to enemies close to you.
 |---|---|---|---|---|---|
 | Damage `smite_damage` | 50 | 100 | 200 |  | To each enemy in reach, every time the oath heals |
 | Reach `smite_radius` | 5 units |  |  |  | Around Wurt |
+
+### Aura of Personal Space
+
+`powerups.aura_of_personal_space` (Rare, only Wurt)
+
+With the Halberd in hand, you and teammates nearby take 8% less damage.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Less damage taken `aura_guard_per_stack` | 8% | 16% | 24% |  | For Wurt and for teammates inside the reach of the Paladin's Oath. Two paladins do not add up |
+| Ring shown every `aura_pulse` | 3s |  |  |  | Only a visual |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
+
+### The More the Mermier
+
+`powerups.more_the_mermier` (Rare, only Wurt)
+
+With the Halberd in hand, you take 1% less damage for every enemy close to you, up to 10%.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Less damage taken per enemy close by `guard_per_enemy` | 1% | 2% | 3% |  | Only for Wurt |
+| Most enemies that count `guard_most_enemies` | 10 |  |  |  |  |
+| Close by means `guard_radius` | 6 units |  |  |  |  |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
+
+### Lay on Fins
+
+`powerups.lay_on_fins` (Rare, only Wurt)
+
+Every enemy a Halberd swing hits heals you for 1, up to 6 enemies a swing.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Health per enemy hit `leech_per_hit` | 0.5 | 1.0 | 1.5 |  | By a swing of the Halberd |
+| Most enemies that count `leech_most_hits` | 6 |  |  |  | Per swing |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
+
+### Generous Tithe
+
+`powerups.generous_tithe` (Common, only Wurt)
+
+With the Halberd in hand, your oath heals you and teammates nearby for 3 more.
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| More healing from the oath `oath_heal_per_stack` | 3 | 6 | 12 |  | For Wurt and for teammates nearby |
+
+### Divine Snooze Button
+
+`powerups.divine_snooze_button` (Unique, only Wurt)
+
+A hit below 30% health: nothing hurts you or teammates nearby for 4s. Halberd only, once every 60s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Starts below `shield_below` | 30% |  | Of maximum health, when a hit leaves him there |
+| No damage for `shield_seconds` | 4s |  | Wurt and teammates nearby |
+| Ready again after `shield_rest` | 60s |  | Counted from the start |
 
 ### Courier Pigeons
 

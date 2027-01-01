@@ -29,7 +29,7 @@ test("cards: a weapon shows new, then its next level with the damage it will rea
     eq(c.status, "New. Click its icon to use it.")
     has(c.body, "26 damage")
     c = CardText.Describe("weapon", "flintlock_repeater", 1, false)
-    eq(c.status, "Level 1 to 2 (was 26 damage)")
+    eq(c.status, "Level 1 to 2 (was 26 every 0.75s)")
     has(c.body, "31 damage")
 end)
 
@@ -68,11 +68,11 @@ end)
 test("attack fx: every weapon and tower has a visual, and its anim file is loaded", function()
     local files = {}
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
-    local ids = { "willow_blast", "ballista", "bombard", "pylon", "sawkeep" }
+    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]
-        eq(spec ~= nil and (files[spec.sweep or spec.build] or (spec.slash and not spec.sweep)), true)
+        eq(spec ~= nil and (spec.claws or spec.flames or files[spec.sweep or spec.build] or (spec.slash and not spec.sweep)), true)
     end
 end)
 
@@ -84,7 +84,7 @@ test("attack fx: firing sends a shot from the shooter to the enemy", function()
     }
     local shots = {}
     function TheWorld:QueueBastionAttack(id, sx, sz, tx, tz) shots[#shots + 1] = { id = id, sx = sx, sz = sz, tx = tx, tz = tz } end
-    player.components.proc_engine = { DealDamage = function() end }
+    player.components.proc_engine = { DealDamage = function() end, GetExtraShots = function() return 0 end, GetPower = function() return 0 end }
     player.components.inventory = NewInventory({})
     for id in pairs(WEAPON_DATA.WEAPONS) do
         shots = {}
@@ -147,6 +147,8 @@ test("hud: the weapon in use and everything that works with it is in colour, the
     eq(why("passive", "willow", "iron_broadsword"), "Inactive: needs a Magic weapon")
     eq(why("passive", "willow", "ember_staff"), nil)
     eq(why("passive", "wilson", "halberd"), nil)
+    eq(why("powerup", "bonus_bullets", "halberd"), "Inactive: needs a Gun weapon"); eq(why("powerup", "bonus_bullets", "handcannon"), nil)
+    eq(why("passive", "werewolf", "sledgehammer", true), "Waits until you are below 25% health"); eq(why("passive", "werewolf", "sledgehammer", false), nil)
     eq(why("gear", "armour_padding", "halberd"), nil)
     eq(why("powerup", "best_friend_bracelets", "halberd", true), "Inactive: no teammate has it")
     eq(CardText.Unpack(CardText.Pack({ { kind = "powerup", id = "best_friend_bracelets", owned = 2, inactive = true } }))[1].inactive, true)

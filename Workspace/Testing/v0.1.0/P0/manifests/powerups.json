@@ -98,6 +98,41 @@
       "frenzy_kills": 5,
       "frenzy_duration": 4
     },
+    "bonus_bullets": {
+      "name": "Buy One Bullet, Get Two Free",
+      "icon": "slingshotammo_gold",
+      "flavor": "Terms and conditions are also lead.",
+      "needs": "Gun",
+      "extra_shots": 2,
+      "extra_per_copy": 1,
+      "extra_damage": 0.35,
+      "spread_deg": 12,
+      "max_copies": 4
+    },
+    "echoing_fire_alarm": {
+      "name": "Echoing Fire Alarm",
+      "icon": "willow_ember",
+      "flavor": "This is not a drill. Well, twice not a drill.",
+      "needs": "Magic",
+      "extra_shots": 1,
+      "extra_per_copy": 1,
+      "extra_damage": 0.4,
+      "spread_deg": 14,
+      "max_copies": 5
+    },
+    "unlicensed_firewall": {
+      "name": "Unlicensed Firewall",
+      "icon": "campfire",
+      "flavor": "Blocks all incoming traffic. And some friends.",
+      "needs": "Magic",
+      "cast_chance": 0.05,
+      "fire_damage": 25,
+      "fire_seconds": 5,
+      "fire_length": 9,
+      "player_damage": 6,
+      "fort_damage": 20,
+      "max_copies": 4
+    },
     "unionized_wrench": {
       "name": "Unionized Catapult Wrench",
       "icon": "winona_catapult_item",

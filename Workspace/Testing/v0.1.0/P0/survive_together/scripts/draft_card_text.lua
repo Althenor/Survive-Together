@@ -8,6 +8,7 @@ local ARMOUR = require("defs/equipment").ARMOUR
 local POWERUPS = require("defs/powerups")
 local GEAR = require("defs/gear").GEAR
 local CHARACTERS = require("defs/characters")
+local FORMS = require("defs/forms")
 local Materials = require("materials")
 local Rarity = require("rarity")
 
@@ -21,7 +22,8 @@ local WEAPON_ACTION = {
         return string.format("An arrow that goes through up to %d enemies.", d.pierce)
     end,
     bullet = function() return "Fast shots at the nearest enemy." end,
-    fireburst = function() return "A fireball that hits everything near its target." end,
+    fireburst = function(d) return d.school == "Gun" and "A cannonball that blows up everything near its target." or "A fireball that hits everything near its target." end,
+    slam = function() return "Smashes the ground and hits everything near the target." end,
 }
 
 local POWERUP_TEXT = {
@@ -48,6 +50,11 @@ local POWERUP_TEXT = {
     overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,
     impatient_war_horn = function(d)
         return string.format("Each kill makes you attack %s faster for %ds, up to %d kills in a row.", Pct(d.frenzy_speed_per_stack), d.frenzy_duration, d.frenzy_kills)
+    end,
+    bonus_bullets = function(d, n) return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
+    echoing_fire_alarm = function(d, n) return string.format("Your staffs throw %d fireballs at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
+    unlicensed_firewall = function(d, n)
+        return string.format("Magic attacks have a %s chance to raise a wall of fire: %d damage a second. It also burns teammates and the fort!", Pct(d.cast_chance * n), d.fire_damage * n)
     end,
     best_friend_bracelets = function(d) return string.format("+%s damage and +%s crit chance for each teammate who also has these.", Pct(d.coop_might_per_ally), Pct(d.coop_crit_per_ally)) end,
 }
@@ -80,8 +87,12 @@ local PASSIVE_TEXT = {
     end,
     willow = function(d) return string.format("Enemies you kill with fire explode for %s of the hit's damage.", Pct(d.blast_share)) end,
     wolfgang = function(d)
-        return string.format("Every kill makes you stronger but heavier: up to +%s damage and %s slower. It fades %d seconds after your last kill.",
+        return string.format("Kills make you stronger but heavier: up to +%s damage, %s slower. It fades %ds after the last kill. Badly hurt, you turn into a werewolf.",
             Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after)
+    end,
+    werewolf = function(d)
+        return string.format("A hit that leaves you below %s health turns you into a werewolf for %ds: %s faster, with claws that also hurt teammates and the fort.",
+            Pct(d.below_health), d.form_seconds, Pct(d.speed_bonus))
     end,
     wurt = function(d)
         local armor = 0
@@ -124,11 +135,11 @@ end
 -- Returns { icon, title, tag, colour, body, status }, or nil for an unknown choice.
 function M.Describe(kind, id, owned, slots_full, current)
     owned = owned or 0
-    if kind == "passive" and CHARACTERS[id] then
-        local d = CHARACTERS[id]
+    if kind == "passive" and (CHARACTERS[id] or FORMS[id]) then
+        local d = CHARACTERS[id] or FORMS[id]
         return {
             icon = d.icon, title = d.name, tag = "Your passive", colour = d.colour, body = PASSIVE_TEXT[id](d),
-            status = d.levels and string.format("Level %d of %d", owned, d.levels) or "Always on",
+            status = d.levels and string.format("Level %d of %d", owned, d.levels) or d.form_rest and string.format("Then %ds of rest", d.form_rest) or "Always on",
         }
     end
     if current then
@@ -168,6 +179,7 @@ function M.Describe(kind, id, owned, slots_full, current)
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
         if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end
+        if d.mine_power then card.body = card.body .. string.format(" It also mines rocks, %s faster with a pickaxe.", Pct(d.pickaxe_bonus)) end
         card.status = owned == 0 and "New. Click its icon to use it."
             or string.format(d.speed_per_level and "Level %d to %d (was %s every %.2fs)" or "Level %d to %d (was %s damage)",
                 owned, owned + 1, Num(M.WeaponDamage(d, owned)), M.WeaponTime(d, owned))
@@ -177,14 +189,16 @@ function M.Describe(kind, id, owned, slots_full, current)
         local status = string.format(d.group and "The team has %d, this adds 1 more" or "You have %d, this adds 1 more", owned)
         if tier == "unique" then
             status = d.group and "One copy only, for the whole team" or "One copy only"
+        elseif d.max_copies then
+            status = string.format("Copy %d of %d", math.min(owned + 1, d.max_copies), d.max_copies)
         elseif owned == 0 then
             status = "New"
-        elseif Rarity.IsDouble(owned + 1) then
+        elseif Rarity.IsDouble(id, owned + 1) then
             status = string.format(d.group and "Team has %d, this one counts double!" or "You have %d, this one counts double!", owned)
         end
         return {
             icon = d.icon, title = d.name, tag = Rarity.NAME[tier] .. (d.group and " fortress upgrade" or " skill"), colour = Rarity.COLOUR[tier],
-            body = POWERUP_TEXT[id](d), status = status,
+            body = POWERUP_TEXT[id](d, math.min(owned + 1, d.max_copies or math.huge)), status = status,
         }
     end
 end
@@ -195,8 +209,10 @@ local NEEDS = { passive = { willow = "Magic" } }
 -- Why something the player owns does nothing right now, or nil while it works. held: id of the held weapon.
 function M.WhyInactive(entry, held)
     if entry.kind == "weapon" then return entry.id ~= held and "Not in use. Click to hold it." or nil end
+    local form = entry.kind == "passive" and FORMS[entry.id]
+    if form then return entry.inactive and string.format("Waits until you are below %s health", Pct(form.below_health)) or nil end
     if entry.inactive then return "Inactive: no teammate has it" end
-    local needs, def = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id], WEAPONS[held]
+    local needs, def = NEEDS[entry.kind] and NEEDS[entry.kind][entry.id] or entry.kind == "powerup" and POWERUPS[entry.id].needs, WEAPONS[held]
     if needs and (def == nil or def.school ~= needs) then return string.format("Inactive: needs a %s weapon", needs) end
 end
 

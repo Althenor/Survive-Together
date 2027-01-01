@@ -11,7 +11,7 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | Tier | Colour | What it is | Stacks? |
 |---|---|---|---|
 | Common | Grey | Small bonuses that always help. The base of every build | Yes, without a limit |
-| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes, without a limit |
+| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes. A few stop at 4 or 5 copies |
 | Unique | Gold | Changes how you play. Strong at once, but never grows | No, one copy only |
 
 ## Chances at a glance
@@ -28,8 +28,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 |  | Common | Rare | Unique |
 |---|---|---|---|
 | Materials | Rocks, Cut Stone, Gold Nugget, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
-| Weapons | Iron Broadsword, Hunter's Longbow, Flintlock Repeater, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star | Halberd |
-| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn |
+| Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hand Cannon | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |
+| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Overcaffeinated Jellybeans | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn |
 | Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Pop-Up Spikes | Explosive Rubble, Cosy Hearth |
 | Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Healing Salve, Axe, Pickaxe | Marble Suit | Houndskull Helmet |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
@@ -45,7 +45,7 @@ The first card stays a weapon, the second a skill and the third a fortress upgra
 
 ## How copies add up
 
-Every copy number 3, 6, 9 and so on of a common or rare skill counts double.
+Every copy number 3, 6, 9 and so on of a common or rare skill counts double, except for skills with a limited number of copies.
 
 | Copies you have | 1 | 2 | 3 | 4 | 6 | 9 | 12 |
 |---|---|---|---|---|---|---|---|
@@ -109,7 +109,7 @@ When it drops a material instead of giving cards.
 
 `stacking.copies`
 
-Common and rare skills stack without a limit. A unique one can be had only once.
+Common and rare skills stack without a limit, except a few that say how many copies there are. A unique one can be had only once.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -172,22 +172,27 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Weapons
 
-4 common, 3 rare, 1 unique. Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.
+3 common, 6 rare, 4 unique. Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.
 
 | Item | Tier | Change to | Highest level | Damage per second at level 1 | At level 5 | At the highest level | Note |
 |---|---|---|---|---|---|---|---|
 | Iron Broadsword `weapon_tiers.iron_broadsword.tier` | Common |  | 7 | 24 | 67 | 96 |  |
 | Hunter's Longbow `weapon_tiers.hunters_longbow.tier` | Common |  | 7 | 30 | 52 | 63 |  |
-| Flintlock Repeater `weapon_tiers.flintlock_repeater.tier` | Common |  | 7 | 35 | 60 | 72 |  |
 | Ember Fire Staff `weapon_tiers.ember_staff.tier` | Common |  | 7 | 22 | 38 | 45 |  |
 | Battle Spear `weapon_tiers.battle_spear.tier` | Rare |  | 6 | 30 | 52 | 57 |  |
 | Ham Bat `weapon_tiers.ham_bat.tier` | Rare |  | 6 | 24 | 42 | 46 |  |
 | Morning Star `weapon_tiers.morning_star.tier` | Rare |  | 6 | 23 | 39 | 43 |  |
-| Halberd `weapon_tiers.halberd.tier` | Unique |  | 5 | 25 | 69 | 69 |  |
+| Black Powder Revolver `weapon_tiers.black_powder_revolver.tier` | Rare |  | 6 | 36 | 100 | 121 |  |
+| Crossbow `weapon_tiers.crossbow.tier` | Rare |  | 6 | 33 | 56 | 62 |  |
+| Hand Cannon `weapon_tiers.handcannon.tier` | Rare |  | 6 | 28 | 48 | 52 |  |
+| Halberd `weapon_tiers.halberd.tier` | Unique |  | 5 | 25 | 69 | 69 | Wurt starts with it, only Wurt can have it |
+| Flintlock Repeater `weapon_tiers.flintlock_repeater.tier` | Unique |  | 5 | 35 | 95 | 95 | Wilson starts with it, only he can have it |
+| Sledgehammer `weapon_tiers.sledgehammer.tier` | Unique |  | 5 | 27 | 74 | 74 | Wolfgang starts with it, only he can have it |
+| Fire Brigade Whistle `weapon_tiers.fire_brigade_whistle.tier` | Unique |  | 5 | 25 | 68 | 68 | Willow starts with it, only she can have it |
 
 ## Skills
 
-5 common, 4 rare, 3 unique. The numbers are on the [powerups page](powerups.md).
+5 common, 7 rare, 3 unique. The numbers are on the [powerups page](powerups.md).
 
 | Item | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|
@@ -200,6 +205,9 @@ Weapons stack by levelling up. Common ones go further.
 | Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
 | Weaponized Wet Goop `skill_tiers.weaponized_wet_goop.tier` | Rare |  | Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, for 4s. |  |
+| Buy One Bullet, Get Two Free `skill_tiers.bonus_bullets.tier` | Rare |  | Your guns fire 3 shots at once. Each extra one deals 35% of the damage. | Up to 4 copies. Only offered when you have a gun |
+| Echoing Fire Alarm `skill_tiers.echoing_fire_alarm.tier` | Rare |  | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Up to 5 copies. Only offered when you have a magic weapon |
+| Unlicensed Firewall `skill_tiers.unlicensed_firewall.tier` | Rare |  | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Up to 4 copies. Only offered when you have a magic weapon |
 | Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | Unique |  | When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s. |  |
 | Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Only offered when you play with others |
 | Impatient War Horn `skill_tiers.impatient_war_horn.tier` | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |

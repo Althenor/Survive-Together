@@ -30,6 +30,20 @@
     "image": "handcannon.png",
     "hand": [49, 220]
   },
+  "st_black_powder_revolver": {
+    "image": "black_powder_revolver.png",
+    "hand": [54, 150]
+  },
+  "st_fire_brigade_whistle": {
+    "image": "fire_brigade_whistle.png",
+    "hand": [66, 262]
+  },
+  "st_claw_marks": {
+    "scale": 1,
+    "anims": {
+      "claws": { "image": "claw_marks.png", "foot": [110, 90] }
+    }
+  },
   "st_arrow": {
     "scale": 1,
     "anims": {

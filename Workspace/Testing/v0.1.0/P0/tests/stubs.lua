@@ -37,7 +37,7 @@ function NewAnimState()
         return function(self, value) self.now[method] = value end
     end })
 end
-ACTIONS = { CHOP = "CHOP" }
+ACTIONS = { CHOP = "CHOP", MINE = "MINE" }
 COLLISION = { SMALLOBSTACLES = 8192, CHARACTERS = 1024 }
 Bodies = 0 -- solid pieces standing in the test world
 function CreateEntity()
@@ -82,7 +82,7 @@ end
 function SpawnPrefab(name)
     local e = NewEntity(0, 0)
     e.prefab = name
-    e.HasTag = function(_, tag) return tag == "CHOP_tool" and name == "axe" end
+    e.HasTag = function(_, tag) return tag == "CHOP_tool" and name == "axe" or tag == "MINE_tool" and name == "pickaxe" end
     e.Remove = function(self) self.removed = true end
     e.components.inventoryitem = { OnPickup = noop }
     return e
@@ -120,3 +120,10 @@ function known_bug(id, name, fn) record(name, id, fn) end
 function eq(got, want)
     if got ~= want then error("got " .. tostring(got) .. ", want " .. tostring(want), 2) end
 end
+
+-- The game forbids setting undeclared globals; the easiest one to set by accident is _
+assert(getmetatable(_G) == nil)
+setmetatable(_G, { __newindex = function(t, k, v)
+    if k == "_" then error("assign to undeclared variable '_'", 2) end
+    rawset(t, k, v)
+end })

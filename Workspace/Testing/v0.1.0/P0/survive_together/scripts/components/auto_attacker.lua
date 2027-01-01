@@ -7,7 +7,9 @@ local WEAPON_DATA = require("defs/weapons")
 local WEAPON_DEFS = WEAPON_DATA.WEAPONS
 local CardText = require("draft_card_text")
 local WeaponPose = require("weapon_pose")
-local Chopping = require("chopping")
+local WeaponWork = require("weapon_work")
+local FriendlyFire = require("friendly_fire")
+local Firewall = require("firewall")
 
 local AutoAttacker = Class(function(self, inst)
     self.inst = inst
@@ -18,7 +20,7 @@ local AutoAttacker = Class(function(self, inst)
     local function Refresh() self:RefreshHeld() end
     self.inst:ListenForEvent("equip", Refresh)
     self.inst:ListenForEvent("unequip", Refresh)
-    self.inst:ListenForEvent("newstate", function() WeaponPose.Show(self.inst, self.held) end) -- the tool while it works, else the weapon
+    self.inst:ListenForEvent("newstate", function() WeaponPose.Show(self.inst, self.form and self.form.id or self.held) end) -- the tool while it works, else the weapon
 end)
 
 function AutoAttacker:AddWeapon(weapon_id)
@@ -58,11 +60,11 @@ function AutoAttacker:HoldWeapon(weapon_id)
     return true
 end
 
--- What the character shows in the hand, and how well it chops
+-- What the character shows in the hand, and how well it chops and mines
 function AutoAttacker:RefreshHeld()
-    WeaponPose.Show(self.inst, self.held)
+    WeaponPose.Show(self.inst, self.form and self.form.id or self.held)
     local work = self.inst.components.workmultiplier
-    if work then work:AddMultiplier(ACTIONS.CHOP, Chopping.Power(self.inst), "st_weapon") end
+    for _, job in ipairs(work and WeaponWork.JOBS or {}) do work:AddMultiplier(ACTIONS[job.action], WeaponWork.Power(self.inst, job), "st_weapon") end
 end
 
 function AutoAttacker:GetActiveSlot()
@@ -82,15 +84,83 @@ function AutoAttacker:GetWeapons()
     return self.slots
 end
 
-local function QueueAttack(player, id, sx, sz, tx, tz)
-    WeaponPose.Attack(player, id, tx, tz)
-    if TheWorld and TheWorld.QueueBastionAttack then
-        TheWorld:QueueBastionAttack(id, sx, sz, tx, tz)
-    end
+local function Length(dx, dz)
+    local len = math.sqrt(dx * dx + dz * dz)
+    if len < 0.001 then return 1, 0, 1 end
+    return dx / len, dz / len, len
 end
 
-function AutoAttacker:FireWeapon(slot)
-    local def = WEAPON_DEFS[slot.id]
+local function Turn(ux, uz, degrees)
+    local a = math.rad(degrees)
+    return ux * math.cos(a) - uz * math.sin(a), ux * math.sin(a) + uz * math.cos(a)
+end
+
+-- Everything one attack needs to know about its weapon
+function AutoAttacker:Hit(enemy, def, damage, origin)
+    self.inst.components.proc_engine:DealDamage(enemy, {
+        base_damage = damage,
+        school = def.school,
+        proc_coeff = def.proc_coeff,
+        bonus_crit_chance = def.bonus_crit_chance,
+        knockback = def.knockback,
+        origin_ent = origin,
+        weapon_id = def.id,
+    })
+end
+
+-- One shot along the direction (ux, uz). Returns where it ends.
+function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
+    local hits = {}
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55)) do
+        local ex, _, ez = e.Transform:GetWorldPosition()
+        local relx, relz = ex - px, ez - pz
+        local proj = relx * ux + relz * uz
+        if proj >= 0 and proj <= def.range and math.abs(relx * (-uz) + relz * ux) <= 1.25 then
+            hits[#hits + 1] = { ent = e, dist = proj }
+        end
+    end
+    table.sort(hits, function(a, b) return a.dist < b.dist end)
+    local last = math.min(def.pierce or 1, #hits)
+    local end_x, end_z = px + ux * def.range, pz + uz * def.range
+    for i = 1, last do
+        local hit_ent = hits[i].ent
+        if i == last and hit_ent:IsValid() then
+            local x, _, z = hit_ent.Transform:GetWorldPosition()
+            end_x, end_z = x, z
+        end
+        self:Hit(hit_ent, def, damage)
+    end
+    return end_x, end_z
+end
+
+function AutoAttacker:Blast(def, damage, x, z, origin)
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius)) do self:Hit(e, def, damage, origin) end
+end
+
+-- Where the extra shots of a gun or staff go: a gun fans them out, magic looks for other enemies first
+function AutoAttacker:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest)
+    local out = {}
+    if def.school == "Magic" then
+        local others = {}
+        for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px, pz, def.range)) do
+            if e ~= nearest then
+                local x, _, z = e.Transform:GetWorldPosition()
+                others[#others + 1] = { x = x, z = z, d = (x - px) ^ 2 + (z - pz) ^ 2 }
+            end
+        end
+        table.sort(others, function(a, b) return a.d < b.d end)
+        for i = 1, math.min(n, #others) do out[i] = others[i] end
+    end
+    for i = #out + 1, n do -- to both sides in turn
+        local sx, sz = Turn(ux, uz, math.ceil(i / 2) * spread * (i % 2 == 1 and 1 or -1))
+        out[i] = { x = px + sx * dist, z = pz + sz * dist, ux = sx, uz = sz }
+    end
+    return out
+end
+
+-- form: what a transformed character fights with instead of the weapon
+function AutoAttacker:FireWeapon(slot, form)
+    local def = form or WEAPON_DEFS[slot.id]
     local grid = TheWorld and TheWorld.components.spatial_grid
     local proc = self.inst.components.proc_engine
     if def == nil or grid == nil or proc == nil then return false end
@@ -102,83 +172,53 @@ function AutoAttacker:FireWeapon(slot)
     end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
-    local dmg = CardText.WeaponDamage(def, slot.level)
+    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level)
+    local ux, uz, dist = Length(tx - px, tz - pz)
+    local end_x, end_z = tx, tz
 
     if def.pattern == "cleave" then
         local aim_angle = math.atan2(tz - pz, tx - px)
         local half_arc = math.rad((def.arc_deg or 140) * 0.5)
-        local targets = grid:QueryRadius(px, pz, def.range)
-        for i = 1, #targets do
-            local e = targets[i]
-            local ex, _, ez = e.Transform:GetWorldPosition()
-            local ang = math.atan2(ez - pz, ex - px)
-            local diff = math.abs(math.atan2(math.sin(ang - aim_angle), math.cos(ang - aim_angle)))
-            if diff <= half_arc then
-                proc:DealDamage(e, {
-                    base_damage = dmg,
-                    school = def.school,
-                    proc_coeff = def.proc_coeff,
-                    knockback = def.knockback,
-                    weapon_id = def.id,
-                })
-            end
+        local function InArc(x, z)
+            local ang = math.atan2(z - pz, x - px)
+            return math.abs(math.atan2(math.sin(ang - aim_angle), math.cos(ang - aim_angle))) <= half_arc
         end
-        QueueAttack(self.inst, def.id, px, pz, tx, tz)
-
+        for _, e in ipairs(grid:QueryRadius(px, pz, def.range)) do
+            local ex, _, ez = e.Transform:GetWorldPosition()
+            if InArc(ex, ez) then self:Hit(e, def, dmg) end
+        end
+        if def.player_damage then -- claws do not tell friend from foe
+            FriendlyFire.Hit(self.inst, function(x, z) return (x - px) ^ 2 + (z - pz) ^ 2 <= def.range ^ 2 and InArc(x, z) end,
+                def.player_damage, def.fort_damage, def.id)
+        end
     elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
-        local dx, dz = tx - px, tz - pz
-        local len = math.sqrt(dx * dx + dz * dz)
-        if len < 0.001 then dx, dz, len = 1, 0, 1 end
-        local ux, uz = dx / len, dz / len
-        local candidates = grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55)
-        local hits = {}
-        for i = 1, #candidates do
-            local e = candidates[i]
-            local ex, _, ez = e.Transform:GetWorldPosition()
-            local relx, relz = ex - px, ez - pz
-            local proj = relx * ux + relz * uz
-            if proj >= 0 and proj <= def.range then
-                local perp = math.abs(relx * (-uz) + relz * ux)
-                if perp <= 1.25 then
-                    hits[#hits + 1] = { ent = e, dist = proj }
-                end
-            end
-        end
-        table.sort(hits, function(a, b) return a.dist < b.dist end)
-        local max_pierce = def.pierce or 1
-        local end_x, end_z = px + ux * def.range, pz + uz * def.range
-        for i = 1, math.min(max_pierce, #hits) do
-            local hit_ent = hits[i].ent
-            if i == math.min(max_pierce, #hits) and hit_ent:IsValid() then
-                end_x, _, end_z = hit_ent.Transform:GetWorldPosition()
-            end
-            proc:DealDamage(hit_ent, {
-                base_damage = dmg,
-                school = def.school,
-                proc_coeff = def.proc_coeff,
-                bonus_crit_chance = def.bonus_crit_chance,
-                knockback = def.knockback,
-                weapon_id = def.id,
-            })
-        end
-        QueueAttack(self.inst, def.id, px, pz, end_x, end_z)
-
-    elseif def.pattern == "fireburst" then
-        local targets = grid:QueryRadius(tx, tz, def.aoe_radius or 2.5)
-        for i = 1, #targets do
-            proc:DealDamage(targets[i], {
-                base_damage = dmg,
-                school = def.school,
-                proc_coeff = def.proc_coeff,
-                knockback = def.knockback,
-                origin_ent = nearest,
-                weapon_id = def.id,
-            })
-        end
-        QueueAttack(self.inst, def.id, px, pz, tx, tz)
+        end_x, end_z = self:Shoot(def, dmg, px, pz, ux, uz)
+    else -- "fireburst" and "slam" hit everything near the target
+        self:Blast(def, dmg, tx, tz, nearest)
     end
+    WeaponPose.Attack(self.inst, def.id, tx, tz)
+    self:Show(def, px, pz, end_x, end_z)
 
+    local n, share, spread = proc:GetExtraShots(def.school)
+    if n > 0 and def.pattern ~= "cleave" and def.pattern ~= "slam" then
+        for _, at in ipairs(self:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest)) do
+            local x, z = at.x, at.z
+            if def.aoe_radius then self:Blast(def, dmg * share, x, z) else x, z = self:Shoot(def, dmg * share, px, pz, at.ux, at.uz) end
+            self:Show(def, px, pz, x, z)
+        end
+    end
+    if def.school == "Magic" then Firewall.Try(self.inst, px, pz, tx, tz) end
     return true
+end
+
+function AutoAttacker:Show(def, sx, sz, tx, tz)
+    if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack(def.id, sx, sz, tx, tz) end
+end
+
+-- def: from defs/forms.lua, or nil to go back to the weapon
+function AutoAttacker:SetForm(def)
+    self.form, self.form_cooldown = def, 0
+    self:RefreshHeld()
 end
 
 function AutoAttacker:OnUpdate(dt)
@@ -186,6 +226,14 @@ function AutoAttacker:OnUpdate(dt)
         return
     end
     for _, slot in ipairs(self.slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
+
+    if self.form then
+        self.form_cooldown = self.form_cooldown - dt
+        if self.form_cooldown <= 0 then
+            self.form_cooldown = self:FireWeapon(nil, self.form) and CardText.WeaponTime(self.form, 1, self.inst.components.proc_engine:GetAttackSpeedBonus()) or 0.1
+        end
+        return
+    end
 
     local slot = self:GetActiveSlot()
     if slot == nil or slot.cooldown > 0 then return end

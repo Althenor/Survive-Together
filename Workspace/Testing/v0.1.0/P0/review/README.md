@@ -7,7 +7,7 @@ Every skill, effect and multiplier in the mod, one page per manifest:
 - [Weapons and tools](weapons.md): The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
 - [Powerups](powerups.md): Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. A unique one can be had once. See Rarity.
 - [Forge](forge.md): Made with gathered materials, key C.
-- [Characters](characters.md): Passives and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
+- [Characters](characters.md): Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
@@ -46,12 +46,17 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 
 | | Level 1 | Level 2 | Level 3 | Range | Hits |
 |---|---|---|---|---|---|
-| Flintlock Repeater | 34.7 | 40.9 | 47.1 | 13.5 | 1 enemy |
+| Black Powder Revolver | 36.4 | 49.3 | 64.3 | 11 | 1 enemy |
+| Flintlock Repeater | 34.7 | 47.0 | 61.3 | 13.5 | 1 enemy |
 | Ballista Spire (tower) | 34.4 | 58.0 | 87.7 | 18 | 1 enemy |
 | Blade-Whirl Bastion (tower) | 33.3 | 56.2 | 85.0 | 6 | Everything near the target |
+| Crossbow | 32.6 | 38.5 | 44.4 | 16 | Up to 5 in a line |
 | Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
 | Battle Spear | 30.0 | 35.4 | 40.8 | 6.5 | Up to 4 in a line |
+| Hand Cannon | 27.6 | 32.6 | 37.6 | 8 | Everything near the target |
+| Sledgehammer | 27.0 | 36.6 | 47.7 | 5 | Everything near the target |
 | Halberd | 25.0 | 33.9 | 44.2 | 5.2 | Everything in front |
+| Fire Brigade Whistle | 24.5 | 33.3 | 43.4 | 12 | Everything near the target |
 | Ham Bat | 24.4 | 28.8 | 33.2 | 4.2 | Everything in front |
 | Iron Broadsword | 24.3 | 33.0 | 43.0 | 4.5 | Everything in front |
 | Morning Star | 22.9 | 27.0 | 31.1 | 4 | Everything around you |

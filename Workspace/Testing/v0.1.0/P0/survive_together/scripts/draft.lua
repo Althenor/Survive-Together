@@ -48,11 +48,11 @@ function M.Weapon(levels, character, random, odds)
 end
 
 -- Rolls the tier first. Within it, there is a good chance of another copy of something the player (or for the fortress: the team) has.
--- Left out: what is still locked, unique ones that are taken, and what needs teammates when there are none.
+-- Left out: what is still locked, unique or limited ones that are taken, and what needs teammates when there are none.
 function M.Powerup(fortress, unlocked, random, odds, copies)
     local pools = Pools()
     for _, id in ipairs(POWERUP_IDS) do
-        local taken = Rarity.IsUnique("powerup", id) and copies(id) > 0
+        local taken = copies(id) >= Rarity.Most(id)
         if FortUpgrades.Is(id) == fortress and unlocked(id) and not taken and not (POWERUPS[id].coop_only and #AllPlayers < 2) then
             table.insert(pools[Rarity.Of("powerup", id)], id)
         end

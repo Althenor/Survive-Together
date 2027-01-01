@@ -19,7 +19,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only"}
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
@@ -86,6 +86,8 @@ def validate(data, fields):
                     why = problem(field, value, weapons)
                     if why:
                         errors.append(f"{name}.json {id_} {path}: {why}")
+    errors += [f"characters.json {who}: {w} belongs to {weapons[w]['only']}" for who, w in data["characters"]["starters"]["starters"].items()
+               if who != "name" and weapons.get(w, {}).get("only", who) != who]
     for id_, passive in data["characters"]["passives"].items():
         errors += [f"characters.json {id_} outfit: {piece} is not in the armour list of equipment.json"
                    for piece in passive.get("outfit", []) if piece not in data["equipment"]["armour"]]
@@ -156,6 +158,7 @@ def lua_modules(d):
         "powerups": clean(d["powerups"]["powerups"]),
         "gear": {"GEAR": gear, "ORDER": list(gear)},
         "characters": clean(d["characters"]["passives"], False),
+        "forms": clean(d["characters"]["forms"]),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
@@ -178,7 +181,7 @@ def rarity_module(d):
             "DROP_NAMES": {k: names[k]["name"] for k in dropped}}
 
 
-SOURCE = {"rarity": "rarity.json and materials.json", "gear": "forge.json", "weapons": "weapons.json and characters.json"}
+SOURCE = {"rarity": "rarity.json and materials.json", "gear": "forge.json", "weapons": "weapons.json and characters.json", "forms": "characters.json"}
 
 
 def lua_files(d):
@@ -355,7 +358,7 @@ def tier_lists(d, body):
     out += ["## How copies add up", ""]
     if every:
         ns = sorted({1, 2, every, every + 1, 2 * every, 3 * every, 4 * every})
-        out += [f"Every copy number {every}, {2 * every}, {3 * every} and so on of a common or rare skill counts double.", ""]
+        out += [f"Every copy number {every}, {2 * every}, {3 * every} and so on of a common or rare skill counts double, except for skills with a limited number of copies.", ""]
         out += table(["Copies you have", *map(str, ns)], [["They work like", *(str(n + n // every) for n in ns)]])
     out += ["A unique skill can be had once, so its numbers are higher from the start. A unique fortress upgrade can be had once by the whole team.", ""]
 
@@ -412,8 +415,8 @@ def wave_table(d):
         + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Who comes, and how strong"], rows)
 
 
-CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}
-GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons", "chances": "Chances", "stacking": "Stacking"}
+CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive", "forms": "passive"}
+GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons", "passives": "Passives", "forms": "Transformation", "chances": "Chances", "stacking": "Stacking"}
 
 
 INTRO = {"rarity": "rarity", "fortress": "fortress", "enemies": "night by night"}  # lists that open a page
@@ -451,7 +454,7 @@ def page(name, manifest, fields, body, lists, every=0):
                 more = []
                 if stacks:
                     top = 1 if path == "base_proc_chance" else float("inf")
-                    more = [show(field, min(top, value * (n + (n // every if every and group == "powerups" else 0)))) if field.get("stacks") else "" for n in STACKS[1:]]
+                    more = [show(field, min(top, value * (n + (n // every if every and group == "powerups" and "max_copies" not in item else 0)))) if field.get("stacks") else "" for n in STACKS[1:]]
                 out.append("| " + " | ".join([f"{field['label']} `{path}`", show(field, value), *more, "", field["text"]]) + " |")
             out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
@@ -480,7 +483,7 @@ def overview(d, body):
             "", "Time between attacks is the weapon's time / (1 + all attack speed bonuses, including the weapon's own levels), but never below its fastest possible time.",
             "", "## Damage per second, without any bonus", "", "One enemy; no criticals. Swings and blasts deal this to each enemy they hit.", "",
             "| | Level 1 | Level 2 | Level 3 | Range | Hits |", "|---|---|---|---|---|---|"]
-    kinds = {"cleave": "Everything in front", "pierce_line": "Up to {pierce} in a line", "bullet": "{pierce} enemy", "fireburst": "Everything near the target"}
+    kinds = {"cleave": "Everything in front", "pierce_line": "Up to {pierce} in a line", "bullet": "{pierce} enemy", "fireburst": "Everything near the target", "slam": "Everything near the target"}
     def dps(x, damage, speed):
         return [x["base_damage"] * (1 + damage * i) / max(x.get("min_cd", 0), x["base_cd"] / (1 + speed * i)) for i in range(3)]
     fort = d["fortress"]["rules"]["rules"]

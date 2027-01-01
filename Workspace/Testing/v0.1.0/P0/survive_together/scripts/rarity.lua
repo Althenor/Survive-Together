@@ -3,6 +3,7 @@
 -- The numbers and the tier of every item are in defs/rarity.lua.
 
 local DATA = require("defs/rarity")
+local POWERUPS = require("defs/powerups")
 
 local M = {
     ORDER = { "common", "rare", "unique" },
@@ -17,12 +18,15 @@ function M.Rank(kind, id)
     for i, tier in ipairs(M.ORDER) do if M.Of(kind, id) == tier then return i end end
 end
 
--- Mastery: this copy counts double
-function M.IsDouble(copy) return DATA.MASTERY_EVERY > 0 and copy > 0 and copy % DATA.MASTERY_EVERY == 0 end
+-- How many copies of a powerup there can be
+function M.Most(id) return M.IsUnique("powerup", id) and 1 or POWERUPS[id].max_copies or math.huge end
+
+-- Mastery: this copy counts double. Not for powerups with a limited number of copies.
+function M.IsDouble(id, copy) return M.Most(id) == math.huge and DATA.MASTERY_EVERY > 0 and copy > 0 and copy % DATA.MASTERY_EVERY == 0 end
 
 -- How many copies of a powerup these work like
 function M.Power(id, copies)
-    if M.IsUnique("powerup", id) then return math.min(1, copies) end
+    if M.Most(id) < math.huge then return math.min(M.Most(id), copies) end
     return copies + (DATA.MASTERY_EVERY > 0 and math.floor(copies / DATA.MASTERY_EVERY) or 0)
 end
 

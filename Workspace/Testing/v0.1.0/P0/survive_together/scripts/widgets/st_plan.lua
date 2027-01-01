@@ -134,8 +134,12 @@ end
 -- The look each character plays in: the one from defs/characters.lua if the player owns it, otherwise the plain one
 local function DefaultSkins(character)
     local skin = CHARACTERS[character] and CHARACTERS[character].skin
-    local owned = skin and (TheInventory:HasSupportForOfflineSkins() or TheNet:IsOnlineMode()) and TheInventory:CheckOwnership(skin)
-    return { base = owned and skin or character .. "_none" }
+    if skin and (TheInventory:HasSupportForOfflineSkins() or TheNet:IsOnlineMode()) then
+        for _, look in ipairs({ skin, skin .. "p" }) do -- DST sells some looks twice, the second with a "p"
+            if TheInventory:CheckOwnership(look) then return { base = look } end
+        end
+    end
+    return { base = character .. "_none" }
 end
 
 -- Replaces the whole right side of DST's loadout panel (widgets/redux/loadoutselect.lua): no wardrobe, only the plan.

@@ -1,6 +1,7 @@
 -- scripts/attack_fx.lua
 -- Client-only attack visuals: a shot that flies from attacker to target, or a slash. Damage is already dealt by the server.
 
+local FIREWALL = require("defs/powerups").unlicensed_firewall
 local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
 local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
 
@@ -19,6 +20,13 @@ local FX = {
     willow_blast       = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.6 },
     -- sweep: the hand-held art to swing
     iron_broadsword    = { slash = true, sweep = "st_knight_sword", scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
+    sledgehammer       = { sweep = "st_sledgehammer", slam = true, bank = "cannonball_rock", build = "cannonball_rock", hit = "used", hit_scale = 1.3 },
+    crossbow           = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.2 },
+    black_powder_revolver = With(GUNSHOT, { colour = { 1.0, 0.7, 0.3 }, scale = 0.6 }),
+    handcannon         = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 0.8, hit_scale = 1.2 },
+    fire_brigade_whistle = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.85, hit_scale = 1.2 },
+    werewolf           = { claws = true },
+    unlicensed_firewall = { flames = true }, -- from one end of the line to the other
     halberd            = { slash = true, sweep = "st_halberd", scale = 2.0, colour = { 0.9, 0.93, 1.0 } },
     battle_spear       = { sweep = "swap_spear_wathgrithr", thrust = 2.6 },
     ham_bat            = { slash = true, sweep = "swap_ham_bat", scale = 1.8, colour = { 1.0, 0.75, 0.7 } },
@@ -37,7 +45,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire" } }
 
 local function NewFX(bank, build, anim, loop, scale, colour)
     local inst = CreateEntity()
@@ -156,6 +164,65 @@ local function PlaySpikes(sx, sz, tx, tz)
     end
 end
 
+-- Claw marks that tear outwards in front of the attacker and fade, once from each side in turn
+local CLAW_TIME, claw_side = 0.2, 1
+
+local function PlayClaws(sx, sz, tx, tz)
+    local fx, elapsed = NewFX("st_claw_marks", "st_claw_marks", "claws", false, 1), 0
+    local aim, side = math.atan2(tz - sz, tx - sx), claw_side
+    claw_side = -claw_side
+    fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+    fx.Transform:SetScale(1.5 * side, 1.5, 1.5)
+    fx.Transform:SetRotation(-math.deg(aim) - 90)
+    local function Place()
+        local t = elapsed / CLAW_TIME
+        fx.Transform:SetPosition(sx + math.cos(aim) * (1.4 + 1.6 * t), 0.8, sz + math.sin(aim) * (1.4 + 1.6 * t))
+        fx.AnimState:SetMultColour(1, 1, 1, 1 - t * t)
+    end
+    Place()
+    fx:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed >= CLAW_TIME then fx:Remove() else Place() end
+    end)
+end
+
+-- A row of flames that grows, burns as long as the real one on the server, and dies down
+local function PlayFlames(ax, az, bx, bz)
+    local seconds, n = FIREWALL.fire_seconds, math.max(2, math.floor(FIREWALL.fire_length / 1.3))
+    local glow, elapsed, flames = CreateEntity(), 0, {}
+    glow.entity:AddTransform()
+    glow.entity:AddLight()
+    glow.entity:AddSoundEmitter()
+    glow.entity:SetCanSleep(false)
+    glow.persists = false
+    glow:AddTag("FX")
+    glow:AddTag("NOCLICK")
+    glow.Transform:SetPosition((ax + bx) / 2, 0, (az + bz) / 2)
+    glow.Light:SetFalloff(0.5)
+    glow.Light:SetIntensity(0.8)
+    glow.Light:SetColour(1.0, 0.6, 0.25)
+    glow.Light:Enable(true)
+    glow.SoundEmitter:PlaySound("dontstarve/wilson/fireball_explo")
+    for i = 0, n do
+        local fx = NewFX("campfire_fire", "campfire_fire", i % 2 == 0 and "level3" or "level2", true, 1)
+        fx.Transform:SetPosition(ax + (bx - ax) * i / n, 0, az + (bz - az) * i / n)
+        fx.AnimState:SetTime(math.random() * 0.5)
+        flames[#flames + 1] = fx
+    end
+    local function Place()
+        local s = math.max(0.05, math.min(1, elapsed * 4, (seconds - elapsed) * 2))
+        for _, fx in ipairs(flames) do fx.Transform:SetScale(s, s, s) end
+        glow.Light:SetRadius(1 + 5 * s)
+    end
+    Place()
+    glow:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed < seconds then return Place() end
+        for _, fx in ipairs(flames) do fx:Remove() end
+        glow:Remove()
+    end)
+end
+
 function M.Play(id, sx, sz, tx, tz, now)
     local spec = FX[id]
     if spec == nil then return end
@@ -164,6 +231,8 @@ function M.Play(id, sx, sz, tx, tz, now)
     end
     if spec.kiss then return PlayKiss(sx, sz) end
     if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
+    if spec.claws then return PlayClaws(sx, sz, tx, tz) end
+    if spec.flames then return PlayFlames(sx, sz, tx, tz) end
 
     if spec.sweep then PlaySweep(spec, sx, sz, tx, tz) end
     if spec.slash then
@@ -173,6 +242,7 @@ function M.Play(id, sx, sz, tx, tz, now)
         fx:ForceFacePoint(tx, 0.5, tz)
         fx:DoTaskInTime(0.25, fx.Remove)
     end
+    if spec.slam then return PlayHit(spec, tx, tz) end
     if spec.bank == nil then return end -- a blade, not a shot
 
     local fx = NewFX(spec.bank, spec.build, spec.anim, true, spec.scale, spec.colour)

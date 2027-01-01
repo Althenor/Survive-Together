@@ -7,6 +7,9 @@ local COMBAT = require("defs/player").COMBAT
 local Rarity = require("rarity")
 local MAX_PROC_DEPTH = 2
 
+local SPLIT = {} -- [school] = the powerup that adds shots to its weapons
+for _, def in pairs(POWERUPS) do if def.extra_shots then SPLIT[def.needs] = def end end
+
 local ProcEngine = Class(function(self, inst)
     self.inst = inst
     self.powerups = {} -- [powerup_id] = stack_count
@@ -58,6 +61,14 @@ end
 -- What the copies are worth: every third counts double, and a unique one counts once
 function ProcEngine:GetPower(powerup_id)
     return Rarity.Power(powerup_id, self:GetStacks(powerup_id))
+end
+
+-- Shots added to every attack with a weapon of this school, their share of its damage, and the degrees between them
+function ProcEngine:GetExtraShots(school)
+    local def = SPLIT[school]
+    local copies = def and self:GetPower(def.id) or 0
+    if copies <= 0 then return 0 end
+    return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg
 end
 
 function ProcEngine:CountCoopBraceletAllies()

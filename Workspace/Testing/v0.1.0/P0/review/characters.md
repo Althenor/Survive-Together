@@ -2,9 +2,11 @@
 
 <!-- GENERATED from manifests/characters.json. Only the "Change to" column is yours to edit. -->
 
-Passives and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
+Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+
+## Passives
 
 ### Beard of Preparation
 
@@ -33,7 +35,7 @@ Enemies you kill with fire explode for 35% of the hit's damage.
 
 `passives.wolfgang`
 
-Every kill makes you stronger but heavier: up to +60% damage and 12% slower. It fades 4 seconds after your last kill.
+Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4s after the last kill. Badly hurt, you turn into a werewolf.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -56,6 +58,30 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 | Health restored `oath_heal` | 10 |  | To the paladin and to teammates nearby |
 | Heals teammates within `oath_radius` | 10 units |  |  |
 
+## Transformation
+
+### Werewolf
+
+`forms.werewolf` (Sword)
+
+A hit that leaves you below 25% health turns you into a werewolf for 30s: 60% faster, with claws that also hurt teammates and the fort.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Starts below `below_health` | 25% |  | Of maximum health, when a hit leaves him there |
+| How long `form_seconds` | 30s |  |  |
+| Rest afterwards `form_rest` | 60s |  | It cannot happen again before this |
+| Running speed `speed_bonus` | 60% |  | Added while transformed |
+| Damage `base_damage` | 38 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 0.28s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.12s |  | Attack speed cannot go below this |
+| Range `range` | 4.5 units |  | One ground tile is 4 units |
+| Swing width `arc_deg` | 150 |  | Degrees; 360 would hit all around |
+| Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 30% |  | Multiplies the chance of on-hit powerups |
+| Damage to teammates `player_damage` | 5 |  | Claws: per hit. Fire: per second. 0 switches it off |
+| Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off |
+
 ## Starting weapons
 
 ### Starting weapons
@@ -67,20 +93,20 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 | Wilson `wilson` | flintlock_repeater |  |  |
 | Wendy `wendy` | iron_broadsword |  |  |
 | Webber `webber` | hunters_longbow |  |  |
-| Willow `willow` | ember_staff |  |  |
+| Willow `willow` | fire_brigade_whistle |  |  |
 | Waxwell `waxwell` | ember_staff |  |  |
 | Wickerbottom `wickerbottom` | ember_staff |  |  |
-| Wolfgang `wolfgang` | iron_broadsword |  |  |
+| Wolfgang `wolfgang` | sledgehammer |  |  |
 | Wortox `wortox` | ember_staff |  |  |
 | Woodie `woodie` | iron_broadsword |  |  |
-| Wonkey `wonkey` | flintlock_repeater |  |  |
+| Wonkey `wonkey` | crossbow |  |  |
 | Maxwell `maxwell` | ember_staff |  |  |
 | Wathgrithr `wathgrithr` | iron_broadsword |  |  |
-| Winona `winona` | flintlock_repeater |  |  |
+| Winona `winona` | crossbow |  |  |
 | Wurt `wurt` | halberd |  |  |
 | Wigfrid `wigfrid` | iron_broadsword |  |  |
 | Walter `walter` | hunters_longbow |  |  |
-| Wx78 `wx78` | flintlock_repeater |  |  |
+| Wx78 `wx78` | crossbow |  |  |
 | Warly `warly` | iron_broadsword |  |  |
 | Wanda `wanda` | iron_broadsword |  |  |
 | Wormwood `wormwood` | hunters_longbow |  |  |

@@ -5,7 +5,7 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local WeaponPose = require("weapon_pose")
 local WEAPONS = require("defs/weapons").WEAPONS
-local Chopping = require("chopping")
+local WeaponWork = require("weapon_work")
 local AutoAttacker = require("components/auto_attacker")
 local BastionBeard = require("components/bastion_beard")
 local BastionBerserk = require("components/bastion_berserk")
@@ -248,27 +248,161 @@ test("attack speed: levels of the halberd and broadsword, jellybeans and the war
     GetTime = real
 end)
 
-test("chopping: the halberd chops like an axe, and twice as fast together with one; other weapons need the axe", function()
-    local p, power = GivePack(NewEntity(0, 0)), nil
-    p.components.workmultiplier = { AddMultiplier = function(_, _, m) power = m end }
+test("weapons at work: the halberd chops and the sledgehammer mines like the tool, and twice as fast together with it", function()
+    for _, t in ipairs({ { "halberd", "CHOP", "axe" }, { "sledgehammer", "MINE", "pickaxe" } }) do
+        local id, action, tool = t[1], t[2], t[3]
+        local p, power = GivePack(NewEntity(0, 0)), {}
+        p.components.workmultiplier = { AddMultiplier = function(_, a, m) power[a] = m end }
+        local attacker = AutoAttacker(p)
+        p.components.auto_attacker = attacker
+        attacker:AddWeapon(id); attacker:AddWeapon("iron_broadsword")
+        local target, other, actions = { HasTag = function(_, tag) return tag == action .. "_workable" end }, { HasTag = function() return false end }, {}
+        eq(WeaponWork.Job(p).action, action); eq(power[action], 1); eq(power[action == "CHOP" and "MINE" or "CHOP"], 1)
+        WeaponWork.SceneAction(target, p, actions, false); eq(actions[1], ACTIONS[action])
+        WeaponWork.SceneAction(target, p, actions, true); WeaponWork.SceneAction(other, p, actions, false); eq(#actions, 1)
+        p.components.inventory.hands = SpawnPrefab(tool)
+        attacker:RefreshHeld(); eq(power[action], 2); eq(WeaponWork.Job(p), nil)
+        attacker:HoldWeapon("iron_broadsword"); eq(power[action], 1)
+        p.components.inventory.hands = nil
+        eq(WeaponWork.Job(p), nil)
+        -- A client only knows what the server sent
+        local client = NewEntity(0, 0)
+        client._bastion_build = { { kind = "weapon", id = "iron_broadsword", inactive = true }, { kind = "weapon", id = id } }
+        eq(WeaponWork.Job(client).action, action)
+        client._bastion_build[1].inactive, client._bastion_build[2].inactive = false, true
+        eq(WeaponWork.Job(client), nil)
+    end
+end)
+
+-- A player at 0,0 and enemies at the given places. hits[i]: the damage each attack dealt to enemy i.
+local function Range(id, places)
+    local p, mobs, shots = GivePack(NewEntity(0, 0)), {}, {}
+    for i, at in ipairs(places) do mobs[i] = NewEntity(at[1], at[2]); mobs[i].hits = {} end
+    local grid = {}
+    function grid:QueryRadius(x, z, r)
+        local found = {}
+        for _, m in ipairs(mobs) do
+            local mx, _, mz = m.Transform:GetWorldPosition()
+            if (mx - x) ^ 2 + (mz - z) ^ 2 <= r * r then found[#found + 1] = m end
+        end
+        return found
+    end
+    function grid:FindNearest() return mobs[1] end
+    TheWorld.components.spatial_grid = grid
+    function TheWorld:QueueBastionAttack(fx, _, _, x, z) shots[#shots + 1] = { id = fx, x = x, z = z } end
+    local procs = ProcEngine(p)
+    p.components.proc_engine = procs
+    function procs:DealDamage(target, opts) target.hits[#target.hits + 1] = opts.base_damage end
     local attacker = AutoAttacker(p)
+    if id then attacker:AddWeapon(id) end
+    return p, mobs, shots, attacker, procs
+end
+
+test("extra bullets: three shots at first, up to six, the extra ones weaker and to both sides", function()
+    local _, mobs, shots, attacker, procs = Range("flintlock_repeater", { { 10, 0 }, { 10 * math.cos(math.rad(12)), 10 * math.sin(math.rad(12)) }, { 10 * math.cos(math.rad(12)), -10 * math.sin(math.rad(12)) } })
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#shots, 1); eq(mobs[1].hits[1], 26); eq(#mobs[2].hits, 0)
+    procs:AddPowerup("bonus_bullets")
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#shots, 4); eq(mobs[1].hits[2], 26); eq(#mobs[1].hits, 2)
+    eq(mobs[2].hits[1], 26 * 0.35); eq(mobs[3].hits[1], 26 * 0.35)
+    for copies, want in ipairs({ 3, 4, 5, 6, 6 }) do eq(1 + procs:GetExtraShots("Gun"), want) procs:AddPowerup("bonus_bullets") end
+    eq(procs:GetExtraShots("Bow"), 0); eq(procs:GetExtraShots("Magic"), 0); eq(procs:GetExtraShots("Sword"), 0)
+end)
+
+test("extra fireballs: two at first, up to six, each to another enemy; alone, next to the same one", function()
+    local _, mobs, shots, attacker, procs = Range("fire_brigade_whistle", { { 5, 0 }, { 0, 9 }, { 0, -11 } })
+    procs:AddPowerup("echoing_fire_alarm")
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#shots, 2); eq(mobs[1].hits[1], 27); eq(mobs[2].hits[1], 27 * 0.4); eq(#mobs[3].hits, 0)
+    procs:AddPowerup("echoing_fire_alarm")
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#shots, 5); eq(#mobs[3].hits, 1)
+    procs:AddPowerup("echoing_fire_alarm", 7); eq(1 + procs:GetExtraShots("Magic"), 6)
+    _, mobs, shots, attacker, procs = Range("fire_brigade_whistle", { { 5, 0 } })
+    procs:AddPowerup("echoing_fire_alarm")
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#shots, 2); eq(#mobs[1].hits, 2)
+end)
+
+test("the sledgehammer and the hand cannon hit everything near the target, the crossbow a whole line", function()
+    for _, id in ipairs({ "sledgehammer", "handcannon" }) do
+        local _, mobs, _, attacker = Range(id, { { 4, 0 }, { 6, 0 }, { -3, 0 } })
+        attacker:FireWeapon(attacker.slots[1])
+        eq(#mobs[1].hits, 1); eq(#mobs[2].hits, 1); eq(#mobs[3].hits, 0)
+    end
+    local _, mobs, _, attacker = Range("crossbow", { { 2, 0 }, { 4, 0 }, { 6, 0 }, { 8, 0 }, { 10, 0 }, { 12, 0 } })
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[5].hits, 1); eq(#mobs[6].hits, 0)
+end)
+
+test("wall of fire: burns enemies, teammates and the fort on its line, but not its maker, and then goes out", function()
+    local Firewall = require("firewall")
+    local p, mobs, shots, _, procs = Range("fire_brigade_whistle", { { 8, 0 }, { 8, 4 }, { 8, 9 }, { 4, 0 } })
+    eq(Firewall.Try(p, 0, 0, 8, 0, 0), false) -- without the skill
+    procs:AddPowerup("unlicensed_firewall")
+    eq(Firewall.Try(p, 0, 0, 8, 0, 0.051), false)
+    local friend, far, wall = NewEntity(8, -3), NewEntity(3, 0), Pad(NewEntity(8, 2))
+    for _, e in ipairs({ friend, far, p }) do e.components.health = NewHealth() end
+    AllPlayers = { p, friend, far }
+    wall:Setup(1, "GATE", nil, 1); wall.pieces = {}
+    local gate = NewEntity(8, 2); gate.components.bastion_pad = wall
+    TheWorld.bastion_pads = { gate }
+    local burn, stopped
+    TheWorld.DoPeriodicTask = function(_, every, fn) eq(every, 0.5); burn = fn; return { Cancel = function() stopped = true end } end
+    eq(Firewall.Try(p, 0, 0, 8, 0, 0.049), true)
+    eq(shots[1].id, "unlicensed_firewall"); eq(shots[1].x, 8); eq(math.abs(shots[1].z), 4.5)
+    local hp = wall.hp
+    for _ = 1, 9 do burn() end
+    eq(stopped, nil); burn(); eq(stopped, true)
+    eq(#mobs[1].hits, 10); eq(mobs[1].hits[1], 12.5); eq(#mobs[2].hits, 10); eq(#mobs[3].hits, 0); eq(#mobs[4].hits, 0)
+    eq(friend.components.health.lost, 30); eq(far.components.health.lost, 0); eq(p.components.health.lost, 0)
+    eq(hp - wall.hp, 100)
+    procs:AddPowerup("unlicensed_firewall", 9)
+    eq(Firewall.Chance(procs:GetPower("unlicensed_firewall")), 0.2)
+end)
+
+test("werewolf: a hit below a quarter of his health, fast and with claws, for half a minute, then a rest", function()
+    local p, mobs, shots, attacker = Range("sledgehammer", { { 3, 0 }, { -3, 0 } })
+    local now, real, on, later, sounds = 0, GetTime, {}, nil, 0
+    GetTime = function() return now end
+    p.ListenForEvent = function(_, name, fn) on[name] = fn end
+    p.DoTaskInTime = function(_, t, fn) eq(t, 30); later = fn; return { Cancel = function() end } end
+    p.SoundEmitter = { PlaySound = function() sounds = sounds + 1 end }
     p.components.auto_attacker = attacker
-    attacker:AddWeapon("halberd"); attacker:AddWeapon("iron_broadsword")
-    local tree, actions = { HasTag = function(_, tag) return tag == "CHOP_workable" end }, {}
-    eq(Chopping.CanChop(p), true); eq(power, 1)
-    Chopping.SceneAction(tree, p, actions, false); eq(actions[1], ACTIONS.CHOP)
-    Chopping.SceneAction(tree, p, actions, true); eq(#actions, 1)
-    p.components.inventory.hands = SpawnPrefab("axe")
-    attacker:RefreshHeld(); eq(power, 2); eq(Chopping.CanChop(p), false)
-    attacker:HoldWeapon("iron_broadsword"); eq(power, 1)
-    p.components.inventory.hands = nil
-    eq(Chopping.CanChop(p), false)
-    -- A client only knows what the server sent
-    local client = NewEntity(0, 0)
-    client._bastion_build = { { kind = "weapon", id = "iron_broadsword", inactive = true }, { kind = "weapon", id = "halberd" } }
-    eq(Chopping.CanChop(client), true)
-    client._bastion_build[1].inactive, client._bastion_build[2].inactive = false, true
-    eq(Chopping.CanChop(client), false)
+    p.components.colouradder = { PushColour = function() end, PopColour = function() end }
+    local wolf = require("components/bastion_werewolf")(p)
+    local function hurt(from, to) on.healthdelta(p, { oldpercent = from, newpercent = to }) end
+    hurt(0.5, 0.25); eq(wolf.active, false)
+    hurt(0.1, 0.2); eq(wolf.active, false) -- healed
+    hurt(0.3, 0); eq(wolf.active, false) -- dead
+    hurt(0.3, 0.24); eq(wolf.active, true); eq(p.components.locomotor.bastion_werewolf, 1.6)
+    local friend = NewEntity(2, 1); friend.components.health = NewHealth()
+    AllPlayers = { p, friend }
+    attacker:OnUpdate(0.1)
+    eq(shots[1].id, "werewolf"); eq(mobs[1].hits[1], 38); eq(#mobs[2].hits, 0); eq(friend.components.health.lost, 5); eq(p.components.health.lost, 0)
+    attacker:OnUpdate(0.1); eq(#mobs[1].hits, 1)
+    attacker:OnUpdate(0.2); eq(#mobs[1].hits, 2)
+    now = 30; later()
+    eq(wolf.active, false); eq(p.components.locomotor.bastion_werewolf, 1)
+    attacker:OnUpdate(1); eq(shots[#shots].id, "sledgehammer")
+    hurt(0.3, 0.1); eq(wolf.active, false)
+    now = 90; hurt(0.3, 0.1); eq(wolf.active, true)
+    on.death(); eq(wolf.active, false)
+    GetTime = real
+end)
+
+test("limited skills: never more than their copies, none counts double, and only with a weapon they work with", function()
+    local Draft, Rarity, ODDS = require("draft"), require("rarity"), require("defs/rarity").ODDS
+    for id, most in pairs({ bonus_bullets = 4, echoing_fire_alarm = 5, unlicensed_firewall = 4 }) do
+        eq(Rarity.Most(id), most); eq(Rarity.Power(id, 3), 3); eq(Rarity.Power(id, 99), most); eq(Rarity.IsDouble(id, 3), false)
+        eq(CardText.Describe("powerup", id, most - 1).status, string.format("Copy %d of %d", most, most))
+        for i = 0, 99 do
+            local n = 0
+            eq(Draft.Powerup(false, function(x) return x == id or x == "volt_goat_socks" end, function() n = n + 1 return n == 1 and 0.8 or i / 100 end, ODDS.level_up_cards,
+                function(x) return x == id and most or 0 end).id, "volt_goat_socks")
+        end
+    end
 end)
 
 test("forge: a tool goes into the free hand if that is empty, otherwise into the inventory", function()
@@ -540,7 +674,7 @@ test("cards: half of the time another copy of what you have; a unique one only o
     eq(math.abs(share - 0.6) < 0.02, true) -- half, plus its fair fifth of the other half
     eq(horn, 0); eq(bracelets, 0)
     AllPlayers = { NewEntity(0, 0), NewEntity(0, 0) }
-    _, horn, bracelets = count("overcaffeinated_jellybeans")
+    share, horn, bracelets = count("overcaffeinated_jellybeans")
     eq(horn, 0); eq(bracelets > 0, true)
     AllPlayers = players
     eq(CardText.Describe("powerup", "overcaffeinated_jellybeans", 2).status, "You have 2, this one counts double!")

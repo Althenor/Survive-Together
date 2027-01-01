@@ -12,7 +12,7 @@
       "name": "Rare",
       "colour": "Violet",
       "role": "Stronger, but tied to a condition, such as a chance on hit",
-      "stacks": "Yes, without a limit"
+      "stacks": "Yes. A few stop at 4 or 5 copies"
     },
     "unique": {
       "name": "Unique",
@@ -54,7 +54,7 @@
   "stacking": {
     "copies": {
       "name": "Copies of a skill",
-      "about": "Common and rare skills stack without a limit. A unique one can be had only once.",
+      "about": "Common and rare skills stack without a limit, except a few that say how many copies there are. A unique one can be had only once.",
       "owned_chance": 0.5,
       "mastery_every": 3
     },
@@ -105,13 +105,18 @@
   },
   "weapon_tiers": {
     "iron_broadsword": { "tier": "common" },
-    "halberd": { "tier": "unique" },
+    "halberd": { "tier": "unique", "note": "Wurt starts with it, only Wurt can have it" },
     "battle_spear": { "tier": "rare" },
     "ham_bat": { "tier": "rare" },
     "morning_star": { "tier": "rare" },
     "hunters_longbow": { "tier": "common" },
-    "flintlock_repeater": { "tier": "common" },
-    "ember_staff": { "tier": "common" }
+    "flintlock_repeater": { "tier": "unique", "note": "Wilson starts with it, only he can have it" },
+    "ember_staff": { "tier": "common" },
+    "sledgehammer": { "tier": "unique", "note": "Wolfgang starts with it, only he can have it" },
+    "fire_brigade_whistle": { "tier": "unique", "note": "Willow starts with it, only she can have it" },
+    "black_powder_revolver": { "tier": "rare" },
+    "crossbow": { "tier": "rare" },
+    "handcannon": { "tier": "rare" }
   },
   "skill_tiers": {
     "beefalo_boot": { "tier": "common" },
@@ -125,7 +130,10 @@
     "cowards_shoes": { "tier": "common" },
     "best_friend_bracelets": { "tier": "unique", "note": "Only offered when you play with others" },
     "overcaffeinated_jellybeans": { "tier": "common" },
-    "impatient_war_horn": { "tier": "unique" }
+    "impatient_war_horn": { "tier": "unique" },
+    "bonus_bullets": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a gun" },
+    "echoing_fire_alarm": { "tier": "rare", "note": "Up to 5 copies. Only offered when you have a magic weapon" },
+    "unlicensed_firewall": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a magic weapon" }
   },
   "fortress_tiers": {
     "unionized_wrench": { "tier": "common" },

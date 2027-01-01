@@ -29,13 +29,14 @@ local PRESTIGE = require("defs/prestige")
 local CardText = require("draft_card_text")
 local AttackFX = require("attack_fx")
 local WeaponPose = require("weapon_pose")
-local Chopping = require("chopping")
+local WeaponWork = require("weapon_work")
 local GEAR_DATA = require("defs/gear")
 local RARITY_DATA = require("defs/rarity")
 local Rarity = require("rarity")
 local FORTRESS = require("defs/pads").FORTRESS
 local PLAYER_DEFS = require("defs/player")
 local CHARACTERS = require("defs/characters")
+local FORMS = require("defs/forms")
 local SPAWNING = require("defs/enemies").SPAWNING
 local AMBUSH = require("defs/enemies").AMBUSH
 local Waves = require("waves")
@@ -49,8 +50,7 @@ Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_crossbow", "st_sledgehammer", "st_handcannon" }) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end -- drawn, but no weapon uses them yet
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_black_powder_gun", "st_handcannon", "st_knight_plate", "st_bascinet", "st_houndskull" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_black_powder_gun", "st_black_powder_revolver", "st_handcannon", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -59,8 +59,8 @@ GLOBAL.STRINGS.NAMES.ST_KNIGHT_PLATE = "Knight's Plate"
 GLOBAL.STRINGS.NAMES.ST_BASCINET = "Bascinet"
 GLOBAL.STRINGS.NAMES.ST_HOUNDSKULL = "Houndskull Helmet"
 AddStategraphState("wilson", WeaponPose.MakeState())
-AddComponentAction("SCENE", "workable", Chopping.SceneAction)
-AddComponentPostInit("playercontroller", Chopping.PatchController)
+AddComponentAction("SCENE", "workable", WeaponWork.SceneAction)
+AddComponentPostInit("playercontroller", WeaponWork.PatchController)
 
 -- "Kiss Frog"
 local KISS = AddAction("ST_KISSFROG", "Kiss", function(act) return Frog.Kiss(act.doer, act.target) end)
@@ -98,6 +98,9 @@ local function SendBuild(player)
     if CHARACTERS[player.prefab] then
         local beard = player.components.bastion_beard
         list[1] = { kind = "passive", id = player.prefab, owned = beard and beard.level or 1 }
+    end
+    for id, def in pairs(FORMS) do
+        if def.who == player.prefab then list[#list + 1] = { kind = "passive", id = id, owned = 1, inactive = not player.components["bastion_" .. id].active } end
     end
     for _, slot in ipairs(attacker:GetWeapons()) do
         list[#list + 1] = { kind = "weapon", id = slot.id, owned = slot.level, inactive = slot.id ~= attacker.held }
@@ -175,8 +178,13 @@ local function CheckUnlocks(player)
 end
 
 local function IsUnlocked(player)
-    local unlocks = player.components.bastion_unlocks
-    return function(id) return unlocks == nil or unlocks:IsUnlocked(id) end
+    -- Gathered what it asks for, and has a weapon it works with
+    local unlocks, schools = player.components.bastion_unlocks, {}
+    for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do schools[WEAPON_DEFS[slot.id].school] = true end
+    return function(id)
+        local needs = POWERUP_DEFS[id].needs
+        return (needs == nil or schools[needs] == true) and (unlocks == nil or unlocks:IsUnlocked(id))
+    end
 end
 
 local function ApplyDraftChoice(player, choice, was_auto)
@@ -642,8 +650,9 @@ local function InitializeBastionArena(world)
     end
 
     -- BUGFIX #4: Queue attack visuals and flush at 10 Hz only to clients within 40 units
-    function world:QueueBastionAttack(id, sx, sz, tx, tz)
-        if #self._attack_queue >= 32 then return end
+    -- must_show: something that stays dangerous and so may not be left out on a busy screen
+    function world:QueueBastionAttack(id, sx, sz, tx, tz, must_show)
+        if #self._attack_queue >= 32 and not must_show then return end
         self._attack_queue[#self._attack_queue + 1] = { id = id, sx = sx, sz = sz, tx = tx, tz = tz }
     end
 
@@ -842,13 +851,16 @@ AddPlayerPostInit(function(inst)
         inst:AddComponent(passive.component)
         inst:ListenForEvent("bastion_passive_changed", SendBuild)
     end
+    for id, def in pairs(FORMS) do
+        if def.who == inst.prefab then inst:AddComponent("bastion_" .. id) end
+    end
     inst:DoPeriodicTask(0.5, CheckUnlocks)
 
     -- BUGFIX #7: Defer skinner check 1 tick so lobby skin is fully applied!
     inst:DoTaskInTime(0, function(player)
         if not player:IsValid() then return end
         local prestige_def = PRESTIGE.ResolveEquippedPrestige(player)
-        local starter = (prestige_def and prestige_def.starter_weapon) or CHARACTER_STARTERS[player.prefab] or "flintlock_repeater"
+        local starter = (prestige_def and prestige_def.starter_weapon) or CHARACTER_STARTERS[player.prefab] or "iron_broadsword"
         player.components.auto_attacker:AddWeapon(starter)
         if prestige_def and prestige_def.bonuses then
             PRESTIGE.ApplyPrestigeBonuses(player, prestige_def.bonuses)

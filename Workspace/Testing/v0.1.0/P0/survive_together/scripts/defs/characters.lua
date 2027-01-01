@@ -8,6 +8,7 @@ return {
         max_health_per_level = 15,
         icon = "beardhair",
         colour = { 0.72, 0.56, 0.38, 1 },
+        skin = "wilson_victorian",
     },
     willow = {
         component = "bastion_firestarter",
@@ -16,6 +17,7 @@ return {
         blast_share = 0.35,
         icon = "lighter",
         colour = { 1, 0.45, 0.15, 1 },
+        skin = "willow_survivor",
     },
     wolfgang = {
         calm_after = 4,
@@ -28,6 +30,7 @@ return {
         rest = 50,
         icon = "dumbbell",
         colour = { 0.85, 0.3, 0.25, 1 },
+        skin = "wolfgang_wrestler",
     },
     wurt = {
         kills_per_heal = 10,

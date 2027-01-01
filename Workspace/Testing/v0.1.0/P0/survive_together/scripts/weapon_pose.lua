@@ -13,6 +13,12 @@ local POSES = {
     battle_spear       = { build = "swap_spear_wathgrithr", symbol = "swap_spear_wathgrithr", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     ham_bat            = { build = "swap_ham_bat", symbol = "swap_ham_bat", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     morning_star       = { build = "swap_nightstick", symbol = "swap_nightstick", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
+    sledgehammer       = { build = "st_sledgehammer", symbol = "st_sledgehammer", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
+    crossbow           = { build = "st_crossbow", symbol = "st_crossbow", anims = SHOOT, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing
+    black_powder_revolver = { build = "st_black_powder_revolver", symbol = "st_black_powder_revolver", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing
+    handcannon         = { build = "st_handcannon", symbol = "st_handcannon", anims = SHOOT, sound = "monkeyisland/cannon/shoot" }, -- our own drawing
+    fire_brigade_whistle = { build = "st_fire_brigade_whistle", symbol = "st_fire_brigade_whistle", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" }, -- our own drawing
+    werewolf           = { bare = true, anims = { "punch" }, sound = "dontstarve/creatures/werepig/attack" }, -- empty hands
     ember_staff        = { build = "swap_staffs", symbol = "swap_redstaff", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" },
     hunters_longbow    = { build = "st_bow", symbol = "st_bow", anims = BOW, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing,
     flintlock_repeater = { build = "st_black_powder_gun", symbol = "st_black_powder_gun", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing,
@@ -26,12 +32,18 @@ local M = {
     STATE = "bastion_attack",
     ANIM_FILES = {},
 }
-for _, pose in pairs(POSES) do M.ANIM_FILES[#M.ANIM_FILES + 1] = pose.build end
+for _, pose in pairs(POSES) do if pose.build then M.ANIM_FILES[#M.ANIM_FILES + 1] = pose.build end end
 
 -- A character has one visible hand. It shows the held weapon, except while the tool in the free hand chops or mines.
 function M.Show(player, id)
     local pose, inventory = POSES[id], player.components.inventory
     if pose == nil or (inventory and inventory:IsHeavyLifting()) then return end
+    if pose.bare then
+        player.AnimState:ClearOverrideSymbol("swap_object")
+        player.AnimState:Hide("ARM_carry")
+        player.AnimState:Show("ARM_normal")
+        return
+    end
     local build, symbol = pose.build, pose.symbol
     local item = inventory and inventory:GetEquippedItem(EQUIPSLOTS.HANDS)
     if item and TOOL_ART[item.prefab] and player.sg then

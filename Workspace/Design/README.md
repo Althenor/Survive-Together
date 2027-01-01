@@ -52,6 +52,9 @@
 9. **[09 — Rarity](09-rarity.md)**
    - Common, rare and unique, each with its own chance, and stacking that pays off in the long run
 
+10. **[10 — Skill ideas](10-skill-ideas.md)** (proposal)
+   - New skills per weapon type and character, fortress upgrades, and uses for unique materials
+
 ---
 
 ## Core Design Pillars at a Glance

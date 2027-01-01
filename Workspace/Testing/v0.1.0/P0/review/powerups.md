@@ -149,6 +149,50 @@ Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 | Kills that count `frenzy_kills` | 5 |  | More kills in a row add nothing |
 | Lasts `frenzy_duration` | 4s |  | Restarts with every kill |
 
+### Buy One Bullet, Get Two Free
+
+`powerups.bonus_bullets` (Rare)
+
+Your guns fire 3 shots at once. Each extra one deals 35% of the damage.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Extra shots `extra_shots` | 2 |  | Added by the first copy |
+| Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
+| Damage of an extra shot `extra_damage` | 35% |  | Share of the weapon's damage. The first shot always deals all of it |
+| Spread `spread_deg` | 12 |  | Degrees between two shots of a gun. Extra fireballs fly to other enemies instead |
+| Most copies `max_copies` | 4 |  | How many copies one player can have. These never count double |
+
+### Echoing Fire Alarm
+
+`powerups.echoing_fire_alarm` (Rare)
+
+Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Extra shots `extra_shots` | 1 |  | Added by the first copy |
+| Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
+| Damage of an extra shot `extra_damage` | 40% |  | Share of the weapon's damage. The first shot always deals all of it |
+| Spread `spread_deg` | 14 |  | Degrees between two shots of a gun. Extra fireballs fly to other enemies instead |
+| Most copies `max_copies` | 5 |  | How many copies one player can have. These never count double |
+
+### Unlicensed Firewall
+
+`powerups.unlicensed_firewall` (Rare)
+
+Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort!
+
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| Chance per attack `cast_chance` | 5% | 10% | 15% |  | With a magic weapon |
+| Fire damage per second `fire_damage` | 25 | 50 | 75 |  | To each enemy standing in it, before bonuses |
+| Burning time `fire_seconds` | 5s |  |  |  |  |
+| Length `fire_length` | 9 units |  |  |  | Across the direction of the attack |
+| Damage to teammates `player_damage` | 6 |  |  |  | Claws: per hit. Fire: per second. 0 switches it off |
+| Damage to the fortress `fort_damage` | 20 |  |  |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have. These never count double |
+
 ### Unionized Catapult Wrench
 
 `powerups.unionized_wrench` (Common, fortress)

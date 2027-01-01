@@ -55,6 +55,25 @@ Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees,
 | Knockback `knockback` | 14 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
 
+### Sledgehammer
+
+`weapons.sledgehammer` (Unique, Sword, only Wolfgang)
+
+Smashes the ground and hits everything near the target. 54 damage every 2.00s. It also mines rocks, 100% faster with a pickaxe.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 54 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 2s |  | Before attack speed bonuses |
+| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
+| Fastest possible `min_cd` | 0.4s |  | Attack speed cannot go below this |
+| Range `range` | 5 units |  | One ground tile is 4 units |
+| Blast radius `aoe_radius` | 3 units |  | Around the target |
+| Mining power `mine_power` | 1 |  | It also mines rocks. 1 is as fast as a pickaxe |
+| Faster with a pickaxe `pickaxe_bonus` | 100% |  | Mining speed added when a pickaxe is in the free hand; 100% is twice as fast as a pickaxe alone |
+| Knockback `knockback` | 16 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 80% |  | Multiplies the chance of on-hit powerups |
+
 ### Battle Spear
 
 `weapons.battle_spear` (Rare, Sword)
@@ -120,9 +139,26 @@ An arrow that goes through up to 3 enemies. 32 damage every 1.05s. +15% crit cha
 | Powerup trigger share `proc_coeff` | 85% |  | Multiplies the chance of on-hit powerups |
 | Extra critical chance `bonus_crit_chance` | 15% |  | Only for this weapon |
 
+### Crossbow
+
+`weapons.crossbow` (Rare, Bow)
+
+An arrow that goes through up to 5 enemies. 62 damage every 1.90s. +10% crit chance.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 62 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 1.9s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.4s |  | Attack speed cannot go below this |
+| Range `range` | 16 units |  | One ground tile is 4 units |
+| Enemies hit per shot `pierce` | 5 |  | The shot stops after this many |
+| Knockback `knockback` | 9 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 90% |  | Multiplies the chance of on-hit powerups |
+| Extra critical chance `bonus_crit_chance` | 10% |  | Only for this weapon |
+
 ### Flintlock Repeater
 
-`weapons.flintlock_repeater` (Common, Gun)
+`weapons.flintlock_repeater` (Unique, Gun, only Wilson)
 
 Fast shots at the nearest enemy. 26 damage every 0.75s.
 
@@ -135,6 +171,41 @@ Fast shots at the nearest enemy. 26 damage every 0.75s.
 | Enemies hit per shot `pierce` | 1 |  | The shot stops after this many |
 | Knockback `knockback` | 5.5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
+| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
+
+### Black Powder Revolver
+
+`weapons.black_powder_revolver` (Rare, Gun)
+
+Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 20 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 0.55s |  | Before attack speed bonuses |
+| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
+| Fastest possible `min_cd` | 0.1s |  | Attack speed cannot go below this |
+| Range `range` | 11 units |  | One ground tile is 4 units |
+| Enemies hit per shot `pierce` | 1 |  | The shot stops after this many |
+| Knockback `knockback` | 4 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 70% |  | Multiplies the chance of on-hit powerups |
+| Extra critical chance `bonus_crit_chance` | 10% |  | Only for this weapon |
+
+### Hand Cannon
+
+`weapons.handcannon` (Rare, Gun)
+
+A cannonball that blows up everything near its target. 58 damage every 2.10s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 58 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 2.1s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.45s |  | Attack speed cannot go below this |
+| Range `range` | 8 units |  | One ground tile is 4 units |
+| Blast radius `aoe_radius` | 3.2 units |  | Around the target |
+| Knockback `knockback` | 16 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 70% |  | Multiplies the chance of on-hit powerups |
 
 ### Ember Fire Staff
 
@@ -150,6 +221,23 @@ A fireball that hits everything near its target. 24 damage every 1.10s.
 | Range `range` | 12 units |  | One ground tile is 4 units |
 | Blast radius `aoe_radius` | 2.6 units |  | Around the target |
 | Knockback `knockback` | 3.5 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 60% |  | Multiplies the chance of on-hit powerups |
+
+### Fire Brigade Whistle
+
+`weapons.fire_brigade_whistle` (Unique, Magic, only Willow)
+
+A fireball that hits everything near its target. 27 damage every 1.10s.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 27 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 1.1s |  | Before attack speed bonuses |
+| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
+| Fastest possible `min_cd` | 0.25s |  | Attack speed cannot go below this |
+| Range `range` | 12 units |  | One ground tile is 4 units |
+| Blast radius `aoe_radius` | 2.8 units |  | Around the target |
+| Knockback `knockback` | 4 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 60% |  | Multiplies the chance of on-hit powerups |
 
 ## Tools

@@ -156,5 +156,22 @@
   "common_level": {"label": "Common", "kind": "number", "text": "", "min": 1, "max": 20},
   "rare_level": {"label": "Rare", "kind": "number", "text": "", "min": 1, "max": 20},
   "unique_level": {"label": "Unique", "kind": "number", "text": "", "min": 1, "max": 20},
-  "tier": {"label": "Tier", "kind": "tier", "text": "common, rare or unique"}
+  "tier": {"label": "Tier", "kind": "tier", "text": "common, rare or unique"},
+  "mine_power": {"label": "Mining power", "kind": "number", "text": "It also mines rocks. 1 is as fast as a pickaxe", "min": 0, "max": 20},
+  "pickaxe_bonus": {"label": "Faster with a pickaxe", "kind": "percent", "text": "Mining speed added when a pickaxe is in the free hand; 100% is twice as fast as a pickaxe alone", "min": 0, "max": 10},
+  "max_copies": {"label": "Most copies", "kind": "number", "text": "How many copies one player can have. These never count double", "min": 1, "max": 50},
+  "extra_shots": {"label": "Extra shots", "kind": "number", "text": "Added by the first copy", "min": 0, "max": 12},
+  "extra_per_copy": {"label": "Extra shots per further copy", "kind": "number", "text": "Added by each copy after the first", "min": 0, "max": 12},
+  "extra_damage": {"label": "Damage of an extra shot", "kind": "percent", "text": "Share of the weapon's damage. The first shot always deals all of it", "min": 0, "max": 2},
+  "spread_deg": {"label": "Spread", "kind": "number", "text": "Degrees between two shots of a gun. Extra fireballs fly to other enemies instead", "min": 0, "max": 90},
+  "cast_chance": {"label": "Chance per attack", "kind": "percent", "text": "With a magic weapon", "min": 0, "max": 1, "stacks": true},
+  "fire_damage": {"label": "Fire damage per second", "kind": "number", "text": "To each enemy standing in it, before bonuses", "min": 0, "max": 1000, "stacks": true},
+  "fire_seconds": {"label": "Burning time", "kind": "seconds", "text": "", "min": 0.5, "max": 60},
+  "fire_length": {"label": "Length", "kind": "units", "text": "Across the direction of the attack", "min": 1, "max": 40},
+  "player_damage": {"label": "Damage to teammates", "kind": "number", "text": "Claws: per hit. Fire: per second. 0 switches it off", "min": 0, "max": 1000},
+  "fort_damage": {"label": "Damage to the fortress", "kind": "number", "text": "Claws: per hit. Fire: per second, to each wall, gate, tower or the Citadel. 0 switches it off", "min": 0, "max": 10000},
+  "below_health": {"label": "Starts below", "kind": "percent", "text": "Of maximum health, when a hit leaves him there", "min": 0, "max": 1},
+  "form_seconds": {"label": "How long", "kind": "seconds", "text": "", "min": 1, "max": 600},
+  "form_rest": {"label": "Rest afterwards", "kind": "seconds", "text": "It cannot happen again before this", "min": 0, "max": 3600},
+  "speed_bonus": {"label": "Running speed", "kind": "percent", "text": "Added while transformed", "min": 0, "max": 3}
 }

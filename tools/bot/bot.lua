@@ -45,6 +45,23 @@ end
 
 local steps = {}
 
+-- Worlds are random: a direction from the Citadel with dry, empty ground at this distance, and this much room around it
+local function open_ground(far, room)
+    local dry_x, dry_z
+    for i = 0, 31 do
+        local dx, dz = math.cos(i * math.pi / 16), math.sin(i * math.pi / 16)
+        local x, z, dry = ax + dx * far, az + dz * far, true
+        for a = 0, 7 do
+            for r = 0, room, 2 do dry = dry and world.Map:IsPassableAtPoint(x + math.cos(a * math.pi / 4) * r, 0, z + math.sin(a * math.pi / 4) * r) end
+        end
+        if dry then
+            if #TheSim:FindEntities(x, 0, z, room, nil, { "INLIMBO", "FX" }, { "CHOP_workable", "MINE_workable", "blocker", "structure", "stump" }) == 0 then return dx, dz end
+            dry_x, dry_z = dry_x or dx, dry_z or dz
+        end
+    end
+    return dry_x or 0, dry_z or 1
+end
+
 local function find_pad(kind, dx, dz)
     for _, p in ipairs(world.bastion_pads) do
         local x, _, z = p.Transform:GetWorldPosition()
@@ -432,12 +449,24 @@ end
 function steps.siege()
     -- Too tough for the towers to kill, so only the walls can stop them
     bot.Transform:SetPosition(ax + 3, 0, az)
+    -- At a gate with dry land outside: enemies cannot leave the sea, and some worlds have it right behind the wall
+    local gx, gz
+    for _, side in ipairs({ { 0, 1 }, { 0, -1 }, { 1, 0 }, { -1, 0 } }) do
+        local dry = true
+        for far = 13, 20 do
+            for across = -3, 3 do
+                dry = dry and world.Map:IsPassableAtPoint(ax + side[1] * far + side[2] * across, 0, az + side[2] * far + side[1] * across)
+            end
+        end
+        if dry and gx == nil then gx, gz = side[1], side[2] end
+    end
+    if gx == nil then return say("INFO", "siege", "the sea is behind every gate in this world, so this was not tested") end
     local mobs = {}
     for i = 1, 6 do
         mobs[i] = SpawnPrefab("horde_swarmer")
         mobs[i].components.health:SetMaxHealth(1000000)
         mobs[i].components.horde_unit.role = i % 2 == 0 and "SIEGER" or "HUNTER"
-        mobs[i].Transform:SetPosition(ax - 1.5 + i * 0.5, 0, az + 18)
+        mobs[i].Transform:SetPosition(ax + gx * 18 + gz * (i * 0.5 - 1.5), 0, az + gz * 18 + gx * (i * 0.5 - 1.5))
     end
     local function inside()
         local n = 0
@@ -447,7 +476,7 @@ function steps.siege()
         end
         return n
     end
-    local gate, citadel = find_pad("GATE", 0, 12), find_pad("CITADEL")
+    local gate, citadel = find_pad("GATE", gx * 12, gz * 12), find_pad("CITADEL")
     Sleep(5)
     check("an intact gate holds enemies back and takes the damage", inside() == 0 and gate.hp < gate.max_hp,
         string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp))
@@ -526,7 +555,7 @@ function steps.fight()
     bot.components.auto_attacker:HoldWeapon("iron_broadsword")
     Sleep(0.1)
     check_drawing(bot, nil, "st_knight_sword", "the broadsword shows our own drawing")
-    -- The other drawings: bow and gun in use, and three that no weapon uses yet
+    -- The other drawings in use
     for id, art in pairs({ flintlock_repeater = "st_black_powder_gun", hunters_longbow = "st_bow" }) do
         bot.components.auto_attacker:HoldWeapon(id)
         Sleep(0.1)
@@ -539,10 +568,6 @@ function steps.fight()
     wait_until(function() return seen.slingshot end, 8)
     check("the bow is drawn and loosed while standing", seen.slingshot and bow_target.components.health.currenthealth < 5000)
     bow_target:Remove()
-    for _, art in ipairs({ "st_crossbow", "st_sledgehammer", "st_handcannon" }) do
-        bot.AnimState:OverrideSymbol("swap_object", art, art)
-        check_drawing(bot, nil, art, art .. " is ready to use")
-    end
     bot.components.auto_attacker:HoldWeapon("iron_broadsword")
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
@@ -678,11 +703,11 @@ end
 -- Every weapon pushes enemies as far as its knockback says, and no further
 function steps.knockback()
     local WEAPONS = require("defs/weapons").WEAPONS
-    local short = {}
+    local short, ox, oz = {}, open_ground(30, 5)
     for id, def in pairs(WEAPONS) do
         local mob = SpawnPrefab("horde_swarmer")
         mob.components.health:SetMaxHealth(100000)
-        mob.Transform:SetPosition(ax, 0, az + 30)
+        mob.Transform:SetPosition(ax + ox * 30, 0, az + oz * 30)
         Sleep(0.1)
         mob.components.horde_unit:ApplyStun(30)
         local x, _, z = mob.Transform:GetWorldPosition()
@@ -694,7 +719,7 @@ function steps.knockback()
         mob:Remove()
     end
     local mob = SpawnPrefab("horde_swarmer")
-    mob.Transform:SetPosition(ax, 0, az + 30)
+    mob.Transform:SetPosition(ax + ox * 30, 0, az + oz * 30)
     mob.Physics:SetMotorVelOverride(5, 0, 0)
     Sleep(0.1)
     mob.components.horde_unit:ApplyStun(30)
@@ -711,13 +736,9 @@ function steps.waves()
     local ENEMIES, wave = require("defs/enemies").ENEMIES, world.bastion_wave
     bot.components.health:SetMaxHealth(50000)
     -- By day monsters leave players near the fort alone, so stand well outside it
-    for i = 0, 31 do
-        local dx, dz = math.cos(i * math.pi / 16), math.sin(i * math.pi / 16)
-        if world.Map:IsPassableAtPoint(ax + dx * 24, 0, az + dz * 24) and world.Map:IsPassableAtPoint(ax + dx * 30, 0, az + dz * 30) then
-            bot.Transform:SetPosition(ax + dx * 24, 0, az + dz * 24)
-            break
-        end
-    end
+    local ox, oz = open_ground(27, 5)
+    bot.Transform:SetPosition(ax + ox * 24, 0, az + oz * 24)
+    bot:StopUpdatingComponent(bot.components.auto_attacker) -- every hit pushes them back, which can hold a slow one off for seconds
     for id, def in pairs(ENEMIES) do
         if def.role ~= "ambusher" then
         local mob = SpawnPrefab("horde_" .. id)
@@ -734,13 +755,16 @@ function steps.waves()
         mob.Transform:SetPosition(ax + (x - ax) * 1.25, 0, az + (z - az) * 1.25)
         local before = damage_taken
         local walked = wait_until(function() return mob.AnimState:IsCurrentAnimation(unit.anims.walk) end, 3)
+        local started = GetTime()
         local bitten = wait_until(function() return unit.current_anim == "bite" and damage_taken > before end, 8)
+        local took = GetTime() - started
         mob.components.health:Kill()
         Sleep(1.2)
         check(def.name .. " walks, bites and dies", #broken == 0 and walked and bitten and not mob:IsValid(),
-            string.format("build %s, walked %s, bitten %s, missing animations: %s", tostring(build), tostring(walked), tostring(bitten), table.concat(broken, " ")))
+            string.format("build %s, walked %s, bitten %s after %.1fs, missing animations: %s", tostring(build), tostring(walked), tostring(bitten), took, table.concat(broken, " ")))
         end
     end
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
     world.bastion_wave = 11
     world:PushEvent("ms_setphase", "night")
     local Waves = require("waves")
@@ -995,6 +1019,142 @@ function steps.paladin()
     w:Remove()
 end
 
+-- The newest weapons, skills and the transformation, each on the characters who have them
+function steps.new_weapons()
+    local poses, WEAPONS = require("weapon_pose").POSES, require("defs/weapons").WEAPONS
+    for who, id in pairs({ wilson = "flintlock_repeater", willow = "fire_brigade_whistle", wolfgang = "sledgehammer", wurt = "halberd" }) do
+        local w = SpawnPrefab(who)
+        w.entity:SetCanSleep(false)
+        w.Transform:SetPosition(ax + 4, 0, az - 4)
+        Sleep(0.5)
+        check(who .. " starts with the " .. WEAPONS[id].name, w.components.auto_attacker.held == id)
+        check_drawing(w, nil, poses[id].build, "and it shows our own drawing")
+        w:Remove()
+    end
+    local w = SpawnPrefab("wilson")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 4, 0, az - 4)
+    Sleep(0.5)
+    local attacker, procs = w.components.auto_attacker, w.components.proc_engine
+    w:StopUpdatingComponent(attacker)
+    for _, id in ipairs({ "crossbow", "handcannon", "black_powder_revolver" }) do attacker:AddWeapon(id) end
+    local mob = SpawnPrefab("horde_swarmer")
+    mob.components.health:SetMaxHealth(1000000)
+    mob.components.horde_unit:ApplyStun(60)
+    mob.Transform:SetPosition(ax + 8, 0, az - 4)
+    Sleep(0.3)
+    local real, shots = world.QueueBastionAttack, {}
+    world.QueueBastionAttack = function(self, id, ...) shots[#shots + 1] = id return real(self, id, ...) end
+    for _, slot in ipairs(attacker.slots) do
+        attacker:HoldWeapon(slot.id)
+        local before = mob.components.health.currenthealth
+        attacker:FireWeapon(slot)
+        check(slot.id .. " hits", mob.components.health.currenthealth < before, before - mob.components.health.currenthealth)
+        check_drawing(w, nil, poses[slot.id].build, slot.id .. " shows our own drawing")
+        Sleep(0.1)
+        mob.components.horde_unit:ApplyStun(60)
+    end
+    shots = {}
+    procs:AddPowerup("bonus_bullets")
+    attacker:FireWeapon(attacker.slots[1])
+    check("a gun with extra bullets fires three", #shots == 3, #shots)
+    world.QueueBastionAttack = real
+    mob:Remove()
+    w:Remove()
+end
+
+function steps.firewall()
+    local w, friend = SpawnPrefab("willow"), SpawnPrefab("wilson")
+    local wall = find_pad("WALL", 5, -12)
+    local wx, _, wz = wall.inst.Transform:GetWorldPosition()
+    for _, p in ipairs({ w, friend }) do p.entity:SetCanSleep(false) end
+    w.Transform:SetPosition(wx, 0, wz + 6)
+    friend.Transform:SetPosition(wx + 2, 0, wz + 1.2)
+    Sleep(0.5)
+    for _, p in ipairs({ w, friend }) do p:StopUpdatingComponent(p.components.auto_attacker) end
+    local mob = SpawnPrefab("horde_swarmer")
+    mob.components.health:SetMaxHealth(1000000)
+    mob.components.horde_unit:ApplyStun(60)
+    mob.Transform:SetPosition(wx - 2, 0, wz + 1.2)
+    w.components.proc_engine:AddPowerup("unlicensed_firewall")
+    wall.hp = wall.max_hp
+    local hp, own = friend.components.health.currenthealth, w.components.health.currenthealth
+    local cast = require("firewall").Try(w, wx, wz + 6, wx, wz + 0.5, 0)
+    Sleep(2.2)
+    check("a wall of fire burns enemies, teammates and the fort, but not Willow", cast and mob.components.health.currenthealth < 1000000
+        and friend.components.health.currenthealth < hp and wall.hp < wall.max_hp and w.components.health.currenthealth >= own - 1,
+        string.format("%.0f to the enemy, %.0f to the teammate, %.0f to the wall", 1000000 - mob.components.health.currenthealth, hp - friend.components.health.currenthealth, wall.max_hp - wall.hp))
+    Sleep(3.3)
+    local after = mob.components.health.currenthealth
+    Sleep(1)
+    check("and goes out", mob.components.health.currenthealth == after)
+    for _, e in ipairs({ mob, w, friend }) do e:Remove() end
+end
+
+function steps.werewolf()
+    local w, friend = SpawnPrefab("wolfgang"), SpawnPrefab("wilson")
+    for _, p in ipairs({ w, friend }) do p.entity:SetCanSleep(false) end
+    w.Transform:SetPosition(ax + 4, 0, az - 4)
+    friend.Transform:SetPosition(ax + 6, 0, az - 3)
+    Sleep(1)
+    friend:StopUpdatingComponent(friend.components.auto_attacker)
+    local wolf, health, skinner, attacker = w.components.bastion_werewolf, w.components.health, w.components.skinner, w.components.auto_attacker
+    -- Rocks: the sledgehammer alone, then together with a pickaxe
+    local function strokes(tool)
+        local rock, n, actions = SpawnPrefab("rock1"), 0, {}
+        rock.Transform:SetPosition(ax + 6, 0, az - 5)
+        rock:CollectActions("SCENE", w, actions, false)
+        while rock:IsValid() and n < 60 do -- DST removes a rock once it is mined
+            local act = BufferedAction(w, rock, ACTIONS.MINE, tool)
+            if not act:TestForStart() then break end
+            act:Do()
+            n = n + 1
+        end
+        local broken = not rock:IsValid()
+        if not broken then rock:Remove() end
+        return broken and n or 0, table.contains(actions, ACTIONS.MINE)
+    end
+    local alone, offered = strokes()
+    local pick = SpawnPrefab("pickaxe")
+    w.components.inventory:Equip(pick)
+    local both = strokes(pick)
+    w.components.inventory:Unequip(EQUIPSLOTS.HANDS):Remove()
+    check("the sledgehammer mines a rock, and twice as fast with a pickaxe", alone > 0 and offered and both > 0 and both <= math.ceil(alone / 2), alone .. " strokes, then " .. both)
+
+    local speed, skin = w.components.locomotor:GetRunSpeed(), skinner.skin_name
+    if skin == "" then skin = "wolfgang_none" end -- DST's name for the plain look
+    wolf.OwnsSkin = function() return true end -- the bot has no account; this only tests the change of look
+    health:SetPercent(0.5)
+    check("Wolfgang is himself at half health", not wolf.active)
+    health:DoDelta(-health.maxhealth * 0.3)
+    Sleep(0.3)
+    check("badly hurt he becomes The Wolfman, fast and without his weapon", wolf.active and skinner.skin_name == "wolfgang_wolfman" and STRINGS.SKIN_NAMES.wolfgang_wolfman == "The Wolfman"
+        and w.components.locomotor:GetRunSpeed() > speed * 1.4 and not shows(w, "st_sledgehammer"), string.format("speed %.1f to %.1f", speed, w.components.locomotor:GetRunSpeed()))
+    local mob = SpawnPrefab("horde_swarmer")
+    mob.components.health:SetMaxHealth(1000000)
+    mob.components.horde_unit:ApplyStun(60)
+    mob.Transform:SetPosition(ax + 7, 0, az - 4)
+    local hp = friend.components.health.currenthealth
+    local punched = wait_until(function() return w.AnimState:IsCurrentAnimation("punch") end, 3)
+    Sleep(1)
+    check("his claws hit enemies, and teammates too", punched and mob.components.health.currenthealth < 1000000 - 60 and friend.components.health.currenthealth < hp,
+        string.format("%.0f to the enemy, %.0f to the teammate", 1000000 - mob.components.health.currenthealth, hp - friend.components.health.currenthealth))
+    mob:Remove()
+    wolf:End()
+    Sleep(0.3)
+    check("then he is himself again, sledgehammer in hand", skinner.skin_name == skin and shows(w, "st_sledgehammer") and math.abs(w.components.locomotor:GetRunSpeed() - speed) < 0.5)
+    health:SetPercent(0.5)
+    health:DoDelta(-health.maxhealth * 0.3)
+    check("and needs a rest", not wolf.active)
+    wolf.ready_at = 0
+    wolf.OwnsSkin = nil
+    health:SetPercent(0.5)
+    health:DoDelta(-health.maxhealth * 0.3)
+    check("without the skin he keeps his own look", wolf.active and skinner.skin_name == skin, skinner.skin_name)
+    w:Remove()
+    friend:Remove()
+end
+
 function steps.berserk()
     local w = SpawnPrefab("wolfgang")
     w.entity:SetCanSleep(false)
@@ -1213,7 +1373,7 @@ function steps.interface()
         local Widget = require("widgets/widget")
         local Plan = require("widgets/st_plan")
         local inventory, applied = TheInventory, nil
-        rawset(_G, "TheInventory", { HasSupportForOfflineSkins = function() return true end, CheckOwnership = function(_, skin) return skin == "wurt_shadow" end })
+        rawset(_G, "TheInventory", { HasSupportForOfflineSkins = function() return true end, CheckOwnership = function(_, skin) return skin == "wurt_shadow" or skin == "wilson_victorian" or skin == "willow_survivorp" end })
         for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt" }) do
             local panel = Widget("panel")
             panels[#panels + 1] = panel
@@ -1227,7 +1387,7 @@ function steps.interface()
             function loadout:_ApplySkins(skins) applied = skins.base end
             Plan.Attach(loadout)
             assert(not loadout.loadout_root.wardrobe_root.shown and not loadout.switch_context_button.shown and not loadout.portraitbutton.shown, "part of the wardrobe is still there")
-            assert(applied == (character == "wurt" and "wurt_shadow" or character .. "_none") and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
+            assert(applied == ({ wurt = "wurt_shadow", wilson = "wilson_victorian", willow = "willow_survivorp", wolfgang = "wolfgang_none" })[character] and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
             for _, tile in ipairs(loadout.st_plan.tiles) do
                 tile.root.button.ongainfocusfn()
                 local before = tile.star.shown
@@ -1237,7 +1397,10 @@ function steps.interface()
             end
         end
         rawset(_G, "TheInventory", inventory)
-        assert(PrefabExists("wurt_shadow") and STRINGS.SKIN_NAMES.wurt_shadow == "The Triumphant", "wrong skin name: " .. tostring(STRINGS.SKIN_NAMES.wurt_shadow))
+        for who, name in pairs({ wurt = "The Triumphant", wilson = "The Victorian", willow = "The Survivor", wolfgang = "The Giant" }) do
+            local skin = require("defs/characters")[who].skin
+            assert(PrefabExists(skin) and STRINGS.SKIN_NAMES[skin] == name, "wrong skin for " .. who .. ": " .. tostring(STRINGS.SKIN_NAMES[skin]))
+        end
     end)
     Sleep(0.1) -- the title is set a moment later; no Sleep inside try
     check("interface: the panel is called Skill plan", titles == 4, titles)

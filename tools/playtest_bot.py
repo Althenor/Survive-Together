@@ -24,9 +24,10 @@ PARTS = {
     "fort": "fortress fort_art doors ring fort_upgrades",
     "gather": "gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
-    "waves": "waves mole knockback",
+    "waves": "waves mole",
     "crowd": "crowd keep_weapons",
     "characters": "cards firestarter berserk paladin",
+    "new": "new_weapons firewall werewolf knockback",
     "screens": "dst_skills interface frog respawn",
 }
 

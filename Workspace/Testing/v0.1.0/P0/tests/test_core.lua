@@ -243,6 +243,17 @@ test("waves: strength raises health and bite damage", function()
     eq(mob.components.health.max, ENEMIES.hound.health * 1.5); eq(unit.attack_damage, ENEMIES.hound.attack_damage * 1.5)
 end)
 
+test("grid: an enemy that left is not found any more, even before the next rebuild", function()
+    TheWorld = nil
+    local unit = { IsValid = function() return true end, components = {}, Transform = { GetWorldPosition = function() return 1, 0, 1 end } }
+    local grid = require("components/spatial_grid")({ StartUpdatingComponent = function() end })
+    grid:Register(unit)
+    grid:Rebuild()
+    eq(#grid:QueryRadius(0, 0, 5), 1)
+    grid:Unregister(unit)
+    eq(#grid:QueryRadius(0, 0, 5), 0)
+end)
+
 test("ambush: a mole comes from wave 2, at random, and never soon after the last one", function()
     local Ambush, RULES = require("ambush"), require("defs/enemies").AMBUSH
     eq(Ambush.Comes(1, 9999, 0), false)

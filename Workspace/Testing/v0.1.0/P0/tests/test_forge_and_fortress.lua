@@ -324,6 +324,15 @@ test("guns: one shot in ten jams them, cleaning oil makes it less, and other wea
     end
 end)
 
+test("the Flintlock's bullets go through three enemies in a line, the revolver's stop at the first", function()
+    for id, want in pairs({ flintlock_repeater = { 1, 1, 1, 0, 0 }, black_powder_revolver = { 1, 0, 0, 0, 0 } }) do
+        local _, mobs, shots, attacker = Range(id, { { 3, 0 }, { 5, 0 }, { 7, 1 }, { 9, 0 }, { 5, 4 } })
+        attacker:FireWeapon(attacker.slots[1])
+        for i, hits in ipairs(want) do eq(#mobs[i].hits, hits) end
+        eq(shots[1].x, id == "flintlock_repeater" and 7 or 3) -- where the shot ends
+    end
+end)
+
 test("extra bullets slow the Black Powder Revolver down, and no other gun", function()
     local function has(text, part) if not string.find(text, part, 1, true) then error(text) end end
     for id, waits in pairs({ black_powder_revolver = { 0.55, 0.825, 0.9625, 1.1, 1.2375 }, flintlock_repeater = { 0.75, 0.75, 0.75, 0.75, 0.75 } }) do

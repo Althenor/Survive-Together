@@ -6,6 +6,18 @@ The held weapon attacks by itself; clicking an icon on the left switches to anot
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
+## Side by side
+
+Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
+
+| <img src="../art/knight_sword.png" alt="st_knight_sword" height="64"> | <img src="../art/halberd.png" alt="st_halberd" height="64"> | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="64"> |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| Iron Broadsword (ours) | Halberd (ours) | Sledgehammer (ours) | Battle Spear | Ham Bat | Morning Star |
+| <img src="../art/bow.png" alt="st_bow" height="64"> | <img src="../art/crossbow.png" alt="st_crossbow" height="64"> | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="64"> | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="64"> | <img src="../art/handcannon.png" alt="st_handcannon" height="64"> | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64"> |
+| Hunter's Longbow (ours) | Crossbow (ours) | Flintlock Repeater (ours) | Black Powder Revolver (ours) | Hand Cannon (ours) | Ember Fire Staff |
+| <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="64"> | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |  |
+| Fire Brigade Whistle (ours) | Axe | Pickaxe |  |  |  |
+
 ### All weapons
 
 `rules.rules`
@@ -25,6 +37,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 `weapons.iron_broadsword` (Common, Sword)
 
+<img src="../art/knight_sword.png" alt="st_knight_sword" height="110">
+
 Slashes every enemy in front of you. 28 damage every 1.15s.
 
 | Setting | Value | Change to | What it does |
@@ -41,6 +55,8 @@ Slashes every enemy in front of you. 28 damage every 1.15s.
 ### Halberd
 
 `weapons.halberd` (Unique, Sword, only Wurt)
+
+<img src="../art/halberd.png" alt="st_halberd" height="110">
 
 Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees, 100% faster with an axe.
 
@@ -61,6 +77,8 @@ Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees,
 
 `weapons.sledgehammer` (Unique, Sword, only Wolfgang)
 
+<img src="../art/sledgehammer.png" alt="st_sledgehammer" height="110">
+
 Smashes the ground and hits everything near the target. 54 damage every 2.00s. It also mines rocks, 100% faster with a pickaxe.
 
 | Setting | Value | Change to | What it does |
@@ -80,6 +98,8 @@ Smashes the ground and hits everything near the target. 54 damage every 2.00s. I
 
 `weapons.battle_spear` (Rare, Sword)
 
+<img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="64">
+
 Stabs through up to 4 enemies in a line. 30 damage every 1.00s.
 
 | Setting | Value | Change to | What it does |
@@ -95,6 +115,8 @@ Stabs through up to 4 enemies in a line. 30 damage every 1.00s.
 ### Ham Bat
 
 `weapons.ham_bat` (Rare, Sword)
+
+<img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="64">
 
 Slashes every enemy in front of you. 44 damage every 1.80s.
 
@@ -112,6 +134,8 @@ Slashes every enemy in front of you. 44 damage every 1.80s.
 
 `weapons.morning_star` (Rare, Sword)
 
+<img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="64">
+
 Swings all the way around you. 24 damage every 1.05s.
 
 | Setting | Value | Change to | What it does |
@@ -127,6 +151,8 @@ Swings all the way around you. 24 damage every 1.05s.
 ### Hunter's Longbow
 
 `weapons.hunters_longbow` (Common, Bow)
+
+<img src="../art/bow.png" alt="st_bow" height="110">
 
 An arrow that goes through up to 3 enemies. 32 damage every 1.05s. +15% crit chance.
 
@@ -145,6 +171,8 @@ An arrow that goes through up to 3 enemies. 32 damage every 1.05s. +15% crit cha
 
 `weapons.crossbow` (Rare, Bow)
 
+<img src="../art/crossbow.png" alt="st_crossbow" height="110">
+
 An arrow that goes through up to 5 enemies. 62 damage every 1.90s. +10% crit chance.
 
 | Setting | Value | Change to | What it does |
@@ -162,7 +190,9 @@ An arrow that goes through up to 5 enemies. 62 damage every 1.90s. +10% crit cha
 
 `weapons.flintlock_repeater` (Unique, Gun, only Wilson)
 
-Fast shots at the nearest enemy. 26 damage every 0.75s. 10% of shots jam it for 1s.
+<img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="110">
+
+Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -170,7 +200,7 @@ Fast shots at the nearest enemy. 26 damage every 0.75s. 10% of shots jam it for 
 | Time between attacks `base_cd` | 0.75s |  | Before attack speed bonuses |
 | Fastest possible `min_cd` | 0.12s |  | Attack speed cannot go below this |
 | Range `range` | 13.5 units |  | One ground tile is 4 units |
-| Enemies hit per shot `pierce` | 1 |  | The shot stops after this many |
+| Enemies hit per shot `pierce` | 3 |  | The shot stops after this many |
 | Knockback `knockback` | 5.5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
 | Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
@@ -178,6 +208,8 @@ Fast shots at the nearest enemy. 26 damage every 0.75s. 10% of shots jam it for 
 ### Black Powder Revolver
 
 `weapons.black_powder_revolver` (Rare, Gun)
+
+<img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="110">
 
 Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of shots jam it for 1s.
 
@@ -199,6 +231,8 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of
 
 `weapons.handcannon` (Rare, Gun)
 
+<img src="../art/handcannon.png" alt="st_handcannon" height="110">
+
 A cannonball that blows up everything near its target. 58 damage every 2.10s. 10% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
@@ -215,6 +249,8 @@ A cannonball that blows up everything near its target. 58 damage every 2.10s. 10
 
 `weapons.ember_staff` (Common, Magic)
 
+<img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64">
+
 A fireball that hits everything near its target. 24 damage every 1.10s.
 
 | Setting | Value | Change to | What it does |
@@ -230,6 +266,8 @@ A fireball that hits everything near its target. 24 damage every 1.10s.
 ### Fire Brigade Whistle
 
 `weapons.fire_brigade_whistle` (Unique, Magic, only Willow)
+
+<img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="110">
 
 A fireball that hits everything near its target. 27 damage every 1.10s.
 
@@ -250,10 +288,14 @@ A fireball that hits everything near its target. 27 damage every 1.10s.
 
 `tools.axe` (Common)
 
+<img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64">
+
 It has no settings of its own.
 
 ### Pickaxe
 
 `tools.pickaxe` (Common)
+
+<img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64">
 
 It has no settings of its own.

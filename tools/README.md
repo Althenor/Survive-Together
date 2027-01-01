@@ -7,6 +7,7 @@ Setup: `pip install -r tools/requirements.txt` (installs `lupa`, a Lua runtime f
 | `build_defs.py` | Turn `manifests/*.json` into the game's numbers and the `review/*.md` pages. `--apply` takes the values written under "Change to" in those pages; `--check` only compares |
 | `balance.py` | Search for the strongest build of each character in a simulated fight (`balance_sim.lua`, which runs the mod's own Lua) and write `review/character-balance.md`. About a minute. Run it after changing numbers; `build_defs.py` says when the page is out of date |
 | `draw_fort.py` | Draw the fortress walls and towers from 3D shapes, once for every camera direction, into the sandbox's `art/` folder. Run `make_art.py` afterwards. Needs Pillow and numpy |
+| `find_pictures.py` | Link a picture from the Don't Starve Wiki for every item that uses DST's own art (`art/pictures.json`), for the review pages. Run it after adding such an item. Needs the game and an internet connection |
 | `make_art.py` | Turn the PNG drawings in the sandbox's `art/` folder into DST art and icons. Needs Pillow 12 or newer |
 | `check_lua.py` | G0: compile, check global names, load the entry files, and run `build_defs.py --check` |
 | `run_tests.py` | G1: headless tests |

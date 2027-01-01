@@ -350,12 +350,14 @@ function steps.fort_upgrades()
     end
     Sleep(1.2)
     check("insulation: more health", math.abs(wall.max_hp - 450 * 1.25) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
+    bot:StopUpdatingComponent(bot.components.auto_attacker) -- a hit from the bot's gun would replace the kick with its weaker push
     local mob = monster(5, 14)
     wall:TakeDamage(200, mob)
     local low = wall.hp
     Sleep(0.3)
     local _, _, z = mob.Transform:GetWorldPosition()
     check("trampoline: the wall kicks a biter away", z - az > 14.8, string.format("%.1f units", z - az - 14))
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
     mob.Transform:SetPosition(ax + 5, 0, az + 13.6)
     local spikes = {} -- only what the spikes do: towers shoot this monster too
     mob:ListenForEvent("healthdelta", function(_, data)
@@ -528,12 +530,20 @@ function steps.fight()
     end
     counter:Cancel()
     -- Where the fight goes is luck, so fetch the gems and take a bite on purpose
+    local stuck_at, since, skip, skipped = nil, 0, {}, 0
     wait_until(function()
-        local gem = world.components.xp_manager.gems[1]
-        if gem and gem:IsValid() then bot.components.locomotor:GoToPoint(gem:GetPosition(), nil, true) end
+        local gem, best
+        for _, g in ipairs(world.components.xp_manager.gems) do
+            local d = g:IsValid() and not skip[g] and g:GetDistanceSqToInst(bot)
+            if d and (best == nil or d < best) then gem, best = g, d end
+        end
+        if gem ~= stuck_at then stuck_at, since = gem, GetTime() end
+        if gem and GetTime() - since > 3 then skip[gem] = true; skipped = skipped + 1 -- behind a wall
+        elseif gem then bot.components.locomotor:GoToPoint(gem:GetPosition(), nil, true) end
         if bot._bastion_draft then rpc("PickDraftChoice", 1); picks = picks + 1 end
         return picks > 0
-    end, 15)
+    end, 25)
+    say("INFO", "gems", string.format("%d left on the ground, %d out of reach, %d XP", #world.components.xp_manager.gems, skipped, world.bastion_xp or -1))
     bot.components.locomotor:Stop()
     bot:StopUpdatingComponent(bot.components.auto_attacker)
     local biter = SpawnPrefab("horde_swarmer")
@@ -569,6 +579,14 @@ function steps.fight()
     wait_until(function() return seen.slingshot and bow_target.components.health.currenthealth < 5000 end, 8) -- other enemies may be closer at first
     check("the bow is drawn and loosed while standing", seen.slingshot and bow_target.components.health.currenthealth < 5000)
     bow_target:Remove()
+    if not seen.dart then
+        bot.components.auto_attacker:HoldWeapon("flintlock_repeater")
+        local target = SpawnPrefab("horde_swarmer")
+        target.components.health:SetMaxHealth(5000)
+        target.Transform:SetPosition(bx + 3, 0, bz)
+        wait_until(function() return seen.dart end, 8)
+        target:Remove()
+    end
     bot.components.auto_attacker:HoldWeapon("iron_broadsword")
     check("enemies die", kills > 0, kills .. " killed, up to " .. most .. " alive at once")
     check("enemies hurt the player", damage_taken > 0, string.format("%d damage taken", damage_taken))
@@ -672,7 +690,12 @@ function steps.mole()
     local rare = reward(0.99, 0)
     local item
     for _, e in ipairs(TheSim:FindEntities(ax + 4, 0, az - 4, 3)) do if e.prefab == rare then item = e end end
-    check("or something unique", rare == DROPS.unique[1] and bot._bastion_draft == nil and item ~= nil, rare)
+    local where = {} -- missing once on 2027-01-01 and never again in 920 drops: TODO-21
+    for _, e in ipairs(item and {} or TheSim:FindEntities(ax, 0, az, 60)) do
+        if e.prefab == rare then where[#where + 1] = string.format("%.1f,%.1f", e.Transform:GetWorldPosition() - ax, select(3, e.Transform:GetWorldPosition()) - az) end
+    end
+    check("or something unique", rare == DROPS.unique[1] and bot._bastion_draft == nil and item ~= nil,
+        item and rare or string.format("%s, not next to the body but at: %s, pack %d, draft %s", tostring(rare), table.concat(where, " "), in_pack(rare), tostring(bot._bastion_draft)))
     if item then
         local had = in_pack(rare)
         bot.components.inventory:GiveItem(item)
@@ -706,7 +729,7 @@ end
 function steps.knockback()
     local WEAPONS = require("defs/weapons").WEAPONS
     local short, ox, oz = {}, open_ground(30, 5)
-    for id, def in pairs(WEAPONS) do
+    local function push(def)
         local mob = SpawnPrefab("horde_swarmer")
         mob.components.health:SetMaxHealth(100000)
         mob.Transform:SetPosition(ax + ox * 30, 0, az + oz * 30)
@@ -716,9 +739,17 @@ function steps.knockback()
         mob.components.horde_unit:ApplyKnockback(0.6, 0.8, def.knockback)
         Sleep(0.4)
         local far = math.sqrt(mob:GetDistanceSqToPoint(x, 0, z))
-        short[#short + 1] = string.format("%s %.1f", id, far)
-        if far < def.knockback * 0.1 or far > def.knockback * 0.2 then short.bad = true end
         mob:Remove()
+        return far, far >= def.knockback * 0.1 and far <= def.knockback * 0.2
+    end
+    for id, def in pairs(WEAPONS) do
+        local far, good = push(def)
+        if not good then -- an animal or a plant can be in the way, but not twice
+            say("INFO", "push of " .. id .. " measured again", string.format("%.1f units", far))
+            far, good = push(def)
+        end
+        short[#short + 1] = string.format("%s %.1f", id, far)
+        if not good then short.bad = true end
     end
     local mob = SpawnPrefab("horde_swarmer")
     mob.components.health:SetMaxHealth(100000)
@@ -1032,6 +1063,29 @@ function steps.new_weapons()
         Sleep(0.5)
         check(who .. " starts with the " .. WEAPONS[id].name, w.components.auto_attacker.held == id)
         check_drawing(w, nil, poses[id].build, "and it shows our own drawing")
+        if who == "wilson" then -- four enemies in a line, held in place
+            local attacker, procs, hit, line = w.components.auto_attacker, w.components.proc_engine, {}, {}
+            w:StopUpdatingComponent(attacker)
+            local x, _, z = w.Transform:GetWorldPosition()
+            for i = 1, 4 do
+                local mob = SpawnPrefab("horde_swarmer")
+                mob.entity:SetCanSleep(false)
+                mob:StopUpdatingComponent(mob.components.horde_unit)
+                mob.components.health:SetMaxHealth(100000)
+                mob.Transform:SetPosition(x + 2 * i, 0, z)
+                line[i] = mob
+            end
+            Sleep(0.2)
+            local Deal = procs.DealDamage
+            function procs:DealDamage(mob, ...) hit[mob] = true; return Deal(self, mob, ...) end
+            for _ = 1, 20 do -- a shot can jam
+                for i, mob in ipairs(line) do mob.Transform:SetPosition(x + 2 * i, 0, z) end -- things standing there nudge them aside
+                attacker:FireWeapon(attacker.slots[1])
+                if next(hit) then break end
+            end
+            check("one bullet goes through three enemies and stops", hit[line[1]] and hit[line[2]] and hit[line[3]] and not hit[line[4]])
+            for _, mob in ipairs(line) do mob:Remove() end
+        end
         w:Remove()
     end
     local w = SpawnPrefab("wilson")

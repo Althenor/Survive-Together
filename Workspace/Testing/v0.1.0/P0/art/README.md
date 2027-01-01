@@ -28,6 +28,9 @@ To change a drawing, replace the PNG and run `python tools/make_art.py` (needs P
 | `views` | Walls and towers only: how many pictures the PNG holds side by side, one for each direction the camera looks from |
 | `icon_squeeze` | Rows of blade made shorter in the icon: from, to, new height (optional) |
 
+The review pages show these drawings. `preview/` holds one direction of each wall and tower for that (written by `make_art.py`), and
+`pictures.json` links the wiki's pictures of items that use DST's own art (written by `tools/find_pictures.py`).
+
 Use only drawings made for this mod, or ones whose licence allows it; note the source here.
 
 | Drawing | Source |

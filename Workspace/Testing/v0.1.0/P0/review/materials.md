@@ -23,40 +23,40 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 
 ## Materials
 
-| Material | Weight | Slowdown with 30 of them | Change to | Used for |
-|---|---|---|---|---|
-| Rocks `materials.rocks.weight` | 10 | 40% |  | Wall, Gate, Tower, Armour Padding, Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, unlocking Weaponized Wet Goop |
-| Marble `materials.marble.weight` | 10 | 40% |  | Marble Suit |
-| Cut Stone `materials.cutstone.weight` | 10 | 40% |  | Nothing yet |
-| Moon Rock `materials.moonrocknugget.weight` | 9 | 36% |  | Later: new types of towers |
-| Gold Nugget `materials.goldnugget.weight` | 8 | 32% |  | Nothing yet |
-| Guardian's Horn `materials.minotaurhorn.weight` | 8 | 32% |  | Houndskull Helmet |
-| Nitre `materials.nitre.weight` | 7 | 28% |  | Nothing yet |
-| Gears `materials.gears.weight` | 7 | 28% |  | Later: new types of towers |
-| Flint `materials.flint.weight` | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Weapon Cleaning Oil, Studded Collar, Axe, Pickaxe, unlocking Illegal Gate Spikes |
-| Boards `materials.boards.weight` | 6 | 24% |  | Nothing yet |
-| Deerclops Eyeball `materials.deerclops_eyeball.weight` | 6 | 24% |  | Nothing yet |
-| Log `materials.log.weight` | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit |
-| Living Log `materials.livinglog.weight` | 5 | 20% |  | Nothing yet |
-| Driftwood Piece `materials.driftwood_log.weight` | 4 | 16% |  | Nothing yet |
-| Scales `materials.dragon_scales.weight` | 4 | 16% |  | Nothing yet |
-| Charcoal `materials.charcoal.weight` | 3 | 12% |  | Nothing yet |
-| Pig Skin `materials.pigskin.weight` | 3 | 12% |  | Nothing yet |
-| Bone Shards `materials.boneshard.weight` | 3 | 12% |  | Nothing yet |
-| Steel Wool `materials.steelwool.weight` | 3 | 12% |  | Later: new types of towers |
-| Electrical Doodad `materials.transistor.weight` | 3 | 12% |  | Nothing yet |
-| Manure `materials.poop.weight` | 3 | 12% |  | Nothing yet |
-| Iridescent Gem `materials.opalpreciousgem.weight` | 3 | 12% |  | Nothing yet |
-| Twigs `materials.twigs.weight` | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |
-| Rope `materials.rope.weight` | 2 | 8% |  | Nothing yet |
-| Hound's Tooth `materials.houndstooth.weight` | 2 | 8% |  | Nothing yet |
-| Tentacle Spots `materials.tentaclespots.weight` | 2 | 8% |  | Nothing yet |
-| Pine Cone `materials.pinecone.weight` | 2 | 8% |  | Nothing yet |
-| Cut Grass `materials.cutgrass.weight` | 1 | 4% |  | Wall, Gate, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, unlocking Weaponized Wet Goop |
-| Cut Reeds `materials.cutreeds.weight` | 1 | 4% |  | Nothing yet |
-| Papyrus `materials.papyrus.weight` | 1 | 4% |  | Nothing yet |
-| Silk `materials.silk.weight` | 1 | 4% |  | Nothing yet |
-| Beefalo Wool `materials.beefalowool.weight` | 1 | 4% |  | Nothing yet |
-| Beard Hair `materials.beardhair.weight` | 1 | 4% |  | Nothing yet |
-| Stinger `materials.stinger.weight` | 1 | 4% |  | Nothing yet |
-| Ashes `materials.ash.weight` | 1 | 4% |  | Nothing yet |
+| Material | Look | Weight | Slowdown with 30 of them | Change to | Used for |
+|---|---|---|---|---|---|
+| Rocks `materials.rocks.weight` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | 10 | 40% |  | Wall, Gate, Tower, Armour Padding, Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, unlocking Weaponized Wet Goop |
+| Marble `materials.marble.weight` | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="48"> | 10 | 40% |  | Marble Suit |
+| Cut Stone `materials.cutstone.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Stone.png?c2eb47" alt="cutstone" height="48"> | 10 | 40% |  | Nothing yet |
+| Moon Rock `materials.moonrocknugget.weight` | <img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="48"> | 9 | 36% |  | Later: new types of towers |
+| Gold Nugget `materials.goldnugget.weight` | <img src="https://dontstarve.wiki.gg/images/Gold_Nugget.png?f67236" alt="goldnugget" height="48"> | 8 | 32% |  | Nothing yet |
+| Guardian's Horn `materials.minotaurhorn.weight` | <img src="https://dontstarve.wiki.gg/images/Guardian%27s_Horn.png?ef155d" alt="minotaurhorn" height="48"> | 8 | 32% |  | Houndskull Helmet |
+| Nitre `materials.nitre.weight` | <img src="https://dontstarve.wiki.gg/images/Nitre.png?3786a1" alt="nitre" height="48"> | 7 | 28% |  | Nothing yet |
+| Gears `materials.gears.weight` | <img src="https://dontstarve.wiki.gg/images/Gears.png?bb1d64" alt="gears" height="48"> | 7 | 28% |  | Later: new types of towers |
+| Flint `materials.flint.weight` | <img src="https://dontstarve.wiki.gg/images/Flint.png?aadd11" alt="flint" height="48"> | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Weapon Cleaning Oil, Studded Collar, Axe, Pickaxe, unlocking Illegal Gate Spikes |
+| Boards `materials.boards.weight` | <img src="https://dontstarve.wiki.gg/images/Boards.png?79a528" alt="boards" height="48"> | 6 | 24% |  | Nothing yet |
+| Deerclops Eyeball `materials.deerclops_eyeball.weight` | <img src="https://dontstarve.wiki.gg/images/Deerclops_Eyeball.png?ef9ac6" alt="deerclops_eyeball" height="48"> | 6 | 24% |  | Nothing yet |
+| Log `materials.log.weight` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit |
+| Living Log `materials.livinglog.weight` | <img src="https://dontstarve.wiki.gg/images/Living_Log.png?bdc25f" alt="livinglog" height="48"> | 5 | 20% |  | Nothing yet |
+| Driftwood Piece `materials.driftwood_log.weight` | <img src="https://dontstarve.wiki.gg/images/Driftwood_Piece.png?4006fa" alt="driftwood_log" height="48"> | 4 | 16% |  | Nothing yet |
+| Scales `materials.dragon_scales.weight` | <img src="https://dontstarve.wiki.gg/images/Scales.png?e8adf4" alt="dragon_scales" height="48"> | 4 | 16% |  | Nothing yet |
+| Charcoal `materials.charcoal.weight` | <img src="https://dontstarve.wiki.gg/images/Charcoal.png?af2788" alt="charcoal" height="48"> | 3 | 12% |  | Nothing yet |
+| Pig Skin `materials.pigskin.weight` | <img src="https://dontstarve.wiki.gg/images/Pig_Skin.png?3a7624" alt="pigskin" height="48"> | 3 | 12% |  | Nothing yet |
+| Bone Shards `materials.boneshard.weight` | <img src="https://dontstarve.wiki.gg/images/Bone_Shards.png?291c61" alt="boneshard" height="48"> | 3 | 12% |  | Nothing yet |
+| Steel Wool `materials.steelwool.weight` | <img src="https://dontstarve.wiki.gg/images/Steel_Wool.png?7ec401" alt="steelwool" height="48"> | 3 | 12% |  | Later: new types of towers |
+| Electrical Doodad `materials.transistor.weight` | <img src="https://dontstarve.wiki.gg/images/Electrical_Doodad.png?d7bfec" alt="transistor" height="48"> | 3 | 12% |  | Nothing yet |
+| Manure `materials.poop.weight` | <img src="https://dontstarve.wiki.gg/images/Manure.png?f3cf48" alt="poop" height="48"> | 3 | 12% |  | Nothing yet |
+| Iridescent Gem `materials.opalpreciousgem.weight` | <img src="https://dontstarve.wiki.gg/images/Iridescent_Gem.png?d67b6f" alt="opalpreciousgem" height="48"> | 3 | 12% |  | Nothing yet |
+| Twigs `materials.twigs.weight` | <img src="https://dontstarve.wiki.gg/images/Twigs.png?2fb15c" alt="twigs" height="48"> | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |
+| Rope `materials.rope.weight` | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="48"> | 2 | 8% |  | Nothing yet |
+| Hound's Tooth `materials.houndstooth.weight` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | 2 | 8% |  | Nothing yet |
+| Tentacle Spots `materials.tentaclespots.weight` | <img src="https://dontstarve.wiki.gg/images/Tentacle_Spots.png?49ca00" alt="tentaclespots" height="48"> | 2 | 8% |  | Nothing yet |
+| Pine Cone `materials.pinecone.weight` | <img src="https://dontstarve.wiki.gg/images/Pine_Cone.png?572e0c" alt="pinecone" height="48"> | 2 | 8% |  | Nothing yet |
+| Cut Grass `materials.cutgrass.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="48"> | 1 | 4% |  | Wall, Gate, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, unlocking Weaponized Wet Goop |
+| Cut Reeds `materials.cutreeds.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Reeds.png?1ce430" alt="cutreeds" height="48"> | 1 | 4% |  | Nothing yet |
+| Papyrus `materials.papyrus.weight` | <img src="https://dontstarve.wiki.gg/images/Papyrus.png?5e1602" alt="papyrus" height="48"> | 1 | 4% |  | Nothing yet |
+| Silk `materials.silk.weight` | <img src="https://dontstarve.wiki.gg/images/Silk.png?22ef7f" alt="silk" height="48"> | 1 | 4% |  | Nothing yet |
+| Beefalo Wool `materials.beefalowool.weight` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="48"> | 1 | 4% |  | Nothing yet |
+| Beard Hair `materials.beardhair.weight` | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | 1 | 4% |  | Nothing yet |
+| Stinger `materials.stinger.weight` | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="48"> | 1 | 4% |  | Nothing yet |
+| Ashes `materials.ash.weight` | <img src="https://dontstarve.wiki.gg/images/Ashes.png?fa8e86" alt="ash" height="48"> | 1 | 4% |  | Nothing yet |

@@ -6,6 +6,14 @@ Monsters come in growing numbers and get only a little stronger, all day long an
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
+## Side by side
+
+Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
+
+| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> |  |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| Spider | Spider Warrior | Hound | Clockwork Knight | Butcher Mole |  |
+
 ## Night by night
 
 At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.
@@ -29,6 +37,8 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 
 `enemies.swarmer`
 
+<img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="110">
+
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Health `health` | 45 |  |  |
@@ -44,6 +54,8 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 ### Spider Warrior
 
 `enemies.spider_warrior`
+
+<img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="110">
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -63,6 +75,8 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 
 `enemies.hound`
 
+<img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="110">
+
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `appears_wave` | 5 |  | Comes at night from this wave on |
@@ -81,6 +95,8 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 
 `enemies.clockwork_knight`
 
+<img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="110">
+
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `appears_wave` | 7 |  | Comes at night from this wave on |
@@ -98,6 +114,8 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 ### Butcher Mole
 
 `enemies.butcher_mole`
+
+<img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="110">
 
 Hunts one player at a random time, day or night, and is not part of the waves. Very dangerous: standing still next to it kills most characters in seconds. Killing it is rewarded, see Loot. How it hunts is under Ambush.
 

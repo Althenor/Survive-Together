@@ -12,6 +12,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 `passives.wilson`
 
+<img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="64">
+
 Every night you survive grows your beard: +15 health and 5% less damage taken, up to 3 times. Your guns jam 0.1% less often for every team level.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
@@ -25,6 +27,8 @@ Every night you survive grows your beard: +15 health and 5% less damage taken, u
 
 `passives.willow`
 
+<img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="64">
+
 Enemies you kill with fire explode for 35% of the hit's damage.
 
 | Setting | Value | Change to | What it does |
@@ -35,6 +39,8 @@ Enemies you kill with fire explode for 35% of the hit's damage.
 ### Berserk
 
 `passives.wolfgang`
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="64">
 
 Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4 seconds after your last kill. Badly hurt: werewolf form.
 
@@ -51,6 +57,8 @@ Kills make you stronger but heavier: up to +60% damage, 12% slower. It fades 4 s
 
 `passives.wurt`
 
+<img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="110">
+
 Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take.
 
 | Setting | Value | Change to | What it does |
@@ -64,6 +72,8 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 ### Werewolf
 
 `forms.werewolf` (Sword)
+
+<img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="64">
 
 Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 2s rest. Also hurts teammates and the fort.
 
@@ -94,24 +104,24 @@ Each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 sw
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Wilson `wilson` | flintlock_repeater |  |  |
-| Wendy `wendy` | iron_broadsword |  |  |
-| Webber `webber` | hunters_longbow |  |  |
-| Willow `willow` | fire_brigade_whistle |  |  |
-| Waxwell `waxwell` | ember_staff |  |  |
-| Wickerbottom `wickerbottom` | ember_staff |  |  |
-| Wolfgang `wolfgang` | sledgehammer |  |  |
-| Wortox `wortox` | ember_staff |  |  |
-| Woodie `woodie` | iron_broadsword |  |  |
-| Wonkey `wonkey` | crossbow |  |  |
-| Maxwell `maxwell` | ember_staff |  |  |
-| Wathgrithr `wathgrithr` | iron_broadsword |  |  |
-| Winona `winona` | crossbow |  |  |
-| Wurt `wurt` | halberd |  |  |
-| Wigfrid `wigfrid` | iron_broadsword |  |  |
-| Walter `walter` | hunters_longbow |  |  |
-| Wx78 `wx78` | crossbow |  |  |
-| Warly `warly` | iron_broadsword |  |  |
-| Wanda `wanda` | iron_broadsword |  |  |
-| Wormwood `wormwood` | hunters_longbow |  |  |
-| Wes `wes` | iron_broadsword |  |  |
+| Wilson `wilson` | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> flintlock_repeater |  |  |
+| Wendy `wendy` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
+| Webber `webber` | <img src="../art/bow.png" alt="st_bow" height="48"> hunters_longbow |  |  |
+| Willow `willow` | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> fire_brigade_whistle |  |  |
+| Waxwell `waxwell` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
+| Wickerbottom `wickerbottom` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
+| Wolfgang `wolfgang` | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> sledgehammer |  |  |
+| Wortox `wortox` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
+| Woodie `woodie` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
+| Wonkey `wonkey` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
+| Maxwell `maxwell` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
+| Wathgrithr `wathgrithr` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
+| Winona `winona` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
+| Wurt `wurt` | <img src="../art/halberd.png" alt="st_halberd" height="48"> halberd |  |  |
+| Wigfrid `wigfrid` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
+| Walter `walter` | <img src="../art/bow.png" alt="st_bow" height="48"> hunters_longbow |  |  |
+| Wx78 `wx78` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
+| Warly `warly` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
+| Wanda `wanda` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
+| Wormwood `wormwood` | <img src="../art/bow.png" alt="st_bow" height="48"> hunters_longbow |  |  |
+| Wes `wes` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |

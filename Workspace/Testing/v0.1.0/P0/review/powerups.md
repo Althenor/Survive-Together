@@ -6,9 +6,33 @@ Picked from level-up cards. The second card is always a skill and the third a fo
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
+## Side by side
+
+Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
+
+| <img src="https://dontstarve.wiki.gg/images/Saddle.png?af2973" alt="saddle_basic" height="64"> | <img src="https://dontstarve.wiki.gg/images/Horizon_Expandinator.png?bcc4f8" alt="scrap_monoclehat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Melty_Marbles.png?a18044" alt="trinket_1" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="64"> | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bee.png?8dd5f9" alt="bee" height="64"> |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| Beefalo Boot of Yeeting | Comically Large Magnifying Glass | Loaded Maxwell Dice | Volt Goat Static Socks | Spontaneous Combustion Muffin | Angry Bee in a Mason Jar |
+| <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="https://dontstarve.wiki.gg/images/Walking_Cane.png?d454dc" alt="cane" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> |
+| Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans | Impatient War Horn |
+| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64"> | <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> |
+| Buy One Bullet, Get Two Free | Echoing Fire Alarm | Unlicensed Firewall | Unnecessary Spin | Arrow with Commitment Issues | Beard Insurance |
+| <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> |
+| Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure | Who's a Good Boy? | Paws for Applause |
+| <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> | <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64"> |
+| Off the Leash | Moonlight Savings Time | Holy Smackdown | Aura of Personal Space | The More the Mermier | Lay on Fins |
+| <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="64"> | <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="64"> | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64"> | <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> |
+| Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes | Trampoline Battlements |
+| <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> |
+| Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease | Explosive Rubble |
+| <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |  |
+| Cosy Hearth | Pop-Up Spikes |  |  |  |  |
+
 ### Beefalo Boot of Yeeting
 
 `powerups.beefalo_boot` (Common)
+
+<img src="https://dontstarve.wiki.gg/images/Saddle.png?af2973" alt="saddle_basic" height="64">
 
 Hits knock enemies back 25% further.
 
@@ -19,6 +43,8 @@ Hits knock enemies back 25% further.
 ### Comically Large Magnifying Glass
 
 `powerups.magnifying_glass` (Common)
+
+<img src="https://dontstarve.wiki.gg/images/Horizon_Expandinator.png?bcc4f8" alt="scrap_monoclehat" height="64">
 
 +10% crit chance and +15% crit damage.
 
@@ -31,6 +57,8 @@ Hits knock enemies back 25% further.
 
 `powerups.loaded_maxwell_dice` (Rare)
 
+<img src="https://dontstarve.wiki.gg/images/Melty_Marbles.png?a18044" alt="trinket_1" height="64">
+
 +15% crit chance. Double crits have a 15% chance to drop 1 gold.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -41,6 +69,8 @@ Hits knock enemies back 25% further.
 ### Volt Goat Static Socks
 
 `powerups.volt_goat_socks` (Rare)
+
+<img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="64">
 
 Hits have up to a 14% chance to zap 3 nearby enemies for 18.
 
@@ -54,6 +84,8 @@ Hits have up to a 14% chance to zap 3 nearby enemies for 18.
 ### Spontaneous Combustion Muffin
 
 `powerups.spontaneous_muffin` (Rare)
+
+<img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="64">
 
 Hits have up to a 16% chance to explode for 28 damage.
 
@@ -69,6 +101,8 @@ Hits have up to a 16% chance to explode for 28 damage.
 
 `powerups.angry_bee_jar` (Common)
 
+<img src="https://dontstarve.wiki.gg/images/Bee.png?8dd5f9" alt="bee" height="64">
+
 Hits have up to a 12% chance to sting for 24 and slow the enemy.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -82,6 +116,8 @@ Hits have up to a 12% chance to sting for 24 and slow the enemy.
 
 `powerups.screaming_mandrake` (Unique)
 
+<img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64">
+
 When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s.
 
 | Setting | Value | Change to | What it does |
@@ -94,6 +130,8 @@ When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s.
 ### Weaponized Wet Goop
 
 `powerups.weaponized_wet_goop` (Rare)
+
+<img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64">
 
 Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, for 4s.
 
@@ -110,6 +148,8 @@ Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, 
 
 `powerups.cowards_shoes` (Common)
 
+<img src="https://dontstarve.wiki.gg/images/Walking_Cane.png?d454dc" alt="cane" height="64">
+
 You move 12% faster.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -119,6 +159,8 @@ You move 12% faster.
 ### Matching Best-Friend Bracelets
 
 `powerups.best_friend_bracelets` (Unique)
+
+<img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64">
 
 +20% damage and +10% crit chance for each teammate who also has these.
 
@@ -131,6 +173,8 @@ You move 12% faster.
 
 `powerups.overcaffeinated_jellybeans` (Common)
 
+<img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64">
+
 All your weapons attack 10% faster.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -140,6 +184,8 @@ All your weapons attack 10% faster.
 ### Impatient War Horn
 
 `powerups.impatient_war_horn` (Unique)
+
+<img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64">
 
 Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 
@@ -152,6 +198,8 @@ Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 ### Buy One Bullet, Get Two Free
 
 `powerups.bonus_bullets` (Rare)
+
+<img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64">
 
 Your guns fire 3 shots at once. Each extra one deals 35% of the damage. The revolver then waits 50% longer between shots.
 
@@ -167,6 +215,8 @@ Your guns fire 3 shots at once. Each extra one deals 35% of the damage. The revo
 
 `powerups.echoing_fire_alarm` (Rare)
 
+<img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64">
+
 Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 
 | Setting | Value | Change to | What it does |
@@ -180,6 +230,8 @@ Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 ### Unlicensed Firewall
 
 `powerups.unlicensed_firewall` (Rare)
+
+<img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64">
 
 Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort!
 
@@ -197,6 +249,8 @@ Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It a
 
 `powerups.unnecessary_spin` (Rare)
 
+<img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64">
+
 Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage.
 
 | Setting | Value | Change to | What it does |
@@ -211,6 +265,8 @@ Every 5th attack with a sword-type weapon also hits everything around you for 60
 
 `powerups.commitment_issues` (Rare)
 
+<img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64">
+
 After its last hit, your arrow jumps to 1 more enemy for 50% of the damage.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -224,6 +280,8 @@ After its last hit, your arrow jumps to 1 more enemy for 50% of the damage.
 
 `powerups.beard_insurance` (Unique, only Wilson)
 
+<img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64">
+
 A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night.
 
 | Setting | Value | Change to | What it does |
@@ -234,6 +292,8 @@ A deadly hit costs you your beard, not your life: you survive with 30% health. T
 
 `powerups.friendly_fire_department` (Unique, only Willow)
 
+<img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64">
+
 Your walls of fire no longer burn teammates or the fort.
 
 It has no settings of its own.
@@ -241,6 +301,8 @@ It has no settings of its own.
 ### Full Moon Subscription
 
 `powerups.full_moon_subscription` (Unique, only Wolfgang)
+
+<img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64">
 
 You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s.
 
@@ -254,6 +316,8 @@ You can turn into a werewolf below 40% health instead of 25%. Each kill as one a
 
 `powerups.anger_mismanagement` (Rare, only Wolfgang)
 
+<img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64">
+
 Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -265,6 +329,8 @@ Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, 
 
 `powerups.overdue_manicure` (Common, only Wolfgang)
 
+<img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64">
+
 As a werewolf you deal 100% more damage to enemies, on-hit skills too.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -274,6 +340,8 @@ As a werewolf you deal 100% more damage to enemies, on-hit skills too.
 ### Who's a Good Boy?
 
 `powerups.whos_a_good_boy` (Rare, only Wolfgang)
+
+<img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64">
 
 Every kill as a werewolf gives +4% damage until you change back, up to +100%, and heals you for 1.
 
@@ -288,6 +356,8 @@ Every kill as a werewolf gives +4% damage until you change back, up to +100%, an
 
 `powerups.paws_for_applause` (Rare, only Wolfgang)
 
+<img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64">
+
 Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than the last.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -300,6 +370,8 @@ Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than t
 
 `powerups.off_the_leash` (Common, only Wolfgang)
 
+<img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64">
+
 Your werewolf rests 1.7s between rows of swipes instead of 2s.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -310,6 +382,8 @@ Your werewolf rests 1.7s between rows of swipes instead of 2s.
 ### Moonlight Savings Time
 
 `powerups.moonlight_savings_time` (Rare, only Wolfgang)
+
+<img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64">
 
 You stay a werewolf for 40 seconds instead of 30.
 
@@ -322,6 +396,8 @@ You stay a werewolf for 40 seconds instead of 30.
 
 `powerups.holy_smackdown` (Rare, only Wurt)
 
+<img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64">
+
 When your oath heals, golden light deals 50 damage to enemies close to you.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -333,6 +409,8 @@ When your oath heals, golden light deals 50 damage to enemies close to you.
 
 `powerups.aura_of_personal_space` (Rare, only Wurt)
 
+<img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64">
+
 In the paladin set (helm, plate, Halberd), you and teammates nearby take 8% less damage.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -343,6 +421,8 @@ In the paladin set (helm, plate, Halberd), you and teammates nearby take 8% less
 ### The More the Mermier
 
 `powerups.more_the_mermier` (Rare, only Wurt)
+
+<img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64">
 
 In the paladin set (helm, plate, Halberd), you take 1% less damage for every enemy close to you, up to 10%.
 
@@ -357,6 +437,8 @@ In the paladin set (helm, plate, Halberd), you take 1% less damage for every ene
 
 `powerups.lay_on_fins` (Rare, only Wurt)
 
+<img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64">
+
 In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you for 1, up to 6 a swing.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -369,6 +451,8 @@ In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you fo
 
 `powerups.generous_tithe` (Common, only Wurt)
 
+<img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="64">
+
 In the paladin set (helm, plate, Halberd), your oath heals you and teammates nearby for 3 more.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -378,6 +462,8 @@ In the paladin set (helm, plate, Halberd), your oath heals you and teammates nea
 ### Divine Snooze Button
 
 `powerups.divine_snooze_button` (Unique, only Wurt)
+
+<img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="64">
 
 In the paladin set, a hit below 30% health: nothing hurts you or teammates nearby for 4s. Once every 60s.
 
@@ -391,6 +477,8 @@ In the paladin set, a hit below 30% health: nothing hurts you or teammates nearb
 
 `powerups.courier_pigeons` (Unique, fortress)
 
+<img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="64">
+
 Materials that monsters drop fly straight into the storage box.
 
 It has no settings of its own.
@@ -398,6 +486,8 @@ It has no settings of its own.
 ### Unionized Catapult Wrench
 
 `powerups.unionized_wrench` (Common, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64">
 
 All towers fire 15% faster.
 
@@ -408,6 +498,8 @@ All towers fire 15% faster.
 ### Illegal Gate Spikes
 
 `powerups.illegal_gate_spikes` (Rare, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64">
 
 Gates and walls deal 30 damage to enemies that hit them.
 
@@ -420,6 +512,8 @@ Gates and walls deal 30 damage to enemies that hit them.
 
 `powerups.trampoline_battlements` (Common, fortress)
 
+<img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64">
+
 Gates and walls kick back every enemy that hits them. More copies kick harder.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -429,6 +523,8 @@ Gates and walls kick back every enemy that hits them. More copies kick harder.
 ### Beefalo-Wool Insulation
 
 `powerups.beefalo_wool_insulation` (Common, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64">
 
 Walls, gates and towers have 25% more health.
 
@@ -440,6 +536,8 @@ Walls, gates and towers have 25% more health.
 
 `powerups.night_shift_masons` (Rare, fortress)
 
+<img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64">
+
 Walls, gates and towers that still stand repair 0.5% of their health every second.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -449,6 +547,8 @@ Walls, gates and towers that still stand repair 0.5% of their health every secon
 ### Pointier Ammunition
 
 `powerups.pointier_ammunition` (Common, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64">
 
 All towers deal 20% more damage.
 
@@ -460,6 +560,8 @@ All towers deal 20% more damage.
 
 `powerups.nosy_lookout` (Common, fortress)
 
+<img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64">
+
 All towers reach 15% further.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
@@ -469,6 +571,8 @@ All towers reach 15% further.
 ### Frozen Cannon Grease
 
 `powerups.frozen_cannon_grease` (Rare, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64">
 
 Enemies hit by a tower are 20% slower for 2s.
 
@@ -481,6 +585,8 @@ Enemies hit by a tower are 20% slower for 2s.
 
 `powerups.explosive_rubble` (Unique, fortress)
 
+<img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64">
+
 A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearby.
 
 | Setting | Value | Change to | What it does |
@@ -492,6 +598,8 @@ A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearb
 
 `powerups.cosy_hearth` (Unique, fortress)
 
+<img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="64">
+
 Players inside the walls heal 1.0 health every second.
 
 | Setting | Value | Change to | What it does |
@@ -501,6 +609,8 @@ Players inside the walls heal 1.0 health every second.
 ### Pop-Up Spikes
 
 `powerups.pop_up_spikes` (Rare, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64">
 
 Every 3 seconds, spikes shoot out of gates and walls and deal 18 damage to enemies close by.
 

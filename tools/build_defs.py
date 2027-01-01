@@ -260,6 +260,40 @@ def card_texts(box, files):
     return body, counts, pads.start_tier
 
 
+PICTURES = {}  # {id: (link or path, made for this mod?)}; filled by read_pictures
+SAME_LOOK = {"swarmer": "spider", "clockwork_knight": "knight", "butcher_mole": "mole", "WALL": "wall_stone_full", "GATE": "wall_stone_gate", "ECONOMY": "treasurechest",
+             "CITADEL": "plaza", "storage_box": "dragonflychest", **{t: f"tower_{t}" for t in ("ballista", "bombard", "pylon", "sawkeep")}}
+
+
+def read_pictures(box):
+    """Our own drawings from art/, and links to the Don't Starve Wiki for what uses DST's art (tools/find_pictures.py)."""
+    art = json.loads((box / "art/art.json").read_text(encoding="utf-8"))
+    PICTURES.clear()
+    PICTURES.update({k: (v, False) for k, v in json.loads((box / "art/pictures.json").read_text(encoding="utf-8")).items()})
+    for name, spec in art.items():
+        if "anims" in spec:  # several looks; the ones with a picture per direction have a preview of one of them
+            PICTURES.update({Path(x["image"]).stem: (f"../art/{'preview/' if 'views' in x else ''}{x['image']}", True) for x in spec["anims"].values()})
+        else:
+            PICTURES[name] = (f"../art/{spec.get('icon') or spec['image']}", True)
+
+
+def look(id_, item=None, height=48):
+    """The picture of an item, or nothing if there is none."""
+    key = (item or {}).get("icon") or SAME_LOOK.get(id_, id_)
+    if key not in PICTURES:
+        return ""
+    return f'<img src="{PICTURES[key][0]}" alt="{key}" height="{height}">'
+
+
+def gallery(items, width=6):
+    """All pictures of a page together, to compare their style."""
+    cells = [(look(k, x, 64), x["name"] + (" (ours)" if PICTURES.get(x.get("icon") or SAME_LOOK.get(k, k), ("", False))[1] else "")) for k, x in items.items()]
+    cells += [("", "")] * (-len(cells) % width)
+    rows = [r for i in range(0, len(cells), width) for r in ([c[0] for c in cells[i:i + width]], [c[1] for c in cells[i:i + width]])]
+    return ["## Side by side", "", "Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.", "",
+            "| " + " | ".join(rows[0]) + " |", "|" + ":-:|" * width] + ["| " + " | ".join(r) + " |" for r in rows[1:]] + [""]
+
+
 def table(head, rows):
     return ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)] + ["| " + " | ".join(r) + " |" for r in rows] + [""]
 
@@ -285,11 +319,15 @@ def fortress_list(d, counts, start):
     parts += [(s["ECONOMY"], s["ECONOMY"], counts["ECONOMY"], 0), (s["CITADEL"], s["CITADEL"], 1, 1)]
     box = f["other"]["storage_box"]
     cost = {"kind": "cost"}
+    ids = {id(x): k for g in (s, f["towers"]) for k, x in g.items()}
+    def looks(x):  # walls and gates look different at every level
+        k = ids[id(x)]
+        return " ".join(look(f"wall_{m}_{'full' if k == 'WALL' else 'gate'}", height=64) for m in ("hay", "wood", "stone")) if k in ("WALL", "GATE") else look(k, height=64)
     out = ["## Every element at a glance", "", "Worked out from the settings further down; change the numbers there.", ""]
-    out += table(["Element", "In a new fortress", "Health at level 1, 2, 3", "Materials, level 1", "Level 2", "Level 3"],
-                 [[cap(x["name"]), f"{n}, " + (f"level {lvl}" if lvl else "not built yet"), " / ".join(str(b["hp"] + b["hp_per_level"] * i) for i in range(3)),
+    out += table(["Element", "Look", "In a new fortress", "Health at level 1, 2, 3", "Materials, level 1", "Level 2", "Level 3"],
+                 [[cap(x["name"]), looks(x), f"{n}, " + (f"level {lvl}" if lvl else "not built yet"), " / ".join(str(b["hp"] + b["hp_per_level"] * i) for i in range(3)),
                    *[(f"{cap(b['level_names'][i])}: " if "level_names" in b else "") + (show(cost, c) if c else "Already built") for i, c in enumerate(b["costs"])]] for x, b, n, lvl in parts]
-                 + [[cap(box["name"]), "1", "Cannot be damaged", "Already built", "", ""]])
+                 + [[cap(box["name"]), look("storage_box"), "1", "Cannot be damaged", "Already built", "", ""]])
     out += table(["Element", "Active effect", "Passive effect"], [[cap(x["name"]), effect(d, x, "active"), effect(d, x, "passive")] for x in [p[0] for p in parts] + [box]])
     rows = []
     for t in f["towers"].values():
@@ -317,12 +355,12 @@ def material_list(d):
     rows = []
     for id_, x in sorted(m["materials"].items(), key=lambda kv: -kv[1]["weight"]):
         uses = list(dict.fromkeys(n for n, c in priced if id_ in c))
-        rows.append([f"{x['name']} `materials.{id_}.weight`", str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join(uses) or ("Later: new types of towers" if d["rarity"]["material_tiers"][id_].get("drops") else "Nothing yet")])
+        rows.append([f"{x['name']} `materials.{id_}.weight`", look(id_), str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join(uses) or ("Later: new types of towers" if d["rarity"]["material_tiers"][id_].get("drops") else "Nothing yet")])
     return ["## How weight works", "",
             f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is a full backpack of {size} items at weight {HEAVIEST}.", "",
             f"It grows with every item, so half a backpack of rocks slows you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "
             "Food, weapons, tools and the team's gold weigh nothing.", "",
-            "## Materials", ""] + table(["Material", "Weight", f"Slowdown with {size} of them", "Change to", "Used for"], rows)
+            "## Materials", ""] + table(["Material", "Look", "Weight", f"Slowdown with {size} of them", "Change to", "Used for"], rows)
 
 
 def equipment_lists(d):
@@ -330,15 +368,15 @@ def equipment_lists(d):
     wearers = {piece: cap(who) for who, p in d["characters"]["passives"].items() for piece in p.get("outfit", [])}
     sold = {g["gives"] for g in d["forge"]["gear"].values() if "gives" in g}
     speeds = [[f"{x['name']} `armour.{id_}.worn_speed`", show({"kind": "mult"}, x["worn_speed"]), ""] for id_, x in e["armour"].items() if "worn_speed" in x]
-    armour = [[f"{x['name']} `armour.{id_}.worn_armor`", cap(x["slot"]), x["dst_protection"], str(x["worn_armor"]), f"{100 - 10000 / (100 + x['worn_armor']):.0f}%", "",
+    armour = [[f"{x['name']} `armour.{id_}.worn_armor`", look(id_), cap(x["slot"]), x["dst_protection"], str(x["worn_armor"]), f"{100 - 10000 / (100 + x['worn_armor']):.0f}%", "",
                ". ".join(t for t in (f"Only {cap(x['only'])} can wear it" if "only" in x else "", x["dst_effect"]) if t), f"{wearers[id_]} starts with it" if id_ in wearers else "Sold in the Forge" if id_ in sold else ""] for id_, x in e["armour"].items()]
     return {
         "armour": ["## Armour", "", "DST's protection would make players nearly immortal here, so each piece has its own armour value for this mod. "
                    "Only the pieces with a note under \"In this mod\" can be had so far; those never wear out. Planar defence does nothing against this mod's enemies.", ""]
-                  + table(["Piece", "Worn on", "Protection in DST", "Armour here", "Less damage taken", "Change to", "Other effects in DST", "In this mod"], armour)
+                  + table(["Piece", "Look", "Worn on", "Protection in DST", "Armour here", "Less damage taken", "Change to", "Other effects in DST", "In this mod"], armour)
                   + ["Pieces that change how fast you walk in this mod:", ""] + table(["Piece", "Walking speed", "Change to"], speeds),
         "candidates": ["## Weapons and traps that could be added", "", "They exist in the game, with art we can use. Each needs numbers in `weapons.json` before it can attack by itself.", ""]
-                      + table(["Item", "Name in the game's code", "Damage in DST", "In this mod"], [[x["name"], f"`{id_}`", x["dst_damage"], x["used_as"]] for id_, x in e["candidates"].items()]),
+                      + table(["Item", "Look", "Name in the game's code", "Damage in DST", "In this mod"], [[x["name"], look(id_), f"`{id_}`", x["dst_damage"], x["used_as"]] for id_, x in e["candidates"].items()]),
         "missing": ["## On the wiki, but not in DST", "", "The installed game has no item with these names, so there is no art to use: "
                     + ", ".join(x["name"] for x in e["missing"].values()) + ".", ""],
     }
@@ -398,10 +436,10 @@ def tier_lists(d, body):
     for group, (title, items) in kinds.items():
         heads, cells = more[group]
         count = ", ".join(f"{sum(x['tier'] == t for x in r[group].values())} {t}" for t in TIERS)
-        rows = [[f"{name(group, id_, x)} `{group}.{id_}.tier`", x["tier"].capitalize(), "", *cells(id_, x, items.get(id_)),
+        rows = [[f"{name(group, id_, x)} `{group}.{id_}.tier`", look(id_, items.get(id_)), x["tier"].capitalize(), "", *cells(id_, x, items.get(id_)),
                  x.get("note", "")]
                 for id_, x in sorted(r[group].items(), key=lambda kv: TIERS.index(kv[1]["tier"]))]
-        lists[group] = [f"## {title}", "", f"{count}. {about[group]}", ""] + table(["Item", "Tier", "Change to", *heads, "Note"], rows)
+        lists[group] = [f"## {title}", "", f"{count}. {about[group]}", ""] + table(["Item", "Look", "Tier", "Change to", *heads, "Note"], rows)
     return lists
 
 
@@ -431,12 +469,15 @@ CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passiv
 GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons", "passives": "Passives", "forms": "Transformation", "chances": "Chances", "stacking": "Stacking"}
 
 
+GALLERY = {"weapons": ["weapons", "tools"], "powerups": ["powerups"], "forge": ["gear"], "enemies": ["enemies"]}  # pages that open with all their pictures
 INTRO = {"rarity": "rarity", "fortress": "fortress", "enemies": "night by night"}  # lists that open a page
 
 
 def page(name, manifest, fields, body, lists, every=0):
     out = [f"# {manifest['title']}", "", f"<!-- GENERATED from manifests/{name}.json. Only the \"Change to\" column is yours to edit. -->", "",
            manifest["about"], "", 'To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.', ""]
+    if name in GALLERY:
+        out += gallery({k: x for g in GALLERY[name] for k, x in manifest[g].items()})
     if name in INTRO:
         out += lists[INTRO[name]]
     for group, items in groups(manifest).items():
@@ -449,6 +490,11 @@ def page(name, manifest, fields, body, lists, every=0):
             title = item["name"][0].upper() + item["name"][1:]
             extras = [str(item[k]) for k in ("rarity", "school", "group") if k in item] + ([f"only {cap(item['only'])}"] if "only" in item else [])
             out += [f"### {title}", "", f"`{group}.{id_}`" + (f" ({', '.join(extras)})" if extras else ""), ""]
+            picture = look(id_, item, 110 if item.get("icon", "st_").startswith("st_") else 64)
+            if group == "passives":
+                picture = f"{look('head_' + id_)} {picture}"
+            if picture:
+                out += [picture, ""]
             text = item.get("about") or (f"See [the list](#every-element-at-a-glance) for its effects." if "active" in item else None) or (body(CARD_KIND[group], id_) if group in CARD_KIND else None)
             if text:
                 out += [text, ""]
@@ -467,7 +513,7 @@ def page(name, manifest, fields, body, lists, every=0):
                 if stacks:
                     top = 1 if path == "base_proc_chance" else float("inf")
                     more = [show(field, min(top, value * (n + (n // every if every and group == "powerups" and "max_copies" not in item else 0)))) if field.get("stacks") else "" for n in STACKS[1:]]
-                out.append("| " + " | ".join([f"{field['label']} `{path}`", show(field, value), *more, "", field["text"]]) + " |")
+                out.append("| " + " | ".join([f"{field['label']} `{path}`", f"{look(value)} {value}" if group == "starters" else show(field, value), *more, "", field["text"]]) + " |")
             out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
 
@@ -476,7 +522,7 @@ def overview(d, body):
     w, r, p = d["weapons"], d["weapons"]["rules"]["rules"], d["player"]["rules"]
     wolf = d["characters"]["passives"]["wolfgang"]
     out = ["# Balance review", "", "<!-- GENERATED by tools/build_defs.py. Do not edit. -->", "",
-           "Every skill, effect and multiplier in the mod, one page per manifest:", ""]
+           "Every skill, effect and multiplier in the mod, one page per manifest, with a picture of each item:", ""]
     out += [f"- [{m['title']}]({n}.md): {m['about']}" for n, m in d.items()]
     out += ["- [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python tools/balance.py`; run it again after changing numbers."]
     out += ["", "## Changing a number", "",
@@ -496,7 +542,7 @@ def overview(d, body):
             "", "Time between attacks is the weapon's time / (1 + all attack speed bonuses, including the weapon's own levels), but never below its fastest possible time.",
             "", "## Damage per second, without any bonus", "", "One enemy; no criticals. Swings and blasts deal this to each enemy they hit.", "",
             "| | Level 1 | Level 2 | Level 3 | Range | Hits |", "|---|---|---|---|---|---|"]
-    kinds = {"cleave": "Everything in front", "pierce_line": "Up to {pierce} in a line", "bullet": "{pierce} enemy", "fireburst": "Everything near the target", "slam": "Everything near the target"}
+    kinds = {"cleave": "Everything in front", "pierce_line": "Up to {pierce} in a line", "bullet": "Up to {pierce} in a line", "fireburst": "Everything near the target", "slam": "Everything near the target"}
     def dps(x, damage, speed):
         return [x["base_damage"] * (1 + damage * i) / max(x.get("min_cd", 0), x["base_cd"] / (1 + speed * i)) for i in range(3)]
     fort = d["fortress"]["rules"]["rules"]
@@ -511,6 +557,8 @@ def overview(d, body):
 
 def outputs(box, data, fields):
     files = lua_files(data)
+    read_pictures(box)
+    SAME_LOOK.update({k: w["icon"] for k, w in data["weapons"]["weapons"].items()})
     body, counts, start = card_texts(box, files)
     lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), "night by night": wave_table(data)}
     files["review/README.md"] = overview(data, body)

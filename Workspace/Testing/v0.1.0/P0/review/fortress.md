@@ -10,17 +10,17 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 Worked out from the settings further down; change the numbers there.
 
-| Element | In a new fortress | Health at level 1, 2, 3 | Materials, level 1 | Level 2 | Level 3 |
-|---|---|---|---|---|---|
-| Wall | 8, level 1 | 450 / 900 / 1350 | Hay wall: 4 cutgrass | Wooden wall: 4 log | Stone wall: 8 rocks, 2 gold |
-| Gate | 4, level 1 | 450 / 900 / 1350 | Hay gate: 6 cutgrass | Wooden gate: 6 log | Stone gate: 10 rocks, 3 gold |
-| Ballista Spire | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Bombard Cannon | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Arcane Moon Pylon | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Blade-Whirl Bastion | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Treasure chest | 4, not built yet | 300 / 600 / 900 | 3 gold | 5 gold | 8 gold |
-| Citadel | 1, level 1 | 1500 / 2250 / 3000 | Already built | 10 gold | 18 gold |
-| Storage box | 1 | Cannot be damaged | Already built |  |  |
+| Element | Look | In a new fortress | Health at level 1, 2, 3 | Materials, level 1 | Level 2 | Level 3 |
+|---|---|---|---|---|---|---|
+| Wall | <img src="../art/preview/wall_hay_full.png" alt="wall_hay_full" height="64"> <img src="../art/preview/wall_wood_full.png" alt="wall_wood_full" height="64"> <img src="../art/preview/wall_stone_full.png" alt="wall_stone_full" height="64"> | 8, level 1 | 450 / 900 / 1350 | Hay wall: 4 cutgrass | Wooden wall: 4 log | Stone wall: 8 rocks, 2 gold |
+| Gate | <img src="../art/preview/wall_hay_gate.png" alt="wall_hay_gate" height="64"> <img src="../art/preview/wall_wood_gate.png" alt="wall_wood_gate" height="64"> <img src="../art/preview/wall_stone_gate.png" alt="wall_stone_gate" height="64"> | 4, level 1 | 450 / 900 / 1350 | Hay gate: 6 cutgrass | Wooden gate: 6 log | Stone gate: 10 rocks, 3 gold |
+| Ballista Spire | <img src="../art/preview/tower_ballista.png" alt="tower_ballista" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Bombard Cannon | <img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Arcane Moon Pylon | <img src="../art/preview/tower_pylon.png" alt="tower_pylon" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Blade-Whirl Bastion | <img src="../art/preview/tower_sawkeep.png" alt="tower_sawkeep" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
+| Treasure chest | <img src="https://dontstarve.wiki.gg/images/Chest.png?3ea46e" alt="treasurechest" height="64"> | 4, not built yet | 300 / 600 / 900 | 3 gold | 5 gold | 8 gold |
+| Citadel | <img src="../art/plaza.png" alt="plaza" height="64"> | 1, level 1 | 1500 / 2250 / 3000 | Already built | 10 gold | 18 gold |
+| Storage box | <img src="https://dontstarve.wiki.gg/images/Scaled_Chest.png?426283" alt="dragonflychest" height="48"> | 1 | Cannot be damaged | Already built |  |  |
 
 | Element | Active effect | Passive effect |
 |---|---|---|
@@ -75,6 +75,8 @@ Worked out from the settings further down; change the numbers there.
 
 `structures.WALL`
 
+<img src="../art/preview/wall_stone_full.png" alt="wall_stone_full" height="110">
+
 See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
@@ -88,6 +90,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 ### Gate
 
 `structures.GATE`
+
+<img src="../art/preview/wall_stone_gate.png" alt="wall_stone_gate" height="110">
 
 See [the list](#every-element-at-a-glance) for its effects.
 
@@ -117,6 +121,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 `structures.ECONOMY`
 
+<img src="https://dontstarve.wiki.gg/images/Chest.png?3ea46e" alt="treasurechest" height="110">
+
 See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
@@ -134,6 +140,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 `structures.CITADEL`
 
+<img src="../art/plaza.png" alt="plaza" height="110">
+
 See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
@@ -150,6 +158,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 `towers.ballista`
 
+<img src="../art/preview/tower_ballista.png" alt="tower_ballista" height="110">
+
 See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
@@ -161,6 +171,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 ### Bombard Cannon
 
 `towers.bombard`
+
+<img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="110">
 
 See [the list](#every-element-at-a-glance) for its effects.
 
@@ -174,6 +186,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 ### Arcane Moon Pylon
 
 `towers.pylon`
+
+<img src="../art/preview/tower_pylon.png" alt="tower_pylon" height="110">
 
 See [the list](#every-element-at-a-glance) for its effects.
 
@@ -189,6 +203,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 `towers.sawkeep`
 
+<img src="../art/preview/tower_sawkeep.png" alt="tower_sawkeep" height="110">
+
 See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
@@ -201,6 +217,8 @@ See [the list](#every-element-at-a-glance) for its effects.
 ### Storage box
 
 `other.storage_box`
+
+<img src="https://dontstarve.wiki.gg/images/Scaled_Chest.png?426283" alt="dragonflychest" height="110">
 
 See [the list](#every-element-at-a-glance) for its effects.
 

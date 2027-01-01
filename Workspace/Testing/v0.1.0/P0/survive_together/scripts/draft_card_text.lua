@@ -21,7 +21,7 @@ local WEAPON_ACTION = {
         if d.school == "Sword" then return string.format("Stabs through up to %d enemies in a line.", d.pierce) end
         return string.format("An arrow that goes through up to %d enemies.", d.pierce)
     end,
-    bullet = function() return "Fast shots at the nearest enemy." end,
+    bullet = function(d) return d.pierce > 1 and string.format("Fast shots that go through up to %d enemies in a line.", d.pierce) or "Fast shots at the nearest enemy." end,
     fireburst = function(d) return d.school == "Gun" and "A cannonball that blows up everything near its target." or "A fireball that hits everything near its target." end,
     slam = function() return "Smashes the ground and hits everything near the target." end,
 }

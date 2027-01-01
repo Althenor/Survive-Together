@@ -157,7 +157,7 @@ return {
             base_cd = 0.75,
             min_cd = 0.12,
             range = 13.5,
-            pierce = 1,
+            pierce = 3,
             knockback = 5.5,
             proc_coeff = 1,
             only = "wilson",

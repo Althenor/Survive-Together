@@ -1,5 +1,6 @@
 -- scripts/components/spatial_grid.lua
 -- Fast 2D cell-hash spatial grid replacing expensive TheSim:FindEntities queries.
+-- The cells are rebuilt 15 times a second; a unit that left in between (a mole that dived) is no longer found.
 
 local CELL_SIZE = 4
 local HASH_STRIDE = 10000
@@ -74,7 +75,7 @@ function SpatialGrid:QueryRadius(x, z, radius, filter_fn)
             if bucket ~= nil then
                 for i = 1, #bucket do
                     local unit = bucket[i]
-                    if unit:IsValid() and (unit.components.health == nil or not unit.components.health:IsDead()) then
+                    if self.units[unit] and unit:IsValid() and (unit.components.health == nil or not unit.components.health:IsDead()) then
                         local ux, _, uz = unit.Transform:GetWorldPosition()
                         local dx = ux - x
                         local dz = uz - z

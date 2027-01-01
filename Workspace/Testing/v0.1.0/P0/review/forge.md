@@ -6,9 +6,23 @@ Made with gathered materials, key C.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
+## Side by side
+
+Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
+
+| <img src="https://dontstarve.wiki.gg/images/Grass_Suit.png?ea9b5d" alt="armorgrass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Cookie_Cutter_Cap.png?8ec02b" alt="cookiecutterhat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Football_Helmet.png?34b12f" alt="footballhat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Log_Suit.png?52bcd2" alt="armorwood" height="64"> | <img src="https://dontstarve.wiki.gg/images/Marble_Suit.png?6019ed" alt="armormarble" height="64"> | <img src="../art/houndskull_side.png" alt="st_houndskull" height="64"> |
+|:-:|:-:|:-:|:-:|:-:|:-:|
+| Armour Padding | Stone Helmet | Football Helmet | Log Suit | Marble Suit | Houndskull Helmet (ours) |
+| <img src="https://dontstarve.wiki.gg/images/Spear.png?63081f" alt="spear" height="64"> | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="64"> | <img src="../art/cleaning_oil.png" alt="st_cleaning_oil" height="64"> | <img src="../art/studded_collar.png" alt="st_studded_collar" height="64"> | <img src="https://dontstarve.wiki.gg/images/Healing_Salve.png?e600cb" alt="healingsalve" height="64"> | <img src="https://dontstarve.wiki.gg/images/Red_Pouch.png?2677bb" alt="redpouch" height="64"> |
+| Honed Edge | Quickdraw Rig | Weapon Cleaning Oil (ours) | Studded Collar (ours) | Healing Salve | Curiosity Trade-In |
+| <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |  |  |
+| Axe | Pickaxe |  |  |  |  |
+
 ### Armour Padding
 
 `gear.armour_padding` (Common, Armour)
+
+<img src="https://dontstarve.wiki.gg/images/Grass_Suit.png?ea9b5d" alt="armorgrass" height="64">
 
 You take 20% less damage.
 
@@ -23,6 +37,8 @@ You take 20% less damage.
 
 `gear.stone_helmet` (Common, Armour)
 
+<img src="https://dontstarve.wiki.gg/images/Cookie_Cutter_Cap.png?8ec02b" alt="cookiecutterhat" height="64">
+
 +25 maximum health.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
@@ -36,6 +52,8 @@ You take 20% less damage.
 
 `gear.football_helmet` (Common, Armour)
 
+<img src="https://dontstarve.wiki.gg/images/Football_Helmet.png?34b12f" alt="footballhat" height="64">
+
 Wear it on your head to take 12% less damage. It never breaks.
 
 | Setting | Value | Change to | What it does |
@@ -45,6 +63,8 @@ Wear it on your head to take 12% less damage. It never breaks.
 ### Log Suit
 
 `gear.log_suit` (Common, Armour)
+
+<img src="https://dontstarve.wiki.gg/images/Log_Suit.png?52bcd2" alt="armorwood" height="64">
 
 Wear it on your body to take 17% less damage. It never breaks.
 
@@ -56,6 +76,8 @@ Wear it on your body to take 17% less damage. It never breaks.
 
 `gear.marble_suit` (Rare, Armour)
 
+<img src="https://dontstarve.wiki.gg/images/Marble_Suit.png?6019ed" alt="armormarble" height="64">
+
 Wear it on your body to take 29% less damage. You walk 15% slower. It never breaks.
 
 | Setting | Value | Change to | What it does |
@@ -66,6 +88,8 @@ Wear it on your body to take 29% less damage. You walk 15% slower. It never brea
 
 `gear.houndskull` (Unique, Armour)
 
+<img src="../art/houndskull_side.png" alt="st_houndskull" height="110">
+
 Wear it on your head to take 20% less damage. It never breaks. Only one for the whole team.
 
 | Setting | Value | Change to | What it does |
@@ -75,6 +99,8 @@ Wear it on your head to take 20% less damage. It never breaks. Only one for the 
 ### Honed Edge
 
 `gear.honed_edge` (Common, Weapon upgrade)
+
+<img src="https://dontstarve.wiki.gg/images/Spear.png?63081f" alt="spear" height="64">
 
 All your weapons deal 10% more damage.
 
@@ -89,6 +115,8 @@ All your weapons deal 10% more damage.
 
 `gear.quickdraw_rig` (Common, Weapon upgrade)
 
+<img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="64">
+
 All your weapons attack 10% faster.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
@@ -102,6 +130,8 @@ All your weapons attack 10% faster.
 
 `gear.cleaning_oil` (Common, Weapon upgrade)
 
+<img src="../art/cleaning_oil.png" alt="st_cleaning_oil" height="110">
+
 Takes 1% off the chance that a gun jams: most guns on 9% of shots instead of 10%.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
@@ -114,6 +144,8 @@ Takes 1% off the chance that a gun jams: most guns on 9% of shots instead of 10%
 ### Studded Collar
 
 `gear.studded_collar` (Common, Werewolf upgrade, only Wolfgang)
+
+<img src="../art/studded_collar.png" alt="st_studded_collar" height="110">
 
 As a werewolf you deal 75% more damage and rest 0.1s less.
 
@@ -129,6 +161,8 @@ As a werewolf you deal 75% more damage and rest 0.1s less.
 
 `gear.healing_salve` (Common, Supply)
 
+<img src="https://dontstarve.wiki.gg/images/Healing_Salve.png?e600cb" alt="healingsalve" height="64">
+
 Restores 40 health right away.
 
 | Setting | Value | Change to | What it does |
@@ -139,6 +173,8 @@ Restores 40 health right away.
 ### Curiosity Trade-In
 
 `gear.curiosity_trade_in` (Rare, Supply)
+
+<img src="https://dontstarve.wiki.gg/images/Red_Pouch.png?2677bb" alt="redpouch" height="64">
 
 Everyone in the team picks a card, with the Butcher Mole's good chances. Once a day.
 
@@ -151,6 +187,8 @@ Everyone in the team picks a card, with the Butcher Mole's good chances. Once a 
 
 `gear.axe` (Common, Tool)
 
+<img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64">
+
 Chops trees for logs. It goes in your free hand, and your weapon keeps fighting.
 
 | Setting | Value | Change to | What it does |
@@ -160,6 +198,8 @@ Chops trees for logs. It goes in your free hand, and your weapon keeps fighting.
 ### Pickaxe
 
 `gear.pickaxe` (Common, Tool)
+
+<img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64">
 
 Mines boulders for rocks and flint. It goes in your free hand, and your weapon keeps fighting.
 

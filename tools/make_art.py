@@ -208,6 +208,17 @@ def read_tex(data):
     return Image.frombytes("RGBa", raw.size, raw.tobytes()).convert("RGBA").transpose(Image.FLIP_TOP_BOTTOM)
 
 
+def one_view(spec):
+    """Walls and towers are drawn from every direction, side by side. Saves one of them for the review pages."""
+    for look in spec.get("anims", {}).values():
+        if "views" in look:
+            sheet = Image.open(BOX / "art" / look["image"]).convert("RGBA")
+            w = sheet.width // look["views"]
+            one = sheet.crop((w, 0, 2 * w, sheet.height))
+            (BOX / "art/preview").mkdir(exist_ok=True)
+            one.crop(one.getbbox()).save(BOX / "art/preview" / look["image"])
+
+
 def preview(art, mod, path):
     rows = []
     for name in art:
@@ -233,5 +244,6 @@ if __name__ == "__main__":
     art, mod = json.loads((BOX / "art/art.json").read_text(encoding="utf-8")), BOX / "survive_together"
     for name, spec in art.items():
         make(name, spec, mod)
+        one_view(spec)
     if args.preview:
         preview(art, mod, args.preview)

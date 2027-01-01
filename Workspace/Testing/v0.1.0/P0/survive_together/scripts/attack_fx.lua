@@ -23,7 +23,7 @@ local FX = {
     sledgehammer       = { sweep = "st_sledgehammer", slam = true, bank = "cannonball_rock", build = "cannonball_rock", hit = "used", hit_scale = 1.3 },
     crossbow           = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.2 },
     black_powder_revolver = With(GUNSHOT, { colour = { 1.0, 0.7, 0.3 }, scale = 0.6 }),
-    handcannon         = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 0.8, hit_scale = 1.2 },
+    hook_gun         = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 0.8, hit_scale = 1.2 },
     fire_brigade_whistle = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.85, hit_scale = 1.2 },
     werewolf           = { claws = true },
     unlicensed_firewall = { flames = true }, -- from one end of the line to the other

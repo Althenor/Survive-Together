@@ -16,7 +16,7 @@ local POSES = {
     sledgehammer       = { build = "st_sledgehammer", symbol = "st_sledgehammer", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
     crossbow           = { build = "st_crossbow", symbol = "st_crossbow", anims = SHOOT, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing
     black_powder_revolver = { build = "st_black_powder_revolver", symbol = "st_black_powder_revolver", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing
-    handcannon         = { build = "st_handcannon", symbol = "st_handcannon", anims = SHOOT, sound = "monkeyisland/cannon/shoot" }, -- our own drawing
+    hook_gun         = { build = "st_hook_gun", symbol = "st_hook_gun", anims = SHOOT, sound = "monkeyisland/cannon/shoot" }, -- our own drawing
     fire_brigade_whistle = { build = "st_fire_brigade_whistle", symbol = "st_fire_brigade_whistle", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" }, -- our own drawing
     werewolf           = { bare = true, anims = { "punch" }, sound = "dontstarve/creatures/werepig/attack" }, -- empty hands
     ember_staff        = { build = "swap_staffs", symbol = "swap_redstaff", anims = SWING, sound = "dontstarve/wilson/attack_firestaff" },

@@ -50,6 +50,7 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 
 | | Level 1 | Level 2 | Level 3 | Range | Hits |
 |---|---|---|---|---|---|
+| Hook Gun | 45.0 | 53.1 | 61.2 | 8 | Everything near the target |
 | Black Powder Revolver | 36.4 | 49.3 | 64.3 | 11 | Up to 1 in a line |
 | Flintlock Repeater | 34.7 | 47.0 | 61.3 | 13.5 | Up to 3 in a line |
 | Ballista Spire (tower) | 34.4 | 58.0 | 87.7 | 18 | 1 enemy |
@@ -57,7 +58,6 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Crossbow | 32.6 | 38.5 | 44.4 | 16 | Up to 5 in a line |
 | Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
 | Battle Spear | 30.0 | 35.4 | 40.8 | 6.5 | Up to 4 in a line |
-| Hand Cannon | 27.6 | 32.6 | 37.6 | 8 | Everything near the target |
 | Sledgehammer | 27.0 | 43.0 | 62.4 | 5 | Everything near the target |
 | Halberd | 25.0 | 36.9 | 51.0 | 5.2 | Everything in front |
 | Fire Brigade Whistle | 24.5 | 33.3 | 43.4 | 12 | Everything near the target |

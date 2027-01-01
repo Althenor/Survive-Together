@@ -45,6 +45,7 @@
   "burning_sources": {
     "ember_staff": { "burn_on_hit": 0.2 },
     "fire_brigade_whistle": { "burn_on_hit": 0.2 },
+    "hook_gun": { "burn_on_hit": 0.2 },
     "spontaneous_muffin": { "burn_on_hit": 0.2 },
     "willow": { "burn_on_hit": 0.2 },
     "bombard": { "burn_on_hit": 0.3 },

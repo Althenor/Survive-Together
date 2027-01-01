@@ -1098,7 +1098,7 @@ function steps.new_weapons()
     Sleep(0.5)
     local attacker, procs = w.components.auto_attacker, w.components.proc_engine
     w:StopUpdatingComponent(attacker)
-    for _, id in ipairs({ "crossbow", "handcannon", "black_powder_revolver" }) do attacker:AddWeapon(id) end
+    for _, id in ipairs({ "crossbow", "hook_gun", "black_powder_revolver" }) do attacker:AddWeapon(id) end
     local mob = SpawnPrefab("horde_swarmer")
     mob.components.health:SetMaxHealth(1000000)
     mob.components.horde_unit:ApplyStun(60)

@@ -79,7 +79,8 @@ def problem(field, value, weapons):
     if field["kind"] == "tier":
         return None if value in TIERS else f"{value} is not common, rare or unique"
     if field["kind"] == "damage_type":
-        return None if value in TYPES else f"{value} is not one of {', '.join(TYPES)}"
+        two = value.split(" and ")
+        return None if set(two) <= set(TYPES) and len(set(two)) == len(two) <= 2 else f"{value} is not one or two of {', '.join(TYPES)}"
     if field["kind"] == "resists":
         bad = [k for k, v in value.items() if k not in field.get("types", TYPES) or not field["min"] <= v <= field["max"]]
         return f"unknown type or more than 100%: {', '.join(bad)}" if bad else None
@@ -496,7 +497,7 @@ def damage_lists(d):
     attacks, targets = [[g for g in kinds if g.endswith(end)] for end in ("_types", "_resists")]
     sign = lambda v: f"{v * 100:+.6g}%" if v else ""
     out = ["## The five types", ""] + table(["Type", "What it is", *("Fortress" if g == "fortress_types" else kinds[g][0] for g in attacks)], [
-        [x["name"], x["about"], *(", ".join(name(g, k) for k, a in t[g].items() if a["type"] == id_) or "None yet" for g in attacks)] for id_, x in t["damage_kinds"].items()])
+        [x["name"], x["about"], *(", ".join(name(g, k) for k, a in t[g].items() if id_ in a["type"].split(" and ")) or "None yet" for g in attacks)] for id_, x in t["damage_kinds"].items()])
     out += ["Skills that add shots, jumps or swings to a weapon have the type of that weapon. This is separate from the weapon's school (Sword, Bow, Gun, Magic), which still decides which skills work with it.", ""]
     out += ["## Who resists what", "", "Plus means less damage taken, minus means more. Empty means normal damage.", ""]
     out += table(["", *(x["name"] for x in t["damage_kinds"].values())], [[f"**{kinds[g][0]}**", *[""] * len(TYPES)] if k is None else [name(g, k), *(sign(x["resists"].get(y, 0)) for y in TYPES)]
@@ -504,7 +505,8 @@ def damage_lists(d):
     out += ["## How it is worked out", "",
             f"1. Armour works as today and lowers every type of damage: damage x 100 / (100 + armour).",
             f"2. All resistances of the target to this type are added up, and kept between {limits['most_resistance'] * 100:.6g}% and -{limits['most_weakness'] * 100:.6g}%.",
-            "3. The damage is multiplied by (1 - that sum).", ""]
+            "3. The damage is multiplied by (1 - that sum).",
+            "4. An attack with two types deals half of its damage with each.", ""]
     both = t["character_resists"]["willow"]["resists"].get("fire", 0) + t["armour_resists"]["armorwood"]["resists"].get("fire", 0)
     out += [f"Example: Willow in a Log Suit resists {both * 100:.6g}% of fire, because the wood burns.", ""]
     monsters, rule = d["enemies"]["enemies"], d["enemies"]["rules"]["waves"]

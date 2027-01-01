@@ -38,7 +38,7 @@
     "sledgehammer": { "type": "blunt" },
     "ham_bat": { "type": "blunt" },
     "morning_star": { "type": "blunt" },
-    "handcannon": { "type": "blunt" },
+    "hook_gun": { "type": "piercing and fire" },
     "battle_spear": { "type": "piercing" },
     "hunters_longbow": { "type": "piercing" },
     "crossbow": { "type": "piercing" },

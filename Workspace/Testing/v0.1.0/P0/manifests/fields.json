@@ -224,7 +224,7 @@
   "claw_rest_less_per_stack": {"label": "Shorter rest", "kind": "seconds", "text": "Between two rows of swipes, before attack speed", "min": 0, "max": 5, "stacks": true},
   "claw_damage_per_level": {"label": "Damage as a werewolf", "kind": "percent", "text": "Claws and on-hit skills, against enemies. Teammates and the fortress do not take more", "min": 0, "max": 5, "stacks": true},
   "claw_rest_less_per_level": {"label": "Shorter rest", "kind": "seconds", "text": "Between two rows of swipes, before attack speed", "min": 0, "max": 5, "stacks": true},
-  "type": {"label": "Damage type", "kind": "damage_type", "text": "blade, blunt, piercing, fire or arcane"},
+  "type": {"label": "Damage type", "kind": "damage_type", "text": "blade, blunt, piercing, fire or arcane; or two of them, such as: piercing and fire"},
   "resists": {"label": "Resists", "kind": "resists", "text": "Less damage of each type; below 0 is a weakness", "min": -1, "max": 1},
   "most_resistance": {"label": "Most resistance", "kind": "percent", "text": "Nobody is ever immune to a type", "min": 0, "max": 1},
   "withstands": {"label": "Withstands", "kind": "resists", "types": ["burning", "knockback"], "text": "Shorter burning and weaker pushes; 100% is immune, below 0 is worse", "min": -1, "max": 1},

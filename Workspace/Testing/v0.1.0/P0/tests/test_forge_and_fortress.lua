@@ -372,8 +372,8 @@ test("extra fireballs: two at first, up to six, each to another enemy; alone, ne
     eq(#shots, 2); eq(#mobs[1].hits, 2)
 end)
 
-test("the sledgehammer and the hand cannon hit everything near the target, the crossbow a whole line", function()
-    for _, id in ipairs({ "sledgehammer", "handcannon" }) do
+test("the sledgehammer and the hook gun hit everything near the target, the crossbow a whole line", function()
+    for _, id in ipairs({ "sledgehammer", "hook_gun" }) do
         local _, mobs, _, attacker = Range(id, { { 4, 0 }, { 6, 0 }, { -3, 0 } })
         attacker:FireWeapon(attacker.slots[1])
         eq(#mobs[1].hits, 1); eq(#mobs[2].hits, 1); eq(#mobs[3].hits, 0)
@@ -598,7 +598,7 @@ test("wilson: his guns jam a tenth of a percent less for every team level, other
     local function chance(gun) return string.format("%.3f", attacker:JamChance(require("defs/weapons").WEAPONS[gun or "flintlock_repeater"])) end
     TheWorld.bastion_level = 10
     p.prefab = "willow"; eq(chance(), "0.100")
-    eq(chance("black_powder_revolver"), "0.200"); eq(chance("handcannon"), "0.100")
+    eq(chance("black_powder_revolver"), "0.200"); eq(chance("hook_gun"), "0.100")
     p.prefab = "wilson"; eq(chance(), "0.090"); eq(chance("black_powder_revolver"), "0.190")
     procs.jam_less = 0.03; eq(chance(), "0.060")
     TheWorld.bastion_level = 1; eq(chance(), "0.069")

@@ -31,9 +31,9 @@
     "image": "black_powder_gun.png",
     "hand": [41, 224]
   },
-  "st_handcannon": {
-    "image": "handcannon.png",
-    "hand": [49, 220]
+  "st_hook_gun": {
+    "image": "hook_gun.png",
+    "hand": [54, 220]
   },
   "st_black_powder_revolver": {
     "image": "black_powder_revolver.png",

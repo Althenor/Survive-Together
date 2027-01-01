@@ -13,6 +13,7 @@
 ## Choices
 
 - **Five types, not more.** Blade, blunt and piercing for weapons, fire and arcane for the rest. Each type has at least one weapon, skill or tower, and each of the four towers gets its own.
+- **Two types for one weapon** are possible: the Hook Gun deals half of its damage as piercing and half as fire (owner), and can set enemies on fire.
 - **Resistance comes on top of armour.** Armour stays the protection against everything. Resistances are the reason to choose one piece over another.
 - **No immunity to damage.** Resistance stops at 90%, which only Willow reaches, against fire. So no weapon is ever useless. Effects can be immune: metal does not burn.
 - **Small numbers first.** Spiders are most of every wave and only fire gets a bonus against them. The differences show against the Clockwork Knight and the Butcher Mole.
@@ -45,7 +46,7 @@ On copies of the mod, 2027-01-01, with each character's own weapon and the same 
 
 **With 5, 10 or 20 cards** everyone stays within 5% of today against the wave 11 crowd, and within 3% against one tough enemy without resistances.
 
-**Weapons at level 1 against a crowd:** Ember Fire Staff +25%, Hand Cannon -9%, all others within 4%.
+**Weapons at level 1 against a crowd:** Ember Fire Staff +25%, all others within 4%. The Hook Gun (then called Hand Cannon) was measured as a blunt weapon; since C62 it is piercing and fire, which has not been measured.
 
 **Bites** hurt the same at the start, except that Wurt takes 25% less from the Butcher Mole and Wolfgang 20% less from the Clockwork Knight. With the Marble Suit and the Houndskull, bites of spiders, hounds and the mole hurt about 35% less than today, and the Clockwork Knight's kick 15% more (Wolfgang: 5% less).
 

@@ -11,9 +11,9 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Type | What it is | Weapons | Skills and traits | Fortress | Monsters |
 |---|---|---|---|---|---|
 | Blade | Swords, axes and claws | Iron Broadsword, Halberd, Werewolf claws | None yet | Blade-Whirl Bastion | Butcher Mole |
-| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star, Hand Cannon | None yet | Explosive Rubble | Clockwork Knight |
-| Piercing | Arrows, bolts, bullets, spikes, stings and bites | Battle Spear, Hunter's Longbow, Crossbow, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes | Spider, Spider Warrior, Hound |
-| Fire | Fire staffs, explosions and walls of fire | Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon | None yet |
+| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble | Clockwork Knight |
+| Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes | Spider, Spider Warrior, Hound |
+| Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon | None yet |
 | Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | None yet |
 
 Skills that add shots, jumps or swings to a weapon have the type of that weapon. This is separate from the weapon's school (Sword, Bow, Gun, Magic), which still decides which skills work with it.
@@ -52,6 +52,7 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 1. Armour works as today and lowers every type of damage: damage x 100 / (100 + armour).
 2. All resistances of the target to this type are added up, and kept between 90% and -50%.
 3. The damage is multiplied by (1 - that sum).
+4. An attack with two types deals half of its damage with each.
 
 Example: Willow in a Log Suit resists 65% of fire, because the wood burns.
 
@@ -93,7 +94,7 @@ All resistances of a target to one type are added up first, for example from the
 | Sledgehammer `weapon_types.sledgehammer.type` | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | Blunt |  |  |
 | Ham Bat `weapon_types.ham_bat.type` | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="48"> | Blunt |  |  |
 | Morning Star `weapon_types.morning_star.type` | <img src="../art/morning_star.png" alt="st_morning_star" height="48"> | Blunt |  |  |
-| Hand Cannon `weapon_types.handcannon.type` | <img src="../art/handcannon.png" alt="st_handcannon" height="48"> | Blunt |  |  |
+| Hook Gun `weapon_types.hook_gun.type` | <img src="../art/hook_gun.png" alt="st_hook_gun" height="48"> | Piercing and fire |  |  |
 | Battle Spear `weapon_types.battle_spear.type` | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="48"> | Piercing |  |  |
 | Hunter's Longbow `weapon_types.hunters_longbow.type` | <img src="../art/bow.png" alt="st_bow" height="48"> | Piercing |  |  |
 | Crossbow `weapon_types.crossbow.type` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | Piercing |  |  |

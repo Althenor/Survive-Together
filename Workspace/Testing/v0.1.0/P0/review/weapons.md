@@ -13,8 +13,8 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | <img src="../art/knight_sword.png" alt="st_knight_sword" height="64"> | <img src="../art/halberd.png" alt="st_halberd" height="64"> | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="64"> | <img src="../art/morning_star.png" alt="st_morning_star" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | Iron Broadsword (ours) | Halberd (ours) | Sledgehammer (ours) | Battle Spear | Ham Bat | Morning Star (ours) |
-| <img src="../art/bow.png" alt="st_bow" height="64"> | <img src="../art/crossbow.png" alt="st_crossbow" height="64"> | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="64"> | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="64"> | <img src="../art/handcannon.png" alt="st_handcannon" height="64"> | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64"> |
-| Hunter's Longbow (ours) | Crossbow (ours) | Flintlock Repeater (ours) | Black Powder Revolver (ours) | Hand Cannon (ours) | Ember Fire Staff |
+| <img src="../art/bow.png" alt="st_bow" height="64"> | <img src="../art/crossbow.png" alt="st_crossbow" height="64"> | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="64"> | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="64"> | <img src="../art/hook_gun.png" alt="st_hook_gun" height="64"> | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64"> |
+| Hunter's Longbow (ours) | Crossbow (ours) | Flintlock Repeater (ours) | Black Powder Revolver (ours) | Hook Gun (ours) | Ember Fire Staff |
 | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="64"> | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |  |
 | Fire Brigade Whistle (ours) | Axe | Pickaxe |  |  |  |
 
@@ -227,21 +227,21 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of
 | Powerup trigger share `proc_coeff` | 70% |  | Multiplies the chance of on-hit powerups |
 | Extra critical chance `bonus_crit_chance` | 10% |  | Only for this weapon |
 
-### Hand Cannon
+### Hook Gun
 
-`weapons.handcannon` (Rare, Gun)
+`weapons.hook_gun` (Rare, Gun)
 
-<img src="../art/handcannon.png" alt="st_handcannon" height="110">
+<img src="../art/hook_gun.png" alt="st_hook_gun" height="110">
 
-A cannonball that blows up everything near its target. 58 damage every 2.10s. 10% of shots jam it for 1s.
+A huge shot that blows up everything near its target, but takes long to reload. 180 damage every 4.00s. 10% of shots jam it for 1s.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Damage `base_damage` | 58 |  | Per hit, before bonuses |
-| Time between attacks `base_cd` | 2.1s |  | Before attack speed bonuses |
-| Fastest possible `min_cd` | 0.45s |  | Attack speed cannot go below this |
+| Damage `base_damage` | 180 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 4s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 1.5s |  | Attack speed cannot go below this |
 | Range `range` | 8 units |  | One ground tile is 4 units |
-| Blast radius `aoe_radius` | 3.2 units |  | Around the target |
+| Blast radius `aoe_radius` | 4 units |  | Around the target |
 | Knockback `knockback` | 16 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 70% |  | Multiplies the chance of on-hit powerups |
 

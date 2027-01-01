@@ -22,7 +22,7 @@ return {
             fire_brigade_whistle = "unique",
             black_powder_revolver = "rare",
             crossbow = "rare",
-            handcannon = "rare",
+            hook_gun = "rare",
         },
         powerup = {
             beefalo_boot = "common",

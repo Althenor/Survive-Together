@@ -24,7 +24,7 @@ In units; a wall piece is 1 unit wide. Today every monster moves as far as the s
 |---|---|---|---|---|---|---|
 | Ham Bat | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="48"> | 20 | 2.8 | 3.5 | 1.1 | 1.4 |
 | Sledgehammer | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | 16 | 2.2 | 2.8 | 0.9 | 1.1 |
-| Hand Cannon | <img src="../art/handcannon.png" alt="st_handcannon" height="48"> | 16 | 2.2 | 2.8 | 0.9 | 1.1 |
+| Hook Gun | <img src="../art/hook_gun.png" alt="st_hook_gun" height="48"> | 16 | 2.2 | 2.8 | 0.9 | 1.1 |
 | Halberd | <img src="../art/halberd.png" alt="st_halberd" height="48"> | 14 | 2.0 | 2.5 | 0.8 | 1.0 |
 | Iron Broadsword | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
 | Crossbow | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
@@ -69,6 +69,7 @@ How hard each weapon pushes stays on the weapons page. The stronger of two pushe
 |---|---|---|---|---|---|
 | Ember Fire Staff `burning_sources.ember_staff.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> | 20% |  | up to +6% |  |
 | Fire Brigade Whistle `burning_sources.fire_brigade_whistle.burn_on_hit` | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> | 20% |  | up to +6% |  |
+| Hook Gun `burning_sources.hook_gun.burn_on_hit` | <img src="../art/hook_gun.png" alt="st_hook_gun" height="48"> | 20% |  | up to +6% |  |
 | Spontaneous Combustion Muffin `burning_sources.spontaneous_muffin.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | 20% |  | up to +6% |  |
 | Firestarter (Willow's explosions) `burning_sources.willow.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 20% |  | up to +6% |  |
 | Bombard Cannon `burning_sources.bombard.burn_on_hit` | <img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="48"> | 30% |  | up to +9% |  |

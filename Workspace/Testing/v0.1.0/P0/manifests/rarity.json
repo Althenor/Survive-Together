@@ -116,7 +116,7 @@
     "fire_brigade_whistle": { "tier": "unique", "note": "Willow starts with it, only she can have it" },
     "black_powder_revolver": { "tier": "rare" },
     "crossbow": { "tier": "rare" },
-    "handcannon": { "tier": "rare" }
+    "hook_gun": { "tier": "rare" }
   },
   "skill_tiers": {
     "beefalo_boot": { "tier": "common" },

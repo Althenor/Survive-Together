@@ -193,7 +193,7 @@ function AutoAttacker:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest
     return out
 end
 
--- Cleaning oil makes it less, and so does Willow's trait with every team level
+-- Cleaning oil makes it less, and so does Wilson's trait with every team level
 function AutoAttacker:JamChance(def)
     local trait = CHARACTERS[self.inst.prefab]
     local trained = trait and trait.jam_less_per_team_level or 0
@@ -209,13 +209,12 @@ function AutoAttacker:Jam(px, pz)
     end
 end
 
--- A staff that flares up in the hand. It is a slow loss like hunger, not a hit: no werewolf, no holy shield. It never kills.
+-- A staff that flares up in the hand, and casts nothing. The burn is a slow loss like hunger, not a hit: no werewolf, no holy shield. It never kills.
 function AutoAttacker:Burn(def, px, pz)
     local health = self.inst.components.health
     if health == nil or health:IsDead() then return end
     local damage = math.min(self.inst.components.proc_engine:FireDamageTaken(def.burn_damage), health.currenthealth - 1)
-    if damage <= 0 then return end
-    health:DoDelta(-damage, true, def.id)
+    if damage > 0 then health:DoDelta(-damage, true, def.id) end
     if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("staff_burn", px, pz, px, pz) end
     if self.inst.components.talker and GetTime() >= (self.next_moan or 0) then
         self.next_moan = GetTime() + 10
@@ -232,7 +231,7 @@ function AutoAttacker:WaitAfter(slot)
 end
 
 -- form: what a transformed character fights with instead of the weapon
--- Returns whether it used its turn, and whether the gun jammed
+-- Returns whether it used its turn, and how many extra seconds a jam or a burn costs
 function AutoAttacker:FireWeapon(slot, form)
     local def = form or WEAPON_DEFS[slot.id]
     local grid = TheWorld and TheWorld.components.spatial_grid
@@ -247,9 +246,12 @@ function AutoAttacker:FireWeapon(slot, form)
 
     if def.school == "Gun" and self.random() < self:JamChance(def) then
         self:Jam(px, pz)
-        return true, true
+        return true, WEAPON_DATA.JAM_SECONDS
     end
-    if def.burn_chance and self.random() < def.burn_chance then self:Burn(def, px, pz) end -- once per attack, however many fireballs
+    if def.burn_chance and self.random() < def.burn_chance then -- once per attack, however many fireballs
+        self:Burn(def, px, pz)
+        return true, def.burn_seconds
+    end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
     local dmg = CardText.WeaponDamage(def, form and 1 or slot.level)
@@ -340,9 +342,9 @@ function AutoAttacker:OnUpdate(dt)
 
     local slot = self:GetActiveSlot()
     if slot == nil or slot.cooldown > 0 then return end
-    local fired, jammed = self:FireWeapon(slot)
+    local fired, lost = self:FireWeapon(slot)
     if fired then
-        slot.cooldown = self:WaitAfter(slot) + (jammed and WEAPON_DATA.JAM_SECONDS or 0)
+        slot.cooldown = self:WaitAfter(slot) + (lost or 0)
     else
         slot.cooldown = 0.15 -- nothing in range, look again soon
     end

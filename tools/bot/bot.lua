@@ -1122,8 +1122,8 @@ function steps.new_weapons()
     check("a gun with extra bullets fires three", #shots == 3, #shots)
     shots = {}
     attacker.random = function() return 0 end
-    local hp, _, jammed = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
-    check("a gun can jam, and then hits nothing", jammed == true and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
+    local hp, _, lost = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
+    check("a gun can jam, and then hits nothing", lost == 1 and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
     attacker.random = math.random
     w:Remove()
     for who, share in pairs({ wilson = 1, willow = 0.25 }) do
@@ -1139,9 +1139,10 @@ function steps.new_weapons()
         Sleep(0.2)
         arms.random = function() return 0 end
         shots = {}
-        for _, slot in ipairs(arms.slots) do if slot.id == "ember_staff" then arms:FireWeapon(slot) end end
+        local wait
+        for _, slot in ipairs(arms.slots) do if slot.id == "ember_staff" then _, wait = arms:FireWeapon(slot) end end
         local want = require("defs/weapons").WEAPONS.ember_staff.burn_damage * share
-        check("the Ember Fire Staff can burn " .. who, math.abs(lost - want) < 0.01 and shots[1] == "staff_burn" and shots[2] == "ember_staff", string.format("%.2f health", lost))
+        check("the Ember Fire Staff can burn " .. who .. ", and then casts nothing", math.abs(lost - want) < 0.01 and wait == 1 and #shots == 1 and shots[1] == "staff_burn", string.format("%.2f health", lost))
         h:Remove()
     end
     world.QueueBastionAttack = real

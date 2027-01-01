@@ -225,7 +225,7 @@ function M.Describe(kind, id, owned, slots_full, current)
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
         if d.school == "Gun" then card.body = card.body .. string.format(" %s of shots jam it for %ds.", Pct(WEAPON_DATA.JAM_CHANCE + (d.extra_jam_chance or 0)), WEAPON_DATA.JAM_SECONDS) end
-        if d.burn_chance then card.body = card.body .. string.format(" %s of attacks burn you for %s.", Pct(d.burn_chance), Num(d.burn_damage)) end
+        if d.burn_chance then card.body = card.body .. string.format(" %s of attacks fail: they burn you for %s and take %ds longer.", Pct(d.burn_chance), Num(d.burn_damage), d.burn_seconds) end
         if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end
         if d.mine_power then card.body = card.body .. string.format(" It also mines rocks, %s faster with a pickaxe.", Pct(d.pickaxe_bonus)) end
         card.status = owned == 0 and "New. Click its icon to use it."

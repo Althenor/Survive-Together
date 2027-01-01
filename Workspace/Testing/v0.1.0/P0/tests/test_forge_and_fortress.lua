@@ -317,7 +317,7 @@ test("guns: one shot in ten jams them, cleaning oil makes it less, and other wea
         roll = jams + 0.0999; attacker:OnUpdate(3); eq(#mobs[1].hits, hits + 1)
         has(CardText.Describe("gear", "cleaning_oil", level - 1).body, string.format("%d%% of shots instead of 10%%", jams * 100 + 0.5))
     end
-    for _, id in ipairs({ "halberd", "crossbow", "ember_staff" }) do
+    for _, id in ipairs({ "halberd", "crossbow", "fire_brigade_whistle" }) do
         local _, others, _, arms = Range(id, { { 3, 0 } })
         arms.random = function() return 0 end
         arms:FireWeapon(arms.slots[1]); eq(#others[1].hits, 1)
@@ -549,7 +549,7 @@ test("werewolf bonuses lift everything he deals, on-hit skills too, and nothing 
     eq(deals("spontaneous_muffin"), 38)
 end)
 
-test("ember staff: one attack in ten burns its user a little, Willow less, and never to death", function()
+test("ember staff: one attack in ten fails and burns its user a little, Willow less, and never to death", function()
     local p, mobs, shots, attacker, procs = Range("ember_staff", { { 5, 0 } })
     local roll, health = 0.1, NewHealth()
     p.components.health = health
@@ -559,11 +559,16 @@ test("ember staff: one attack in ten burns its user a little, Willow less, and n
     roll = 0.0999
     procs:AddPowerup("echoing_fire_alarm", 2)
     local hits = #mobs[1].hits
-    eq(fire(), "5.00"); eq(shots[2].id, "staff_burn"); eq(#mobs[1].hits > hits, true) -- once, whatever the number of fireballs, and the attack still lands
+    eq(fire(), "5.00"); eq(#shots, 2); eq(shots[2].id, "staff_burn"); eq(#mobs[1].hits, hits) -- once, whatever the number of fireballs, and nothing is cast
     procs.armor = 100; eq(fire(), "7.50")
     procs.armor = 0; p.prefab = "willow"; eq(fire(), "8.75")
     p.prefab = "wilson"; health.currenthealth = 1.5; eq(fire(), "9.25")
     health.currenthealth = 1; eq(fire(), "9.25")
+    local slot = attacker.slots[1]
+    slot.cooldown = 0; attacker:OnUpdate(0)
+    eq(string.format("%.2f", slot.cooldown - attacker:WaitAfter(slot)), "1.00")
+    roll, slot.cooldown = 0.5, 0; attacker:OnUpdate(0)
+    eq(slot.cooldown, attacker:WaitAfter(slot))
     for _, id in ipairs({ "fire_brigade_whistle", "halberd", "crossbow" }) do
         local q, _, _, arms = Range(id, { { 3, 0 } })
         q.components.health = NewHealth()
@@ -571,7 +576,7 @@ test("ember staff: one attack in ten burns its user a little, Willow less, and n
         arms:FireWeapon(arms.slots[1]); eq(q.components.health.lost, 0)
     end
     local text = CardText.Describe("weapon", "ember_staff", 0).body
-    if not string.find(text, "10% of attacks burn you for 5.", 1, true) then error(text) end
+    if not string.find(text, "10% of attacks fail: they burn you for 5 and take 1s longer.", 1, true) then error(text) end
 end)
 
 test("fire: Willow takes a quarter of the damage from a teammate's wall of fire, but all of it from claws", function()

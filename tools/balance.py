@@ -300,10 +300,11 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
         weapon, build, r = strongest[h]
         out.append(f"| **{title(h)}** | {weapon_name(weapon)} | {r['crowd']:,.0f} | {r['boss']:,.0f} | {listed(build)} |")
     out += ["", f"They kill monsters as fast as about wave {same_as_wave(min(strongest[h][2]['kills'] for h in four))} would send them, if all of them came to one player.", "",
-            "## Weapon by weapon", "", f"The best build found for each weapon with {last} cards, as a share of the character's strongest one. Crowd and tough enemy count the same.", "",
+            "## Weapon by weapon", "", f"The best build found for each weapon with {last} cards, as a share of the character's strongest one. Crowd and tough enemy count the same. The werewolf fights only with his claws, so the weapons do not apply to him.", "",
             "| | " + " | ".join(title(h) for h in heroes) + " |", "|---|" + "---|" * len(heroes)]
-    for w in sorted(D["weapons"]["weapons"], key=lambda w: -max(other[h].get(w, 0) / max(other[h].values()) for h in heroes)):
-        cells = [f"{other[h][w] / max(other[h].values()) * 100:.0f}%" if w in other[h] else "–" for h in heroes]
+    out.append("| Werewolf claws | " + " | ".join("100%" if h == WOLF else "–" for h in heroes) + " |")
+    for w in sorted(D["weapons"]["weapons"], key=lambda w: -max(other[h].get(w, 0) / max(other[h].values()) for h in four)):
+        cells = ["N/A" if h == WOLF else f"{other[h][w] / max(other[h].values()) * 100:.0f}%" if w in other[h] else "–" for h in heroes]
         out.append(f"| {weapon_name(w)}{' (starting weapon)' if 'only' in D['weapons']['weapons'][w] else ''} | " + " | ".join(cells) + " |")
     out += ["", "## How it was worked out", "",
             f"- **Crowd:** {CROWD} monsters on all sides at all times, as strong and as mixed as in wave {WAVE}. They walk up, bite, get knocked back, and a killed one is replaced at once. Only damage a monster still had health for counts, so very strong builds level off: the monsters cannot reach them any faster.",

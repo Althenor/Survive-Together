@@ -204,23 +204,24 @@ They kill monsters as fast as about wave 20 would send them, if all of them came
 
 ## Weapon by weapon
 
-The best build found for each weapon with 20 cards, as a share of the character's strongest one. Crowd and tough enemy count the same.
+The best build found for each weapon with 20 cards, as a share of the character's strongest one. Crowd and tough enemy count the same. The werewolf fights only with his claws, so the weapons do not apply to him.
 
 | | Wilson | Willow | Wolfgang | Wurt | Wolfgang, playing for the werewolf |
 |---|---|---|---|---|---|
-| Iron Broadsword | 53% | 69% | 100% | 100% | 99% |
-| Sledgehammer (starting weapon) | – | – | 69% | – | 100% |
-| Flintlock Repeater (starting weapon) | 100% | – | – | – | – |
-| Hand Cannon | 35% | 46% | 81% | 69% | 100% |
-| Ember Fire Staff | 41% | 63% | 95% | 74% | 100% |
-| Fire Brigade Whistle (starting weapon) | – | 100% | – | – | – |
-| Battle Spear | 34% | 45% | 74% | 70% | 99% |
-| Ham Bat | 26% | 34% | 54% | 54% | 99% |
-| Morning Star | 36% | 47% | 63% | 60% | 99% |
-| Hunter's Longbow | 34% | 45% | 68% | 66% | 99% |
-| Crossbow | 24% | 32% | 52% | 58% | 99% |
-| Black Powder Revolver | 36% | 53% | 80% | 87% | 99% |
-| Halberd (starting weapon) | – | – | – | 73% | – |
+| Werewolf claws | – | – | – | – | 100% |
+| Iron Broadsword | 53% | 69% | 100% | 100% | N/A |
+| Flintlock Repeater (starting weapon) | 100% | – | – | – | N/A |
+| Fire Brigade Whistle (starting weapon) | – | 100% | – | – | N/A |
+| Ember Fire Staff | 41% | 63% | 95% | 74% | N/A |
+| Black Powder Revolver | 36% | 53% | 80% | 87% | N/A |
+| Hand Cannon | 35% | 46% | 81% | 69% | N/A |
+| Battle Spear | 34% | 45% | 74% | 70% | N/A |
+| Halberd (starting weapon) | – | – | – | 73% | N/A |
+| Sledgehammer (starting weapon) | – | – | 69% | – | N/A |
+| Hunter's Longbow | 34% | 45% | 68% | 66% | N/A |
+| Morning Star | 36% | 47% | 63% | 60% | N/A |
+| Crossbow | 24% | 32% | 52% | 58% | N/A |
+| Ham Bat | 26% | 34% | 54% | 54% | N/A |
 
 ## How it was worked out
 

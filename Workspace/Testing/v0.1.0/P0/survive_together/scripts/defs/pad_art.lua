@@ -8,7 +8,7 @@ local RUIN = "st_wall_stone" -- a wall or gate nobody has built yet
 local HURT_TINT = { 0.74, 0.66, 0.62, 1 }
 local RUIN_TINT = { 0.72, 0.62, 0.60, 1 }
 
--- Walls, gates and towers are drawn once for every direction the camera can look from (tools/draw_fort.py).
+-- Walls, gates and towers are drawn once for every direction the camera can look from (Tools/draw_fort.py).
 -- They are made of pieces: x along the wall, z across it, turn in degrees.
 local WALL = { { x = -2.4 }, { x = -1.2 }, { x = 0 }, { x = 1.2 }, { x = 2.4 } }
 local GATE = { { x = 0, door = true }, { x = -1.5 }, { x = 1.5 } }

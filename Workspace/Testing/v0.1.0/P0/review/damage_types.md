@@ -4,7 +4,7 @@
 
 **Proposal: the game does not use this page yet.** One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## The five types
 
@@ -26,7 +26,7 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 |---|---|---|---|---|---|
 | **Characters** |  |  |  |  |  |
 | Wilson |  |  |  |  |  |
-| Willow |  |  |  | +75% |  |
+| Willow |  |  |  | +90% |  |
 | Wolfgang |  | +20% |  |  |  |
 | Wurt |  |  |  | -20% | +20% |
 | **Armour** |  |  |  |  |  |
@@ -50,14 +50,18 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 ## How it is worked out
 
 1. Armour works as today and lowers every type of damage: damage x 100 / (100 + armour).
-2. All resistances of the target to this type are added up, and kept between 75% and -50%.
+2. All resistances of the target to this type are added up, and kept between 90% and -50%.
 3. The damage is multiplied by (1 - that sum).
 
-Example: Willow in a Log Suit resists 50% of fire, because the wood burns.
+Example: Willow in a Log Suit resists 65% of fire, because the wood burns.
 
-## What it would change
+## What that means for a whole wave
 
-Damage to a whole wave compared with today, if only this type is used. Worked out from the monsters' health and how many of each come, without overkill.
+**Nothing extra is added per wave.** This table only adds up the monsters' own resistances from above, weighted by how many of each come. They stay the same in every wave; the totals change because other monsters join.
+
+Example: every spider always takes 25% more from fire. Wave 1 is only spiders, so the whole wave takes 25% more. Later the Clockwork Knight joins, which takes 30% less from fire, so the total gets smaller.
+
+It compares with today's game, if only one type of damage is used. Each monster counts by its health, and wasted damage is ignored.
 
 |  | Blade | Blunt | Piercing | Fire | Arcane |
 |---|---|---|---|---|---|
@@ -76,7 +80,7 @@ All resistances of a target to one type are added up first, for example from the
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most resistance `most_resistance` | 75% |  | Nobody is ever immune to a type |
+| Most resistance `most_resistance` | 90% |  | Nobody is ever immune to a type |
 | Most weakness `most_weakness` | 50% |  | Extra damage taken, at most |
 
 ## Weapons: the type of their attacks
@@ -88,7 +92,7 @@ All resistances of a target to one type are added up first, for example from the
 | Werewolf claws `weapon_types.werewolf.type` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | Blade |  |  |
 | Sledgehammer `weapon_types.sledgehammer.type` | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | Blunt |  |  |
 | Ham Bat `weapon_types.ham_bat.type` | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="48"> | Blunt |  |  |
-| Morning Star `weapon_types.morning_star.type` | <img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="48"> | Blunt |  |  |
+| Morning Star `weapon_types.morning_star.type` | <img src="../art/morning_star.png" alt="st_morning_star" height="48"> | Blunt |  |  |
 | Hand Cannon `weapon_types.handcannon.type` | <img src="../art/handcannon.png" alt="st_handcannon" height="48"> | Blunt |  |  |
 | Battle Spear `weapon_types.battle_spear.type` | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="48"> | Piercing |  |  |
 | Hunter's Longbow `weapon_types.hunters_longbow.type` | <img src="../art/bow.png" alt="st_bow" height="48"> | Piercing |  |  |
@@ -136,7 +140,7 @@ All resistances of a target to one type are added up first, for example from the
 | Item | Look | Resists | Change to | Note |
 |---|---|---|---|---|
 | Wilson `character_resists.wilson.resists` | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | None |  | The yardstick. His beard already protects him from everything |
-| Willow `character_resists.willow.resists` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 75% fire |  | In the game today, but only against a burning staff and a teammate's wall of fire |
+| Willow `character_resists.willow.resists` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 90% fire |  | In the game today, but only against a burning staff and a teammate's wall of fire |
 | Wolfgang `character_resists.wolfgang.resists` | <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | 20% blunt |  | Built like a wall |
 | Wurt `character_resists.wurt.resists` | <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | 20% arcane, -20% fire |  | Used to magic from the swamp, but dries out quickly |
 

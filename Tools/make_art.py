@@ -1,7 +1,7 @@
 """Turn the PNG drawings in the sandbox's art/ folder into DST game files. Needs Pillow 12 or newer.
 
-  python tools/make_art.py                   write anim/<name>.zip and images/<name>.tex + .xml
-  python tools/make_art.py --preview a.png   also save a picture read back from the files just written
+  python Tools/make_art.py                   write anim/<name>.zip and images/<name>.tex + .xml
+  python Tools/make_art.py --preview a.png   also save a picture read back from the files just written
 """
 import argparse, io, json, math, struct, zipfile
 from pathlib import Path

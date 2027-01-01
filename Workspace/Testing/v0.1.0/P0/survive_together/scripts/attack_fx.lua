@@ -30,7 +30,7 @@ local FX = {
     halberd            = { slash = true, sweep = "st_halberd", scale = 2.0, colour = { 0.9, 0.93, 1.0 } },
     battle_spear       = { sweep = "swap_spear_wathgrithr", thrust = 2.6 },
     ham_bat            = { slash = true, sweep = "swap_ham_bat", scale = 1.8, colour = { 1.0, 0.75, 0.7 } },
-    morning_star       = { sweep = "swap_nightstick", arc = 360 },
+    morning_star       = { sweep = "st_morning_star", arc = 360 },
 
     ballista = With(DART, { scale = 1.8 }),
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
@@ -52,7 +52,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "swap_nightstick", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura" } }
 
 -- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
 for id, def in pairs(require("defs/weapons").WEAPONS) do

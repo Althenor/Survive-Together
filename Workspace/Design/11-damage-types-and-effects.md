@@ -14,11 +14,40 @@
 
 - **Five types, not more.** Blade, blunt and piercing for weapons, fire and arcane for the rest. Each type has at least one weapon, skill or tower, and each of the four towers gets its own.
 - **Resistance comes on top of armour.** Armour stays the protection against everything. Resistances are the reason to choose one piece over another.
-- **No immunity to damage.** Resistance stops at 75%, so no weapon is ever useless. Effects can be immune: metal does not burn.
+- **No immunity to damage.** Resistance stops at 90%, which only Willow reaches, against fire. So no weapon is ever useless. Effects can be immune: metal does not burn.
 - **Small numbers first.** Spiders are most of every wave and only fire gets a bonus against them. The differences show against the Clockwork Knight and the Butcher Mole.
 - **Burning grows with the hit that lit it,** so it stays useful late in a run, but adds only about 6% damage for most sources.
 
 "Knock off" in the owner's request is read as knockback: being pushed away.
+
+## Measured
+
+On copies of the mod, 2027-01-01, with each character's own weapon and the same cards in every version. Differences below 5% are noise. "Milder fire" is the proposal with spiders taking 10% more from fire instead of 25%.
+
+**Start, damage per second to a crowd.** Wilson, Wolfgang and Wurt stay within 2%.
+
+| Willow | Today | As proposed | Milder fire |
+|---|---|---|---|
+| Wave 1 | 315 | 401 (+27%) | 337 (+7%) |
+| Wave 3 | 279 | 402 (+44%) | 314 (+13%) |
+| Wave 7 | 274 | 334 (+22%) | 331 (+21%) |
+| Wave 11 | 290 | 316 (+9%) | 328 (+13%) |
+
+**10 cards, damage per second to one special monster.** Milder fire changes nothing here.
+
+| | Clockwork Knight today | After | Butcher Mole today | After |
+|---|---|---|---|---|
+| Wilson | 1,316 | 914 (-30%) | 1,316 | 1,454 (+11%) |
+| Willow | 998 | 701 (-30%) | 998 | 1,215 (+22%) |
+| Wolfgang | 1,493 | 1,941 (+30%) | 1,493 | 1,120 (-25%) |
+| Wolfgang, werewolf | 1,786 | 1,250 (-30%) | 1,786 | 1,929 (+8%) |
+| Wurt | 680 | 476 (-30%) | 680 | 680 |
+
+**With 5, 10 or 20 cards** everyone stays within 5% of today against the wave 11 crowd, and within 3% against one tough enemy without resistances.
+
+**Weapons at level 1 against a crowd:** Ember Fire Staff +25%, Hand Cannon -9%, all others within 4%.
+
+**Bites** hurt the same at the start, except that Wurt takes 25% less from the Butcher Mole and Wolfgang 20% less from the Clockwork Knight. With the Marble Suit and the Houndskull, bites of spiders, hounds and the mole hurt about 35% less than today, and the Clockwork Knight's kick 15% more (Wolfgang: 5% less).
 
 ## How it would be built
 
@@ -29,6 +58,6 @@
 
 ## Risks
 
-- **Fire gets stronger** against early waves (+25%), and Willow with it. Measure on a copy before it goes in.
+- **Fire gets stronger** against early waves, and Willow with it: up to +44% at the start. With spiders 10% weak to fire instead of 25%, it is at most +21%.
 - **The Clockwork Knight gets harder** for Wilson's gun in two ways: less damage and less pushing. Wilson may need an answer, such as the hammer tower or a blunt weapon.
 - **More to read.** If a player has to study a table to choose a card, it is too much. One small icon per card has to be enough.

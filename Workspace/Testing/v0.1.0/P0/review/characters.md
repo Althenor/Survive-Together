@@ -4,7 +4,7 @@
 
 Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## Passives
 
@@ -29,13 +29,13 @@ Every night you survive grows your beard: +15 health and 5% less damage taken, u
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="64">
 
-Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 75% less.
+Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 90% less.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Blast radius `blast_radius` | 2.6 units |  | Around the enemy |
 | Blast damage `blast_share` | 35% |  | Share of the killing hit's damage |
-| Less damage from fire `fire_resistance` | 75% |  | From a staff that burns its user and from a teammate's wall of fire. DST's ordinary fire does not hurt Willow at all |
+| Less damage from fire `fire_resistance` | 90% |  | From a staff that burns its user and from a teammate's wall of fire. DST's ordinary fire does not hurt Willow at all |
 
 ### Berserk
 

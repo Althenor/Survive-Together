@@ -27,7 +27,7 @@
     "rules": {
       "name": "Limits",
       "about": "All resistances of a target to one type are added up first, for example from the character and every worn piece. Then these limits apply.",
-      "most_resistance": 0.75,
+      "most_resistance": 0.9,
       "most_weakness": 0.5
     }
   },
@@ -77,7 +77,7 @@
       "note": "The yardstick. His beard already protects him from everything"
     },
     "willow": {
-      "resists": { "fire": 0.75 },
+      "resists": { "fire": 0.9 },
       "note": "In the game today, but only against a burning staff and a teammate's wall of fire"
     },
     "wolfgang": {

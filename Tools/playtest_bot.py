@@ -1,7 +1,7 @@
 """Starts a private offline DST server with the linked mod and lets a simulated player test it.
 
-Usage: python tools/playtest_bot.py [--dst "<Don't Starve Together folder>"] [--part <name>] [--log <file>]
-The bot (tools/bot/bot.lua) gathers, crafts, builds and fights. Fails on any failed step or Lua error.
+Usage: python Tools/playtest_bot.py [--dst "<Don't Starve Together folder>"] [--part <name>] [--log <file>]
+The bot (Tools/bot/bot.lua) gathers, crafts, builds and fights. Fails on any failed step or Lua error.
 The steps are split into parts that do not depend on each other; each runs on its own server at the same time.
 Every server has its own save folder and ports, so your worlds are untouched. It has no screen: it cannot judge looks or fun.
 """
@@ -16,7 +16,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-GAME = "steamapps/common/Don't Starve Together"
+from find_game import find_dst
+
 SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
 LIMIT = 150  # seconds for one part
@@ -31,17 +32,6 @@ PARTS = {
     "skills": "new_skills fort_upgrades",
     "screens": "dst_skills interface frog respawn",
 }
-
-
-def find_dst():
-    import winreg
-    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Valve\Steam") as key:
-        steam = Path(winreg.QueryValueEx(key, "SteamPath")[0])
-    text = (steam / "steamapps/libraryfolders.vdf").read_text(encoding="utf-8")
-    for lib in re.findall(r'"path"\s+"([^"]+)"', text):
-        if (Path(lib.replace("\\\\", "/")) / GAME).is_dir():
-            return Path(lib.replace("\\\\", "/")) / GAME
-    sys.exit("FAIL: DST not found, pass --dst")
 
 
 def write_cluster(root, index):
@@ -66,7 +56,7 @@ def main():
     args = ap.parse_args()
     dst = args.dst or find_dst()
     if not (dst / "mods" / MOD / "modmain.lua").exists():
-        sys.exit("FAIL: the mod is not linked into DST, run tools/deploy.py first")
+        sys.exit("FAIL: the mod is not linked into DST, run Tools/deploy.py first")
     source = (Path(__file__).parent / "bot" / "bot.lua").read_text(encoding="ascii")
 
     start, parts = time.time(), [args.part] if args.part else list(PARTS)

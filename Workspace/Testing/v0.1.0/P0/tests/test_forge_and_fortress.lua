@@ -561,9 +561,9 @@ test("ember staff: one attack in ten fails and burns its user a little, Willow l
     local hits = #mobs[1].hits
     eq(fire(), "5.00"); eq(#shots, 2); eq(shots[2].id, "staff_burn"); eq(#mobs[1].hits, hits) -- once, whatever the number of fireballs, and nothing is cast
     procs.armor = 100; eq(fire(), "7.50")
-    procs.armor = 0; p.prefab = "willow"; eq(fire(), "8.75")
-    p.prefab = "wilson"; health.currenthealth = 1.5; eq(fire(), "9.25")
-    health.currenthealth = 1; eq(fire(), "9.25")
+    procs.armor = 0; p.prefab = "willow"; eq(fire(), "8.00")
+    p.prefab = "wilson"; health.currenthealth = 1.5; eq(fire(), "8.50")
+    health.currenthealth = 1; eq(fire(), "8.50")
     local slot = attacker.slots[1]
     slot.cooldown = 0; attacker:OnUpdate(0)
     eq(string.format("%.2f", slot.cooldown - attacker:WaitAfter(slot)), "1.00")
@@ -579,16 +579,17 @@ test("ember staff: one attack in ten fails and burns its user a little, Willow l
     if not string.find(text, "10% of attacks fail: they burn you for 5 and take 1s longer.", 1, true) then error(text) end
 end)
 
-test("fire: Willow takes a quarter of the damage from a teammate's wall of fire, but all of it from claws", function()
+test("fire: Willow takes a tenth of the damage from a teammate's wall of fire, but all of it from claws", function()
+    local function near(a, b) eq(math.abs(a - b) < 1e-6, true) end
     local FriendlyFire = require("friendly_fire")
     local source = NewEntity(0, 0)
-    for who, want in pairs({ wilson = { 4, 8 }, willow = { 1, 5 } }) do
+    for who, want in pairs({ wilson = { 4, 8 }, willow = { 0.4, 4.4 } }) do
         local friend = NewEntity(1, 0)
         friend.prefab, friend.components.health = who, NewHealth()
         friend.components.proc_engine = ProcEngine(friend)
         AllPlayers = { source, friend }
-        FriendlyFire.Hit(source, function() return true end, 4, 0, "unlicensed_firewall", true); eq(friend.components.health.lost, want[1])
-        FriendlyFire.Hit(source, function() return true end, 4, 0, "werewolf"); eq(friend.components.health.lost, want[2])
+        FriendlyFire.Hit(source, function() return true end, 4, 0, "unlicensed_firewall", true); near(friend.components.health.lost, want[1])
+        FriendlyFire.Hit(source, function() return true end, 4, 0, "werewolf"); near(friend.components.health.lost, want[2])
     end
 end)
 

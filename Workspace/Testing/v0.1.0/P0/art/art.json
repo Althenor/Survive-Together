@@ -22,6 +22,11 @@
     "image": "sledgehammer.png",
     "hand": [76, 222]
   },
+  "st_morning_star": {
+    "image": "morning_star.png",
+    "hand": [88, 250],
+    "icon_cut": [172, 300]
+  },
   "st_black_powder_gun": {
     "image": "black_powder_gun.png",
     "hand": [41, 224]

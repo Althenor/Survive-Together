@@ -4,7 +4,7 @@
 
 Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## Every element at a glance
 

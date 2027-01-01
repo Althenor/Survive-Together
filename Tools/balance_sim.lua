@@ -1,4 +1,4 @@
--- A simulated fight for tools/balance.py. It runs the mod's own attack, skill and trait code; only the engine and the
+-- A simulated fight for Tools/balance.py. It runs the mod's own attack, skill and trait code; only the engine and the
 -- way monsters walk and bite are stand-ins. The player stands still in the open, and starts again with full health after falling.
 
 local AutoAttacker, ProcEngine = require("components/auto_attacker"), require("components/proc_engine")

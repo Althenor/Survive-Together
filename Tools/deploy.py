@@ -2,7 +2,7 @@
 
 On Windows this needs Developer Mode or an administrator terminal.
 
-Usage: python tools/deploy.py --dst "<path to Don't Starve Together>" [--apply]
+Usage: python Tools/deploy.py --dst "<path to Don't Starve Together>" [--apply]
 """
 import argparse
 import sys

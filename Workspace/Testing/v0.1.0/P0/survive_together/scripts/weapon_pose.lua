@@ -12,7 +12,7 @@ local POSES = {
     halberd            = { build = "st_halberd", symbol = "st_halberd", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing: art/README.md
     battle_spear       = { build = "swap_spear_wathgrithr", symbol = "swap_spear_wathgrithr", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     ham_bat            = { build = "swap_ham_bat", symbol = "swap_ham_bat", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
-    morning_star       = { build = "swap_nightstick", symbol = "swap_nightstick", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
+    morning_star       = { build = "st_morning_star", symbol = "st_morning_star", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
     sledgehammer       = { build = "st_sledgehammer", symbol = "st_sledgehammer", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
     crossbow           = { build = "st_crossbow", symbol = "st_crossbow", anims = SHOOT, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing
     black_powder_revolver = { build = "st_black_powder_revolver", symbol = "st_black_powder_revolver", anims = SHOOT, sound = "dontstarve/wilson/blowdart_shoot" }, -- our own drawing

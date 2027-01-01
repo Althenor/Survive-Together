@@ -36,12 +36,12 @@ Open work is listed in order in the [todo tracker](Workspace/todo-tracker.md), a
 You need Python 3. The checks run without the game:
 
 ```sh
-pip install -r tools/requirements.txt
-python tools/build_defs.py   # balance numbers: manifests/*.json to Lua and review pages
-python tools/balance.py      # the best build of each character, compared (about a minute)
-python tools/check_lua.py    # Lua compiles, uses only names DST provides, entry files load
-python tools/run_tests.py    # gameplay logic tests
-python tools/playtest_bot.py # a simulated player on a private server (needs the game and the linked mod)
+pip install -r Tools/requirements.txt
+python Tools/build_defs.py   # balance numbers: manifests/*.json to Lua and review pages
+python Tools/balance.py      # the best build of each character, compared (about a minute)
+python Tools/check_lua.py    # Lua compiles, uses only names DST provides, entry files load
+python Tools/run_tests.py    # gameplay logic tests
+python Tools/playtest_bot.py # a simulated player on a private server (needs the game and the linked mod)
 ```
 
 Tests marked `KNOWN-BUG` are expected to fail.
@@ -51,7 +51,7 @@ Every skill, effect and multiplier is listed in the [balance review](Workspace/T
 To try the mod in your own copy of the game, link it into the `mods` folder. On Windows this needs Developer Mode or an administrator terminal. Without `--apply` the command only shows what it would do:
 
 ```sh
-python tools/deploy.py --dst "<path to Don't Starve Together>" --apply
+python Tools/deploy.py --dst "<path to Don't Starve Together>" --apply
 ```
 
 | Folder | Contents |
@@ -59,7 +59,7 @@ python tools/deploy.py --dst "<path to Don't Starve Together>" --apply
 | [`Workspace/Testing/`](Workspace/Testing/) | The mod's code and its tests |
 | [`Workspace/Design/`](Workspace/Design/README.md) | Design documents |
 | [`Workspace/Backlog/`](Workspace/Backlog/README.md) | Ideas on hold |
-| [`tools/`](tools/README.md) | Check, test and deploy scripts |
+| [`Tools/`](Tools/README.md) | Check, test and deploy scripts |
 
 Read [AGENTS.md](AGENTS.md) before changing code: it covers the working rules, the quality gates and common DST modding traps. [index.md](index.md) maps everything else.
 

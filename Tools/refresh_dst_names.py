@@ -1,6 +1,6 @@
 """Record which Lua names DST provides, read from an installed game. Read-only on the game.
 
-Usage: python tools/refresh_dst_names.py --dst "<path to Don't Starve Together>"
+Usage: python Tools/refresh_dst_names.py --dst "<path to Don't Starve Together>"
 Re-run after a game update. Only names are stored, no Klei code.
 """
 import argparse

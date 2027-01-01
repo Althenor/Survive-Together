@@ -1,7 +1,7 @@
 """G0: every Lua file compiles, uses only names DST provides, and the entry files load. The balance numbers
 in manifests/, scripts/defs/ and review/ agree.
 
-Usage: python tools/check_lua.py [--target <sandbox>]
+Usage: python Tools/check_lua.py [--target <sandbox>]
 Entry files are loaded with stubbed engine calls, so this does not replace a real game boot.
 """
 import argparse

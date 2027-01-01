@@ -4,15 +4,15 @@
 
 The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## Side by side
 
 Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
 
-| <img src="../art/knight_sword.png" alt="st_knight_sword" height="64"> | <img src="../art/halberd.png" alt="st_halberd" height="64"> | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="64"> |
+| <img src="../art/knight_sword.png" alt="st_knight_sword" height="64"> | <img src="../art/halberd.png" alt="st_halberd" height="64"> | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="64"> | <img src="../art/morning_star.png" alt="st_morning_star" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| Iron Broadsword (ours) | Halberd (ours) | Sledgehammer (ours) | Battle Spear | Ham Bat | Morning Star |
+| Iron Broadsword (ours) | Halberd (ours) | Sledgehammer (ours) | Battle Spear | Ham Bat | Morning Star (ours) |
 | <img src="../art/bow.png" alt="st_bow" height="64"> | <img src="../art/crossbow.png" alt="st_crossbow" height="64"> | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="64"> | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="64"> | <img src="../art/handcannon.png" alt="st_handcannon" height="64"> | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64"> |
 | Hunter's Longbow (ours) | Crossbow (ours) | Flintlock Repeater (ours) | Black Powder Revolver (ours) | Hand Cannon (ours) | Ember Fire Staff |
 | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="64"> | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |  |
@@ -134,7 +134,7 @@ Slashes every enemy in front of you. 44 damage every 1.80s.
 
 `weapons.morning_star` (Rare, Sword)
 
-<img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="64">
+<img src="../art/morning_star.png" alt="st_morning_star" height="110">
 
 Swings all the way around you. 24 damage every 1.05s.
 

@@ -1,9 +1,9 @@
 """Draw the fortress walls and towers from simple 3D shapes, once for every direction the camera can look from.
 
-  python tools/draw_fort.py             write art/wall_*.png and art/tower_*.png, all views side by side
-  python tools/draw_fort.py ballista    only the drawings whose name contains this
+  python Tools/draw_fort.py             write art/wall_*.png and art/tower_*.png, all views side by side
+  python Tools/draw_fort.py ballista    only the drawings whose name contains this
 
-Then run tools/make_art.py. Needs Pillow and numpy.
+Then run Tools/make_art.py. Needs Pillow and numpy.
 Shapes: x runs along the wall, y up, z across it; 1 unit is one unit of the game. A tower's weapon points at (1, 1).
 View number n: the x axis points n * 45 degrees clockwise from the right-hand side of the screen.
 """

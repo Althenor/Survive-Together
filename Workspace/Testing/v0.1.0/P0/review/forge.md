@@ -4,7 +4,7 @@
 
 Made with gathered materials, key C.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## Side by side
 

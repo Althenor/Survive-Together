@@ -4,7 +4,7 @@
 
 These apply to every character.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ### Critical hits
 

@@ -4,7 +4,7 @@
 
 **Proposal: the game does not use this page yet.** One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## The effects
 
@@ -28,7 +28,7 @@ In units; a wall piece is 1 unit wide. Today every monster moves as far as the s
 | Halberd | <img src="../art/halberd.png" alt="st_halberd" height="48"> | 14 | 2.0 | 2.5 | 0.8 | 1.0 |
 | Iron Broadsword | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
 | Crossbow | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
-| Morning Star | <img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="48"> | 7 | 1.0 | 1.2 | 0.4 | 0.5 |
+| Morning Star | <img src="../art/morning_star.png" alt="st_morning_star" height="48"> | 7 | 1.0 | 1.2 | 0.4 | 0.5 |
 | Flintlock Repeater | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | 5.5 | 0.8 | 1.0 | 0.3 | 0.4 |
 | Werewolf claws | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | 5 | 0.7 | 0.9 | 0.3 | 0.4 |
 | Hunter's Longbow | <img src="../art/bow.png" alt="st_bow" height="48"> | 4.5 | 0.6 | 0.8 | 0.3 | 0.3 |

@@ -94,7 +94,7 @@
     },
     "morning_star": {
       "name": "Morning Star",
-      "icon": "nightstick",
+      "icon": "st_morning_star",
       "school": "Sword",
       "pattern": "cleave",
       "color": [ 1, 0.95, 0.5, 1 ],

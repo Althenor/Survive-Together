@@ -17,4 +17,5 @@
 | [Workspace/References/](Workspace/References/README.md) | Names DST provides, tied to a game build |
 | [Workspace/Validation/](Workspace/Validation/README.md) | Performance and playtest results |
 | [Templates/](Templates/) | Strategy, feature spec, playtest report |
-| [tools/](tools/README.md) | Check, test and deploy scripts |
+| [Tools/](Tools/README.md) | Check, test, drawing and deploy scripts |
+| [.claude/skills/](.claude/skills/) | Step-by-step instructions for balance changes, new items, art, and publishing |

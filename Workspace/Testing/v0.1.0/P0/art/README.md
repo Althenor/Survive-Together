@@ -9,7 +9,7 @@ Buildings are one PNG per look, and several looks share one game file.
 **Style:** realistic shapes, drawn the Don't Starve way: flat tones (light, middle, dark), uneven black ink outlines,
 scratchy hatching, and nothing perfectly straight or symmetrical. No smooth gradients.
 
-To change a drawing, replace the PNG and run `python tools/make_art.py` (needs Pillow). It writes the game files to
+To change a drawing, replace the PNG and run `python Tools/make_art.py` (needs Pillow). It writes the game files to
 `survive_together/anim/` and `survive_together/images/`; never edit those by hand.
 
 `art.json` holds, for each drawing:
@@ -29,7 +29,9 @@ To change a drawing, replace the PNG and run `python tools/make_art.py` (needs P
 | `icon_squeeze` | Rows of blade made shorter in the icon: from, to, new height (optional) |
 
 The review pages show these drawings. `preview/` holds one direction of each wall and tower for that (written by `make_art.py`), and
-`pictures.json` links the wiki's pictures of items that use DST's own art (written by `tools/find_pictures.py`).
+`pictures.json` links the wiki's pictures of items that use DST's own art (written by `Tools/find_pictures.py`).
+
+"Drawn with a script" in the table means `Tools/art/draw.py`, which can draw every one of them again.
 
 Use only drawings made for this mod, or ones whose licence allows it; note the source here.
 
@@ -40,8 +42,8 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `knight_sword.png` | Drawn for this mod with a script; used by the Iron Broadsword |
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
 | `bow.png`, `bow_drawn.png`, `arrow.png`, `black_powder_gun.png` | Drawn for this mod with a script; used by the Hunter's Longbow and the Flintlock Repeater |
-| `crossbow.png`, `sledgehammer.png`, `handcannon.png`, `black_powder_revolver.png`, `fire_brigade_whistle.png`, `cleaning_oil.png`, `studded_collar.png`, `aura_*.png` | Drawn for this mod with a script; the weapons of the same name, the Forge items (only an icon) and the paladin's auras |
+| `crossbow.png`, `sledgehammer.png`, `morning_star.png`, `handcannon.png`, `black_powder_revolver.png`, `fire_brigade_whistle.png`, `cleaning_oil.png`, `studded_collar.png`, `aura_*.png` | Drawn for this mod with a script; the weapons of the same name, the Forge items (only an icon) and the paladin's auras |
 | `claw_marks.png` | Drawn for this mod with a script; the werewolf's attack |
 | `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
-| `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `tools/draw_fort.py`: walls, gates, the four towers and their ruins. Change the shapes there, not the PNGs |
+| `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `Tools/draw_fort.py`: walls, gates, the four towers and their ruins. Change the shapes there, not the PNGs |
 | `plot_sign.png`, `plaza.png` | Drawn for this mod with a script: the sign of an empty treasure plot, and the Citadel's paving |

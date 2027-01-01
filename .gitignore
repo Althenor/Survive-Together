@@ -1,7 +1,8 @@
 PROJECT-MEMORY.md
-tools/ds_mod_tools/
+Tools/ds_mod_tools/
 __pycache__/
 *.py[cod]
 .venv/
 .claude/settings.local.json
+.claude/private-words.txt
 Thumbs.db

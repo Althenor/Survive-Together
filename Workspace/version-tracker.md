@@ -28,3 +28,5 @@ Each round passed G0 and G1 when it was pushed. Numbers as they were then; the c
 | `e2de637`, `d63034f` | Copies of three skills raise only their chance; Wilson's bullets go through three enemies; pictures on the review pages |
 | `4724c93`, `d77fe9f`, `ecfc7d2` | The stronger push wins (closed TODO-22); a staff that burns its user and loses the shot; Willow resists fire; Wolfgang's 60-item backpack makes him stronger |
 | `0a2d5c5` | Sledgehammer +35% and Halberd +25% attack speed per level. 90 tests, 238 bot steps |
+| `ac47a92` | Proposal for damage types, burning and knockback; documents brought up to date |
+| `NEXT` | Our own Morning Star; Willow resists 90% of fire; the drawing scripts and four project skills in the repo; `tools` renamed to `Tools`. 90 tests, 238 bot steps |

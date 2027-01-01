@@ -1,4 +1,4 @@
--- A simulated player for tools/playtest_bot.py. Runs inside a private test server, through the same RPC handlers
+-- A simulated player for Tools/playtest_bot.py. Runs inside a private test server, through the same RPC handlers
 -- a real client uses. Prints "BOT PASS|FAIL|INFO <name>: <detail>" and finally "BOT DONE".
 local world = TheWorld
 local ax, az = world.bastion_anchor_x, world.bastion_anchor_z
@@ -1126,7 +1126,7 @@ function steps.new_weapons()
     check("a gun can jam, and then hits nothing", lost == 1 and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
     attacker.random = math.random
     w:Remove()
-    for who, share in pairs({ wilson = 1, willow = 0.25 }) do
+    for who, share in pairs({ wilson = 1, willow = 0.1 }) do
         local h = SpawnPrefab(who)
         h.entity:SetCanSleep(false)
         h.Transform:SetPosition(ax + 4, 0, az - 4)

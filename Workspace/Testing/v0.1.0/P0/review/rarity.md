@@ -4,7 +4,7 @@
 
 How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## The three tiers
 
@@ -181,7 +181,7 @@ Weapons stack by levelling up. Common ones go further.
 | Ember Fire Staff `weapon_tiers.ember_staff.tier` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> | Common |  | 7 | 22 | 38 | 45 |  |
 | Battle Spear `weapon_tiers.battle_spear.tier` | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="48"> | Rare |  | 6 | 30 | 52 | 57 |  |
 | Ham Bat `weapon_tiers.ham_bat.tier` | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="48"> | Rare |  | 6 | 24 | 42 | 46 |  |
-| Morning Star `weapon_tiers.morning_star.tier` | <img src="https://dontstarve.wiki.gg/images/Morning_Star.png?8ab89b" alt="nightstick" height="48"> | Rare |  | 6 | 23 | 39 | 43 |  |
+| Morning Star `weapon_tiers.morning_star.tier` | <img src="../art/morning_star.png" alt="st_morning_star" height="48"> | Rare |  | 6 | 23 | 39 | 43 |  |
 | Black Powder Revolver `weapon_tiers.black_powder_revolver.tier` | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="48"> | Rare |  | 6 | 36 | 100 | 121 |  |
 | Crossbow `weapon_tiers.crossbow.tier` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | Rare |  | 6 | 33 | 56 | 62 |  |
 | Hand Cannon `weapon_tiers.handcannon.tier` | <img src="../art/handcannon.png" alt="st_handcannon" height="48"> | Rare |  | 6 | 28 | 48 | 52 |  |

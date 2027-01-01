@@ -1,6 +1,6 @@
 """G1: headless Lua tests from <sandbox>/tests/test_*.lua.
 
-Usage: python tools/run_tests.py [--target <sandbox>]
+Usage: python Tools/run_tests.py [--target <sandbox>]
 known_bug(id, name, fn) must fail; if it starts passing, the run fails until it is changed to test().
 """
 import argparse

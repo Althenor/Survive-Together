@@ -1,7 +1,7 @@
 """Finds a picture on the Don't Starve Wiki for everything in the manifests that uses DST's own art, and writes the links to
-<sandbox>/art/pictures.json. tools/build_defs.py shows them on the review pages. Run it after adding an item that uses DST art.
+<sandbox>/art/pictures.json. Tools/build_defs.py shows them on the review pages. Run it after adding an item that uses DST art.
 
-Usage: python tools/find_pictures.py "<path to Don't Starve Together>"
+Usage: python Tools/find_pictures.py "<path to Don't Starve Together>"
 
 The pictures are linked, not copied: the art is Klei's. Names come from the installed game. Needs an internet connection.
 """

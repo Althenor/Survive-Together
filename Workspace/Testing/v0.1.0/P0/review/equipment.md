@@ -4,7 +4,7 @@
 
 DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
 
-To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
+To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
 ## Armour
 

@@ -64,7 +64,7 @@ Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees,
 |---|---|---|---|
 | Damage `base_damage` | 40 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.6s |  | Before attack speed bonuses |
-| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
+| Attack speed per level `speed_per_level` | 25% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.35s |  | Attack speed cannot go below this |
 | Range `range` | 5.2 units |  | One ground tile is 4 units |
 | Swing width `arc_deg` | 140 |  | Degrees; 360 would hit all around |
@@ -85,7 +85,7 @@ Smashes the ground and hits everything near the target. 54 damage every 2.00s. I
 |---|---|---|---|
 | Damage `base_damage` | 54 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 2s |  | Before attack speed bonuses |
-| Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
+| Attack speed per level `speed_per_level` | 35% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.4s |  | Attack speed cannot go below this |
 | Range `range` | 5 units |  | One ground tile is 4 units |
 | Blast radius `aoe_radius` | 3 units |  | Around the target |

@@ -55,8 +55,8 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
 | Battle Spear | 30.0 | 35.4 | 40.8 | 6.5 | Up to 4 in a line |
 | Hand Cannon | 27.6 | 32.6 | 37.6 | 8 | Everything near the target |
-| Sledgehammer | 27.0 | 36.6 | 47.7 | 5 | Everything near the target |
-| Halberd | 25.0 | 33.9 | 44.2 | 5.2 | Everything in front |
+| Sledgehammer | 27.0 | 43.0 | 62.4 | 5 | Everything near the target |
+| Halberd | 25.0 | 36.9 | 51.0 | 5.2 | Everything in front |
 | Fire Brigade Whistle | 24.5 | 33.3 | 43.4 | 12 | Everything near the target |
 | Ham Bat | 24.4 | 28.8 | 33.2 | 4.2 | Everything in front |
 | Iron Broadsword | 24.3 | 33.0 | 43.0 | 4.5 | Everything in front |

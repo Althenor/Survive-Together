@@ -217,16 +217,16 @@ test("weapons: the hand shows the weapon, and the tool only while it works", fun
     WeaponPose.Show(p, "halberd"); eq(shown, "st_halberd")
 end)
 
-test("attack speed: levels of the halberd and broadsword, jellybeans and the war horn all make attacks faster", function()
-    for _, id in ipairs({ "halberd", "iron_broadsword" }) do
+test("attack speed: levels of the sledgehammer, halberd and broadsword, jellybeans and the war horn all make attacks faster", function()
+    for id, faster in pairs({ sledgehammer = 0.35, halberd = 0.25, iron_broadsword = 0.15 }) do
         local d = WEAPONS[id]
         eq(CardText.WeaponTime(d, 1), d.base_cd)
-        eq(CardText.WeaponTime(d, 2), d.base_cd / 1.15); eq(CardText.WeaponTime(d, 3), d.base_cd / 1.3)
+        eq(CardText.WeaponTime(d, 2), d.base_cd / (1 + faster)); eq(CardText.WeaponTime(d, 3), d.base_cd / (1 + faster * 2))
         eq(CardText.WeaponTime(d, 3, 100), d.min_cd)
     end
     eq(CardText.WeaponTime(WEAPONS.ham_bat, 3), WEAPONS.ham_bat.base_cd)
     local card = CardText.Describe("weapon", "halberd", 1)
-    eq(card.body:find("47 damage every 1.39s", 1, true) ~= nil, true); eq(card.status, "Level 1 to 2 (was 40 every 1.60s)")
+    eq(card.body:find("47 damage every 1.28s", 1, true) ~= nil, true); eq(card.status, "Level 1 to 2 (was 40 every 1.60s)")
 
     local now, real = 0, GetTime
     GetTime = function() return now end

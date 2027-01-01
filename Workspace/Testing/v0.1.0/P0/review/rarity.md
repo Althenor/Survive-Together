@@ -185,9 +185,9 @@ Weapons stack by levelling up. Common ones go further.
 | Black Powder Revolver `weapon_tiers.black_powder_revolver.tier` | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="48"> | Rare |  | 6 | 36 | 100 | 121 |  |
 | Crossbow `weapon_tiers.crossbow.tier` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | Rare |  | 6 | 33 | 56 | 62 |  |
 | Hand Cannon `weapon_tiers.handcannon.tier` | <img src="../art/handcannon.png" alt="st_handcannon" height="48"> | Rare |  | 6 | 28 | 48 | 52 |  |
-| Halberd `weapon_tiers.halberd.tier` | <img src="../art/halberd.png" alt="st_halberd" height="48"> | Unique |  | 5 | 25 | 69 | 69 | Wurt starts with it, only Wurt can have it |
+| Halberd `weapon_tiers.halberd.tier` | <img src="../art/halberd.png" alt="st_halberd" height="48"> | Unique |  | 5 | 25 | 86 | 86 | Wurt starts with it, only Wurt can have it |
 | Flintlock Repeater `weapon_tiers.flintlock_repeater.tier` | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | Unique |  | 5 | 35 | 95 | 95 | Wilson starts with it, only he can have it |
-| Sledgehammer `weapon_tiers.sledgehammer.tier` | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | Unique |  | 5 | 27 | 74 | 74 | Wolfgang starts with it, only he can have it |
+| Sledgehammer `weapon_tiers.sledgehammer.tier` | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | Unique |  | 5 | 27 | 111 | 111 | Wolfgang starts with it, only he can have it |
 | Fire Brigade Whistle `weapon_tiers.fire_brigade_whistle.tier` | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> | Unique |  | 5 | 25 | 68 | 68 | Willow starts with it, only she can have it |
 
 ## Skills

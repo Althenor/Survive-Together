@@ -15,7 +15,7 @@ local POWERUPS = require("defs/powerups")
 local COLUMNS, TILE, STEP = 12, 40, 43
 local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
-local RARITY = { Common = 1, Uncommon = 2, Rare = 3 }
+local Rarity = require("rarity")
 
 -- Leaves out what belongs to another character or another row
 local function Sorted(defs, character, rank, group)
@@ -44,8 +44,8 @@ local Plan = Class(Widget, function(self, character)
             Card.CREAM, -(Card.W + Card.GAP) / 2, CARD_Y, Card.W - 20, Card.H)
     end
 
-    self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function() return 0 end), 54)
-    local function ByRarity(d) return RARITY[d.rarity] or 9 end
+    self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function(d) return Rarity.Rank("weapon", d.id) end), 54)
+    local function ByRarity(d) return Rarity.Rank("powerup", d.id) end
     self:AddRow("powerup", "Skills: the second card", Sorted(POWERUPS, character, ByRarity), -32)
     self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), -118)
     self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -206, WIDTH, 48)

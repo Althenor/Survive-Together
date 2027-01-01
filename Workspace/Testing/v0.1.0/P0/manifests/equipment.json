@@ -21,7 +21,7 @@
       "slot": "head",
       "dst_protection": "Our own item",
       "dst_effect": "Hides the face",
-      "worn_armor": 14
+      "worn_armor": 25
     },
     "armorgrass": {
       "name": "Grass Suit",

@@ -1,6 +1,6 @@
 # 09: Rarity, and why it works this way
 
-**Status:** the owner said yes on 2027-01-01 and reviews the document before it is built (C34, TODO-18). The game still works the old way.
+**Status:** built on 2027-01-01 with the owner's chances (C34). "Today" below means before that.
 **The system itself, with every number and tier:** [rarity document](../Testing/v0.1.0/P0/review/rarity.md) ([JSON](../Testing/v0.1.0/P0/manifests/rarity.json)).
 
 ## Goal
@@ -27,10 +27,10 @@ Uncommon goes away. Its skills move to rare, or to unique if they change how you
 
 ## Cards
 
-1. The card rolls its tier: 65% common, 28% rare, 7% unique. Cards from the Butcher Mole: 30%, 50%, 20%.
+1. The card rolls its tier: 65% common, 28% rare, 7% unique. Cards from the Butcher Mole: 10%, 50%, 40%. Gift boxes use the chances of a level-up.
 2. If you already have something of that tier, half of the time the card offers another copy of it.
 3. Every third copy of a common or rare skill counts double (mastery).
-4. A unique is worth two copies of today's version right away. It can be had once: per player for a skill, per team for a fortress upgrade.
+4. A unique got twice its old numbers, and it can be had once: per player for a skill, per team for a fortress upgrade.
 5. Weapons stack by level. The highest level is 7 for common, 6 for rare and 5 for unique weapons. It is 5 for all of them today.
 
 The first card stays a weapon, the second a skill and the third a fortress upgrade.
@@ -66,12 +66,12 @@ Tier chances alone are not enough; rule 2 is what makes stacking a plan instead 
 | Tier | Chance per kill | Pieces in night 1 | Pieces in night 7 | Used for |
 |---|---|---|---|---|
 | Common | 5% | 9 | 29 | Walls, gates, tower levels, most of the Forge |
-| Rare | 0.5% | 1 | 3 | New tower types (TODO-17), strong Forge items |
-| Unique | 0.05% | 0.1 | 0.3 | One special building or item each |
+| Rare | 2% | 3 | 11 | New tower types (TODO-17), strong Forge items |
+| Unique | 1% | 2 | 6 | One special building or item each |
 
 The pieces are the most a team can get at night, if it kills everything that spawns. The Butcher Mole drops a rare material (80%) or a unique one (20%) when it does not give cards.
 
-Monsters should only drop materials that have a use. To begin with: grass, logs and rocks; gears, moon rocks, steel wool and marble; and a unique material once something needs it.
+Monsters should only drop materials that have a use. To begin with: grass, logs and rocks; gears, moon rocks, steel wool and marble; and the Guardian's Horn, the only unique one with a use so far.
 
 ## Forge and armour
 
@@ -90,4 +90,5 @@ Cards, Forge and skill plan use one colour for each tier: grey, violet and gold.
 
 - Stacking could get too strong late in a run. If so, lower mastery first.
 - All skills are weaker on average early on, since commons come up more often.
+- Unique materials drop far more often than they can be used: one horn is enough for the whole team. They need more uses.
 - There are only three unique skills (two when playing alone) and two unique fortress upgrades. More are needed before 7% feels exciting.

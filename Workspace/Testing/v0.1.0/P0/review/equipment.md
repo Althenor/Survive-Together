@@ -14,7 +14,7 @@ DST's protection would make players nearly immortal here, so each piece has its 
 |---|---|---|---|---|---|---|---|
 | Knight's Plate `armour.st_knight_plate.worn_armor` | Body | Our own item | 22 | 18% |  |  | Wurt starts with it |
 | Bascinet `armour.st_bascinet.worn_armor` | Head | Our own item | 14 | 12% |  |  | Wurt starts with it |
-| Houndskull Helmet `armour.st_houndskull.worn_armor` | Head | Our own item | 14 | 12% |  | Hides the face |  |
+| Houndskull Helmet `armour.st_houndskull.worn_armor` | Head | Our own item | 25 | 20% |  | Hides the face | Sold in the Forge |
 | Grass Suit `armour.armorgrass.worn_armor` | Body | 60% | 15 | 13% |  |  |  |
 | Log Suit `armour.armorwood.worn_armor` | Body | 80% | 20 | 17% |  |  | Sold in the Forge |
 | Night Armor `armour.armor_sanity.worn_armor` | Body | 95% | 24 | 19% |  | Drains sanity |  |

@@ -8,7 +8,7 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 
 ### Armour Padding
 
-`gear.armour_padding` (Armour)
+`gear.armour_padding` (Common, Armour)
 
 You take 20% less damage.
 
@@ -21,7 +21,7 @@ You take 20% less damage.
 
 ### Stone Helmet
 
-`gear.stone_helmet` (Armour)
+`gear.stone_helmet` (Common, Armour)
 
 +25 maximum health.
 
@@ -34,7 +34,7 @@ You take 20% less damage.
 
 ### Football Helmet
 
-`gear.football_helmet` (Armour)
+`gear.football_helmet` (Common, Armour)
 
 Wear it on your head to take 12% less damage. It never breaks.
 
@@ -44,7 +44,7 @@ Wear it on your head to take 12% less damage. It never breaks.
 
 ### Log Suit
 
-`gear.log_suit` (Armour)
+`gear.log_suit` (Common, Armour)
 
 Wear it on your body to take 17% less damage. It never breaks.
 
@@ -54,17 +54,27 @@ Wear it on your body to take 17% less damage. It never breaks.
 
 ### Marble Suit
 
-`gear.marble_suit` (Armour)
+`gear.marble_suit` (Rare, Armour)
 
 Wear it on your body to take 29% less damage. You walk 15% slower. It never breaks.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Price, level 1 `costs.1` | 20 rocks, 4 flint |  |  |
+| Price, level 1 `costs.1` | 20 rocks, 4 flint, 1 marble |  |  |
+
+### Houndskull Helmet
+
+`gear.houndskull` (Unique, Armour)
+
+Wear it on your head to take 20% less damage. It never breaks. Only one for the whole team.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price, level 1 `costs.1` | 10 rocks, 6 flint, 1 minotaurhorn |  |  |
 
 ### Honed Edge
 
-`gear.honed_edge` (Weapon upgrade)
+`gear.honed_edge` (Common, Weapon upgrade)
 
 All your weapons deal 10% more damage.
 
@@ -77,7 +87,7 @@ All your weapons deal 10% more damage.
 
 ### Quickdraw Rig
 
-`gear.quickdraw_rig` (Weapon upgrade)
+`gear.quickdraw_rig` (Common, Weapon upgrade)
 
 All your weapons attack 10% faster.
 
@@ -90,7 +100,7 @@ All your weapons attack 10% faster.
 
 ### Healing Salve
 
-`gear.healing_salve` (Supply)
+`gear.healing_salve` (Common, Supply)
 
 Restores 40 health right away.
 
@@ -101,7 +111,7 @@ Restores 40 health right away.
 
 ### Axe
 
-`gear.axe` (Tool)
+`gear.axe` (Common, Tool)
 
 Chops trees for logs. It goes in your free hand, and your weapon keeps fighting.
 
@@ -111,7 +121,7 @@ Chops trees for logs. It goes in your free hand, and your weapon keeps fighting.
 
 ### Pickaxe
 
-`gear.pickaxe` (Tool)
+`gear.pickaxe` (Common, Tool)
 
 Mines boulders for rocks and flint. It goes in your free hand, and your weapon keeps fighting.
 

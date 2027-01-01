@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/rarity.json. Only the "Change to" column is yours to edit. -->
 
-How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. FOR REVIEW: the game does not use this page yet.
+How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
@@ -19,8 +19,8 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | Where | Common | Rare | Unique |
 |---|---|---|---|
 | Level-up card | 65% | 28% | 7% |
-| Butcher Mole, when it gives cards | 30% | 50% | 20% |
-| Any other monster, per kill | 5% | 0.5% | 0.05% |
+| Butcher Mole, when it gives cards | 10% | 50% | 40% |
+| Any other monster, per kill | 5% | 2% | 1% |
 | Butcher Mole, when it drops a material | 0% | 80% | 20% |
 
 ## Everything at a glance
@@ -51,7 +51,7 @@ Every copy number 3, 6, 9 and so on of a common or rare skill counts double.
 |---|---|---|---|---|---|---|---|
 | They work like | 1 | 2 | 4 | 5 | 8 | 12 | 16 |
 
-A unique skill works like 2 copies of today's version, and you can only have it once. A unique fortress upgrade can be had once by the whole team.
+A unique skill can be had once, so its numbers are higher from the start. A unique fortress upgrade can be had once by the whole team.
 
 ## Chances
 
@@ -75,9 +75,9 @@ Better odds than a level-up, as a reward for the fight.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Common `common_card` | 30% |  | The three must add up to 100% |
+| Common `common_card` | 10% |  | The three must add up to 100% |
 | Rare `rare_card` | 50% |  |  |
-| Unique `unique_card` | 20% |  |  |
+| Unique `unique_card` | 40% |  |  |
 
 ### Monster drops
 
@@ -88,8 +88,8 @@ One piece each time. Every monster but the Butcher Mole.
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Common `common_drop` | 5% |  | One piece |
-| Rare `rare_drop` | 0.5% |  | One piece |
-| Unique `unique_drop` | 0.05% |  | One piece |
+| Rare `rare_drop` | 2% |  | One piece |
+| Unique `unique_drop` | 1% |  | One piece |
 
 ### Butcher Mole drop
 
@@ -115,7 +115,6 @@ Common and rare skills stack without a limit. A unique one can be had only once.
 |---|---|---|---|
 | Chance of one you already have `owned_chance` | 50% |  | Once the tier is rolled, if you have any of that tier. Without it, stacks are pure luck |
 | Mastery: every `mastery_every` | 3 |  | This copy counts double: with 3, the 3rd, 6th, 9th and so on. 0 switches it off |
-| A unique is worth `unique_worth` | 2 |  | Copies at today's numbers |
 
 ### Highest weapon level
 
@@ -166,16 +165,16 @@ Weapons stack by levelling up. Common ones go further.
 | Living Log `material_tiers.livinglog.tier` | Rare |  | 5 |  |  |
 | Steel Wool `material_tiers.steelwool.tier` | Rare |  | 3 | Yes |  |
 | Electrical Doodad `material_tiers.transistor.tier` | Rare |  | 3 |  |  |
-| Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | Unique |  | 6 |  | New |
-| Scales `material_tiers.dragon_scales.tier` | Unique |  | 4 |  | New |
-| Guardian's Horn `material_tiers.minotaurhorn.tier` | Unique |  | 8 | Yes | New |
-| Iridescent Gem `material_tiers.opalpreciousgem.tier` | Unique |  | 3 |  | New |
+| Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | Unique |  | 6 |  |  |
+| Scales `material_tiers.dragon_scales.tier` | Unique |  | 4 |  |  |
+| Guardian's Horn `material_tiers.minotaurhorn.tier` | Unique |  | 8 | Yes |  |
+| Iridescent Gem `material_tiers.opalpreciousgem.tier` | Unique |  | 3 |  |  |
 
 ## Weapons
 
 4 common, 3 rare, 1 unique. Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.
 
-| Item | Tier | Change to | Highest level (today 5) | Damage per second at level 1 | Level 5 | Highest level | Note |
+| Item | Tier | Change to | Highest level | Damage per second at level 1 | At level 5 | At the highest level | Note |
 |---|---|---|---|---|---|---|---|
 | Iron Broadsword `weapon_tiers.iron_broadsword.tier` | Common |  | 7 | 24 | 67 | 96 |  |
 | Hunter's Longbow `weapon_tiers.hunters_longbow.tier` | Common |  | 7 | 30 | 52 | 63 |  |
@@ -188,7 +187,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Skills
 
-5 common, 4 rare, 3 unique. Unique ones are shown as strong as they will be: 2 copies of today's version.
+5 common, 4 rare, 3 unique. The numbers are on the [powerups page](powerups.md).
 
 | Item | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|
@@ -202,7 +201,7 @@ Weapons stack by levelling up. Common ones go further.
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
 | Weaponized Wet Goop `skill_tiers.weaponized_wet_goop.tier` | Rare |  | Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, for 4s. |  |
 | Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | Unique |  | When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s. |  |
-| Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Extra copies do nothing today, so one copy fits. Only offered when you play with others |
+| Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Only offered when you play with others |
 | Impatient War Horn `skill_tiers.impatient_war_horn.tier` | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |
 
 ## Fortress upgrades
@@ -227,7 +226,7 @@ Weapons stack by levelling up. Common ones go further.
 
 9 common, 1 rare, 1 unique. No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.
 
-| Item | Tier | Change to | Price today | Note |
+| Item | Tier | Change to | Price | Note |
 |---|---|---|---|---|
 | Armour Padding `forge_tiers.armour_padding.tier` | Common |  | 4 log, 4 cutgrass then 8 log, 6 rocks then 10 log, 14 rocks |  |
 | Stone Helmet `forge_tiers.stone_helmet.tier` | Common |  | 4 rocks, 2 twigs then 8 rocks, 4 twigs then 14 rocks, 4 flint |  |
@@ -238,8 +237,8 @@ Weapons stack by levelling up. Common ones go further.
 | Healing Salve `forge_tiers.healing_salve.tier` | Common |  | 3 cutgrass |  |
 | Axe `forge_tiers.axe.tier` | Common |  | 1 flint, 1 twigs |  |
 | Pickaxe `forge_tiers.pickaxe.tier` | Common |  | 2 flint, 2 twigs |  |
-| Marble Suit `forge_tiers.marble_suit.tier` | Rare |  | 20 rocks, 4 flint | Will also cost 1 marble |
-| Houndskull Helmet `forge_tiers.houndskull.tier` | Unique |  | Not sold | New. 1 Guardian's Horn, 10 rocks, 6 flint; once per team. Stops 20% of the damage instead of 12% |
+| Marble Suit `forge_tiers.marble_suit.tier` | Rare |  | 20 rocks, 4 flint, 1 marble |  |
+| Houndskull Helmet `forge_tiers.houndskull.tier` | Unique |  | 10 rocks, 6 flint, 1 minotaurhorn | Once per team |
 
 ## Armour
 
@@ -269,7 +268,7 @@ Weapons stack by levelling up. Common ones go further.
 | Gilded Knight's Helmet `armour_tiers.yoth_knighthat.tier` | Rare |  | 13% | Not yet |  |
 | Knight's Plate `armour_tiers.st_knight_plate.tier` | Unique |  | 18% | Worn from the start |  |
 | Bascinet `armour_tiers.st_bascinet.tier` | Unique |  | 12% | Worn from the start |  |
-| Houndskull Helmet `armour_tiers.st_houndskull.tier` | Unique |  | 12% | Not yet |  |
+| Houndskull Helmet `armour_tiers.st_houndskull.tier` | Unique |  | 20% | Sold in the Forge |  |
 | Thulecite Suit `armour_tiers.armorruins.tier` | Unique |  | 18% | Not yet |  |
 | Scalemail `armour_tiers.armordragonfly.tier` | Unique |  | 15% | Not yet |  |
 | Bone Armor `armour_tiers.armorskeleton.tier` | Unique |  | 0% | Not yet |  |

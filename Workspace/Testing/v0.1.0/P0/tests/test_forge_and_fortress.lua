@@ -225,10 +225,10 @@ test("attack speed: levels of the halberd and broadsword, jellybeans and the war
         mob.components.health = { IsDead = function() return hp <= 0 end, DoDelta = function(_, d) hp = hp + d end }
         procs:DealDamage(mob, { base_damage = 100 })
     end
-    eq(procs:GetAttackSpeedBonus(), 0.25) -- five kills count
-    now = 3.9; eq(procs:GetAttackSpeedBonus(), 0.25)
+    eq(procs:GetAttackSpeedBonus(), 0.5) -- five kills count
+    now = 3.9; eq(procs:GetAttackSpeedBonus(), 0.5)
     now = 4; eq(procs:GetAttackSpeedBonus(), 0)
-    procs:AddFrenzy(); eq(procs:GetAttackSpeedBonus(), 0.05) -- starts again
+    procs:AddFrenzy(); eq(procs:GetAttackSpeedBonus(), 0.1) -- starts again
     GetTime = real
 end)
 
@@ -458,7 +458,7 @@ test("cards: the first is a weapon, the second a skill, the third a fortress upg
     local upgrades, new = 0, 0
     for i = 0, 999 do
         local n = 0
-        local cards = Draft.Roll({ halberd = 2 }, "wurt", open, function() n = n + 1 return ((i * 7 + n * 311) % 1000) / 1000 end)
+        local cards = Draft.Roll({ halberd = 2 }, "wurt", open, function() return 0 end, nil, function() n = n + 1 return ((i * 7 + n * 311) % 1000) / 1000 end)
         eq(#cards, 3)
         eq(cards[1].kind, "weapon"); eq(cards[2].kind, "powerup"); eq(cards[3].kind, "powerup")
         eq(Fort.Is(cards[2].id), false); eq(Fort.Is(cards[3].id), true)
@@ -467,20 +467,93 @@ test("cards: the first is a weapon, the second a skill, the third a fortress upg
     eq(upgrades, 750); eq(new, 250)
 
     local function low() return 0 end
-    eq(Draft.Weapon({ halberd = DATA.MAX_LEVEL }, "wurt", low).id ~= "halberd", true) -- fully upgraded, so a new one
-    for i = 0, 99 do eq(Draft.Weapon({ ham_bat = DATA.MAX_LEVEL }, "wilson", function() return i / 100 end).id ~= "halberd", true) end -- only Wurt's
-    local four = { halberd = DATA.MAX_LEVEL, ham_bat = DATA.MAX_LEVEL, battle_spear = DATA.MAX_LEVEL, morning_star = 1 }
+    eq(Draft.Weapon({ halberd = DATA.WEAPONS.halberd.max_level }, "wurt", low).id ~= "halberd", true) -- fully upgraded, so a new one
+    for i = 0, 99 do eq(Draft.Weapon({ ham_bat = DATA.WEAPONS.ham_bat.max_level }, "wilson", function() return i / 100 end).id ~= "halberd", true) end -- only Wurt's
+    local four = { halberd = 5, ham_bat = 6, battle_spear = 6, morning_star = 1 }
     eq(Draft.Weapon(four, "wurt", low).id, "morning_star") -- no free slot, so the last upgrade
-    four.morning_star = DATA.MAX_LEVEL
+    four.morning_star = 6
     eq(Draft.Weapon(four, "wurt", low).full, true)
     eq(CardText.Describe("weapon", "halberd", 5, true).body, "+10% damage with everything you have.")
-    for i = 0, 99 do eq(Draft.Powerup(true, function(id) return id ~= "illegal_gate_spikes" end, function() return i / 100 end).id ~= "illegal_gate_spikes", true) end
+    for i = 0, 99 do eq(Draft.Powerup(true, function(id) return id ~= "illegal_gate_spikes" end, function() return i / 100 end, nil, function() return 0 end).id ~= "illegal_gate_spikes", true) end
 end)
 
-test("weapons stop at the highest level", function()
+-- Small repeatable random numbers, so that the shares below never change between runs
+local function Seeded()
+    local seed = 12345
+    return function()
+        seed = (seed * 16807) % 2147483647
+        return seed / 2147483647
+    end
+end
+
+test("cards: each tier comes up at its own chance, and the Butcher Mole has better odds", function()
+    local Draft, Rarity, ODDS = require("draft"), require("rarity"), require("defs/rarity").ODDS
+    local function open() return true end
+    for _, source in ipairs({ "level_up_cards", "mole_cards" }) do
+        for _, fortress in ipairs({ false, true }) do
+            local seen, random = { common = 0, rare = 0, unique = 0 }, Seeded()
+            for _ = 1, 20000 do
+                local tier = Rarity.Of("powerup", Draft.Powerup(fortress, open, random, ODDS[source], function() return 0 end).id)
+                seen[tier] = seen[tier] + 1
+            end
+            for tier, n in pairs(seen) do
+                if math.abs(n / 20000 - ODDS[source][tier]) > 0.012 then error(source .. " " .. tier .. ": " .. n / 20000) end
+            end
+        end
+    end
+end)
+
+test("cards: half of the time another copy of what you have; a unique one only once; bracelets only with teammates", function()
+    local Draft, Rarity, ODDS = require("draft"), require("rarity"), require("defs/rarity").ODDS
+    local players, random = AllPlayers, Seeded()
+    local function open() return true end
+    local have = { overcaffeinated_jellybeans = 1, impatient_war_horn = 1 }
+    local function count(id) -- share of common cards, and how often a unique one came up
+        local hits, common, unique, bracelets = 0, 0, 0, 0
+        for _ = 1, 20000 do
+            local got = Draft.Powerup(false, open, random, ODDS.level_up_cards, function(x) return have[x] or 0 end).id
+            if Rarity.Of("powerup", got) == "common" then common = common + 1 end
+            if got == id then hits = hits + 1 end
+            if got == "impatient_war_horn" then unique = unique + 1 end
+            if got == "best_friend_bracelets" then bracelets = bracelets + 1 end
+        end
+        return hits / common, unique, bracelets
+    end
+    AllPlayers = { NewEntity(0, 0) }
+    local share, horn, bracelets = count("overcaffeinated_jellybeans")
+    eq(math.abs(share - 0.6) < 0.02, true) -- half, plus its fair fifth of the other half
+    eq(horn, 0); eq(bracelets, 0)
+    AllPlayers = { NewEntity(0, 0), NewEntity(0, 0) }
+    _, horn, bracelets = count("overcaffeinated_jellybeans")
+    eq(horn, 0); eq(bracelets > 0, true)
+    AllPlayers = players
+    eq(CardText.Describe("powerup", "overcaffeinated_jellybeans", 2).status, "You have 2, this one counts double!")
+    eq(CardText.Describe("powerup", "overcaffeinated_jellybeans", 3, false, true).status, "You have 3, they work like 4")
+    eq(CardText.Describe("powerup", "impatient_war_horn", 0).status, "One copy only")
+    eq(CardText.Describe("powerup", "impatient_war_horn", 1, false, true).status, "You have 1")
+end)
+
+test("forge: a unique item costs a unique material and is made once per team", function()
+    local pack = plenty(); pack.minotaurhorn = 2
+    local p, gear = crafter(pack)
+    TheWorld.st_made = nil
+    eq(gear:Craft("houndskull"), true); eq(p.components.inventory.worn.head.prefab, "st_houndskull")
+    eq(TheWorld.components.bastion_storage.counts.minotaurhorn, 1)
+    p.components.inventory.worn.head = nil
+    local ok, msg = gear:Craft("houndskull")
+    eq(ok, false); eq(msg, "There can be only one of these, and our team has it.")
+    eq(TheWorld.components.bastion_storage.counts.minotaurhorn, 1)
+    TheWorld.st_made = nil
+    eq(CardText.Describe("gear", "houndskull", 0).tag, "Unique armour")
+    eq(CardText.Describe("gear", "houndskull", 0).status, "10 rocks, 6 flint, 1 Guardian's Horn")
+end)
+
+test("weapons stop at the highest level of their tier", function()
     local attacker = AutoAttacker(GivePack(NewEntity(0, 0)))
     for _ = 1, 5 do eq(attacker:AddWeapon("halberd"), true) end
     eq(attacker:AddWeapon("halberd"), false); eq(attacker:GetLevel("halberd"), 5)
+    for _ = 1, 9 do attacker:AddWeapon("iron_broadsword"); attacker:AddWeapon("ham_bat") end
+    eq(attacker:GetLevel("iron_broadsword"), 7); eq(attacker:GetLevel("ham_bat"), 6)
 end)
 
 test("fortress upgrades: the team's copies add up, and enemies are kicked straight away from the wall", function()
@@ -494,7 +567,7 @@ test("fortress upgrades: the team's copies add up, and enemies are kicked straig
     end
     local function near(a, b) eq(math.abs(a - b) < 1e-6, true) end
     AllPlayers = { Owner("pointier_ammunition", 1), Owner("pointier_ammunition", 2) }
-    near(Fort.TowerDamage(), 1.6); near(Fort.HealthMult(), 1); near(Fort.TowerRange(), 1)
+    near(Fort.TowerDamage(), 1.8); near(Fort.HealthMult(), 1); near(Fort.TowerRange(), 1)
 
     AllPlayers, TheWorld = { Owner("trampoline_battlements", 1) }, world
     local function kicked(x, z)

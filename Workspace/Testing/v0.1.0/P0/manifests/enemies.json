@@ -109,9 +109,9 @@
     },
     "loot": {
       "name": "Loot",
-      "about": "Any monster can drop one piece of a material that walls, gates and towers are built from. A killed Butcher Mole either gives every player a choice of cards, as for a new level, or drops one piece of a rare material (see materials).",
-      "material_chance": 0.05,
-      "mole_cards": 0.5
+      "about": "A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.",
+      "mole_cards": 0.5,
+      "gift_chance": 0.005
     }
   }
 }

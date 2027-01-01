@@ -1,6 +1,6 @@
 {
   "title": "Rarity",
-  "about": "How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. FOR REVIEW: the game does not use this page yet.",
+  "about": "How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.",
   "tiers": {
     "common": {
       "name": "Common",
@@ -32,16 +32,16 @@
     "mole_cards": {
       "name": "Butcher Mole cards",
       "about": "Better odds than a level-up, as a reward for the fight.",
-      "common_card": 0.3,
+      "common_card": 0.1,
       "rare_card": 0.5,
-      "unique_card": 0.2
+      "unique_card": 0.4
     },
     "monster_drops": {
       "name": "Monster drops",
       "about": "One piece each time. Every monster but the Butcher Mole.",
       "common_drop": 0.05,
-      "rare_drop": 0.005,
-      "unique_drop": 0.0005
+      "rare_drop": 0.02,
+      "unique_drop": 0.01
     },
     "mole_drop": {
       "name": "Butcher Mole drop",
@@ -56,8 +56,7 @@
       "name": "Copies of a skill",
       "about": "Common and rare skills stack without a limit. A unique one can be had only once.",
       "owned_chance": 0.5,
-      "mastery_every": 3,
-      "unique_worth": 2
+      "mastery_every": 3
     },
     "weapon_levels": {
       "name": "Highest weapon level",
@@ -99,10 +98,10 @@
     "beardhair": { "tier": "common" },
     "stinger": { "tier": "common" },
     "ash": { "tier": "common" },
-    "deerclops_eyeball": { "name": "Deerclops Eyeball", "tier": "unique", "weight": 6 },
-    "dragon_scales": { "name": "Scales", "tier": "unique", "weight": 4 },
-    "minotaurhorn": { "name": "Guardian's Horn", "tier": "unique", "drops": true, "weight": 8 },
-    "opalpreciousgem": { "name": "Iridescent Gem", "tier": "unique", "weight": 3 }
+    "deerclops_eyeball": { "tier": "unique" },
+    "dragon_scales": { "tier": "unique" },
+    "minotaurhorn": { "tier": "unique", "drops": true },
+    "opalpreciousgem": { "tier": "unique" }
   },
   "weapon_tiers": {
     "iron_broadsword": { "tier": "common" },
@@ -124,10 +123,7 @@
     "screaming_mandrake": { "tier": "unique" },
     "weaponized_wet_goop": { "tier": "rare" },
     "cowards_shoes": { "tier": "common" },
-    "best_friend_bracelets": {
-      "tier": "unique",
-      "note": "Extra copies do nothing today, so one copy fits. Only offered when you play with others"
-    },
+    "best_friend_bracelets": { "tier": "unique", "note": "Only offered when you play with others" },
     "overcaffeinated_jellybeans": { "tier": "common" },
     "impatient_war_horn": { "tier": "unique" }
   },
@@ -149,17 +145,13 @@
     "stone_helmet": { "tier": "common" },
     "football_helmet": { "tier": "common" },
     "log_suit": { "tier": "common" },
-    "marble_suit": { "tier": "rare", "note": "Will also cost 1 marble" },
+    "marble_suit": { "tier": "rare" },
     "honed_edge": { "tier": "common" },
     "quickdraw_rig": { "tier": "common" },
     "healing_salve": { "tier": "common" },
     "axe": { "tier": "common" },
     "pickaxe": { "tier": "common" },
-    "houndskull": {
-      "name": "Houndskull Helmet",
-      "tier": "unique",
-      "note": "New. 1 Guardian's Horn, 10 rocks, 6 flint; once per team. Stops 20% of the damage instead of 12%"
-    }
+    "houndskull": { "tier": "unique", "note": "Once per team" }
   },
   "armour_tiers": {
     "st_knight_plate": { "tier": "unique" },

@@ -1,18 +1,16 @@
 {
   "title": "Powerups",
-  "about": "Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Copies stack without a limit.",
+  "about": "Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. A unique one can be had once. See Rarity.",
   "powerups": {
     "beefalo_boot": {
       "name": "Beefalo Boot of Yeeting",
       "icon": "saddle_basic",
-      "rarity": "Common",
       "flavor": "Steel-toed, manure-scented, physics-approved.",
       "knockback_per_stack": 0.25
     },
     "magnifying_glass": {
       "name": "Comically Large Magnifying Glass",
       "icon": "scrap_monoclehat",
-      "rarity": "Common",
       "flavor": "Look closely at their misery.",
       "crit_damage_per_stack": 0.15,
       "crit_chance_per_stack": 0.1
@@ -20,7 +18,6 @@
     "loaded_maxwell_dice": {
       "name": "Loaded Maxwell Dice",
       "icon": "trinket_1",
-      "rarity": "Uncommon",
       "flavor": "Definitely fair. Do not inspect the corners.",
       "crit_chance_per_stack": 0.15,
       "overcrit_gold_chance": 0.15
@@ -28,7 +25,6 @@
     "volt_goat_socks": {
       "name": "Volt Goat Static Socks",
       "icon": "hermithouse_laundry_socks",
-      "rarity": "Common",
       "flavor": "Carpet-shuffling simulator 2027.",
       "base_proc_chance": 0.14,
       "chain_damage": 18,
@@ -38,7 +34,6 @@
     "spontaneous_muffin": {
       "name": "Spontaneous Combustion Muffin",
       "icon": "powcake",
-      "rarity": "Uncommon",
       "flavor": "Fresh out of Willow's questionable oven.",
       "blast_radius": 3,
       "blast_damage": 28,
@@ -49,7 +44,6 @@
     "angry_bee_jar": {
       "name": "Angry Bee in a Mason Jar",
       "icon": "bee",
-      "rarity": "Common",
       "flavor": "Shake vigorously before throwing.",
       "slow_mult": 0.75,
       "sting_damage": 24,
@@ -59,19 +53,15 @@
     "screaming_mandrake": {
       "name": "Screaming Mandrake in a Pocket",
       "icon": "mandrake",
-      "rarity": "Uncommon",
       "flavor": "MEEP! MEEP! MEEP!",
       "stun_duration": 1.5,
       "shriek_radius": 7.5,
-      "cooldown": 16,
-      "cooldown_less_per_stack": 2,
-      "min_cooldown": 5,
+      "cooldown": 14,
       "unlock": { "carrot": 2, "petals": 4 }
     },
     "weaponized_wet_goop": {
       "name": "Weaponized Wet Goop",
       "icon": "wetgoop",
-      "rarity": "Rare",
       "flavor": "Warly wept when you loaded this into the gun.",
       "slow_mult": 0.7,
       "base_proc_chance": 0.15,
@@ -83,38 +73,34 @@
     "cowards_shoes": {
       "name": "Coward's Running Shoes",
       "icon": "cane",
-      "rarity": "Common",
       "flavor": "Strategic advancement in the opposite direction.",
       "move_speed_per_stack": 0.12
     },
     "best_friend_bracelets": {
       "name": "Matching Best-Friend Bracelets",
       "icon": "amulet",
-      "rarity": "Uncommon",
       "flavor": "Power of friendship (and multiplicative spreadsheets).",
-      "coop_crit_per_ally": 0.05,
-      "coop_might_per_ally": 0.1
+      "coop_crit_per_ally": 0.1,
+      "coop_might_per_ally": 0.2,
+      "coop_only": true
     },
     "overcaffeinated_jellybeans": {
       "name": "Overcaffeinated Jellybeans",
       "icon": "jellybean",
-      "rarity": "Common",
       "flavor": "Sleep is for the other team.",
       "attack_speed_per_stack": 0.1
     },
     "impatient_war_horn": {
       "name": "Impatient War Horn",
       "icon": "horn",
-      "rarity": "Uncommon",
       "flavor": "It blows itself if you stand still.",
-      "frenzy_speed_per_stack": 0.05,
+      "frenzy_speed_per_stack": 0.1,
       "frenzy_kills": 5,
       "frenzy_duration": 4
     },
     "unionized_wrench": {
       "name": "Unionized Catapult Wrench",
       "icon": "winona_catapult_item",
-      "rarity": "Common",
       "group": "fortress",
       "flavor": "Turrets demand lunch breaks, but fire faster.",
       "turret_rof_per_stack": 0.15
@@ -122,7 +108,6 @@
     "illegal_gate_spikes": {
       "name": "Illegal Gate Spikes",
       "icon": "trap_teeth",
-      "rarity": "Rare",
       "group": "fortress",
       "flavor": "Not up to Pig Village building code.",
       "gate_thorns_per_stack": 30,
@@ -131,7 +116,6 @@
     "trampoline_battlements": {
       "name": "Trampoline Battlements",
       "icon": "bedroll_straw",
-      "rarity": "Common",
       "group": "fortress",
       "flavor": "Bouncy castle, hostile edition.",
       "wall_kick_per_stack": 9
@@ -139,7 +123,6 @@
     "beefalo_wool_insulation": {
       "name": "Beefalo-Wool Insulation",
       "icon": "beefalowool",
-      "rarity": "Common",
       "group": "fortress",
       "flavor": "Warm in winter, chewy all year.",
       "fort_health_per_stack": 0.25
@@ -147,7 +130,6 @@
     "night_shift_masons": {
       "name": "Night-Shift Masons",
       "icon": "hammer",
-      "rarity": "Uncommon",
       "group": "fortress",
       "flavor": "Paid by the brick, in the dark.",
       "fort_repair_per_stack": 0.005
@@ -155,7 +137,6 @@
     "pointier_ammunition": {
       "name": "Pointier Ammunition",
       "icon": "stinger",
-      "rarity": "Common",
       "group": "fortress",
       "flavor": "The pointy end got a pointy end.",
       "turret_damage_per_stack": 0.2
@@ -163,7 +144,6 @@
     "nosy_lookout": {
       "name": "Nosy Lookout",
       "icon": "compass",
-      "rarity": "Common",
       "group": "fortress",
       "flavor": "Sees everything. Tells everyone.",
       "turret_range_per_stack": 0.15
@@ -171,7 +151,6 @@
     "frozen_cannon_grease": {
       "name": "Frozen Cannon Grease",
       "icon": "ice",
-      "rarity": "Uncommon",
       "group": "fortress",
       "flavor": "Best before: the next ice age.",
       "chill_per_stack": 0.2,
@@ -180,24 +159,21 @@
     "explosive_rubble": {
       "name": "Explosive Rubble",
       "icon": "gunpowder",
-      "rarity": "Uncommon",
       "group": "fortress",
       "flavor": "Structurally unsound on purpose.",
-      "rubble_damage": 90,
+      "rubble_damage": 180,
       "rubble_radius": 5
     },
     "cosy_hearth": {
       "name": "Cosy Hearth",
       "icon": "campfire",
-      "rarity": "Rare",
       "group": "fortress",
       "flavor": "Home is where the healing is.",
-      "hearth_heal_per_stack": 0.5
+      "hearth_heal_per_stack": 1
     },
     "pop_up_spikes": {
       "name": "Pop-Up Spikes",
       "icon": "trap_bramble",
-      "rarity": "Uncommon",
       "group": "fortress",
       "flavor": "A pop-up book, but worse.",
       "spike_damage": 18,

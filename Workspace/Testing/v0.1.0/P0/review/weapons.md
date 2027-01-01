@@ -15,14 +15,13 @@ To change a number, write the new one under "Change to" and run `python tools/bu
 | Weapon slots `MAX_SLOTS` | 4 |  | Different weapons a player can own |
 | Damage per weapon level `LEVEL_DAMAGE_BONUS` | 18% |  | Added for each level after the first |
 | Consolation bonus `SLOTS_FULL_MIGHT` | 10% |  | Damage instead of a weapon, once every slot is fully upgraded |
-| Highest weapon level `MAX_LEVEL` | 5 |  | After that, cards offer a new weapon |
 | Chance of a new weapon `NEW_WEAPON_CHANCE` | 25% |  | On the first card, while a slot is free. Otherwise the card upgrades a weapon the player has |
 
 ## Weapons
 
 ### Iron Broadsword
 
-`weapons.iron_broadsword` (Sword)
+`weapons.iron_broadsword` (Common, Sword)
 
 Slashes every enemy in front of you. 28 damage every 1.15s.
 
@@ -39,7 +38,7 @@ Slashes every enemy in front of you. 28 damage every 1.15s.
 
 ### Halberd
 
-`weapons.halberd` (Sword, only Wurt)
+`weapons.halberd` (Unique, Sword, only Wurt)
 
 Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees, 100% faster with an axe.
 
@@ -58,7 +57,7 @@ Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees,
 
 ### Battle Spear
 
-`weapons.battle_spear` (Sword)
+`weapons.battle_spear` (Rare, Sword)
 
 Stabs through up to 4 enemies in a line. 30 damage every 1.00s.
 
@@ -74,7 +73,7 @@ Stabs through up to 4 enemies in a line. 30 damage every 1.00s.
 
 ### Ham Bat
 
-`weapons.ham_bat` (Sword)
+`weapons.ham_bat` (Rare, Sword)
 
 Slashes every enemy in front of you. 44 damage every 1.80s.
 
@@ -90,7 +89,7 @@ Slashes every enemy in front of you. 44 damage every 1.80s.
 
 ### Morning Star
 
-`weapons.morning_star` (Sword)
+`weapons.morning_star` (Rare, Sword)
 
 Swings all the way around you. 24 damage every 1.05s.
 
@@ -106,7 +105,7 @@ Swings all the way around you. 24 damage every 1.05s.
 
 ### Hunter's Longbow
 
-`weapons.hunters_longbow` (Bow)
+`weapons.hunters_longbow` (Common, Bow)
 
 An arrow that goes through up to 3 enemies. 32 damage every 1.05s. +15% crit chance.
 
@@ -123,7 +122,7 @@ An arrow that goes through up to 3 enemies. 32 damage every 1.05s. +15% crit cha
 
 ### Flintlock Repeater
 
-`weapons.flintlock_repeater` (Gun)
+`weapons.flintlock_repeater` (Common, Gun)
 
 Fast shots at the nearest enemy. 26 damage every 0.75s.
 
@@ -139,7 +138,7 @@ Fast shots at the nearest enemy. 26 damage every 0.75s.
 
 ### Ember Fire Staff
 
-`weapons.ember_staff` (Magic)
+`weapons.ember_staff` (Common, Magic)
 
 A fireball that hits everything near its target. 24 damage every 1.10s.
 
@@ -157,12 +156,12 @@ A fireball that hits everything near its target. 24 damage every 1.10s.
 
 ### Axe
 
-`tools.axe`
+`tools.axe` (Common)
 
 It has no settings of its own.
 
 ### Pickaxe
 
-`tools.pickaxe`
+`tools.pickaxe` (Common)
 
 It has no settings of its own.

@@ -3,7 +3,7 @@ return {
     ARMOUR = {
         st_knight_plate = { slot = "body", worn_armor = 22 },
         st_bascinet = { slot = "head", worn_armor = 14 },
-        st_houndskull = { slot = "head", worn_armor = 14 },
+        st_houndskull = { slot = "head", worn_armor = 25 },
         armorgrass = { slot = "body", worn_armor = 15 },
         armorwood = { slot = "body", worn_armor = 20 },
         armor_sanity = { slot = "body", worn_armor = 24 },

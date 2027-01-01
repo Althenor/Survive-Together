@@ -163,9 +163,9 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 
 `rules.loot`
 
-Any monster can drop one piece of a material that walls, gates and towers are built from. A killed Butcher Mole either gives every player a choice of cards, as for a new level, or drops one piece of a rare material (see materials).
+A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Chance to drop a material `material_chance` | 5% |  | One piece. Every monster but the Butcher Mole |
 | Mole: chance of cards `mole_cards` | 50% |  | Otherwise it drops a rare material |
+| Chance of a gift box `gift_chance` | 0.5% |  | Per kill, besides everything else |

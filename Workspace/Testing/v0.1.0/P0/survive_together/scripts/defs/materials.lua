@@ -35,6 +35,9 @@ return {
         beardhair = 1,
         stinger = 1,
         ash = 1,
+        deerclops_eyeball = 6,
+        dragon_scales = 4,
+        minotaurhorn = 8,
+        opalpreciousgem = 3,
     },
-    RARE = { moonrocknugget = "Moon Rock", gears = "Gears", steelwool = "Steel Wool" },
 }

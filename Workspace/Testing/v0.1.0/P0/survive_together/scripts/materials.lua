@@ -1,11 +1,12 @@
 -- scripts/materials.lua
 -- Prices such as { log = 4, gold = 2 }. "gold" is the shared treasury; everything else comes from the team's storage box.
 
-local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold" }
+local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn" }
 local NAMES = {
     log = { "log", "logs" }, rocks = { "rock", "rocks" }, flint = { "flint", "flint" },
     twigs = { "twig", "twigs" }, cutgrass = { "grass", "grass" }, gold = { "gold", "gold" },
     berries = { "berry", "berries" }, carrot = { "carrot", "carrots" }, petals = { "petal", "petals" },
+    marble = { "marble", "marble" }, minotaurhorn = { "Guardian's Horn", "Guardian's Horns" },
 }
 
 local WEIGHT = require("defs/materials")
@@ -44,7 +45,7 @@ function M.Progress(cost, have)
 end
 
 -- Always carried in the backpack, even by characters who could eat them
-M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true }
+M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true, minotaurhorn = true, deerclops_eyeball = true }
 
 -- These work on server and client: clients get copies through the BackpackState and StorageState RPCs.
 function M.GetStorage(player)

@@ -27,7 +27,7 @@ function AutoAttacker:AddWeapon(weapon_id)
 
     for i = 1, #self.slots do
         if self.slots[i].id == weapon_id then
-            if self.slots[i].level >= WEAPON_DATA.MAX_LEVEL then return false end
+            if self.slots[i].level >= def.max_level then return false end
             self.slots[i].level = self.slots[i].level + 1
             return true
         end

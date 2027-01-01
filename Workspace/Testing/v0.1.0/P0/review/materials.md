@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/materials.json. Only the "Change to" column is yours to edit. -->
 
-What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. Rare materials come from the Butcher Mole.
+What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
@@ -25,24 +25,28 @@ It grows with every item, so half a backpack of rocks slows you by 20%. Emptying
 
 | Material | Weight | Slowdown with 30 of them | Change to | Used for |
 |---|---|---|---|---|
-| Rocks `materials.rocks.weight` | 10 | 40% |  | Wall, Gate, Tower, Armour Padding, Stone Helmet, Marble Suit, Honed Edge, unlocking Weaponized Wet Goop |
-| Marble `materials.marble.weight` | 10 | 40% |  | Nothing yet |
+| Rocks `materials.rocks.weight` | 10 | 40% |  | Wall, Gate, Tower, Armour Padding, Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, unlocking Weaponized Wet Goop |
+| Marble `materials.marble.weight` | 10 | 40% |  | Marble Suit |
 | Cut Stone `materials.cutstone.weight` | 10 | 40% |  | Nothing yet |
-| Moon Rock `materials.moonrocknugget.weight` | 9 | 36% |  | Rare, from the Butcher Mole. Later for building towers |
+| Moon Rock `materials.moonrocknugget.weight` | 9 | 36% |  | Later: new types of towers |
 | Gold Nugget `materials.goldnugget.weight` | 8 | 32% |  | Nothing yet |
+| Guardian's Horn `materials.minotaurhorn.weight` | 8 | 32% |  | Houndskull Helmet |
 | Nitre `materials.nitre.weight` | 7 | 28% |  | Nothing yet |
-| Gears `materials.gears.weight` | 7 | 28% |  | Rare, from the Butcher Mole. Later for building towers |
-| Flint `materials.flint.weight` | 6 | 24% |  | Stone Helmet, Marble Suit, Honed Edge, Axe, Pickaxe, unlocking Illegal Gate Spikes |
+| Gears `materials.gears.weight` | 7 | 28% |  | Later: new types of towers |
+| Flint `materials.flint.weight` | 6 | 24% |  | Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, Axe, Pickaxe, unlocking Illegal Gate Spikes |
 | Boards `materials.boards.weight` | 6 | 24% |  | Nothing yet |
+| Deerclops Eyeball `materials.deerclops_eyeball.weight` | 6 | 24% |  | Nothing yet |
 | Log `materials.log.weight` | 5 | 20% |  | Wall, Gate, Tower, Armour Padding, Log Suit |
 | Living Log `materials.livinglog.weight` | 5 | 20% |  | Nothing yet |
 | Driftwood Piece `materials.driftwood_log.weight` | 4 | 16% |  | Nothing yet |
+| Scales `materials.dragon_scales.weight` | 4 | 16% |  | Nothing yet |
 | Charcoal `materials.charcoal.weight` | 3 | 12% |  | Nothing yet |
 | Pig Skin `materials.pigskin.weight` | 3 | 12% |  | Nothing yet |
 | Bone Shards `materials.boneshard.weight` | 3 | 12% |  | Nothing yet |
-| Steel Wool `materials.steelwool.weight` | 3 | 12% |  | Rare, from the Butcher Mole. Later for building towers |
+| Steel Wool `materials.steelwool.weight` | 3 | 12% |  | Later: new types of towers |
 | Electrical Doodad `materials.transistor.weight` | 3 | 12% |  | Nothing yet |
 | Manure `materials.poop.weight` | 3 | 12% |  | Nothing yet |
+| Iridescent Gem `materials.opalpreciousgem.weight` | 3 | 12% |  | Nothing yet |
 | Twigs `materials.twigs.weight` | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |
 | Rope `materials.rope.weight` | 2 | 8% |  | Nothing yet |
 | Hound's Tooth `materials.houndstooth.weight` | 2 | 8% |  | Nothing yet |

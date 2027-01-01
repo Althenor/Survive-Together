@@ -35,7 +35,14 @@
       "icon": "armormarble",
       "group": "Armour",
       "gives": "armormarble",
-      "costs": [{ "rocks": 20, "flint": 4 }]
+      "costs": [{ "rocks": 20, "flint": 4, "marble": 1 }]
+    },
+    "houndskull": {
+      "name": "Houndskull Helmet",
+      "icon": "st_houndskull",
+      "group": "Armour",
+      "gives": "st_houndskull",
+      "costs": [{ "rocks": 10, "flint": 6, "minotaurhorn": 1 }]
     },
     "honed_edge": {
       "name": "Honed Edge",

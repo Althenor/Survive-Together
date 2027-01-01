@@ -99,5 +99,5 @@ return {
         rage_below = 0.5,
         rage_speed = 1.3,
     },
-    LOOT = { material_chance = 0.05, mole_cards = 0.5 },
+    LOOT = { mole_cards = 0.5, gift_chance = 0.005 },
 }

@@ -3,6 +3,7 @@
 -- Every player's copies count for the whole fort. Used by components/bastion_pad.lua, and once a second by modmain.lua.
 
 local POWERUPS = require("defs/powerups")
+local Rarity = require("rarity")
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local MAX_KICK = 22   -- horde_unit applies no more than this
 local SPIKE_REACH = 2.5 -- from the line of the walls; enemies bite from 1.6 away
@@ -22,7 +23,9 @@ function M.Stacks(id)
     return total
 end
 
-local function Bonus(id, field) return M.Stacks(id) * POWERUPS[id][field] end
+function M.Power(id) return Rarity.Power(id, M.Stacks(id)) end
+
+local function Bonus(id, field) return M.Power(id) * POWERUPS[id][field] end
 
 function M.HealthMult() return 1 + Bonus("beefalo_wool_insulation", "fort_health_per_stack") end
 function M.TowerSpeed() return Bonus("unionized_wrench", "turret_rof_per_stack") end
@@ -31,7 +34,7 @@ function M.TowerRange() return 1 + Bonus("nosy_lookout", "turret_range_per_stack
 function M.Thorns() return Bonus("illegal_gate_spikes", "gate_thorns_per_stack") end
 
 function M.OnTowerHit(enemy)
-    local stacks, def = M.Stacks("frozen_cannon_grease"), POWERUPS.frozen_cannon_grease
+    local stacks, def = M.Power("frozen_cannon_grease"), POWERUPS.frozen_cannon_grease
     if stacks > 0 and enemy.components.horde_unit then
         enemy.components.horde_unit:ApplySlow(math.max(SLOWEST, 1 - stacks * def.chill_per_stack), def.slow_duration)
     end
@@ -54,7 +57,7 @@ end
 
 -- A wall, gate or tower breaks
 function M.OnBreak(pad)
-    local stacks, def = M.Stacks("explosive_rubble"), POWERUPS.explosive_rubble
+    local stacks, def = M.Power("explosive_rubble"), POWERUPS.explosive_rubble
     local grid = TheWorld.components.spatial_grid
     if stacks == 0 or grid == nil then return end
     local x, _, z = pad.Transform:GetWorldPosition()

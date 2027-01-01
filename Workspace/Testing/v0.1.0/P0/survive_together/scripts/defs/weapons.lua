@@ -3,7 +3,6 @@ return {
     MAX_SLOTS = 4,
     LEVEL_DAMAGE_BONUS = 0.18,
     SLOTS_FULL_MIGHT = 0.1,
-    MAX_LEVEL = 5,
     NEW_WEAPON_CHANCE = 0.25,
     WEAPONS = {
         iron_broadsword = {
@@ -21,6 +20,7 @@ return {
             arc_deg = 140,
             knockback = 9,
             proc_coeff = 0.7,
+            max_level = 7,
         },
         halberd = {
             id = "halberd",
@@ -40,6 +40,7 @@ return {
             axe_bonus = 1,
             knockback = 14,
             proc_coeff = 0.8,
+            max_level = 5,
         },
         battle_spear = {
             id = "battle_spear",
@@ -55,6 +56,7 @@ return {
             pierce = 4,
             knockback = 4,
             proc_coeff = 0.8,
+            max_level = 6,
         },
         ham_bat = {
             id = "ham_bat",
@@ -70,6 +72,7 @@ return {
             arc_deg = 120,
             knockback = 20,
             proc_coeff = 0.9,
+            max_level = 6,
         },
         morning_star = {
             id = "morning_star",
@@ -85,6 +88,7 @@ return {
             arc_deg = 360,
             knockback = 7,
             proc_coeff = 0.6,
+            max_level = 6,
         },
         hunters_longbow = {
             id = "hunters_longbow",
@@ -101,6 +105,7 @@ return {
             knockback = 4.5,
             proc_coeff = 0.85,
             bonus_crit_chance = 0.15,
+            max_level = 7,
         },
         flintlock_repeater = {
             id = "flintlock_repeater",
@@ -116,6 +121,7 @@ return {
             pierce = 1,
             knockback = 5.5,
             proc_coeff = 1,
+            max_level = 7,
         },
         ember_staff = {
             id = "ember_staff",
@@ -131,6 +137,7 @@ return {
             aoe_radius = 2.6,
             knockback = 3.5,
             proc_coeff = 0.6,
+            max_level = 7,
         },
     },
     TOOLS = {

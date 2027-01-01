@@ -9,6 +9,7 @@ local POWERUPS = require("defs/powerups")
 local GEAR = require("defs/gear").GEAR
 local CHARACTERS = require("defs/characters")
 local Materials = require("materials")
+local Rarity = require("rarity")
 
 local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) end
 local function Num(x) return tostring(math.floor(x + 0.5)) end
@@ -51,19 +52,6 @@ local POWERUP_TEXT = {
     best_friend_bracelets = function(d) return string.format("+%s damage and +%s crit chance for each teammate who also has these.", Pct(d.coop_might_per_ally), Pct(d.coop_crit_per_ally)) end,
 }
 
-local RARITY_COLOUR = {
-    Common   = { 0.62, 0.66, 0.62, 1 },
-    Uncommon = { 0.35, 0.62, 0.95, 1 },
-    Rare     = { 0.80, 0.45, 0.95, 1 },
-}
-
-local GEAR_COLOUR = {
-    ["Armour"]         = { 0.45, 0.72, 0.50, 1 },
-    ["Weapon upgrade"] = { 0.90, 0.55, 0.30, 1 },
-    ["Supply"]         = { 0.85, 0.45, 0.55, 1 },
-    ["Tool"]           = { 0.62, 0.66, 0.62, 1 },
-}
-
 local function GearBody(d, level)
     if d.armor_per_level then
         return string.format("You take %s less damage.", Pct(1 - 100 / (100 + d.armor_per_level * level)))
@@ -80,6 +68,7 @@ local function GearBody(d, level)
     if piece then
         return string.format("Wear it on your %s to take %s less damage.%s It never breaks.", piece.slot, Pct(1 - 100 / (100 + piece.worn_armor)),
             piece.worn_speed and string.format(" You walk %s slower.", Pct(1 - piece.worn_speed)) or "")
+            .. (Rarity.IsUnique("gear", d.id) and " Only one for the whole team." or "")
     end
     return d.gathers .. " It goes in your free hand, and your weapon keeps fighting."
 end
@@ -144,25 +133,30 @@ function M.Describe(kind, id, owned, slots_full, current)
     end
     if current then
         local card = M.Describe(kind, id, math.max(0, owned - 1), false)
-        if card then card.status = (kind ~= "powerup" and "Level " or POWERUPS[id].group and "The team has " or "You have ") .. owned end
+        if card then
+            card.status = (kind ~= "powerup" and "Level " or POWERUPS[id].group and "The team has " or "You have ") .. owned
+            local power = kind == "powerup" and Rarity.Power(id, owned) or owned
+            if power > owned then card.status = card.status .. ", they work like " .. power end
+        end
         return card
     end
     if kind == "gear" and GEAR[id] then
         local d = GEAR[id]
         local maxed = d.levels ~= nil and owned >= d.levels
-        local tag = d.group
+        local tier = Rarity.Of("gear", id)
+        local tag = Rarity.NAME[tier] .. " " .. string.lower(d.group)
         if d.levels then
-            tag = maxed and string.format("%s, level %d", tag, owned) or string.format("%s, level %d of %d", tag, owned + 1, d.levels)
+            tag = maxed and string.format("%s, level %d", d.group, owned) or string.format("%s, level %d of %d", d.group, owned + 1, d.levels)
         end
         return {
-            icon = d.icon, title = d.name, tag = tag, colour = GEAR_COLOUR[d.group],
+            icon = d.icon, title = d.name, tag = tag, colour = Rarity.COLOUR[tier],
             body = GearBody(d, maxed and owned or owned + 1),
             status = maxed and "Fully upgraded" or Materials.Text(M.GearCost(id, owned)),
         }
     end
     if kind == "weapon" and WEAPONS[id] then
         local d = WEAPONS[id]
-        local card = { icon = d.icon, title = d.name, tag = d.school .. " weapon", colour = d.color }
+        local card = { icon = d.icon, title = d.name, tag = string.format("%s %s weapon", Rarity.NAME[Rarity.Of("weapon", id)], string.lower(d.school)), colour = Rarity.COLOUR[Rarity.Of("weapon", id)] }
         if slots_full then
             card.title, card.tag = "Veteran", "Every weapon slot is fully upgraded"
             card.body = string.format("+%s damage with everything you have.", Pct(WEAPON_DATA.SLOTS_FULL_MIGHT))
@@ -179,11 +173,18 @@ function M.Describe(kind, id, owned, slots_full, current)
                 owned, owned + 1, Num(M.WeaponDamage(d, owned)), M.WeaponTime(d, owned))
         return card
     elseif kind == "powerup" and POWERUPS[id] then
-        local d = POWERUPS[id]
+        local d, tier = POWERUPS[id], Rarity.Of("powerup", id)
+        local status = string.format(d.group and "The team has %d, this adds 1 more" or "You have %d, this adds 1 more", owned)
+        if tier == "unique" then
+            status = d.group and "One copy only, for the whole team" or "One copy only"
+        elseif owned == 0 then
+            status = "New"
+        elseif Rarity.IsDouble(owned + 1) then
+            status = string.format(d.group and "Team has %d, this one counts double!" or "You have %d, this one counts double!", owned)
+        end
         return {
-            icon = d.icon, title = d.name, tag = d.rarity .. (d.group and " fortress upgrade" or " skill"), colour = RARITY_COLOUR[d.rarity],
-            body = POWERUP_TEXT[id](d),
-            status = owned == 0 and "New" or string.format(d.group and "The team has %d, this adds 1 more" or "You have %d, this adds 1 more", owned),
+            icon = d.icon, title = d.name, tag = Rarity.NAME[tier] .. (d.group and " fortress upgrade" or " skill"), colour = Rarity.COLOUR[tier],
+            body = POWERUP_TEXT[id](d), status = status,
         }
     end
 end

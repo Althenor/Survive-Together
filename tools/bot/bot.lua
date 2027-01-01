@@ -226,7 +226,8 @@ function steps.eat()
 end
 
 function steps.craft()
-    for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do stock(item, 40) end
+    for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do stock(item, 60) end
+    stock("marble", 1); stock("minotaurhorn", 2)
     give("berries", 4)
     for _, id in ipairs({ "armour_padding", "stone_helmet", "honed_edge", "quickdraw_rig" }) do
         rpc("CraftGear", id)
@@ -250,6 +251,12 @@ function steps.craft()
     end
     check("forge armour never breaks", #worn_out == 0 and marble:HasTag("hide_percentage"))
     for _, piece in ipairs({ helm, suit, marble }) do piece:Remove() end
+    rpc("CraftGear", "houndskull")
+    local hound = inv:GetEquippedItem(EQUIPSLOTS.HEAD)
+    check("the unique Houndskull can be made", hound and hound.prefab == "st_houndskull" and procs.armor == before + 25, procs.armor .. " armour")
+    if hound then hound:Remove() end
+    rpc("CraftGear", "houndskull")
+    check("but only once per team", inv:GetEquippedItem(EQUIPSLOTS.HEAD) == nil and world.components.bastion_storage.counts.minotaurhorn == 1)
     Sleep(1)
     check("gathering unlocks a powerup", bot.components.bastion_unlocks:IsUnlocked("weaponized_wet_goop"))
 end
@@ -341,7 +348,7 @@ function steps.fort_upgrades()
     local before = bot.components.health.currenthealth
     Sleep(2.2)
     check("masons: a damaged wall repairs itself", wall.hp > low + 4, string.format("+%.1f", wall.hp - low))
-    check("hearth: players inside heal", bot.components.health.currenthealth >= before + 0.9, string.format("+%.1f", bot.components.health.currenthealth - before))
+    check("hearth: players inside heal", bot.components.health.currenthealth >= before + 1.9, string.format("+%.1f", bot.components.health.currenthealth - before))
     local _, _, pushed = mob.Transform:GetWorldPosition()
     mob.components.horde_unit.ApplyKnockback = function() end -- or the bot's gun pushes it out of reach
     mob.Transform:SetPosition(ax + 5, 0, az + 13.6)
@@ -361,7 +368,7 @@ function steps.fort_upgrades()
     Sleep(0.3)
     before = mob.components.health.currenthealth
     wall:TakeDamage(99999)
-    check("rubble: a breaking wall explodes", before - mob.components.health.currenthealth >= 90, before - mob.components.health.currenthealth)
+    check("rubble: a breaking wall explodes", before - mob.components.health.currenthealth >= 180, before - mob.components.health.currenthealth)
     mob:Remove()
     procs.powerups = {}
     wall:OnDawn(); tower:OnDawn()
@@ -607,26 +614,36 @@ function steps.mole()
     Sleep(1.2)
     check("it dies and leaves XP", not mole:IsValid() and (found or world.bastion_xp > 0))
     -- Its two rewards, one after the other
-    local Loot, RARE = require("loot"), require("defs/materials").RARE
-    local function reward(roll)
+    local Loot, DROPS = require("loot"), require("defs/rarity").DROPS
+    local function reward(roll, tier_roll)
         bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
         local victim = SpawnPrefab("horde_butcher_mole")
         victim.Transform:SetPosition(ax + 4, 0, az - 4)
-        local got = Loot.OnDeath(victim, roll)
+        local got = Loot.OnDeath(victim, roll, tier_roll, 1)
         victim:Remove()
         return got
     end
-    check("killing it can give everyone cards", reward(0) == "cards" and bot._bastion_draft ~= nil and #bot._bastion_draft.choices == 3)
-    local rare = reward(0.99)
+    check("killing it can give everyone cards", reward(0) == "cards" and bot._bastion_draft ~= nil and #bot._bastion_draft.choices == 3 and bot._bastion_draft.source == "mole_cards")
+    local rare = reward(0.99, 0)
     local item
     for _, e in ipairs(TheSim:FindEntities(ax + 4, 0, az - 4, 3)) do if e.prefab == rare then item = e end end
-    check("or something rare", RARE[rare] ~= nil and bot._bastion_draft == nil and item ~= nil, rare)
+    check("or something unique", rare == DROPS.unique[1] and bot._bastion_draft == nil and item ~= nil, rare)
     if item then
         local had = in_pack(rare)
         bot.components.inventory:GiveItem(item)
         check("which goes into the backpack", in_pack(rare) == had + 1, in_pack(rare))
     end
-    for _, list in ipairs({ Loot.COMMON, Loot.RARE }) do
+    bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
+    local bx, _, bz = bot.Transform:GetWorldPosition()
+    local gift = Loot.Gift(bx + 6, bz)
+    Sleep(1)
+    check("a gift box waits until someone comes close", gift:IsValid() and not gift.opened and gift.AnimState:IsCurrentAnimation("idle_large2") and bot._bastion_draft == nil)
+    gift.Transform:SetPosition(bx + 1, 0, bz)
+    check("then it opens and gives cards", wait_until(function() return bot._bastion_draft ~= nil end, 3) and bot._bastion_draft.source == "gift_box"
+        and #bot._bastion_draft.choices == 3 and gift.AnimState:IsCurrentAnimation("unwrap"))
+    Sleep(1)
+    check("and is gone", not gift:IsValid())
+    for _, list in pairs(DROPS) do
         for _, id in ipairs(list) do
             local piece = SpawnPrefab(id)
             check("loot " .. id .. " exists and fits the backpack", piece ~= nil and bot.components.bastion_backpack:Takes(piece))
@@ -756,6 +773,11 @@ function steps.cards()
         if #c ~= 3 or c[1].kind ~= "weapon" or c[2].kind ~= "powerup" or Fort.Is(c[2].id) or not Fort.Is(c[3].id) then wrong = i end
         rpc("PickDraftChoice", i % 3 + 1)
     end
+    local Rarity, most, doubles = require("rarity"), 0, {}
+    for id, n in pairs(bot.components.proc_engine.powerups) do
+        if Rarity.IsUnique("powerup", id) then if n > 1 then doubles[#doubles + 1] = id end else most = math.max(most, n) end
+    end
+    check("no unique card comes up twice", #doubles == 0, string.format("%s; biggest stack %d", table.concat(doubles, ", "), most))
     bot.components.proc_engine.powerups = {}
     local levels = {}
     for _, slot in ipairs(bot.components.auto_attacker:GetWeapons()) do levels[#levels + 1] = slot.id .. " " .. slot.level end

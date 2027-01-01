@@ -4,6 +4,7 @@
 
 local POWERUPS = require("defs/powerups")
 local COMBAT = require("defs/player").COMBAT
+local Rarity = require("rarity")
 local MAX_PROC_DEPTH = 2
 
 local ProcEngine = Class(function(self, inst)
@@ -44,7 +45,7 @@ function ProcEngine:AddPowerup(powerup_id, count)
 
     -- Apply passive locomotion bonus for Coward's Running Shoes immediately
     if powerup_id == "cowards_shoes" and self.inst.components.locomotor then
-        local stacks = self:GetStacks("cowards_shoes")
+        local stacks = self:GetPower("cowards_shoes")
         local mult = 1.0 + stacks * POWERUPS.cowards_shoes.move_speed_per_stack
         self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_cowards_shoes", mult)
     end
@@ -54,8 +55,13 @@ function ProcEngine:GetStacks(powerup_id)
     return self.powerups[powerup_id] or 0
 end
 
+-- What the copies are worth: every third counts double, and a unique one counts once
+function ProcEngine:GetPower(powerup_id)
+    return Rarity.Power(powerup_id, self:GetStacks(powerup_id))
+end
+
 function ProcEngine:CountCoopBraceletAllies()
-    if self:GetStacks("best_friend_bracelets") <= 0 then return 0 end
+    if self:GetPower("best_friend_bracelets") <= 0 then return 0 end
     local allies = 0
     for _, p in ipairs(AllPlayers) do
         if p ~= self.inst and p:IsValid() and p.components.proc_engine then
@@ -68,8 +74,8 @@ function ProcEngine:CountCoopBraceletAllies()
 end
 
 function ProcEngine:GetTotalCritChance(weapon_bonus)
-    local stacks_mag = self:GetStacks("magnifying_glass")
-    local stacks_dice = self:GetStacks("loaded_maxwell_dice")
+    local stacks_mag = self:GetPower("magnifying_glass")
+    local stacks_dice = self:GetPower("loaded_maxwell_dice")
     local coop_allies = self:CountCoopBraceletAllies()
     return self.crit_chance
         + (weapon_bonus or 0)
@@ -79,15 +85,15 @@ function ProcEngine:GetTotalCritChance(weapon_bonus)
 end
 
 function ProcEngine:GetTotalCritDamageBonus()
-    local stacks_mag = self:GetStacks("magnifying_glass")
+    local stacks_mag = self:GetPower("magnifying_glass")
     return self.crit_damage_bonus + stacks_mag * POWERUPS.magnifying_glass.crit_damage_per_stack
 end
 
 function ProcEngine:GetAttackSpeedBonus()
     local horn = POWERUPS.impatient_war_horn
     return self.attack_speed_bonus
-        + self:GetStacks("overcaffeinated_jellybeans") * POWERUPS.overcaffeinated_jellybeans.attack_speed_per_stack
-        + (GetTime() < self.frenzy_until and self:GetStacks("impatient_war_horn") * self.frenzy * horn.frenzy_speed_per_stack or 0)
+        + self:GetPower("overcaffeinated_jellybeans") * POWERUPS.overcaffeinated_jellybeans.attack_speed_per_stack
+        + (GetTime() < self.frenzy_until and self:GetPower("impatient_war_horn") * self.frenzy * horn.frenzy_speed_per_stack or 0)
 end
 
 function ProcEngine:AddFrenzy()
@@ -97,7 +103,7 @@ function ProcEngine:AddFrenzy()
 end
 
 function ProcEngine:GetKnockbackMultiplier()
-    local stacks_boot = self:GetStacks("beefalo_boot")
+    local stacks_boot = self:GetPower("beefalo_boot")
     return math.max(0.2, 1.0 + self.knockback_bonus + stacks_boot * POWERUPS.beefalo_boot.knockback_per_stack)
 end
 
@@ -117,13 +123,13 @@ function ProcEngine:RollOvercrit(crit_chance)
 end
 
 function ProcEngine:TryMandrakeShriek()
-    local stacks = self:GetStacks("screaming_mandrake")
+    local stacks = self:GetPower("screaming_mandrake")
     if stacks <= 0 or self.mandrake_cd > 0 then return end
     local grid = TheWorld and TheWorld.components.spatial_grid
     if grid == nil then return end
 
     local def = POWERUPS.screaming_mandrake
-    self.mandrake_cd = math.max(def.min_cooldown, def.cooldown - def.cooldown_less_per_stack * (stacks - 1))
+    self.mandrake_cd = def.cooldown
     local px, _, pz = self.inst.Transform:GetWorldPosition()
     local targets = grid:QueryRadius(px, pz, POWERUPS.screaming_mandrake.shriek_radius)
     for i = 1, #targets do
@@ -189,7 +195,7 @@ function ProcEngine:DealDamage(target, opts)
     end
 
     -- Loaded Maxwell Dice: Tier 2+ Overcrits pop Gold!
-    local dice_stacks = self:GetStacks("loaded_maxwell_dice")
+    local dice_stacks = self:GetPower("loaded_maxwell_dice")
     if dice_stacks > 0 and crit_tier >= 2 and math.random() < (POWERUPS.loaded_maxwell_dice.overcrit_gold_chance * dice_stacks) then
         if TheWorld and TheWorld.AddBastionGold then
             TheWorld:AddBastionGold(1)
@@ -210,7 +216,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     local child_coeff = (child_depth >= MAX_PROC_DEPTH) and 0 or (0.25 * proc_coeff)
 
     -- 1. Volt Goat Static Socks: Chain Lightning
-    local sock_stacks = self:GetStacks("volt_goat_socks")
+    local sock_stacks = self:GetPower("volt_goat_socks")
     if sock_stacks > 0 and target:IsValid() then
         local p = math.min(1.0, POWERUPS.volt_goat_socks.base_proc_chance * sock_stacks * proc_coeff * luck_mult)
         if math.random() < p and TheWorld and TheWorld.components.spatial_grid then
@@ -235,7 +241,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     end
 
     -- 2. Spontaneous Combustion Muffin: Ember Blast
-    local muffin_stacks = self:GetStacks("spontaneous_muffin")
+    local muffin_stacks = self:GetPower("spontaneous_muffin")
     if muffin_stacks > 0 and target:IsValid() then
         local p = math.min(1.0, POWERUPS.spontaneous_muffin.base_proc_chance * muffin_stacks * proc_coeff * luck_mult)
         if math.random() < p and TheWorld and TheWorld.components.spatial_grid then
@@ -256,7 +262,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     end
 
     -- 3. Angry Bee in a Mason Jar: Sting + Slow
-    local bee_stacks = self:GetStacks("angry_bee_jar")
+    local bee_stacks = self:GetPower("angry_bee_jar")
     if bee_stacks > 0 and target:IsValid() then
         local p = math.min(1.0, POWERUPS.angry_bee_jar.base_proc_chance * bee_stacks * proc_coeff * luck_mult)
         if math.random() < p then
@@ -273,7 +279,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     end
 
     -- 4. Weaponized Wet Goop: Armor Vulnerability + Slow
-    local goop_stacks = self:GetStacks("weaponized_wet_goop")
+    local goop_stacks = self:GetPower("weaponized_wet_goop")
     if goop_stacks > 0 and target:IsValid() then
         local p = math.min(1.0, POWERUPS.weaponized_wet_goop.base_proc_chance * goop_stacks * proc_coeff * luck_mult)
         if math.random() < p then

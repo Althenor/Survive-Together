@@ -1,6 +1,6 @@
 {
   "title": "Materials",
-  "about": "What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. Rare materials come from the Butcher Mole.",
+  "about": "What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.",
   "rules": {
     "rules": {
       "name": "Weight",
@@ -12,10 +12,10 @@
     "rocks": { "name": "Rocks", "weight": 10 },
     "marble": { "name": "Marble", "weight": 10 },
     "cutstone": { "name": "Cut Stone", "weight": 10 },
-    "moonrocknugget": { "name": "Moon Rock", "weight": 9, "rare": true },
+    "moonrocknugget": { "name": "Moon Rock", "weight": 9 },
     "goldnugget": { "name": "Gold Nugget", "weight": 8 },
     "nitre": { "name": "Nitre", "weight": 7 },
-    "gears": { "name": "Gears", "weight": 7, "rare": true },
+    "gears": { "name": "Gears", "weight": 7 },
     "flint": { "name": "Flint", "weight": 6 },
     "boards": { "name": "Boards", "weight": 6 },
     "log": { "name": "Log", "weight": 5 },
@@ -24,7 +24,7 @@
     "charcoal": { "name": "Charcoal", "weight": 3 },
     "pigskin": { "name": "Pig Skin", "weight": 3 },
     "boneshard": { "name": "Bone Shards", "weight": 3 },
-    "steelwool": { "name": "Steel Wool", "weight": 3, "rare": true },
+    "steelwool": { "name": "Steel Wool", "weight": 3 },
     "transistor": { "name": "Electrical Doodad", "weight": 3 },
     "poop": { "name": "Manure", "weight": 3 },
     "twigs": { "name": "Twigs", "weight": 2 },
@@ -39,6 +39,10 @@
     "beefalowool": { "name": "Beefalo Wool", "weight": 1 },
     "beardhair": { "name": "Beard Hair", "weight": 1 },
     "stinger": { "name": "Stinger", "weight": 1 },
-    "ash": { "name": "Ashes", "weight": 1 }
+    "ash": { "name": "Ashes", "weight": 1 },
+    "deerclops_eyeball": { "name": "Deerclops Eyeball", "weight": 6 },
+    "dragon_scales": { "name": "Scales", "weight": 4 },
+    "minotaurhorn": { "name": "Guardian's Horn", "weight": 8 },
+    "opalpreciousgem": { "name": "Iridescent Gem", "weight": 3 }
   }
 }

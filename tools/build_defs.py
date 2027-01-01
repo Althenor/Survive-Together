@@ -19,8 +19,8 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "rare", "stacks", "note", "drops"}
-MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
+PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only"}
+MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
 HEAVIEST = 10  # top of the weight scale
@@ -95,7 +95,7 @@ def validate(data, fields):
     for group, (_, items) in tier_groups(data).items():
         listed = data["rarity"][group]
         errors += [f"rarity.json {group}: {id_} has no tier" for id_ in items if id_ not in listed]
-        errors += [f"rarity.json {group}: {id_} does not exist" for id_, x in listed.items() if id_ not in items and "name" not in x]
+        errors += [f"rarity.json {group}: {id_} does not exist" for id_, x in listed.items() if id_ not in items]
     for id_, x in data["rarity"]["chances"].items():
         if "common_card" in x and abs(sum(x[f"{t}_card"] for t in TIERS) - 1) > 1e-6:
             errors.append(f"rarity.json {id_}: the three chances must add up to 100%")
@@ -151,22 +151,34 @@ def lua_modules(d):
             g["levels"] = len(g["costs"])  # absent means it never runs out
     fort, enemies, player = d["fortress"], d["enemies"], d["player"]["rules"]
     return {
-        "weapons": {**rules(d["weapons"]["rules"]["rules"]), "WEAPONS": clean(d["weapons"]["weapons"]), "TOOLS": clean(d["weapons"]["tools"]),
+        "weapons": {**rules(d["weapons"]["rules"]["rules"]), "WEAPONS": {k: {**w, "max_level": d["rarity"]["stacking"]["weapon_levels"][d["rarity"]["weapon_tiers"][k]["tier"] + "_level"]} for k, w in clean(d["weapons"]["weapons"]).items()}, "TOOLS": clean(d["weapons"]["tools"]),
                     "CHARACTER_STARTERS": rules(d["characters"]["starters"]["starters"])},
         "powerups": clean(d["powerups"]["powerups"]),
         "gear": {"GEAR": gear, "ORDER": list(gear)},
         "characters": clean(d["characters"]["passives"], False),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
-        "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()},
-                      "RARE": {k: v["name"] for k, v in d["materials"]["materials"].items() if v.get("rare")}},
+        "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
         "enemies": {"ENEMIES": {k: {"name": v["name"], **rules(v)} for k, v in enemies["enemies"].items()}, "WAVES": rules(enemies["rules"]["waves"]), "SPAWNING": rules(enemies["rules"]["spawning"]), "AMBUSH": rules(enemies["rules"]["ambush"]), "LOOT": rules(enemies["rules"]["loot"])},
         "player": {k.upper(): rules(v) for k, v in player.items()},
+        "rarity": rarity_module(d),
     }
 
 
-SOURCE = {"gear": "forge.json", "weapons": "weapons.json and characters.json"}
+def rarity_module(d):
+    r, names = d["rarity"], d["materials"]["materials"]
+    odds = {k: {t: x[f"{t}_{'card' if 'common_card' in x else 'drop'}"] for t in TIERS} for k, x in r["chances"].items()}
+    copies = r["stacking"]["copies"]
+    dropped = {k: x["tier"] for k, x in r["material_tiers"].items() if x.get("drops")}
+    tier = lambda *gs: {k: x["tier"] for g in gs for k, x in r[g].items()}
+    return {"ODDS": odds, "OWNED_CHANCE": copies["owned_chance"], "MASTERY_EVERY": copies["mastery_every"],
+            "TIER": {"weapon": tier("weapon_tiers"), "powerup": tier("skill_tiers", "fortress_tiers"), "gear": tier("forge_tiers")},
+            "DROPS": {t: sorted(k for k, v in dropped.items() if v == t) for t in TIERS},
+            "DROP_NAMES": {k: names[k]["name"] for k in dropped}}
+
+
+SOURCE = {"rarity": "rarity.json and materials.json", "gear": "forge.json", "weapons": "weapons.json and characters.json"}
 
 
 def lua_files(d):
@@ -290,7 +302,7 @@ def material_list(d):
     rows = []
     for id_, x in sorted(m["materials"].items(), key=lambda kv: -kv[1]["weight"]):
         uses = list(dict.fromkeys(n for n, c in priced if id_ in c))
-        rows.append([f"{x['name']} `materials.{id_}.weight`", str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join((["Rare, from the Butcher Mole. Later for building towers"] if x.get("rare") else []) + uses) or "Nothing yet"])
+        rows.append([f"{x['name']} `materials.{id_}.weight`", str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join(uses) or ("Later: new types of towers" if d["rarity"]["material_tiers"][id_].get("drops") else "Nothing yet")])
     return ["## How weight works", "",
             f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is a full backpack of {size} items at weight {HEAVIEST}.", "",
             f"It grows with every item, so half a backpack of rocks slows you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "
@@ -317,25 +329,14 @@ def equipment_lists(d):
     }
 
 
-def as_unique(x, worth):
-    """A unique skill: one copy, as strong as `worth` copies of today's version."""
-    x = {k: v * worth if k.endswith(("_per_stack", "_per_ally")) or k == "rubble_damage" else v for k, v in x.items()}
-    if "cooldown_less_per_stack" in x:
-        x["cooldown"] -= x["cooldown_less_per_stack"] / worth * (worth - 1)
-    return x
-
-
-def tier_lists(box, d, body):
+def tier_lists(d, body):
     """The summary of the rarity page, and one table per kind of item, sorted by tier."""
     r, kinds = d["rarity"], tier_groups(d)
     cards, mole, drops, mole_drop = (r["chances"][k] for k in ("level_up_cards", "mole_cards", "monster_drops", "mole_drop"))
     copies, levels = r["stacking"]["copies"], {t: r["stacking"]["weapon_levels"][f"{t}_level"] for t in TIERS}
-    every, worth = copies["mastery_every"], copies["unique_worth"]
+    every = copies["mastery_every"]
     pct = lambda v: show({"kind": "percent"}, v)
-    name = lambda group, id_, x: cap(x.get("name") or kinds[group][1][id_]["name"])
-    unique = {**d, "powerups": {**d["powerups"], "powerups": {k: as_unique(v, worth) if {**r["skill_tiers"], **r["fortress_tiers"]}[k]["tier"] == "unique" else v
-                                                            for k, v in d["powerups"]["powerups"].items()}}}
-    card = card_texts(box, lua_files(unique))[0]
+    name = lambda group, id_, x: cap(kinds[group][1][id_]["name"])
 
     out = ["## The three tiers", ""] + table(["Tier", "Colour", "What it is", "Stacks?"], [[x["name"], x["colour"], x["role"], x["stacks"]] for x in r["tiers"].values()])
     out += ["## Chances at a glance", ""] + table(["Where", *(r["tiers"][t]["name"] for t in TIERS)], [
@@ -356,7 +357,7 @@ def tier_lists(box, d, body):
         ns = sorted({1, 2, every, every + 1, 2 * every, 3 * every, 4 * every})
         out += [f"Every copy number {every}, {2 * every}, {3 * every} and so on of a common or rare skill counts double.", ""]
         out += table(["Copies you have", *map(str, ns)], [["They work like", *(str(n + n // every) for n in ns)]])
-    out += [f"A unique skill works like {worth} copies of today's version, and you can only have it once. A unique fortress upgrade can be had once by the whole team.", ""]
+    out += ["A unique skill can be had once, so its numbers are higher from the start. A unique fortress upgrade can be had once by the whole team.", ""]
 
     lists = {"rarity": out, "tiers": []}
     pw, w = d["powerups"]["powerups"], d["weapons"]
@@ -364,26 +365,26 @@ def tier_lists(box, d, body):
         return x["base_damage"] * (1 + w["rules"]["rules"]["LEVEL_DAMAGE_BONUS"] * (level - 1)) / max(x["min_cd"], x["base_cd"] / (1 + x.get("speed_per_level", 0) * (level - 1)))
     wearers = {piece for p in d["characters"]["passives"].values() for piece in p.get("outfit", [])}
     sold = {g["gives"] for g in d["forge"]["gear"].values() if "gives" in g}
-    now = w["rules"]["rules"]["MAX_LEVEL"]
+    now = min(levels.values())
     more = {  # extra columns for each kind of item
-        "material_tiers": (["Weight", "Dropped by monsters"], lambda k, x, i: [str((i or x)["weight"]), "Yes" if x.get("drops") else ""]),
-        "weapon_tiers": ([f"Highest level (today {now})", "Damage per second at level 1", f"Level {now}", "Highest level"],
+        "material_tiers": (["Weight", "Dropped by monsters"], lambda k, x, i: [str(i["weight"]), "Yes" if x.get("drops") else ""]),
+        "weapon_tiers": (["Highest level", "Damage per second at level 1", f"At level {now}", "At the highest level"],
                          lambda k, x, i: [str(levels[x["tier"]])] + [f"{dps(i, n):.0f}" for n in (1, now, levels[x["tier"]])]),
-        "skill_tiers": (["What one copy does"], lambda k, x, i: [card("powerup", k)]),
-        "fortress_tiers": (["What one copy does"], lambda k, x, i: [card("powerup", k)]),
-        "forge_tiers": (["Price today"], lambda k, x, i: [" then ".join(show({"kind": "cost"}, c) for c in i["costs"]) if i else "Not sold"]),
+        "skill_tiers": (["What one copy does"], lambda k, x, i: [body("powerup", k)]),
+        "fortress_tiers": (["What one copy does"], lambda k, x, i: [body("powerup", k)]),
+        "forge_tiers": (["Price"], lambda k, x, i: [" then ".join(show({"kind": "cost"}, c) for c in i["costs"])]),
         "armour_tiers": (["Less damage taken", "In the mod"], lambda k, x, i: [f"{100 - 10000 / (100 + i['worn_armor']):.0f}%", "Worn from the start" if k in wearers else "Sold in the Forge" if k in sold else "Not yet"]),
     }
     about = {"material_tiers": "Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.",
              "weapon_tiers": "Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.",
-             "skill_tiers": f"Unique ones are shown as strong as they will be: {worth} copies of today's version.", "fortress_tiers": "They work for the whole team.",
+             "skill_tiers": "The numbers are on the [powerups page](powerups.md).", "fortress_tiers": "They work for the whole team.",
              "forge_tiers": "No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.",
              "armour_tiers": "Pieces marked \"Not yet\" cannot be had so far; their tier is for later."}
     for group, (title, items) in kinds.items():
         heads, cells = more[group]
         count = ", ".join(f"{sum(x['tier'] == t for x in r[group].values())} {t}" for t in TIERS)
         rows = [[f"{name(group, id_, x)} `{group}.{id_}.tier`", x["tier"].capitalize(), "", *cells(id_, x, items.get(id_)),
-                 ". ".join(t for t in ("New" if id_ not in items and not x.get("note", "").startswith("New") else "", x.get("note", "")) if t)]
+                 x.get("note", "")]
                 for id_, x in sorted(r[group].items(), key=lambda kv: TIERS.index(kv[1]["tier"]))]
         lists[group] = [f"## {title}", "", f"{count}. {about[group]}", ""] + table(["Item", "Tier", "Change to", *heads, "Note"], rows)
     return lists
@@ -418,7 +419,7 @@ GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "stru
 INTRO = {"rarity": "rarity", "fortress": "fortress", "enemies": "night by night"}  # lists that open a page
 
 
-def page(name, manifest, fields, body, lists):
+def page(name, manifest, fields, body, lists, every=0):
     out = [f"# {manifest['title']}", "", f"<!-- GENERATED from manifests/{name}.json. Only the \"Change to\" column is yours to edit. -->", "",
            manifest["about"], "", 'To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.', ""]
     if name in INTRO:
@@ -442,7 +443,7 @@ def page(name, manifest, fields, body, lists):
             if not rows:
                 out += ["It has no settings of its own.", ""]
                 continue
-            stacks = any(f.get("stacks") for _, f, _ in rows)
+            stacks = any(f.get("stacks") for _, f, _ in rows) and item.get("rarity") != "Unique"
             word = "level" if group in ("gear", "passives") else "copies"
             head = ["Setting", "Value"] + ([f"At {word} 2", f"At {word} 3"] if stacks and word == "level" else ["2 copies", "3 copies"] if stacks else []) + ["Change to", "What it does"]
             out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
@@ -450,7 +451,7 @@ def page(name, manifest, fields, body, lists):
                 more = []
                 if stacks:
                     top = 1 if path == "base_proc_chance" else float("inf")
-                    more = [show(field, min(top, value * n)) if field.get("stacks") else "" for n in STACKS[1:]]
+                    more = [show(field, min(top, value * (n + (n // every if every and group == "powerups" else 0)))) if field.get("stacks") else "" for n in STACKS[1:]]
                 out.append("| " + " | ".join([f"{field['label']} `{path}`", show(field, value), *more, "", field["text"]]) + " |")
             out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
@@ -495,10 +496,12 @@ def overview(d, body):
 def outputs(box, data, fields):
     files = lua_files(data)
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(box, data, body), "night by night": wave_table(data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), "night by night": wave_table(data)}
     files["review/README.md"] = overview(data, body)
     for name, manifest in data.items():
-        files[f"review/{name}.md"] = page(name, manifest, fields, body, lists)
+        tiers = {k: x["tier"] for g in ("weapon_tiers", "skill_tiers", "fortress_tiers", "forge_tiers") for k, x in data["rarity"][g].items()} if name in ("weapons", "powerups", "forge") else {}
+        shown = {g: {k: {**x, "rarity": tiers[k].capitalize()} if k in tiers else x for k, x in items.items()} if isinstance(items, dict) else items for g, items in manifest.items()}
+        files[f"review/{name}.md"] = page(name, shown, fields, body, lists, data["rarity"]["stacking"]["copies"]["mastery_every"])
     return files
 
 

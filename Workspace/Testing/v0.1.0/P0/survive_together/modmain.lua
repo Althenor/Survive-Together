@@ -18,6 +18,7 @@ PrefabFiles = {
     "st_armour",
     "xp_gem",
     "bastion_box",
+    "st_gift",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -30,6 +31,8 @@ local AttackFX = require("attack_fx")
 local WeaponPose = require("weapon_pose")
 local Chopping = require("chopping")
 local GEAR_DATA = require("defs/gear")
+local RARITY_DATA = require("defs/rarity")
+local Rarity = require("rarity")
 local FORTRESS = require("defs/pads").FORTRESS
 local PLAYER_DEFS = require("defs/player")
 local CHARACTERS = require("defs/characters")
@@ -80,6 +83,11 @@ for id, p in pairs(POWERUP_DEFS) do
 end
 for _, entry in ipairs(DRAFT_POOL) do LABELS[entry.id] = entry.label end
 
+-- Copies a player has, or for a fortress upgrade the whole team
+local function Copies(player, id)
+    return FortUpgrades.Is(id) and FortUpgrades.Stacks(id) or player.components.proc_engine:GetStacks(id)
+end
+
 -- Tells one client everything its player owns, for the HUD and the Forge
 local function SendBuild(player)
     local attacker, procs, gear = player.components.auto_attacker, player.components.proc_engine, player.components.bastion_gear
@@ -97,7 +105,7 @@ local function SendBuild(player)
         if gear:GetLevel(id) > 0 then list[#list + 1] = { kind = "gear", id = id, owned = gear:GetLevel(id) } end
     end
     for _, choice in ipairs(DRAFT_POOL) do
-        local stacks = choice.kind == "powerup" and (FortUpgrades.Is(choice.id) and FortUpgrades.Stacks(choice.id) or procs:GetStacks(choice.id)) or 0
+        local stacks = choice.kind == "powerup" and Copies(player, choice.id) or 0
         if stacks > 0 then
             list[#list + 1] = { kind = "powerup", id = choice.id, owned = stacks,
                 inactive = choice.id == "best_friend_bracelets" and player._bastion_allies == 0 }
@@ -165,8 +173,17 @@ local function CheckUnlocks(player)
     end
 end
 
+local function IsUnlocked(player)
+    local unlocks = player.components.bastion_unlocks
+    return function(id) return unlocks == nil or unlocks:IsUnlocked(id) end
+end
+
 local function ApplyDraftChoice(player, choice, was_auto)
     if player == nil or not player:IsValid() or choice == nil then return end
+    if choice.kind == "powerup" and Rarity.IsUnique("powerup", choice.id) and Copies(player, choice.id) > 0 then
+        -- A teammate took the same unique fortress upgrade first: another one instead
+        choice = Draft.Powerup(FortUpgrades.Is(choice.id), IsUnlocked(player), math.random, nil, function(id) return Copies(player, id) end) or choice
+    end
     if choice.kind == "weapon" and player.components.auto_attacker then
         if choice.full or not player.components.auto_attacker:AddWeapon(choice.id) then
             -- Nothing left to upgrade: grant Might instead
@@ -225,31 +242,34 @@ local function DescribeOwned(player, choices)
             card.owned = attacker:GetLevel(c.id)
             card.slots_full = c.full == true
         elseif c.kind == "powerup" and procs then
-            card.owned = FortUpgrades.Is(c.id) and FortUpgrades.Stacks(c.id) or procs:GetStacks(c.id)
+            card.owned = Copies(player, c.id)
         end
         out[i] = card
     end
     return out
 end
 
--- title: what the cards are for
-function StartPlayerDraft(player, title)
+-- source: what the cards are for. The mole's cards have their own chances for each tier, a gift box has those of a level-up.
+local DRAFT_TITLES = { level_up_cards = "LEVEL UP!", mole_cards = "BUTCHER SLAIN!", gift_box = "A GIFT!" }
+
+function StartPlayerDraft(player, source)
     if player == nil or not player:IsValid() then return end
-    title = title or "LEVEL UP!"
+    source = source or "level_up_cards"
     -- Cards that arrive while others are open wait their turn
     if player._bastion_draft ~= nil then
         player._bastion_drafts_waiting = player._bastion_drafts_waiting or {}
-        table.insert(player._bastion_drafts_waiting, title)
+        table.insert(player._bastion_drafts_waiting, source)
         return
     end
 
     -- A weapon, a skill and a fortress upgrade (draft.lua)
-    local unlocks, levels = player.components.bastion_unlocks, {}
+    local levels = {}
     for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do levels[slot.id] = slot.level end
-    local chosen = Draft.Roll(levels, player.prefab, function(id) return unlocks == nil or unlocks:IsUnlocked(id) end)
+    local chosen = Draft.Roll(levels, player.prefab, IsUnlocked(player), function(id) return Copies(player, id) end, RARITY_DATA.ODDS[source])
 
     player._bastion_draft = {
         choices = chosen,
+        source = source,
         task = player:DoTaskInTime(DRAFT_TIMEOUT, function(p)
             ResolveDraft(p, nil, true)
         end),
@@ -264,7 +284,7 @@ function StartPlayerDraft(player, title)
                 true,
                 CardText.Pack(DescribeOwned(player, chosen)),
                 DRAFT_TIMEOUT,
-                title
+                DRAFT_TITLES[source]
             )
         end
     end
@@ -600,8 +620,8 @@ local function InitializeBastionArena(world)
         SyncState()
     end
 
-    world:ListenForEvent("bastion_bonus_cards", function(_, title)
-        for _, p in ipairs(AllPlayers) do StartPlayerDraft(p, title) end
+    world:ListenForEvent("bastion_bonus_cards", function(_, source)
+        for _, p in ipairs(AllPlayers) do StartPlayerDraft(p, source) end
     end)
 
     function world:AddBastionXP(amount)

@@ -4,6 +4,7 @@
 local GEAR = require("defs/gear").GEAR
 local ARMOUR = require("defs/equipment").ARMOUR
 local Materials = require("materials")
+local Rarity = require("rarity")
 
 local function Owns(inventory, prefab)
     for _, slot in ipairs({ EQUIPSLOTS.HANDS, EQUIPSLOTS.HEAD, EQUIPSLOTS.BODY }) do
@@ -31,11 +32,17 @@ function BastionGear:Craft(id)
     if def.levels and level >= def.levels then return false, "That is as good as it gets." end
     if def.heal and health and health:GetPercent() >= 1 then return false, "I am not hurt." end
     if def.gives and Owns(self.inst.components.inventory, def.gives) then return false, "I already have one." end
+    local unique = Rarity.IsUnique("gear", id)
+    if unique and TheWorld.st_made and TheWorld.st_made[id] then return false, "There can be only one of these, and our team has it." end
 
     local ok, msg = Materials.Pay(def.costs[def.levels and level + 1 or 1], self.inst)
     if not ok then return false, msg end
 
     if def.levels then self.levels[id] = level + 1 end
+    if unique then
+        TheWorld.st_made = TheWorld.st_made or {}
+        TheWorld.st_made[id] = true
+    end
     self:Apply(def)
     return true
 end

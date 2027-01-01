@@ -276,22 +276,46 @@ test("knockback: pushes in the right direction whichever way the enemy faces, bu
     TheWorld = world
 end)
 
-test("loot: 5% of monsters drop one piece of a building material; the mole gives cards or something rare", function()
-    local Loot, world, spawn, net = require("loot"), TheWorld, SpawnPrefab, TheNet
-    eq(table.concat(Loot.COMMON, " "), "cutgrass log rocks")
-    eq(table.concat(Loot.RARE, " "), "gears moonrocknugget steelwool")
-    local dropped, cards = {}, 0
-    SpawnPrefab = function(id) dropped[#dropped + 1] = id; return NewEntity(0, 0) end
-    TheNet = { Announce = function() end }
-    TheWorld = { PushEvent = function(_, name) if name == "bastion_bonus_cards" then cards = cards + 1 end end }
-    local function dies(role, roll)
+test("loot: monsters drop common, rare and unique materials at their own chance; the mole gives cards or a material", function()
+    local Loot, DATA, world, spawn, net = require("loot"), require("defs/rarity"), TheWorld, SpawnPrefab, TheNet
+    eq(table.concat(DATA.DROPS.common, " "), "cutgrass log rocks")
+    eq(table.concat(DATA.DROPS.rare, " "), "gears marble moonrocknugget steelwool")
+    eq(table.concat(DATA.DROPS.unique, " "), "minotaurhorn")
+    local told, odds_for = 0, nil
+    local gifts = 0
+    SpawnPrefab = function(id) if id == "st_gift" then gifts = gifts + 1 end return NewEntity(0, 0) end
+    TheNet = { Announce = function() told = told + 1 end }
+    TheWorld = { PushEvent = function(_, name, source) if name == "bastion_bonus_cards" then odds_for = source end end }
+    local function dies(role, roll, tier_roll, gift_roll)
         local mob = NewEntity(3, 4)
         mob.components.horde_unit = { stats = { role = role } }
-        return Loot.OnDeath(mob, roll)
+        return Loot.OnDeath(mob, roll, tier_roll, gift_roll or 1)
     end
-    eq(dies(nil, 0.05), nil); eq(#dropped, 0)
-    eq(dies("besieger", 0.049) ~= nil, true); eq(#dropped, 1); eq(cards, 0)
-    eq(dies("ambusher", 0.49), "cards"); eq(cards, 1); eq(#dropped, 1)
-    eq(require("defs/materials").RARE[dies("ambusher", 0.5)] ~= nil, true); eq(#dropped, 2); eq(cards, 1)
+    local tier_of = { cards = "cards" }
+    for tier, list in pairs(DATA.DROPS) do for _, id in ipairs(list) do tier_of[id] = tier end end
+    local got = {}
+    for i = 0, 9999 do
+        local tier = tier_of[dies(nil, (i + 0.5) / 10000)] or "nothing"
+        got[tier] = (got[tier] or 0) + 1
+    end
+    eq(got.common, 500); eq(got.rare, 200); eq(got.unique, 100); eq(got.nothing, 9200)
+    eq(told, 100) -- only the unique ones are announced
+    eq(dies("ambusher", 0.49), "cards"); eq(odds_for, "mole_cards"); eq(DATA.ODDS[odds_for] ~= nil, true)
+    eq(tier_of[dies("ambusher", 0.5, 0.19)], "unique"); eq(tier_of[dies("ambusher", 0.5, 0.21)], "rare"); eq(tier_of[dies("ambusher", 0.5, 0.999)], "rare")
+    eq(gifts, 0)
+    for i = 0, 9999 do dies(nil, 1, nil, (i + 0.5) / 10000) end
+    eq(gifts, 50) -- 0.5%, whatever else drops
     TheWorld, SpawnPrefab, TheNet = world, spawn, net
+end)
+
+test("rarity: every third copy counts double, a unique one counts once", function()
+    local Rarity = require("rarity")
+    local worth = {}
+    for n = 0, 9 do worth[#worth + 1] = Rarity.Power("beefalo_boot", n) end
+    eq(table.concat(worth, " "), "0 1 2 4 5 6 8 9 10 12")
+    eq(Rarity.Power("impatient_war_horn", 0), 0); eq(Rarity.Power("impatient_war_horn", 3), 1)
+    local player = NewEntity(0, 0)
+    local procs = require("components/proc_engine")(player)
+    for _ = 1, 3 do procs:AddPowerup("overcaffeinated_jellybeans") end
+    eq(string.format("%.2f", procs:GetAttackSpeedBonus()), "0.40"); eq(procs:GetStacks("overcaffeinated_jellybeans"), 3)
 end)

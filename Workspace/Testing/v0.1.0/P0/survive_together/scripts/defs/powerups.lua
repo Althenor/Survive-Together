@@ -32,6 +32,7 @@ return {
         chain_damage = 18,
         chain_count = 3,
         chain_range = 6.5,
+        chance_only = true,
     },
     spontaneous_muffin = {
         id = "spontaneous_muffin",
@@ -43,6 +44,7 @@ return {
         base_proc_chance = 0.16,
         blast_knockback = 4,
         unlock = { twigs = 3, berries = 4 },
+        chance_only = true,
     },
     angry_bee_jar = {
         id = "angry_bee_jar",
@@ -53,6 +55,7 @@ return {
         sting_damage = 24,
         base_proc_chance = 0.12,
         slow_duration = 2.5,
+        chance_only = true,
     },
     screaming_mandrake = {
         id = "screaming_mandrake",

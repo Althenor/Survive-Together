@@ -1177,6 +1177,12 @@ function steps.werewolf()
     wolf:End()
     local himself = deals()
     check("and everything he deals hurts more, until he is himself again", changed / himself > 3.1 and changed / himself < 3.4, string.format("%.0f, then %.0f", changed, himself))
+    procs.powerups.spontaneous_muffin = 6 -- certain
+    local left = mob_health.currenthealth
+    procs:DealDamage(mob, { base_damage = 100, proc_coeff = 1, weapon_id = "bot" })
+    local all = left - mob_health.currenthealth
+    procs.powerups.spontaneous_muffin = nil
+    check("six muffins explode every time, and no harder than one", all > himself * 1.2 and all < himself * 2, string.format("%.0f with the explosion, %.0f without", all, himself))
     mob:Remove()
     w:StartUpdatingComponent(attacker)
     Sleep(0.3)

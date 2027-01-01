@@ -20,7 +20,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
+PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")
@@ -364,7 +364,7 @@ def tier_lists(d, body):
     out += ["## How a skill or fortress card is chosen", "",
             "1. The card rolls its tier with the chances above.",
             f"2. If you already have something of that tier, there is a {pct(copies['owned_chance'])} chance to be offered another copy of it. For fortress upgrades the whole team's copies count. This step is skipped for unique ones.",
-            "3. Otherwise, any skill of that tier can come up. Locked ones and unique ones you already have are left out.",
+            "3. Otherwise, any skill of that tier can come up. Left out are locked ones, unique ones you already have, and skills whose copies only raise a chance that is already 100%.",
             "4. If nothing of that tier is left, the next lower tier is used.", "",
             "The first card stays a weapon, the second a skill and the third a fortress upgrade. The weapon card mostly offers the next level of a weapon you have; the tier matters when it offers a new one.", ""]
     out += ["## How copies add up", ""]

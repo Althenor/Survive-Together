@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/powerups.json. Only the "Change to" column is yours to edit. -->
 
-Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. A unique one can be had once. See Rarity.
+Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. Copies of the muffin, the socks and the bee jar only raise the chance; the card stops coming up once that is 100% with every weapon you have. A unique one can be had once. See Rarity.
 
 To change a number, write the new one under "Change to" and run `python tools/build_defs.py --apply`.
 
@@ -47,7 +47,7 @@ Hits have up to a 14% chance to zap 3 nearby enemies for 18.
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Chance per hit `base_proc_chance` | 14% | 28% | 56% |  | Times the weapon's trigger share |
-| Zap damage `chain_damage` | 18 | 36 | 72 |  | Per enemy, before bonuses |
+| Zap damage `chain_damage` | 18 |  |  |  | Per enemy, before bonuses. Copies do not add to it |
 | Enemies zapped `chain_count` | 3 |  |  |  | Besides the one you hit |
 | Zap range `chain_range` | 6.5 units |  |  |  | From the enemy you hit |
 
@@ -60,7 +60,7 @@ Hits have up to a 16% chance to explode for 28 damage.
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Blast radius `blast_radius` | 3 units |  |  |  | Around the enemy |
-| Blast damage `blast_damage` | 28 | 56 | 112 |  | Before bonuses |
+| Blast damage `blast_damage` | 28 |  |  |  | Before bonuses. Copies do not add to it |
 | Chance per hit `base_proc_chance` | 16% | 32% | 64% |  | Times the weapon's trigger share |
 | Blast knockback `blast_knockback` | 4 |  |  |  | Push strength |
 | Gather to unlock `unlock` | 3 twigs, 4 berries |  |  |  | The card appears only after gathering these |
@@ -74,7 +74,7 @@ Hits have up to a 12% chance to sting for 24 and slow the enemy.
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Enemy speed `slow_mult` | x0.75 |  |  |  | Movement speed while slowed |
-| Sting damage `sting_damage` | 24 | 48 | 96 |  | Before bonuses |
+| Sting damage `sting_damage` | 24 |  |  |  | Before bonuses. Copies do not add to it |
 | Chance per hit `base_proc_chance` | 12% | 24% | 48% |  | Times the weapon's trigger share |
 | Slow lasts `slow_duration` | 2.5s |  |  |  | Restarts with every trigger |
 

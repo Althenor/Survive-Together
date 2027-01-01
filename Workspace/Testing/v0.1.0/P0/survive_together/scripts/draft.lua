@@ -52,6 +52,15 @@ function M.Suits(def, character, schools, copies)
     return (def.only == nil or def.only == character) and (def.needs == nil or schools[def.needs] == true) and (def.after == nil or copies(def.after) > 0)
 end
 
+-- One more copy would do nothing: the skill only gets likelier, and already happens on every hit with each of these weapons
+function M.IsCertain(id, copies, weapon_ids)
+    local def = POWERUPS[id]
+    if not def.chance_only then return false end
+    local chance, least = def.base_proc_chance * Rarity.Power(id, copies), 1
+    for _, weapon in ipairs(weapon_ids) do least = math.min(least, WEAPON_DATA.WEAPONS[weapon].proc_coeff) end
+    return chance * least >= 1
+end
+
 -- Rolls the tier first. Within it, there is a good chance of another copy of something the player (or for the fortress: the team) has.
 -- Left out: what is still locked, unique or limited ones that are taken, and what needs teammates when there are none.
 function M.Powerup(fortress, unlocked, random, odds, copies)

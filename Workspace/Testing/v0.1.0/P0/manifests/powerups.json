@@ -1,6 +1,6 @@
 {
   "title": "Powerups",
-  "about": "Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. A unique one can be had once. See Rarity.",
+  "about": "Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. Copies of the muffin, the socks and the bee jar only raise the chance; the card stops coming up once that is 100% with every weapon you have. A unique one can be had once. See Rarity.",
   "powerups": {
     "beefalo_boot": {
       "name": "Beefalo Boot of Yeeting",
@@ -29,7 +29,8 @@
       "base_proc_chance": 0.14,
       "chain_damage": 18,
       "chain_count": 3,
-      "chain_range": 6.5
+      "chain_range": 6.5,
+      "chance_only": true
     },
     "spontaneous_muffin": {
       "name": "Spontaneous Combustion Muffin",
@@ -39,7 +40,8 @@
       "blast_damage": 28,
       "base_proc_chance": 0.16,
       "blast_knockback": 4,
-      "unlock": { "twigs": 3, "berries": 4 }
+      "unlock": { "twigs": 3, "berries": 4 },
+      "chance_only": true
     },
     "angry_bee_jar": {
       "name": "Angry Bee in a Mason Jar",
@@ -48,7 +50,8 @@
       "slow_mult": 0.75,
       "sting_damage": 24,
       "base_proc_chance": 0.12,
-      "slow_duration": 2.5
+      "slow_duration": 2.5,
+      "chance_only": true
     },
     "screaming_mandrake": {
       "name": "Screaming Mandrake in a Pocket",

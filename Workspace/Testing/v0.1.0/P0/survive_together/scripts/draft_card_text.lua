@@ -26,13 +26,16 @@ local WEAPON_ACTION = {
     slam = function() return "Smashes the ground and hits everything near the target." end,
 }
 
+-- With this many copies, and with a weapon that triggers fully
+local function Chance(d, copies) return Pct(math.min(1, d.base_proc_chance * Rarity.Power(d.id, copies))) end
+
 local POWERUP_TEXT = {
     beefalo_boot = function(d) return string.format("Hits knock enemies back %s further.", Pct(d.knockback_per_stack)) end,
     magnifying_glass = function(d) return string.format("+%s crit chance and +%s crit damage.", Pct(d.crit_chance_per_stack), Pct(d.crit_damage_per_stack)) end,
     loaded_maxwell_dice = function(d) return string.format("+%s crit chance. Double crits have a %s chance to drop 1 gold.", Pct(d.crit_chance_per_stack), Pct(d.overcrit_gold_chance)) end,
-    volt_goat_socks = function(d) return string.format("Hits have up to a %s chance to zap %d nearby enemies for %d.", Pct(d.base_proc_chance), d.chain_count, d.chain_damage) end,
-    spontaneous_muffin = function(d) return string.format("Hits have up to a %s chance to explode for %d damage.", Pct(d.base_proc_chance), d.blast_damage) end,
-    angry_bee_jar = function(d) return string.format("Hits have up to a %s chance to sting for %d and slow the enemy.", Pct(d.base_proc_chance), d.sting_damage) end,
+    volt_goat_socks = function(d, n) return string.format("Hits have up to a %s chance to zap %d nearby enemies for %d.", Chance(d, n), d.chain_count, d.chain_damage) end,
+    spontaneous_muffin = function(d, n) return string.format("Hits have up to a %s chance to explode for %d damage.", Chance(d, n), d.blast_damage) end,
+    angry_bee_jar = function(d, n) return string.format("Hits have up to a %s chance to sting for %d and slow the enemy.", Chance(d, n), d.sting_damage) end,
     screaming_mandrake = function(d) return string.format("When you are hurt, stuns nearby enemies for %.1fs. Recharges in %ds.", d.stun_duration, d.cooldown) end,
     weaponized_wet_goop = function(d) return string.format("Hits have up to a %s chance to slow an enemy and make it take %s more damage, for %ds.", Pct(d.base_proc_chance), Pct(d.vuln_bonus), d.duration) end,
     unionized_wrench = function(d) return string.format("All towers fire %s faster.", Pct(d.turret_rof_per_stack)) end,

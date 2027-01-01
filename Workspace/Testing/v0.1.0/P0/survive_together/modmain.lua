@@ -193,10 +193,13 @@ end
 
 local function IsUnlocked(player)
     -- Gathered what it asks for, and can make use of it
-    local unlocks, schools = player.components.bastion_unlocks, {}
-    for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do schools[WEAPON_DEFS[slot.id].school] = true end
+    local unlocks, schools, held = player.components.bastion_unlocks, {}, {}
+    for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do
+        schools[WEAPON_DEFS[slot.id].school] = true
+        held[#held + 1] = slot.id
+    end
     return function(id)
-        return Draft.Suits(POWERUP_DEFS[id], player.prefab, schools, function(other) return Copies(player, other) end) and (unlocks == nil or unlocks:IsUnlocked(id))
+        return not Draft.IsCertain(id, Copies(player, id), held) and Draft.Suits(POWERUP_DEFS[id], player.prefab, schools, function(other) return Copies(player, other) end) and (unlocks == nil or unlocks:IsUnlocked(id))
     end
 end
 

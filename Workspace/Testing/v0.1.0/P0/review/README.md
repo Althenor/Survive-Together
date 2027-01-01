@@ -5,7 +5,7 @@
 Every skill, effect and multiplier in the mod, one page per manifest:
 
 - [Weapons and tools](weapons.md): The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
-- [Powerups](powerups.md): Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. A unique one can be had once. See Rarity.
+- [Powerups](powerups.md): Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. Copies of the muffin, the socks and the bee jar only raise the chance; the card stops coming up once that is 100% with every weapon you have. A unique one can be had once. See Rarity.
 - [Forge](forge.md): Made with gathered materials, key C.
 - [Characters](characters.md): Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.

@@ -498,6 +498,30 @@ test("werewolf upgrades: more swipes, a shorter rest, and kills that make his cl
     GetTime = w.real
 end)
 
+test("muffin, socks and bee jar: copies raise only the chance, and the card stops coming up once it is certain", function()
+    local p, mob, other = NewEntity(0, 0), NewEntity(2, 0), NewEntity(3, 0)
+    TheWorld.components.spatial_grid = { QueryRadius = function() return { mob, other } end }
+    for id, deals in pairs({ spontaneous_muffin = 28, volt_goat_socks = 18, angry_bee_jar = 24 }) do
+        for _, copies in ipairs({ 1, 9 }) do
+            local procs = ProcEngine(p)
+            local hits = {}
+            function procs:DealDamage(target, opts) hits[#hits + 1] = opts.base_damage end
+            procs:AddPowerup(id, copies)
+            mob.components.health, other.components.health = NewHealth(), NewHealth()
+            local real = math.random; math.random = function() return 0 end; procs:TriggerOnHitProcs(mob, 1, 0); math.random = real
+            eq(hits[1], deals)
+        end
+    end
+    local Certain = require("draft").IsCertain
+    eq(Certain("spontaneous_muffin", 5, { "flintlock_repeater" }), false); eq(Certain("spontaneous_muffin", 6, { "flintlock_repeater" }), true)
+    eq(Certain("spontaneous_muffin", 6, { "flintlock_repeater", "black_powder_revolver" }), false); eq(Certain("spontaneous_muffin", 7, { "flintlock_repeater", "black_powder_revolver" }), true)
+    eq(Certain("volt_goat_socks", 0, {}), false); eq(Certain("magnifying_glass", 99, {}), false)
+    local function has(text, part) if not string.find(text, part, 1, true) then error(text) end end
+    has(CardText.Describe("powerup", "spontaneous_muffin", 0).body, "a 16% chance to explode for 28 damage")
+    has(CardText.Describe("powerup", "spontaneous_muffin", 2).body, "a 64% chance to explode for 28 damage") -- the third counts double
+    has(CardText.Describe("powerup", "spontaneous_muffin", 8).body, "a 100% chance")
+end)
+
 test("werewolf bonuses lift everything he deals, on-hit skills too, and nothing once he is himself", function()
     local p, mob = NewEntity(0, 0), NewEntity(2, 0)
     local procs = ProcEngine(p)

@@ -251,7 +251,8 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
            f"- **Against one tough enemy**, {NAME[b[0]]} is the strongest and {NAME[b[1]]} the weakest: {b[2]:.1f} times apart with {mid} cards.",
            (f"- **With {last} perfect cards, everyone is strongest with the same weapon,** the {weapon_name(strongest['wilson'][0])}. " if same else f"- **With {last} perfect cards** the strongest weapon is not the same for everyone. ")
            + f"Against one enemy it does {min(gap):.1f} to {max(gap):.1f} times the damage of the character's own weapon.",
-           f"- **One skill does most of the work:** without {skill(main_skill)}, those strongest builds lose {min(lost):.0f} to {max(lost):.0f}% of their damage.",
+           f"- **One skill does most of the work:** without {skill(main_skill)}, those strongest builds lose {min(lost):.0f} to {max(lost):.0f}% of their damage." if min(lost) >= 50
+           else f"- **No single skill decides it for everyone.** The biggest is {skill(main_skill)}: up to {max(lost):.0f}% of the damage of a strongest build that uses it.",
            "- **There is no true maximum:** common and rare skills stack without a limit.", "",
            "## Each character with their own weapon", "", "Damage per second. *Start* is the weapon at level 1 with nothing else. The other columns have it at its top level, with that many skill cards and everything from the Forge.", ""]
     out += table_of("crowd", "To a crowd") + [""] + table_of("boss", "To one tough enemy")

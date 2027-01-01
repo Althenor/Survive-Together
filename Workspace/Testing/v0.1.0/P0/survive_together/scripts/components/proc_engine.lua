@@ -243,6 +243,7 @@ function ProcEngine:DealDamage(target, opts)
 end
 
 function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
+    -- Copies of the first three only raise the chance, not the damage
     local luck_mult = 1.0 + self.luck_bonus
     local child_depth = proc_depth + 1
     local child_coeff = (child_depth >= MAX_PROC_DEPTH) and 0 or (0.25 * proc_coeff)
@@ -259,7 +260,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
                 local enemy = nearby[i]
                 if enemy ~= target and enemy:IsValid() then
                     self:DealDamage(enemy, {
-                        base_damage = POWERUPS.volt_goat_socks.chain_damage * sock_stacks,
+                        base_damage = POWERUPS.volt_goat_socks.chain_damage,
                         school = "Magic",
                         proc_coeff = child_coeff,
                         proc_depth = child_depth,
@@ -281,7 +282,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
             local nearby = TheWorld.components.spatial_grid:QueryRadius(tx, tz, POWERUPS.spontaneous_muffin.blast_radius)
             for i = 1, #nearby do
                 self:DealDamage(nearby[i], {
-                    base_damage = POWERUPS.spontaneous_muffin.blast_damage * muffin_stacks,
+                    base_damage = POWERUPS.spontaneous_muffin.blast_damage,
                     school = "Magic",
                     proc_coeff = child_coeff,
                     proc_depth = child_depth,
@@ -299,7 +300,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
         local p = math.min(1.0, POWERUPS.angry_bee_jar.base_proc_chance * bee_stacks * proc_coeff * luck_mult)
         if math.random() < p then
             self:DealDamage(target, {
-                base_damage = POWERUPS.angry_bee_jar.sting_damage * bee_stacks,
+                base_damage = POWERUPS.angry_bee_jar.sting_damage,
                 proc_coeff = child_coeff,
                 proc_depth = child_depth,
                 weapon_id = "angry_bee_jar",

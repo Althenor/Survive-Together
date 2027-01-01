@@ -17,11 +17,12 @@ from pathlib import Path
 
 from bench_lua import active_sandbox, lua51
 
-NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player"]
+NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "materials", "equipment", "enemies", "player", "rarity"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
 PLAIN = {"name", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "rare"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "berries", "carrot", "petals", "gold"]
 STACKS = (1, 2, 3)
+TIERS = ("common", "rare", "unique")
 HEAVIEST = 10  # top of the weight scale
 
 
@@ -67,6 +68,8 @@ def problem(field, value, weapons):
         return f"unknown material or amount: {', '.join(bad)}" if bad else None
     if field["kind"] == "weapon":
         return None if value in weapons else f"no weapon called {value}"
+    if field["kind"] == "tier":
+        return None if value in TIERS else f"{value} is not common, rare or unique"
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return f"{value!r} is not a number"
     if value < field.get("min", 0) or value > field.get("max", float("inf")):
@@ -89,7 +92,27 @@ def validate(data, fields):
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
     errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if ("appears_wave" in m) != ("mix" in m)]
+    for group, (_, items) in tier_groups(data).items():
+        listed = data["rarity"][group]
+        errors += [f"rarity.json {group}: {id_} has no tier" for id_ in items if id_ not in listed]
+        errors += [f"rarity.json {group}: {id_} does not exist" for id_, x in listed.items() if id_ not in items and "name" not in x]
+    for id_, x in data["rarity"]["chances"].items():
+        if "common_card" in x and abs(sum(x[f"{t}_card"] for t in TIERS) - 1) > 1e-6:
+            errors.append(f"rarity.json {id_}: the three chances must add up to 100%")
     return errors
+
+
+def tier_groups(d):
+    """The groups of rarity.json: a title, and the items that each need a tier."""
+    pw = d["powerups"]["powerups"]
+    return {
+        "material_tiers": ("Materials", d["materials"]["materials"]),
+        "weapon_tiers": ("Weapons", d["weapons"]["weapons"]),
+        "skill_tiers": ("Skills", {k: v for k, v in pw.items() if "group" not in v}),
+        "fortress_tiers": ("Fortress upgrades", {k: v for k, v in pw.items() if "group" in v}),
+        "forge_tiers": ("Forge", d["forge"]["gear"]),
+        "armour_tiers": ("Armour", d["equipment"]["armour"]),
+    }
 
 
 # ---------------------------------------------------------------- Lua
@@ -171,6 +194,8 @@ def parse(field, text):
     text, kind = text.strip(), field["kind"]
     if kind == "weapon":
         return text
+    if kind == "tier":
+        return text.lower()
     if kind == "cost":
         if text == "free":
             return {}
@@ -292,6 +317,18 @@ def equipment_lists(d):
     }
 
 
+def tier_lists(d):
+    """One table per kind of item, sorted by tier."""
+    lists = {}
+    for group, (title, items) in tier_groups(d).items():
+        listed = d["rarity"][group]
+        count = ", ".join(f"{sum(x['tier'] == t for x in listed.values())} {t}" for t in TIERS)
+        rows = [[f"{x.get('name') or items[id_]['name']} `{group}.{id_}.tier`", x["tier"].capitalize(), "", "New: not in the mod yet" if id_ not in items else ""]
+                for id_, x in sorted(listed.items(), key=lambda kv: TIERS.index(kv[1]["tier"]))]
+        lists[group] = [f"## {title}", "", f"{count}.", ""] + table(["Item", "Tier", "Change to", "Note"], rows)
+    return lists
+
+
 NIGHTFALL = 0.875  # night starts after this part of an autumn day
 
 
@@ -315,7 +352,7 @@ def wave_table(d):
 
 
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive"}
-GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons"}
+GROUP_TITLE = {"tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons", "chances": "Chances", "stacking": "Stacking"}
 
 
 INTRO = {"fortress": "fortress", "enemies": "night by night"}  # lists that open a page
@@ -398,7 +435,7 @@ def overview(d, body):
 def outputs(box, data, fields):
     files = lua_files(data)
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), "night by night": wave_table(data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data), "night by night": wave_table(data)}
     files["review/README.md"] = overview(data, body)
     for name, manifest in data.items():
         files[f"review/{name}.md"] = page(name, manifest, fields, body, lists)

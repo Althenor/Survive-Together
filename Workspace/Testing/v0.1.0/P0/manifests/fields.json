@@ -147,5 +147,18 @@
   "material_chance": {"label": "Chance to drop a material", "kind": "percent", "text": "One piece. Every monster but the Butcher Mole", "min": 0, "max": 1},
   "mole_cards": {"label": "Mole: chance of cards", "kind": "percent", "text": "Otherwise it drops a rare material", "min": 0, "max": 1},
   "rage_below": {"label": "Enraged below", "kind": "percent", "text": "Of its health. 0 switches it off", "min": 0, "max": 1},
-  "rage_speed": {"label": "Enraged speed", "kind": "mult", "text": "Digs, strikes and bursts out this much faster", "min": 1, "max": 3}
+  "rage_speed": {"label": "Enraged speed", "kind": "mult", "text": "Digs, strikes and bursts out this much faster", "min": 1, "max": 3},
+  "common_card": {"label": "Common", "kind": "percent", "text": "The three must add up to 100%", "min": 0, "max": 1},
+  "rare_card": {"label": "Rare", "kind": "percent", "text": "", "min": 0, "max": 1},
+  "unique_card": {"label": "Unique", "kind": "percent", "text": "", "min": 0, "max": 1},
+  "common_drop": {"label": "Common", "kind": "percent", "text": "Chance per kill", "min": 0, "max": 1},
+  "rare_drop": {"label": "Rare", "kind": "percent", "text": "Chance per kill", "min": 0, "max": 1},
+  "unique_drop": {"label": "Unique", "kind": "percent", "text": "Chance per kill", "min": 0, "max": 1},
+  "owned_chance": {"label": "Chance of one you already have", "kind": "percent", "text": "Once the tier is rolled, if you have any of that tier. Without it, stacks are pure luck", "min": 0, "max": 1},
+  "mastery_every": {"label": "Mastery: every", "kind": "number", "text": "This copy counts double: with 3, the 3rd, 6th, 9th and so on. 0 switches it off", "min": 0, "max": 20},
+  "unique_worth": {"label": "A unique is worth", "kind": "number", "text": "Copies at today's numbers", "min": 1, "max": 10},
+  "common_level": {"label": "Common", "kind": "number", "text": "", "min": 1, "max": 20},
+  "rare_level": {"label": "Rare", "kind": "number", "text": "", "min": 1, "max": 20},
+  "unique_level": {"label": "Unique", "kind": "number", "text": "", "min": 1, "max": 20},
+  "tier": {"label": "Tier", "kind": "tier", "text": "common, rare or unique"}
 }

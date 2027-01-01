@@ -13,6 +13,7 @@ Every skill, effect and multiplier in the mod, one page per manifest:
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
 - [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Citadel.
 - [Player rules](player.md): These apply to every character.
+- [Rarity](rarity.md): PROPOSAL: the game does not use this page yet. It gives every material, weapon, skill, fortress upgrade, Forge item and piece of armour a tier, and every tier its own chance. Why it works this way is in Workspace/Design/09-rarity.md.
 
 ## Changing a number
 

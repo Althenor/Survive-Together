@@ -1,0 +1,185 @@
+{
+  "title": "Rarity",
+  "about": "PROPOSAL: the game does not use this page yet. It gives every material, weapon, skill, fortress upgrade, Forge item and piece of armour a tier, and every tier its own chance. Why it works this way is in Workspace/Design/09-rarity.md.",
+  "chances": {
+    "level_up_cards": {
+      "name": "Level-up cards",
+      "about": "The tier is rolled first, then a skill or fortress upgrade of that tier. A tier with nothing left to offer passes its turn to the one below. For the weapon card this only matters when it offers a new weapon.",
+      "common_card": 0.65,
+      "rare_card": 0.28,
+      "unique_card": 0.07
+    },
+    "mole_cards": {
+      "name": "Butcher Mole cards",
+      "about": "Better odds than a level-up, as a reward for the fight.",
+      "common_card": 0.3,
+      "rare_card": 0.5,
+      "unique_card": 0.2
+    },
+    "monster_drops": {
+      "name": "Monster drops",
+      "about": "One piece each time. Every monster but the Butcher Mole.",
+      "common_drop": 0.05,
+      "rare_drop": 0.005,
+      "unique_drop": 0.0005
+    },
+    "mole_drop": {
+      "name": "Butcher Mole drop",
+      "about": "When it drops a material instead of giving cards.",
+      "common_drop": 0,
+      "rare_drop": 0.8,
+      "unique_drop": 0.2
+    }
+  },
+  "stacking": {
+    "copies": {
+      "name": "Copies of a skill",
+      "about": "Common and rare skills stack without a limit. A unique one can be had only once.",
+      "owned_chance": 0.5,
+      "mastery_every": 3,
+      "unique_worth": 2
+    },
+    "weapon_levels": {
+      "name": "Highest weapon level",
+      "about": "Weapons stack by levelling up. Common ones go further.",
+      "common_level": 7,
+      "rare_level": 6,
+      "unique_level": 5
+    }
+  },
+  "material_tiers": {
+    "rocks": { "tier": "common" },
+    "marble": { "tier": "rare" },
+    "cutstone": { "tier": "common" },
+    "moonrocknugget": { "tier": "rare" },
+    "goldnugget": { "tier": "common" },
+    "nitre": { "tier": "common" },
+    "gears": { "tier": "rare" },
+    "flint": { "tier": "common" },
+    "boards": { "tier": "common" },
+    "log": { "tier": "common" },
+    "livinglog": { "tier": "rare" },
+    "driftwood_log": { "tier": "common" },
+    "charcoal": { "tier": "common" },
+    "pigskin": { "tier": "common" },
+    "boneshard": { "tier": "common" },
+    "steelwool": { "tier": "rare" },
+    "transistor": { "tier": "rare" },
+    "poop": { "tier": "common" },
+    "twigs": { "tier": "common" },
+    "rope": { "tier": "common" },
+    "houndstooth": { "tier": "common" },
+    "tentaclespots": { "tier": "common" },
+    "pinecone": { "tier": "common" },
+    "cutgrass": { "tier": "common" },
+    "cutreeds": { "tier": "common" },
+    "papyrus": { "tier": "common" },
+    "silk": { "tier": "common" },
+    "beefalowool": { "tier": "common" },
+    "beardhair": { "tier": "common" },
+    "stinger": { "tier": "common" },
+    "ash": { "tier": "common" },
+    "deerclops_eyeball": {
+      "name": "Deerclops Eyeball",
+      "tier": "unique"
+    },
+    "dragon_scales": {
+      "name": "Scales",
+      "tier": "unique"
+    },
+    "minotaurhorn": {
+      "name": "Guardian's Horn",
+      "tier": "unique"
+    },
+    "opalpreciousgem": {
+      "name": "Iridescent Gem",
+      "tier": "unique"
+    }
+  },
+  "weapon_tiers": {
+    "iron_broadsword": { "tier": "common" },
+    "halberd": { "tier": "unique" },
+    "battle_spear": { "tier": "rare" },
+    "ham_bat": { "tier": "rare" },
+    "morning_star": { "tier": "rare" },
+    "hunters_longbow": { "tier": "common" },
+    "flintlock_repeater": { "tier": "common" },
+    "ember_staff": { "tier": "common" }
+  },
+  "skill_tiers": {
+    "beefalo_boot": { "tier": "common" },
+    "magnifying_glass": { "tier": "common" },
+    "loaded_maxwell_dice": { "tier": "rare" },
+    "volt_goat_socks": { "tier": "rare" },
+    "spontaneous_muffin": { "tier": "rare" },
+    "angry_bee_jar": { "tier": "common" },
+    "screaming_mandrake": { "tier": "unique" },
+    "weaponized_wet_goop": { "tier": "rare" },
+    "cowards_shoes": { "tier": "common" },
+    "best_friend_bracelets": { "tier": "rare" },
+    "overcaffeinated_jellybeans": { "tier": "common" },
+    "impatient_war_horn": { "tier": "unique" }
+  },
+  "fortress_tiers": {
+    "unionized_wrench": { "tier": "common" },
+    "illegal_gate_spikes": { "tier": "rare" },
+    "trampoline_battlements": { "tier": "common" },
+    "beefalo_wool_insulation": { "tier": "common" },
+    "night_shift_masons": { "tier": "rare" },
+    "pointier_ammunition": { "tier": "common" },
+    "nosy_lookout": { "tier": "common" },
+    "frozen_cannon_grease": { "tier": "rare" },
+    "explosive_rubble": { "tier": "unique" },
+    "cosy_hearth": { "tier": "unique" },
+    "pop_up_spikes": { "tier": "rare" }
+  },
+  "forge_tiers": {
+    "armour_padding": { "tier": "common" },
+    "stone_helmet": { "tier": "common" },
+    "football_helmet": { "tier": "common" },
+    "log_suit": { "tier": "common" },
+    "marble_suit": { "tier": "rare" },
+    "honed_edge": { "tier": "common" },
+    "quickdraw_rig": { "tier": "common" },
+    "healing_salve": { "tier": "common" },
+    "axe": { "tier": "common" },
+    "pickaxe": { "tier": "common" }
+  },
+  "armour_tiers": {
+    "st_knight_plate": { "tier": "unique" },
+    "st_bascinet": { "tier": "unique" },
+    "st_houndskull": { "tier": "unique" },
+    "armorgrass": { "tier": "common" },
+    "armorwood": { "tier": "common" },
+    "armor_sanity": { "tier": "rare" },
+    "armormarble": { "tier": "rare" },
+    "armorsnurtleshell": { "tier": "rare" },
+    "armorruins": { "tier": "unique" },
+    "armordragonfly": { "tier": "unique" },
+    "armorskeleton": { "tier": "unique" },
+    "armordreadstone": { "tier": "unique" },
+    "armorwagpunk": { "tier": "rare" },
+    "armor_voidcloth": { "tier": "unique" },
+    "armor_lunarplant": { "tier": "unique" },
+    "armor_lunarplant_husk": { "tier": "rare" },
+    "armor_bramble": { "tier": "rare" },
+    "armor_yoth_knight": { "tier": "rare" },
+    "beehat": { "tier": "common" },
+    "woodcarvedhat": { "tier": "common" },
+    "cookiecutterhat": { "tier": "common" },
+    "hivehat": { "tier": "unique" },
+    "skeletonhat": { "tier": "unique" },
+    "footballhat": { "tier": "common" },
+    "eyemaskhat": { "tier": "rare" },
+    "wathgrithrhat": { "tier": "rare" },
+    "wathgrithr_improvedhat": { "tier": "rare" },
+    "scraphat": { "tier": "common" },
+    "lunarplanthat": { "tier": "unique" },
+    "voidclothhat": { "tier": "unique" },
+    "dreadstonehat": { "tier": "unique" },
+    "wagpunkhat": { "tier": "rare" },
+    "slurtlehat": { "tier": "rare" },
+    "ruinshat": { "tier": "unique" },
+    "yoth_knighthat": { "tier": "rare" }
+  }
+}

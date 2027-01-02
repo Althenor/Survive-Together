@@ -4,6 +4,7 @@
 
 local ENEMIES = require("defs/enemies").ENEMIES
 local Loot = require("loot")
+local Embers = require("embers")
 
 local SPIDER = { idle = "idle", walk = "walk_loop", bite = { "atk" }, bite_length = 1.43 }
 local LOOKS = {
@@ -15,6 +16,18 @@ local LOOKS = {
                          anims = { idle = "idle_loop", walk = "walk_loop", bite = { "atk" }, bite_length = 1.0 } },
     crawling_horror  = { bank = "shadowcreature1", build = "shadow_insanity1_basic", files = { "shadow_insanity1_basic" }, tint = { 1, 1, 1, 0.6 },
                          anims = { idle = "idle_loop", walk = "walk_loop", bite = { "atk_pre", "atk" }, bite_length = 0.87, death = "disappear" } },
+    spider_spitter   = { bank = "spider_spitter", build = "DS_spider2_caves", files = { "ds_spider2_caves" }, shadow = { 1.5, 0.5 },
+                         anims = { idle = "idle", walk = "walk_loop", bite = { "spit" }, bite_length = 1.1 } },
+    spider_hider     = { bank = "spider_hider", build = "DS_spider_caves", files = { "ds_spider_caves" }, shadow = { 1.5, 0.5 }, anims = SPIDER },
+    firehound        = { bank = "hound", build = "hound_red_ocean", files = { "hound_basic", "hound_red_ocean" }, shadow = { 2.5, 1.5 },
+                         anims = { idle = "idle", walk = "run_loop", bite = { "atk_pre", "atk" }, bite_length = 0.77 } },
+    spiderqueen      = { bank = "spider_queen", build = "spider_queen_build", files = { "spider_queen_build", "spider_queen", "spider_queen_2" }, shadow = { 7, 3 }, sound = "spider",
+                         anims = { idle = "idle", walk = "walk_loop", bite = { "atk" }, bite_length = 1.33 }, dies_in = 1.13,
+                         sounds = { warn = "dontstarve/creatures/spiderqueen/scream", spit = "dontstarve/creatures/spiderqueen/attack", brood = "dontstarve/creatures/spiderqueen/givebirth_voice",
+                                    bite = "dontstarve/creatures/spiderqueen/swipe", death = "dontstarve/creatures/spiderqueen/die" } },
+    warg             = { bank = "warg", build = "warg_build", files = { "warg_actions", "warg_build" }, six_faced = true, shadow = { 2.5, 1.5 }, sound = "vargr",
+                         anims = { idle = "idle_loop", walk = "run_loop", bite = { "atk" }, bite_length = 1.13 }, dies_in = 1.13,
+                         sounds = { howl = "dontstarve_DLC001/creatures/vargr/howl", bite = "dontstarve_DLC001/creatures/vargr/attack", death = "dontstarve_DLC001/creatures/vargr/death" } },
     -- Driven by bastion_burrower
     butcher_mole     = { bank = "mole", build = "mole_build", files = { "mole_basic", "mole_build" }, sound = "mole", scale = 1.9, tint = { 1, 0.62, 0.62, 1 }, burrows = true,
                          anims = { idle = "idle_under", walk = "walk_loop", bite = { "action" }, bite_length = 0.9 } },
@@ -35,11 +48,11 @@ local function OnDeath(inst)
         TheWorld:AddBastionGold(1)
     end
     Loot.OnDeath(inst)
+    local unit = inst.components.horde_unit
+    if unit.stats.embers_seconds then Embers.Leave(unit.id, unit.stats, x, z) end
     RemovePhysicsColliders(inst) -- the body must not block the living
-    if inst.components.horde_unit then
-        inst.components.horde_unit:PlayDeath()
-    end
-    inst:DoTaskInTime(0.90, inst.Remove) -- length of the death animation
+    unit:PlayDeath()
+    inst:DoTaskInTime(unit.dies_in, inst.Remove)
 end
 
 local function MakeEnemy(id)
@@ -59,8 +72,8 @@ local function MakeEnemy(id)
         MakeCharacterPhysics(inst, 10, 0.4)
         inst.Physics:ClearCollidesWith(COLLISION.SMALLOBSTACLES) -- fortress bodies are for the players; horde_unit stops enemies itself
         if look.shadow then inst.DynamicShadow:SetSize(unpack(look.shadow)) end
-        if look.burrows then inst.Physics:SetCollisionMask(COLLISION.WORLD) end -- digs under everything except water
-        inst.Transform:SetFourFaced()
+        if look.burrows or stats.wave_boss then inst.Physics:SetCollisionMask(COLLISION.WORLD) end -- digs under everything except water, or walks over it
+        if look.six_faced then inst.Transform:SetSixFaced() else inst.Transform:SetFourFaced() end -- as its art is drawn: otherwise it is missing from some sides
 
         inst.AnimState:SetBank(look.bank)
         inst.AnimState:SetBuild(look.build)
@@ -84,6 +97,10 @@ local function MakeEnemy(id)
 
         inst:AddComponent("horde_unit")
         inst.components.horde_unit:Setup(stats, look.anims, id)
+        inst.components.horde_unit.sounds = look.sounds
+        inst.components.horde_unit.dies_in = look.dies_in or 0.9 -- length of the death animation
+        if stats.shell_seconds then inst:ListenForEvent("healthdelta", function(_, data) if data.newpercent < data.oldpercent then inst.components.horde_unit:Hide() end end) end
+        if stats.wave_boss then inst:AddComponent("bastion_boss") end
         inst:ListenForEvent("death", OnDeath)
 
         if look.burrows then

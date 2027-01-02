@@ -16,6 +16,8 @@ local function Set(stage)
     if state then state:SetStage(stage) end
 end
 
+function M.Resume(stage) Set(stage) end -- of a saved run
+
 function M.LastStand() Set(M.LAST_STAND) end
 
 local function Quiet()

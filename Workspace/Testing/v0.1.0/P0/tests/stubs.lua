@@ -15,7 +15,7 @@ local function netvar()
     local v
     return { set = function(_, x) v = x end, value = function() return v end }
 end
-net_tinybyte, net_bool, net_string = netvar, netvar, netvar
+net_tinybyte, net_smallbyte, net_byte, net_bool, net_string = netvar, netvar, netvar, netvar, netvar
 
 function GetTime() return 0 end
 AllPlayers = {}
@@ -71,7 +71,7 @@ end
 function GivePack(player, stored)
     player.components.inventory = player.components.inventory or NewInventory({})
     player.components.health = player.components.health or NewHealth()
-    player.components.locomotor = player.components.locomotor or { SetExternalSpeedMultiplier = function(self, _, key, mult) self[key] = mult end }
+    player.components.locomotor = player.components.locomotor or { SetExternalSpeedMultiplier = function(self, _, key, mult) self[key] = mult end, RemoveExternalSpeedMultiplier = function(self, _, key) self[key] = nil end }
     player.components.bastion_backpack = require("components/bastion_backpack")(player)
     TheWorld.components.bastion_storage = require("components/bastion_storage")(TheWorld)
     for item, n in pairs(stored or {}) do TheWorld.components.bastion_storage:Add(item, n) end

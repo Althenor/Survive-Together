@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/characters.json. Only the "Change to" column is yours to edit. -->
 
-Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these four are balanced (TODO-11).
+Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these five are balanced (TODO-11).
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
@@ -16,6 +16,7 @@ The names lead to the numbers. "What it does" is the text on the card, for the f
 | <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> | Willow | 150 | 150 | 2 days | 15 items | 20% slower |
 | <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> | Wolfgang | 250 | 200 | 2.7 days | 60 items | 15% slower, and +60% damage |
 | <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> | Wurt | 200 | 200 | 2.7 days | 30 items | 40% slower |
+| <img src="https://dontstarve.wiki.gg/images/thumb/WinonaHead.png/64px-WinonaHead.png?3ee829" alt="head_winona" height="48"> | Winona | 150 | 150 | 2 days | 20 items | 26.7% slower |
 
 Hunger is DST's own; health and backpack can be changed further down. A rock weighs the same for everybody but Wolfgang, so a smaller backpack also slows you down less. Everybody uses up 75 hunger a day, 1.5 times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).
 
@@ -116,6 +117,25 @@ Health 200. Hunger 200. Backpack 30 items.
 |---|---|---|---|---|
 | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="48"> | [Unnecessary Spin](powerups.md#unnecessary-spin) | Rare | Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage. | Level-up card, up to 4 copies |
 
+### Winona
+
+<img src="https://dontstarve.wiki.gg/images/thumb/WinonaHead.png/64px-WinonaHead.png?3ee829" alt="head_winona" height="64">
+
+Health 150. Hunger 150. Backpack 20 items.
+
+**Only Winona:**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="48"> | [Overtime](#overtime) | Epic | Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas aim at whatever your Factory Arbalest hits. | Trait, from the start |
+| <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> | [Factory Arbalest](weapons.md#factory-arbalest) | Unique | A heavy bolt at the enemy with the most health, through up to 5 in its way. Ballistas aim at what it hits, for 20% more damage. 150 damage every 2.60s. +25% crit chance. | Starting weapon |
+
+**For anyone, but they need the same kind of weapon as the Factory Arbalest (Bow):**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="48"> | [Arrow with Commitment Issues](powerups.md#arrow-with-commitment-issues) | Rare | After its last hit, your arrow jumps to 1 more enemy for 50% of the damage. | Level-up card, up to 4 copies |
+
 The sections below hold the numbers of the traits and the transformation.
 
 ## Passives
@@ -193,6 +213,21 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 | Health `base_health` | 200 |  | At the start, before traits and upgrades |
 | Backpack `backpack_items` | 30 |  | Materials this character can carry, all kinds together |
 
+### Overtime
+
+`passives.winona` (Epic)
+
+<img src="https://dontstarve.wiki.gg/images/thumb/WinonaHead.png/64px-WinonaHead.png?3ee829" alt="head_winona" height="48"> <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="64">
+
+Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas aim at whatever your Factory Arbalest hits.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health `base_health` | 150 |  | At the start, before traits and upgrades |
+| Backpack `backpack_items` | 20 |  | Materials this character can carry, all kinds together |
+| Towers feel it within `overtime_radius` | 12 units |  | Of Winona. One side of the fortress is 24 long, so from the middle she reaches the walls, but not the corners |
+| Towers near her shoot faster `overtime_speed` | 25% |  | Every type of tower, and the Keep. Multiplied with all other bonuses. Two Winonas do not add up, and a dead one does not help |
+
 ## Transformation
 
 ### Werewolf
@@ -245,7 +280,7 @@ At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% fa
 | Wonkey `wonkey` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
 | Maxwell `maxwell` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
 | Wathgrithr `wathgrithr` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
-| Winona `winona` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
+| Winona `winona` | <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> factory_arbalest |  |  |
 | Wurt `wurt` | <img src="../art/halberd.png" alt="st_halberd" height="48"> halberd |  |  |
 | Wigfrid `wigfrid` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
 | Walter `walter` | <img src="../art/bow.png" alt="st_bow" height="48"> hunters_longbow |  |  |

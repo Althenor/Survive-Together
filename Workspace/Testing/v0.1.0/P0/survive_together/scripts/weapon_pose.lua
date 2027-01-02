@@ -14,6 +14,7 @@ local POSES = {
     ham_bat            = { build = "swap_ham_bat", symbol = "swap_ham_bat", anims = SWING, sound = "dontstarve/wilson/attack_weapon" },
     morning_star       = { build = "st_morning_star", symbol = "st_morning_star", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
     sledgehammer       = { build = "st_sledgehammer", symbol = "st_sledgehammer", anims = SWING, sound = "dontstarve/wilson/attack_weapon" }, -- our own drawing
+    factory_arbalest   = { build = "st_factory_arbalest", symbol = "st_factory_arbalest", anims = SHOOT, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing
     crossbow           = { build = "st_crossbow", symbol = "st_crossbow", anims = SHOOT, sound = "dontstarve/characters/walter/slingshot/shoot" }, -- our own drawing
     black_powder_revolver = { build = "st_black_powder_revolver", symbol = "st_black_powder_revolver", anims = SHOOT, sound = "dontstarve/common/blackpowder_explo", volume = 0.4 }, -- our own drawing
     hook_gun         = { build = "st_hook_gun", symbol = "st_hook_gun", anims = SHOOT, sound = "monkeyisland/cannon/shoot" }, -- our own drawing

@@ -128,7 +128,6 @@ local function MakeItem(def, look, assets)
             fire.SoundEmitter:PlaySound("dontstarve/common/fireAddFuel")
             item:Remove()
         end
-        inst.persists = false
         return inst
     end, assets)
 end

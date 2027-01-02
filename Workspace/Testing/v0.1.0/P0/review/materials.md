@@ -17,7 +17,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 ## How weight works
 
-Slowdown = 40% x (weight of everything carried / 300). 300 is 30 items at weight 10. How many items fit depends on the character: Wilson 20, Willow 15, Wolfgang 60, Wurt 30.
+Slowdown = 40% x (weight of everything carried / 300). 300 is 30 items at weight 10. How many items fit depends on the character: Wilson 20, Willow 15, Wolfgang 60, Wurt 30, Winona 20.
 
 It grows with every item, so 15 rocks slow you by 20%. Emptying the backpack at the storage box ends it. Food, weapons, tools and the team's gold weigh nothing.
 

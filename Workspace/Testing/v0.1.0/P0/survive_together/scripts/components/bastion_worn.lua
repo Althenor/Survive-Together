@@ -41,7 +41,8 @@ function BastionWorn:Give(id)
     local item = SpawnPrefab(id)
     item.persists = false -- handed out again when the player joins, like the weapons
     item.components.inventoryitem.keepondeath = true
-    self.inst.components.inventory:Equip(item)
+    local inventory, slot = self.inst.components.inventory, EQUIPSLOTS[string.upper(ARMOUR[id].slot)]
+    if inventory:GetEquippedItem(slot) then inventory:GiveItem(item) else inventory:Equip(item) end -- somebody who came back may wear something better
 end
 
 return BastionWorn

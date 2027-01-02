@@ -16,10 +16,15 @@ local BastionState = Class(function(self, inst)
     self._citadel_max = net_ushortint(inst.GUID, "bastion.citadel_max", "bastionstatedirty")
     self._wave        = net_byte(inst.GUID,      "bastion.wave", "bastionstatedirty")
 
+    self._boss        = net_smallbyte(inst.GUID, "bastion.boss", "bastionstatedirty") -- a place in Waves.BOSSES, or 0
+    self._boss_health = net_byte(inst.GUID,      "bastion.boss_health", "bastionstatedirty") -- 0 to 200
+
     self._stage       = net_tinybyte(inst.GUID,  "bastion.stage", "bastionstatedirty") -- game_over.lua
 
     if TheWorld.ismastersim then
         self._stage:set(0)
+        self._boss:set(0)
+        self._boss_health:set(0)
         self._gold:set(require("defs/player").ECONOMY.start_gold)
         self._xp:set(0)
         self._xp_next:set(43)
@@ -38,6 +43,14 @@ function BastionState:GetXPNext()     return self._xp_next:value() end
 function BastionState:GetLevel()      return self._level:value() end
 function BastionState:GetCitadelHP()  return self._citadel_hp:value(), self._citadel_max:value() end
 function BastionState:GetWave()       return self._wave:value() end
+
+function BastionState:GetBoss()       return self._boss:value(), self._boss_health:value() / 200 end
+
+function BastionState:SetBoss(index, share)
+    if not TheWorld.ismastersim then return end
+    self._boss:set(index)
+    self._boss_health:set(math.ceil(200 * math.max(0, math.min(1, share))))
+end
 
 function BastionState:GetStage()      return self._stage:value() end
 

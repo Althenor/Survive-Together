@@ -8,13 +8,13 @@ Every skill, effect and multiplier in the mod, one page per manifest, with a pic
 - [Weapons and tools](weapons.md): The held weapon attacks by itself; clicking an icon on the left switches to another. Weapons come from level-up cards and gain levels. Tools come from the Forge, go in the free hand and only gather.
 - [Powerups](powerups.md): Picked from level-up cards. The second card is always a skill and the third a fortress upgrade, which works for the whole team. Common and rare ones stack without a limit, and every third copy counts double. Copies of the muffin, the socks and the bee jar only raise the chance; the card stops coming up once that is 100% with every weapon you have. A unique one can be had once. See Rarity.
 - [Forge](forge.md): Made with gathered materials, key C. The materials come from the team's storage. Fruits and mushrooms never go there, so they come from the inventory of whoever makes the item, raw ones only.
-- [Characters](characters.md): Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these four are balanced (TODO-11).
+- [Characters](characters.md): Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these five are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
 - [Sales stall](market.md): What the stall in the fortress sells for gold. The fortress upgrade card Sales Stall brings the plan, and the team builds the stall for gold, at level 1. After that the team raises its level at the stall itself, for gold alone, and each level adds more goods: more fruit at level 3, meat at level 6. Press B next to it. Materials go straight into storage, food to whoever buys it.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
-- [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
-- [Wave plan](wave_plan.md): **A proposal: apart from the monsters marked "in the game", nothing on this page exists yet.** The goal is to survive 100 waves. This is which monsters and bosses could come when, so that every stretch asks for something new. All of them are in Don't Starve Together already, so their art and sounds can be used.
+- [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way, and a boss comes at nightfall of waves 10 and 20. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
+- [Wave plan](wave_plan.md): Which monsters and bosses could come when, so that every stretch of the 100 waves asks for something new. **Waves 1 to 21 are in the game**; everything later is a proposal and does not exist yet. All of them are in Don't Starve Together already, so their art and sounds can be used.
 - [Player rules](player.md): These apply to every character.
 - [Rarity](rarity.md): How common, rare, unique and epic work, and the tier of every material, weapon, skill, fortress upgrade, Forge item, piece of armour and character trait. This is the only place where tiers and chances are set.
 - [Damage types and resistances](damage_types.md): One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
@@ -54,12 +54,13 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 
 | | Level 1 | Level 2 | Level 3 | Range | Hits |
 |---|---|---|---|---|---|
+| Factory Arbalest | 57.7 | 68.1 | 78.5 | 16 | Up to 5 in a line |
+| Crossbow | 57.7 | 68.1 | 78.5 | 16 | Up to 5 in a line |
 | Hook Gun | 45.0 | 53.1 | 61.2 | 8 | Everything near the target |
 | Black Powder Revolver | 36.4 | 49.3 | 64.3 | 11 | Up to 1 in a line |
 | Flintlock Repeater | 34.7 | 47.0 | 61.3 | 13.5 | Up to 3 in a line |
 | Ballista Spire (tower) | 34.4 | 58.0 | 87.7 | 18 | 1 enemy |
 | Blade-Whirl Bastion (tower) | 33.3 | 56.2 | 85.0 | 6 | Everything near the target |
-| Crossbow | 32.6 | 38.5 | 44.4 | 16 | Up to 5 in a line |
 | Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
 | Battle Spear | 30.0 | 35.4 | 40.8 | 6.5 | Up to 4 in a line |
 | Sledgehammer | 27.0 | 43.0 | 62.4 | 5 | Everything near the target |

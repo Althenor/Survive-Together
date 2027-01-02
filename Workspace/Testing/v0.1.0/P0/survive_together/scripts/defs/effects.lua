@@ -20,5 +20,10 @@ return {
         clockwork_knight = { burning = 1, knockback = 0.6 },
         butcher_mole = { burning = 0.5, knockback = 0.5 },
         crawling_horror = { burning = 0.5 },
+        spider_spitter = {},
+        spider_hider = { knockback = 0.3 },
+        firehound = { burning = 1, knockback = -0.25 },
+        spiderqueen = { knockback = 1 },
+        warg = { knockback = 1 },
     },
 }

@@ -32,13 +32,14 @@ What the repair costs: [fortress](fortress.md).
 
 ## Winning
 
-The team wins when the fortress gets through wave 20: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of 8 minutes that is 2.7 hours of play, and so far nothing is saved. This is a test: the end goal is 100 nights. What the later waves could bring: [wave plan](wave_plan.md).
+The team wins when the fortress gets through wave 20: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of 8 minutes that is 2.7 hours of play; you can leave and [continue later](#leaving-and-coming-back). This is a test: the end goal is 100 nights. What the later waves could bring: [wave plan](wave_plan.md).
 
 ## Waves
 
 - **Numbers:** a group starts at 3.3 monsters and grows by 2 every day, without a limit.
 - **Strength:** health and bite damage grow by 1% a day, up to x1.3.
-- **New monsters:** Spider Warrior from wave 3, Crawling Horror from wave 4, Hound from wave 5, Clockwork Knight from wave 7. Together they are 5% of a night at first and 15% at most.
+- **New monsters:** Spider Warrior from wave 3, Crawling Horror from wave 4, Hound from wave 5, Clockwork Knight from wave 7, Spitter from wave 12, Cave Spider from wave 15, Red Hound from wave 18. Together they are 5% of a night at first and 15% at most.
+- **Bosses:** the Spider Queen at nightfall of wave 10 (4,000 health) and the Varg at nightfall of wave 20 (8,000 health), besides the usual monsters, of which only 50% come while a boss lives. He has 85% more health for each further player and stays by day until he or the Keep has fallen. Every player picks a card when he dies. What each of them does and how to beat it: [enemies](enemies.md).
 - **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and the storage box. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave 2, a few go for torches and campfires first.
 - **The Butcher Mole** ambushes one player, day or night, from wave 2. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for materials or gold, or comes back at dawn. Every time a mole comes it is 2.5% stronger than the one before, and brings as much more XP. Besides cards or a material, it leaves 1 to 6 gold nuggets in 50% of kills. The Keep and those on top of it are safe from it.
 - **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after 5 seconds, a wooden one after 12.5, and the fire spreads: up to 4 pieces each way along hay, which lose 80% of their health, but only 1 along wood, which loses 50%. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.
@@ -73,7 +74,12 @@ The team shares one treasury, which starts with 12 gold.
 | Killing a Hound | 1, in 15% of kills |
 | Killing a Clockwork Knight | 1, always |
 | Killing a Crawling Horror | 1, in 25% of kills |
+| Killing a Spitter | 1, in 25% of kills |
+| Killing a Cave Spider | 1, in 25% of kills |
+| Killing a Red Hound | 1, in 30% of kills |
 | Killing a Butcher Mole | 1, always |
+| Killing a Spider Queen | 61, always |
+| Killing a Varg | 121, always |
 | Loaded Maxwell Dice | 1, in 15% of double critical hits for each copy |
 
 ### What it pays for
@@ -115,7 +121,7 @@ If the team killed every monster of a wave and collected every gem. Real runs st
 
 ## Materials
 
-1. **Gather.** How many pieces fit into a backpack depends on the character: Wilson 20, Willow 15, Wolfgang 60, Wurt 30. The heavier it is, the slower you walk: [materials](materials.md).
+1. **Gather.** How many pieces fit into a backpack depends on the character: Wilson 20, Willow 15, Wolfgang 60, Wurt 30, Winona 20. The heavier it is, the slower you walk: [materials](materials.md).
 2. **Store.** Within 4 units of the storage box it empties by itself. The storage belongs to the team and has no limit. If monsters break the box, all materials in it are gone, and backpacks are not emptied before it is rebuilt. It can be built up to a barn, a stone warehouse and a gilded one. When you die, everything in your backpack falls to the ground.
 3. **Spend.** Gold nuggets, marble, moon rocks and gears pay for towers. Mine them, or buy them at the sales stall; they are not gold for the treasury. The [fortress](fortress.md) and the [Forge](forge.md) take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.
 
@@ -128,9 +134,13 @@ Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.
 - **When the Keep falls,** until dawn everyone deals 25% less damage, walks 15% slower and gets hungry 50% faster. Whether it comes back: [Game over](#game-over).
 - **Fires** from the Forge light the night. Towers deal 10% more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: [effects](effects.md).
 
-## Not settled yet
+## Leaving and coming back
 
-- **Nothing is saved:** the fortress and your build are gone when the world is left.
+- **The world** is saved at every dawn and when the host leaves with *Disconnect*. After a crash the run goes on from the last dawn.
+- **The team keeps** the wave, level, experience and gold, every piece of the fortress with its level and health, the stored materials, the sales stall, the hearth, torches, campfires, gems on the ground and a boss with his wounds.
+- **Each player keeps** weapons, skills, Forge levels, backpack, rejected cards, health and hunger. Whoever left dead comes back dead and waits the usual time.
+- **Levels the team reached without you** each give one pick of cards when you come back. Somebody who joins late for the first time gets one for every level so far.
+- **Not saved:** ordinary monsters, the Butcher Mole and gift boxes on the ground.
 
 ## All pages
 

@@ -10,6 +10,7 @@ local PadArt = require("defs/pad_art")
 local Materials = require("materials")
 local PadBody = require("pad_body")
 local TowerPlans = require("tower_plans")
+local Overtime = require("components/bastion_overtime")
 local Lookout = require("lookout")
 local POWERUPS = require("defs/powerups")
 local WallFire = require("wall_fire")
@@ -254,6 +255,19 @@ function BastionPad:TryBuildOrUpgrade(player)
 end
 
 -- id: what it comes from, for its damage type
+-- For saving, and the other way round after Setup (components/bastion_run.lua). Health is kept as a share: what it can have at most
+-- depends on the players who are there.
+function BastionPad:Record()
+    return { id = self.pad_id, type = self.pad_type, branch = self.branch_id, tier = self.tier, destroyed = self.is_destroyed or nil, share = self.max_hp > 0 and self.hp / self.max_hp or 0 }
+end
+
+function BastionPad:Resume(record)
+    self.hp, self.is_destroyed = self.max_hp * record.share, record.destroyed == true
+    if self.is_destroyed and self.pad_type == "CITADEL" then SetFallen(true) end
+    self:SyncNetVars()
+    self:RefreshVisuals()
+end
+
 function BastionPad:TakeDamage(dmg, attacker, id)
     if not TheWorld.ismastersim or self.tier == 0 or self.is_destroyed then return end
     self.hp = math.max(0, self.hp - dmg * Damage.FortFactor(self.pad_type, self.tier, id))
@@ -415,10 +429,13 @@ function BastionPad:OnUpdate(dt)
         local px, _, pz = self.inst.Transform:GetWorldPosition()
         local more_range, more_damage = 1, 1
         if attack == "keep" then more_range, more_damage = Lookout.KeepBonus() end
-        local target = grid:FindNearest(px, pz, spec.range * FortUpgrades.TowerRange() * more_range, self:InArc(spec, px, pz))
+        local range, filter = spec.range * FortUpgrades.TowerRange() * more_range, self:InArc(spec, px, pz)
+        local marked = attack == "ballista" and Overtime.Marked(px, pz, range, filter) or nil -- by Winona
+        if marked then more_damage = more_damage * (1 + marked.st_mark_damage) end
+        local target = marked or grid:FindNearest(px, pz, range, filter)
         if target ~= nil then
             local rof_mult = 1.0 + RULES.tower_speed_per_level * (self.tier - 1) + FortUpgrades.TowerSpeed()
-            self.attack_timer = spec.base_cd / rof_mult
+            self.attack_timer = spec.base_cd / (rof_mult * Overtime.TowerSpeed(px, pz))
             local dmg = spec.base_damage * (1.0 + RULES.tower_damage_per_level * (self.tier - 1)) * FortUpgrades.TowerDamage() * more_damage
 
             local tx, _, tz = target.Transform:GetWorldPosition()

@@ -23,6 +23,7 @@ return {
             fire_brigade_whistle = "unique",
             black_powder_revolver = "rare",
             crossbow = "rare",
+            factory_arbalest = "unique",
             hook_gun = "rare",
         },
         powerup = {
@@ -96,7 +97,14 @@ return {
             houndskull = "unique",
             curiosity_trade_in = "rare",
         },
-        passive = { wilson = "epic", willow = "epic", wolfgang = "epic", werewolf = "epic", wurt = "epic" },
+        passive = {
+            wilson = "epic",
+            willow = "epic",
+            wolfgang = "epic",
+            werewolf = "epic",
+            winona = "epic",
+            wurt = "epic",
+        },
     },
     DROPS = {
         common = { "cutgrass", "log", "rocks" },

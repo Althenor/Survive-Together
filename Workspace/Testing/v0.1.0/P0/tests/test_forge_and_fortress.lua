@@ -291,7 +291,7 @@ end)
 -- A player at 0,0 and enemies at the given places. hits[i]: the damage each attack dealt to enemy i.
 local function Range(id, places)
     local p, mobs, shots = GivePack(NewEntity(0, 0)), {}, {}
-    for i, at in ipairs(places) do mobs[i] = NewEntity(at[1], at[2]); mobs[i].hits = {}; mobs[i].HasTag = function() return false end end
+    for i, at in ipairs(places) do mobs[i] = NewEntity(at[1], at[2]); mobs[i].hits = {}; mobs[i].components.health = NewHealth(); mobs[i].HasTag = function() return false end end
     local grid = {}
     function grid:QueryRadius(x, z, r)
         local found = {}
@@ -1032,7 +1032,7 @@ local function wearer(prefab)
     p.ListenForEvent = function(_, event, fn) listeners[event] = fn end
     p.DoTaskInTime = function(_, _, fn) fn(p) end
     p.components.proc_engine = { armor = 5 }
-    p.components.inventory = { Equip = function(_, item)
+    p.components.inventory = { GetEquippedItem = function() end, Equip = function(_, item)
         worn[#worn + 1] = item.prefab
         listeners.equip(p, { item = item, eslot = item.prefab })
     end }

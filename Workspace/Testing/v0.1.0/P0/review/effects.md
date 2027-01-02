@@ -15,6 +15,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Slowed | Walks slower | In the game with its own numbers, to be moved here later: Angry Bee Jar, Wet Goop, Frozen Cannon Grease |
 | Stunned | Cannot move or attack | In the game with its own numbers, to be moved here later: Screaming Mandrake |
 | Weakened | Takes more damage | In the game with its own numbers, to be moved here later: Weaponized Wet Goop |
+| Webbed | Moves and attacks slower | In the game for players: the Spider Queen's webs. Fire takes it off |
 
 ## How far each weapon pushes
 
@@ -28,6 +29,7 @@ In units; a wall piece is 1 unit wide. The Butcher Mole only moves while it is o
 | Halberd | <img src="../art/halberd.png" alt="st_halberd" height="48"> | 14 | 2.0 | 2.5 | 0.8 | 1.0 |
 | Iron Broadsword | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
 | Crossbow | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
+| Factory Arbalest | <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> | 9 | 1.3 | 1.6 | 0.5 | 0.6 |
 | Morning Star | <img src="../art/morning_star.png" alt="st_morning_star" height="48"> | 7 | 1.0 | 1.2 | 0.4 | 0.5 |
 | Flintlock Repeater | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | 5.5 | 0.8 | 1.0 | 0.3 | 0.4 |
 | Werewolf claws | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | 5 | 0.7 | 0.9 | 0.3 | 0.4 |
@@ -87,3 +89,8 @@ Burning lasts shorter and pushes are weaker by this much; 100% is immune, below 
 | Clockwork Knight `effect_resists.clockwork_knight.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 100% burning, 60% knockback |  | Metal does not burn, and it is heavy |
 | Butcher Mole `effect_resists.butcher_mole.withstands` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | 50% burning, 50% knockback |  | Diving into wet soil puts the fire out |
 | Crawling Horror `effect_resists.crawling_horror.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="48"> | 50% burning |  | A shadow does not burn well |
+| Spitter `effect_resists.spider_spitter.withstands` | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="48"> | None |  |  |
+| Cave Spider `effect_resists.spider_hider.withstands` | <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="48"> | 30% knockback |  | Heavy shell |
+| Red Hound `effect_resists.firehound.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="48"> | 100% burning, -25% knockback |  | Already on fire, and light |
+| Spider Queen `effect_resists.spiderqueen.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> | 100% knockback |  | Nothing pushes a wave boss |
+| Varg `effect_resists.warg.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> | 100% knockback |  | Nothing pushes a wave boss |

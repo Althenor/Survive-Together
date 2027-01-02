@@ -20,17 +20,17 @@ from find_game import find_dst
 
 SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
-LIMIT = 150  # seconds for one part
+LIMIT = 180  # seconds for one server
 PARTS = {
     "fort": "fortress fort_art doors ring boxes",
     "gather": "climb towers gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
     "waves": "waves mole",
-    "crowd": "crowd keep_weapons win",
-    "characters": "cards stats firestarter berserk paladin damage_types",
-    "new": "new_weapons firewall werewolf knockback game_over",
+    "crowd": "crowd keep_weapons newcomers bosses winona win",
+    "characters": "cards stats firestarter berserk paladin damage_types new_weapons firewall werewolf knockback game_over",
     "skills": "new_skills fort_upgrades",
     "screens": "dst_skills interface frog fires marble bait wall_fire wild respawn",
+    "save": "save_out|save_back",  # the server starts a second time with the saved world
 }
 
 
@@ -75,38 +75,48 @@ def main():
 def run_server(dst, source, part, index):
     with tempfile.TemporaryDirectory(prefix="st_bot_", ignore_cleanup_errors=True) as tmp:
         write_cluster(Path(tmp), index)
-        proc = subprocess.Popen(
-            [str(dst / "bin64" / SERVER), "-offline", "-persistent_storage_root", tmp, "-conf_dir", "DST",
-             "-cluster", "Bot", "-shard", "Master", "-console", "-skip_update_server_mods"],
-            cwd=dst / "bin64", stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-            creationflags=subprocess.CREATE_NO_WINDOW)
-        lines, start, sent_at = [], time.time(), None
-        threading.Thread(target=read_lines, args=(proc, lines), daemon=True).start()
-        try:
-            while time.time() - start < LIMIT and proc.poll() is None:
-                time.sleep(0.5)
-                text = "\n".join(lines)
-                if sent_at is None and re.search(r"Sim paused|Telling Client our new session", text):
-                    time.sleep(3)
-                    # The game cannot read files outside its own folders, so the bot goes in through the console
-                    for i in range(0, len(source), 600):
-                        send(proc, f'rawset(_G, "BOT", (rawget(_G, "BOT") or "") .. {json.dumps(source[i:i + 600])})')
-                    send(proc, f'rawset(_G, "BOT_STEPS", "{PARTS[part]}")')
-                    send(proc, 'assert(loadstring(rawget(_G, "BOT"), "@bot.lua"))()')
-                    sent_at = time.time()
-                started = re.search(r"\]: BOT (PASS|FAIL|INFO)", text)
-                if re.search(r"\]: BOT DONE|LUA ERROR", text) or (sent_at and not started and time.time() - sent_at > 15):
-                    time.sleep(1)
-                    break
-        finally:
-            if proc.poll() is None:
-                try:
-                    send(proc, "c_shutdown(false)")
-                    proc.wait(15)
-                except (OSError, subprocess.TimeoutExpired):
-                    proc.kill()
-                    proc.wait(10)
+        lines, runs = [], PARTS[part].split("|")
+        for i, steps in enumerate(runs):
+            if i:
+                lines = [line.replace("BOT DONE", "BOT SAVED") for line in lines]
+            lines += play(dst, source, steps, tmp, i + 1 < len(runs))
     return lines
+
+
+def play(dst, source, steps, folder, save):
+    """One server with the world in this folder, and a bot that goes through these steps."""
+    proc = subprocess.Popen(
+        [str(dst / "bin64" / SERVER), "-offline", "-persistent_storage_root", folder, "-conf_dir", "DST",
+         "-cluster", "Bot", "-shard", "Master", "-console", "-skip_update_server_mods"],
+        cwd=dst / "bin64", stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        creationflags=subprocess.CREATE_NO_WINDOW)
+    lines, start, sent_at = [], time.time(), None
+    threading.Thread(target=read_lines, args=(proc, lines), daemon=True).start()
+    try:
+        while time.time() - start < LIMIT and proc.poll() is None:
+            time.sleep(0.5)
+            text = "\n".join(lines)
+            if sent_at is None and re.search(r"Sim paused|Telling Client our new session", text):
+                time.sleep(3)
+                # The game cannot read files outside its own folders, so the bot goes in through the console
+                for i in range(0, len(source), 600):
+                    send(proc, f'rawset(_G, "BOT", (rawget(_G, "BOT") or "") .. {json.dumps(source[i:i + 600])})')
+                send(proc, f'rawset(_G, "BOT_STEPS", "{steps}")')
+                send(proc, 'assert(loadstring(rawget(_G, "BOT"), "@bot.lua"))()')
+                sent_at = time.time()
+            started = re.search(r"\]: BOT (PASS|FAIL|INFO)", text)
+            if re.search(r"\]: BOT DONE|LUA ERROR", text) or (sent_at and not started and time.time() - sent_at > 15):
+                time.sleep(1)
+                break
+    finally:
+        if proc.poll() is None:
+            try:
+                send(proc, f"c_shutdown({str(save).lower()})")
+                proc.wait(20)
+            except (OSError, subprocess.TimeoutExpired):
+                proc.kill()
+                proc.wait(10)
+    return list(lines)
 
 
 def report(part, lines):

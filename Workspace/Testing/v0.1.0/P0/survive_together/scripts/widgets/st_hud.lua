@@ -17,12 +17,14 @@ local GameOver = require("game_over")
 local WEAPONS = require("defs/weapons").WEAPONS
 local PadReach = require("pad_reach")
 local Sites = require("building_sites")
+local ENEMIES = require("defs/enemies").ENEMIES
 local WAVES_TO_WIN = require("defs/enemies").WAVES.waves_to_win
 local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
 
 local BAR_W = 380
 local SLOT, STEP = 44, 54
 local XP_COLOUR, CITADEL_COLOUR = { 0.35, 0.62, 0.95, 1 }, { 0.85, 0.33, 0.27, 1 }
+local BOSS_COLOUR = { 0.55, 0.16, 0.45, 1 }
 local GREY_EDGE, GREY_WASH = { 0.31, 0.30, 0.27, 1 }, { 0.32, 0.31, 0.30, 0.69 }
 local BACK = { 0.05, 0.04, 0.03, 0.8 }
 local MATERIAL_COLUMNS = 9
@@ -47,6 +49,11 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self.set_xp = Bar(self, -42, 8, XP_COLOUR)
     self.set_citadel = Bar(self, -62, 14, CITADEL_COLOUR)
     self.citadel_text = Card.Label(self, CHATFONT, 16, "", Card.CREAM, 0, -62, BAR_W, 18)
+
+    self.boss = self:AddChild(Widget("st_boss"))
+    self.set_boss = Bar(self.boss, -86, 18, BOSS_COLOUR)
+    self.boss_text = Card.Label(self.boss, HEADERFONT, 20, "", Card.CREAM, 0, -86, BAR_W, 22)
+    self.boss:Hide()
 
     self.materials = self:AddChild(Widget("st_materials"))
     self.materials:SetPosition(0, -98)
@@ -267,6 +274,16 @@ function HUD:OnUpdate(dt)
     self.set_citadel(hp / math.max(1, max_hp))
     self.citadel_text:SetString(hp > 0 and string.format(stage == GameOver.LAST_STAND and "Last stand: Fortress %d / %d" or "Fortress %d / %d", hp, max_hp) or "Fallen: less damage, slower, hungrier until dawn")
 
+    local boss, share = state:GetBoss()
+    if boss > 0 then
+        self.set_boss(share)
+        self.boss_text:SetString(ENEMIES[Waves.BOSSES[boss]].name)
+        self.boss:Show()
+    else
+        self.boss:Hide()
+    end
+    self.materials:SetPosition(0, boss > 0 and -126 or -98)
+
     self.hint:SetString(self:GetHint(state:GetGold(), stage))
 end
 
@@ -277,6 +294,9 @@ function HUD:GetHint(gold, stage)
     elseif owner._bastion_draft_open then
         return ""
     end
+    local hexed = owner.components.bastion_hexed
+    if hexed and hexed:IsWebbed() then return "Webbed! You move and attack slower. Fire burns it off: a torch, a campfire or Willow." end
+    if hexed and hexed:IsHunted() then return "All hounds are after you! Get behind a wall or lead them past the towers." end
     if Lookout.IsUp(owner) then return self:LookoutHint() end
     local pad, distance = PadReach.Find(owner)
     local site = Sites.Find(owner, pad and distance)

@@ -13,10 +13,10 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | <img src="../art/knight_sword.png" alt="st_knight_sword" height="64"> | <img src="../art/halberd.png" alt="st_halberd" height="64"> | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_Spear.png?ea18b7" alt="spear_wathgrithr" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="64"> | <img src="../art/morning_star.png" alt="st_morning_star" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | Iron Broadsword (ours) | Halberd (ours) | Sledgehammer (ours) | Battle Spear | Ham Bat | Morning Star (ours) |
-| <img src="../art/bow.png" alt="st_bow" height="64"> | <img src="../art/crossbow.png" alt="st_crossbow" height="64"> | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="64"> | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="64"> | <img src="../art/hook_gun.png" alt="st_hook_gun" height="64"> | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64"> |
-| Hunter's Longbow (ours) | Crossbow (ours) | Flintlock Repeater (ours) | Black Powder Revolver (ours) | Hook Gun (ours) | Ember Fire Staff |
-| <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="64"> | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |  |
-| Fire Brigade Whistle (ours) | Axe | Pickaxe |  |  |  |
+| <img src="../art/bow.png" alt="st_bow" height="64"> | <img src="../art/crossbow.png" alt="st_crossbow" height="64"> | <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="64"> | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="64"> | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="64"> | <img src="../art/hook_gun.png" alt="st_hook_gun" height="64"> |
+| Hunter's Longbow (ours) | Crossbow (ours) | Factory Arbalest (ours) | Flintlock Repeater (ours) | Black Powder Revolver (ours) | Hook Gun (ours) |
+| <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="64"> | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="64"> | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |
+| Ember Fire Staff | Fire Brigade Whistle (ours) | Axe | Pickaxe |  |  |
 
 ## Guns at close range
 
@@ -201,18 +201,39 @@ An arrow that goes through up to 3 enemies. 32 damage every 1.05s. +15% crit cha
 
 <img src="../art/crossbow.png" alt="st_crossbow" height="110">
 
-An arrow that goes through up to 5 enemies. 62 damage every 1.90s. +10% crit chance.
+A heavy bolt at the enemy with the most health, through up to 5 in its way. 150 damage every 2.60s. +25% crit chance.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Damage `base_damage` | 62 |  | Per hit, before bonuses |
-| Time between attacks `base_cd` | 1.9s |  | Before attack speed bonuses |
-| Fastest possible `min_cd` | 0.4s |  | Attack speed cannot go below this |
+| Damage `base_damage` | 150 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 2.6s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.8s |  | Attack speed cannot go below this |
 | Range `range` | 16 units |  | One ground tile is 4 units |
 | Enemies hit per shot `pierce` | 5 |  | The shot stops after this many |
 | Knockback `knockback` | 9 |  | Push strength; 22 is the most the game applies |
-| Powerup trigger share `proc_coeff` | 90% |  | Multiplies the chance of on-hit powerups |
-| Extra critical chance `bonus_crit_chance` | 10% |  | Only for this weapon |
+| Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
+| Extra critical chance `bonus_crit_chance` | 25% |  | Only for this weapon |
+
+### Factory Arbalest
+
+`weapons.factory_arbalest` (Unique, Bow, only Winona)
+
+<img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="110">
+
+A heavy bolt at the enemy with the most health, through up to 5 in its way. Ballistas aim at what it hits, for 20% more damage. 150 damage every 2.60s. +25% crit chance.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Damage `base_damage` | 150 |  | Per hit, before bonuses |
+| Time between attacks `base_cd` | 2.6s |  | Before attack speed bonuses |
+| Fastest possible `min_cd` | 0.8s |  | Attack speed cannot go below this |
+| Range `range` | 16 units |  | One ground tile is 4 units |
+| Enemies hit per shot `pierce` | 5 |  | The shot stops after this many |
+| Knockback `knockback` | 9 |  | Push strength; 22 is the most the game applies |
+| Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
+| Extra critical chance `bonus_crit_chance` | 25% |  | Only for this weapon |
+| Marks what it hits for `mark_seconds` | 5s |  | Every Ballista shoots at a marked enemy first, the one with the most health, if it is in range and not behind the tower |
+| Ballistas hurt it more `mark_damage` | 20% |  | Only marked enemies, and only Ballista Spires |
 
 ### Flintlock Repeater
 

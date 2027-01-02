@@ -63,6 +63,13 @@ function M.OnDeath(inst, roll, tier_roll, gift_roll, nugget_roll)
     roll = roll or math.random()
     local x, _, z = inst.Transform:GetWorldPosition()
     if (gift_roll or math.random()) < LOOT.gift_chance then M.Gift(x, z) end
+    local stats = inst.components.horde_unit.stats
+    if stats.wave_boss then
+        TheWorld:AddBastionGold(stats.boss_gold)
+        TheNet:Announce(string.format("The %s is dead! %d gold, and everyone picks a card.", stats.name, stats.boss_gold))
+        TheWorld:PushEvent("bastion_bonus_cards", "boss_cards")
+        return "cards"
+    end
     if inst.components.horde_unit.stats.role ~= "ambusher" then
         local tier = M.Tier(RARITY.ODDS.monster_drops, roll)
         local id = tier and M.Drop(tier, x, z)

@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/wave_plan.json. Only the "Change to" column is yours to edit. -->
 
-**A proposal: apart from the monsters marked "in the game", nothing on this page exists yet.** The goal is to survive 100 waves. This is which monsters and bosses could come when, so that every stretch asks for something new. All of them are in Don't Starve Together already, so their art and sounds can be used.
+Which monsters and bosses could come when, so that every stretch of the 100 waves asks for something new. **Waves 1 to 21 are in the game**; everything later is a proposal and does not exist yet. All of them are in Don't Starve Together already, so their art and sounds can be used.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
@@ -12,8 +12,8 @@ The number behind a name is its first wave. The last four columns are worked out
 
 | Waves | New in this stretch | Boss | Hours played | Monsters every 1.8s | Strength of each | Until 250 are alive, if none die |
 |---|---|---|---|---|---|---|
-| 1 to 10 | Spider (1, in the game), Butcher Mole (2, in the game), Spider Warrior (3, in the game), Crawling Horror (4, in the game), Hound (5, in the game), Clockwork Knight (7, in the game) | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> Spider Queen (10) | 1.3 h | 23 | x1.10 | 20 s |
-| 11 to 20 | Spitter (12), Cave Spider (15), Red Hound (18) | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> Varg (20) | 2.7 h | 43 | x1.20 | 10 s |
+| 1 to 10 | Spider (1, in the game), Butcher Mole (2, in the game), Spider Warrior (3, in the game), Crawling Horror (4, in the game), Hound (5, in the game), Clockwork Knight (7, in the game) | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> Spider Queen (10, in the game) | 1.3 h | 23 | x1.10 | 20 s |
+| 11 to 20 | Spitter (12, in the game), Cave Spider (15, in the game), Red Hound (18, in the game) | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> Varg (20, in the game) | 2.7 h | 43 | x1.20 | 10 s |
 | 21 to 30 | Nurse Spider (23), Blue Hound (27) | <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="48"> Bee Queen (30) | 4.0 h | 63 | x1.30 | 7 s |
 | 31 to 40 | Batilisk (32), Slurtle (37) | <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="48"> Deerclops (40) | 5.3 h | 83 | x1.30 | 5 s |
 | 41 to 50 | Clockwork Bishop (43), Terrorbeak (48) | <img src="https://dontstarve.wiki.gg/images/thumb/Bearger.png/63px-Bearger.png?a53273" alt="bearger" height="48"> Bearger (50) | 6.7 h | 103 | x1.30 | 4 s |
@@ -25,11 +25,10 @@ The number behind a name is its first wave. The last four columns are worked out
 
 ## New monsters at a glance
 
+Those that are not in the game yet.
+
 | Monster | Look | From wave | Health | Damage | What makes it different |
 |---|---|---|---|---|---|
-| Spitter | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="56"> | 12 | 110 | 10 | Spits from a distance, over the walls. The first monster that walls alone do not stop. |
-| Cave Spider | <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="56"> | 15 | 160 | 12 | Hides in its shell when it is hit and then takes far less damage for a moment. Slow, heavy weapons beat it. |
-| Red Hound | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="56"> | 18 | 120 | 16 | Leaves fire behind when it dies. Dangerous next to walls of hay and wood. |
 | Nurse Spider | <img src="https://dontstarve.wiki.gg/images/Nurse_Spider.png?ac3b78" alt="spider_healer" height="56"> | 23 | 200 | 8 | Heals the monsters around it. Has to be picked out of the crowd first. |
 | Blue Hound | <img src="https://dontstarve.wiki.gg/images/thumb/Blue_Hound.png/61px-Blue_Hound.png?1d8e44" alt="icehound" height="56"> | 27 | 180 | 18 | Its bite slows players down and makes towers shoot slower for a moment. |
 | Batilisk | <img src="https://dontstarve.wiki.gg/images/thumb/Batilisk.png/82px-Batilisk.png?f896eb" alt="bat" height="56"> | 32 | 140 | 20 | Flies over the walls and goes for the boxes. Towers and bows matter more than walls. |
@@ -43,11 +42,11 @@ The number behind a name is its first wave. The last four columns are worked out
 
 ## Bosses at a glance
 
-One boss at nightfall of every tenth wave, besides the usual monsters. Health is for one player; each further one adds 85%.
+One boss at nightfall of every tenth wave, besides the usual monsters. Health is for one player; each further one adds 85%. In the game: Spider Queen and Varg; their numbers are on the [enemies page](enemies.md).
 
 | Boss | Look | Wave | Health | Damage | What makes him unique | How to beat it |
 |---|---|---|---|---|---|---|
-| **Spider Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="56"> | 10 | 4,000 | 60 | **Web volley** (the owner's idea): spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep. | Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits. |
+| **Spider Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="56"> | 10 | 4,000 | 60 | **Web volley**: spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep. | Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits, and spits at where you stood then. |
 | **Varg** | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="56"> | 20 | 8,000 | 50 | **The hunt:** his howl calls hounds and marks one player. For 8 seconds every hound goes only for that player, and faster. | The marked player runs behind a wall or leads the pack past the towers, while the others hit the Varg: during a hunt he stands still. |
 | **Bee Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="56"> | 30 | 12,000 | 40 | **Royal decree:** her guards form a ring around one tower and it stops shooting until they are dead. Honey on the ground slows players. | Blades and hammers reach the guards, arrows reach her. A split team wins. |
 | **Deerclops** | <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="56"> | 40 | 20,000 | 90 | **Deep freeze:** his stamp freezes players and towers close to him for 3 seconds. | Keep your distance when he raises his arm. Players next to a fire do not freeze. |
@@ -71,7 +70,7 @@ In a real fight the crowd catches most shots and webs cost attacks, so expect tw
 
 ## What has to be solved first
 
-1. **Saving.** 100 waves are 13 hours, and today the fortress and every build are gone when the world is left. This has to come before anything else on this page.
+1. **Saving.** Done: 100 waves are 13 hours, and a run can now be left and continued.
 2. **Length.** Even with saving, 13 hours is long. Halving day and dusk would make it 8 hours, but also leaves half the time to gather.
 3. **Numbers stop counting.** At most 250 monsters are alive at a time. In the last stretches that many arrive within seconds, so more of them change nothing, and strength stops at x1.3. From about wave 30 on, new kinds of monsters and bosses have to make the waves harder, or strength has to grow further.
 4. **Players have to keep growing.** Weapons end at level 5 to 7 and towers at level 3, long before wave 100; only common and rare skills go on stacking. That needs more levels, more cards, or a second round of upgrades.
@@ -82,48 +81,6 @@ In a real fight the crowd catches most shots and webs cost attacks, so expect tw
 Starting points only. Before a monster is built, its numbers are measured against what players can deal.
 
 ## New monsters
-
-### Spitter
-
-`new_monsters.spider_spitter`
-
-<img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="110">
-
-Spits from a distance, over the walls. The first monster that walls alone do not stop.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| First wave `appears_wave` | 12 |  | Comes at night from this wave on |
-| Health `health` | 110 |  |  |
-| Bite damage `attack_damage` | 10 |  | Before the player's armour |
-
-### Cave Spider
-
-`new_monsters.spider_hider`
-
-<img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="110">
-
-Hides in its shell when it is hit and then takes far less damage for a moment. Slow, heavy weapons beat it.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| First wave `appears_wave` | 15 |  | Comes at night from this wave on |
-| Health `health` | 160 |  |  |
-| Bite damage `attack_damage` | 12 |  | Before the player's armour |
-
-### Red Hound
-
-`new_monsters.firehound`
-
-<img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="110">
-
-Leaves fire behind when it dies. Dangerous next to walls of hay and wood.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| First wave `appears_wave` | 18 |  | Comes at night from this wave on |
-| Health `health` | 120 |  |  |
-| Bite damage `attack_damage` | 16 |  | Before the player's armour |
 
 ### Nurse Spider
 
@@ -267,51 +224,6 @@ Comes up under towers and swallows one player until the others hurt it enough.
 
 ## Bosses
 
-### Spider Queen
-
-`bosses.spiderqueen`
-
-<img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="110">
-
-Walks slowly towards the Keep and lays spiders as long as she lives.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| First wave `appears_wave` | 10 |  | Comes at night from this wave on |
-| Health `health` | 4000 |  |  |
-| Bite damage `attack_damage` | 60 |  | Before the player's armour |
-| Webs at once `web_shots` | 5 |  | Each one flies on its own |
-| Spread `web_spread` | 12 |  | Degrees between two webs |
-| Speed of a web `web_speed` | 12 units |  | Per second. Players run at 6 |
-| Reach of the webs `web_range` | 18 units |  | One side of the fortress is 24 long |
-| Time between volleys `web_every` | 6s |  | Half of it below half health |
-| Warning `web_windup` | 0.8s |  | She rears up before she spits |
-| Webbed players move slower `web_slow` | 50% |  | More webs start the time over but do not add up |
-| Webbed players attack slower `web_attack_slow` | 50% |  | Werewolf claws too |
-| A web lasts `web_seconds` | 5s |  | Unless fire removes it |
-| Fire removes it within `web_fire_range` | 3 units |  | Of a Torch Stand, a Campfire or any of Willow's fire. Burning yourself works too |
-| Time between broods `brood_every` | 10s |  |  |
-| Spiders in a brood `brood_size` | 3 |  | One more for each further player |
-| Most of her spiders alive `brood_most` | 12 |  |  |
-
-### Varg
-
-`bosses.warg`
-
-<img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="110">
-
-Fast, and never alone.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| First wave `appears_wave` | 20 |  | Comes at night from this wave on |
-| Health `health` | 8000 |  |  |
-| Bite damage `attack_damage` | 50 |  | Before the player's armour |
-| Time between howls `howl_every` | 15s |  |  |
-| Hounds that come `howl_hounds` | 6 |  | Two more for each further player |
-| A hunt lasts `hunt_seconds` | 8s |  |  |
-| Hounds run faster `hunt_speed` | 30% |  | During the hunt |
-
 ### Bee Queen
 
 `bosses.beequeen`
@@ -423,16 +335,3 @@ The last night. Heals from his minions.
 | First wave `appears_wave` | 100 |  | Comes at night from this wave on |
 | Health `health` | 200000 |  |  |
 | Bite damage `attack_damage` | 160 |  | Before the player's armour |
-
-### Rules for every boss
-
-`rules.boss_rules`
-
-What keeps a boss a boss, whatever the team has become by then. He comes at nightfall, stays after dawn until he or the Keep has fallen, and is as wild by day as by night. He is not counted against the limit of monsters alive.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| Health for each further player `boss_health_more` | 85% |  | Of the health on this page, which is meant for one player |
-| Other monsters while he lives `boss_others` | 50% |  | Of the usual number |
-| Slows and stuns count `boss_control` | 50% |  | How much of a slow or a stun works on a boss. Nothing pushes him |
-| Most rotten meals `wave_boss_meals` | 3 |  | Then he ignores rotten food. The Butcher Mole keeps its own number |

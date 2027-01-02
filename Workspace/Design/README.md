@@ -60,8 +60,11 @@
 11. **[11 — Damage types and effects](11-damage-types-and-effects.md)** (proposal)
    - Five types of damage with resistances, and one set of rules for burning and knockback
 
-12. **[12 — Marksmen](12-marksmen.md)** (proposal)
-   - The crossbow against bosses, Winona, and a scoped Flintlock as the first epic card
+12. **[12 — Marksmen](12-marksmen.md)** (Crossbow and Winona built, the rest a proposal)
+   - The crossbow against bosses, Winona, ideas for her own cards, and a scoped Flintlock as the first epic card
+
+13. **[13 — Team size and the long run](13-team-and-long-run.md)** (proposal)
+   - How waves grow with the number of players, and more health for players and fortress with every beaten boss
 
 ---
 

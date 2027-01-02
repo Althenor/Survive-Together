@@ -50,7 +50,6 @@ local Draft = require("draft")
 local Materials = require("materials")
 local FortUpgrades = require("fort_upgrades")
 local Frog = require("frog")
-local Fires = require("fires")
 local Market = require("market")
 local Smoking = require("smoking")
 local Dread = require("dread")
@@ -59,13 +58,14 @@ local Damage = require("damage")
 local PadReach = require("pad_reach")
 local Sites = require("building_sites")
 local Wild = require("wild")
+local Bosses = require("wave_bosses")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_ember", "st_torch_bomb", "st_ballista", "st_ballista_hay", "st_ballista_wood", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_factory_arbalest", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_ember", "st_torch_bomb", "st_ballista", "st_ballista_hay", "st_ballista_wood", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -254,9 +254,7 @@ local function ApplyDraftChoice(player, choice, was_auto)
     if choice.kind == "weapon" and player.components.auto_attacker then
         if choice.full or not player.components.auto_attacker:AddWeapon(choice.id) then
             -- Nothing left to upgrade: grant Might instead
-            if player.components.proc_engine then
-                player.components.proc_engine.might_bonus = player.components.proc_engine.might_bonus + WEAPON_DATA.SLOTS_FULL_MIGHT
-            end
+            if player.components.proc_engine then player.components.proc_engine:AddVeteran(1) end
         end
     elseif choice.kind == "powerup" and player.components.proc_engine then
         player.components.proc_engine:AddPowerup(choice.id, 1)
@@ -332,14 +330,15 @@ local function DescribeOwned(player, choices)
 end
 
 -- source: what the cards are for. The mole's cards have their own chances for each tier, and so have a gift box's.
-local DRAFT_TITLES = { level_up_cards = "LEVEL UP!", mole_cards = "BUTCHER SLAIN!", gift_box = "A GIFT!", trade_in = "TRADE-IN!" }
-local DRAFT_ODDS = { level_up_cards = "level_up_cards", mole_cards = "mole_cards", gift_box = "gift_cards", trade_in = "mole_cards" }
+local DRAFT_TITLES = { level_up_cards = "LEVEL UP!", mole_cards = "BUTCHER SLAIN!", gift_box = "A GIFT!", trade_in = "TRADE-IN!", boss_cards = "BOSS SLAIN!", catch_up = "CATCHING UP!" }
+local DRAFT_ODDS = { level_up_cards = "level_up_cards", mole_cards = "mole_cards", gift_box = "gift_cards", trade_in = "mole_cards", boss_cards = "mole_cards", catch_up = "level_up_cards" }
 
 function StartPlayerDraft(player, source)
     if player == nil or not player:IsValid() then return end
     source = source or "level_up_cards"
-    -- Cards that arrive while others are open wait their turn
-    if player._bastion_draft ~= nil then
+    -- Cards that arrive while others are open wait their turn, and so do all of them until the player's screen is there
+    local loading = (player.userid or "") ~= "" and not player._st_hud
+    if player._bastion_draft ~= nil or loading then
         player._bastion_drafts_waiting = player._bastion_drafts_waiting or {}
         table.insert(player._bastion_drafts_waiting, source)
         return
@@ -453,6 +452,8 @@ AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
         SendUnlocks(player)
         SendBackpack(player)
         SendStorage(player)
+        player._st_hud = true
+        if player._bastion_draft == nil and #(player._bastion_drafts_waiting or {}) > 0 then StartPlayerDraft(player, table.remove(player._bastion_drafts_waiting, 1)) end
     end
 end)
 
@@ -727,6 +728,9 @@ local function InitializeBastionArena(world)
     -- The Keep stands there. Players arrive in front of it; DST's portal is hidden.
     local tx, _, tz = world.Map:GetTileCenterPoint(cx, 0, cz)
     cx, cz = tx + (cx >= tx and 2 or -2), tz + (cz >= tz and 2 or -2)
+    local run = world.components.bastion_run
+    local saved = run.saved -- a run that goes on: components/bastion_run.lua
+    if saved then cx, cz = saved.x, saved.z end -- the portal has been moved since
     local sx, sz = cx + FORTRESS.spawn.dx, cz + FORTRESS.spawn.dz
     if portal ~= nil then
         portal.Transform:SetPosition(sx, 0, sz)
@@ -740,11 +744,11 @@ local function InitializeBastionArena(world)
     world.bastion_anchor_x = cx
     world.bastion_anchor_z = cz
 
-    world.bastion_gold = PLAYER_DEFS.ECONOMY.start_gold
-    world.bastion_xp = 0
-    world.bastion_level = 1
-    world.bastion_xp_next = XPForLevel(1)
-    world.bastion_wave = 1
+    world.bastion_gold = saved and saved.gold or PLAYER_DEFS.ECONOMY.start_gold
+    world.bastion_xp = saved and saved.xp or 0
+    world.bastion_level = saved and saved.level or 1
+    world.bastion_xp_next = XPForLevel(world.bastion_level)
+    world.bastion_wave = saved and saved.wave or 1
     world.bastion_pads = {}
     world._attack_queue = {}
 
@@ -774,7 +778,8 @@ local function InitializeBastionArena(world)
             self.bastion_xp_next = XPForLevel(self.bastion_level)
             TheNet:Announce(string.format("Team level %d!", self.bastion_level))
             for _, p in ipairs(AllPlayers) do
-                if p:IsValid() then
+                if p:IsValid() and p.st_cards_level then -- somebody who has only just arrived catches up
+                    p.st_cards_level = self.bastion_level
                     StartPlayerDraft(p)
                 end
             end
@@ -818,8 +823,10 @@ local function InitializeBastionArena(world)
     local citadel = SpawnPrefab("bastion_citadel")
     if citadel then
         citadel.Transform:SetPosition(cx, 0, cz)
-        citadel.components.bastion_pad:Setup(0, "CITADEL", "ballista") -- now that it has its place: this also builds its solid part
+        local record = run:Pad(0, "CITADEL")
+        citadel.components.bastion_pad:Setup(0, "CITADEL", "ballista", record and record.tier) -- now that it has its place: this also builds its solid part
         table.insert(world.bastion_pads, citadel)
+        if record then citadel.components.bastion_pad:Resume(record) end
     end
 
     -- Spawn the ruined fortress
@@ -829,11 +836,14 @@ local function InitializeBastionArena(world)
         if pad then
             pad.Transform:SetPosition(px, 0, pz)
             pad.Transform:SetRotation(def.rot or 0)
-            pad.components.bastion_pad:Setup(id, def.type, def.branch, FORTRESS.start_tier)
+            local record = run:Pad(id, def.type)
+            pad.components.bastion_pad:Setup(id, def.type, record and record.branch or def.branch, record and record.tier or FORTRESS.start_tier)
+            if record then pad.components.bastion_pad:Resume(record) end
             table.insert(world.bastion_pads, pad)
         end
     end
 
+    run:Finish()
     SyncState()
 
     -- Phase Announcements + Thronefall Dawn Rebuilds
@@ -870,6 +880,7 @@ local function InitializeBastionArena(world)
             TheNet:Announce(string.format("Night Siege Wave %d! Build locked — defend the Fortress!", world.bastion_wave))
             local new = Waves.NewIn(world.bastion_wave)
             if #new > 0 then TheNet:Announce("New monsters tonight: " .. table.concat(new, ", ") .. "!") end
+            Bosses.Come(world.bastion_wave)
         end
     end)
 
@@ -878,7 +889,7 @@ local function InitializeBastionArena(world)
     world:DoPeriodicTask(SPAWNING.interval, function()
         if #AllPlayers == 0 or GameOver.IsOver() then return end
         local grid = world.components.spatial_grid
-        local active = grid and grid:GetActiveCount() or 0
+        local active = (grid and grid:GetActiveCount() or 0) - #Bosses.Living()
 
         local is_night = world.state.isnight
         local is_dusk = world.state.isdusk
@@ -886,18 +897,12 @@ local function InitializeBastionArena(world)
         if active >= target_cap then return end
 
         local progress = Waves.Progress(world.bastion_wave)
-        local count = is_night and Waves.Count(progress) or 1
+        local count = is_night and Waves.Count(progress, nil, Bosses.Others()) or 1
         for i = 1, math.min(count, target_cap - active) do
             local sx, sz = FindPassableSpawnNear(world, cx, cz, SPAWNING.min_distance, SPAWNING.max_distance)
             if sx and sz then
                 local id = is_night and Waves.Pick(world.bastion_wave) or "swarmer" -- days stay calm
-                local mob = SpawnPrefab("horde_" .. id)
-                if mob then
-                    mob.Transform:SetPosition(sx, 0, sz)
-                    mob.components.horde_unit.role = is_night and Waves.Role(id, i) or "HUNTER"
-                    mob.components.horde_unit:SetStrength(Waves.Strength(progress))
-                    mob.components.horde_unit.goes_for_fires = math.random() < Fires.Chance(world.bastion_wave)
-                end
+                Bosses.Mob(id, sx, sz, i, not is_night and "HUNTER" or nil)
             end
         end
     end)
@@ -908,6 +913,10 @@ local function InitializeBastionArena(world)
     end)
 
     world:DoPeriodicTask(0.5, Wild.Tick)
+    world:DoPeriodicTask(0.25, function()
+        Bosses.Prey() -- ends a hunt in time
+        if world.net and world.net.components.bastion_state then world.net.components.bastion_state:SetBoss(Bosses.Shown()) end
+    end)
 
     -- The Butcher Mole: at random times, day or night, one at a time
     local calm = 0
@@ -974,6 +983,7 @@ AddPrefabPostInit("world", function(inst)
     inst:AddComponent("spatial_grid")
     inst:AddComponent("xp_manager")
     inst:AddComponent("bastion_storage")
+    inst:AddComponent("bastion_run")
     inst:DoTaskInTime(0.1, InitializeBastionArena)
 end)
 
@@ -989,6 +999,7 @@ end
 AddPlayerPostInit(function(inst)
     require("dst_skills_off").Apply(inst) -- on the server and on every client
     inst:AddComponent("bastion_burning") -- here too: clients draw the flames
+    inst:AddComponent("bastion_hexed") -- and the webs
     inst._st_frog_kissed = GLOBAL.net_bool(inst.GUID, "st.frog_kissed")
     inst._st_lookout = GLOBAL.net_tinybyte(inst.GUID, "st.lookout", "st_lookoutdirty")
 
@@ -1027,6 +1038,7 @@ AddPlayerPostInit(function(inst)
     inst:AddComponent("bastion_gear")
     inst:AddComponent("bastion_unlocks")
     inst:AddComponent("bastion_worn")
+    inst:AddComponent("bastion_kept")
     if passive then
         inst:AddComponent(passive.component)
         inst:ListenForEvent("bastion_passive_changed", SendBuild)
@@ -1041,7 +1053,7 @@ AddPlayerPostInit(function(inst)
         if not player:IsValid() then return end
         local prestige_def = PRESTIGE.ResolveEquippedPrestige(player)
         local starter = (prestige_def and prestige_def.starter_weapon) or CHARACTER_STARTERS[player.prefab] or "iron_broadsword"
-        player.components.auto_attacker:AddWeapon(starter)
+        local back = player.components.bastion_kept:Begin(starter, GLOBAL.TheWorld.bastion_level or GLOBAL.TheWorld.components.bastion_run:Level())
         if prestige_def and prestige_def.bonuses then
             PRESTIGE.ApplyPrestigeBonuses(player, prestige_def.bonuses)
         end
@@ -1050,7 +1062,7 @@ AddPlayerPostInit(function(inst)
         player:DoTaskInTime(0.6, function(p)
             if p:IsValid() and p.components.talker then
                 local tag = prestige_def and (" [" .. prestige_def.title .. " — " .. (prestige_def.sidegrade_note or "Sidegrade") .. "]") or ""
-                p.components.talker:Say("Survive Together" .. tag .. ": gather wood and stone, and repair the fortress before night!")
+                p.components.talker:Say(back and "I am back!" or "Survive Together" .. tag .. ": gather wood and stone, and repair the fortress before night!")
             end
         end)
     end)

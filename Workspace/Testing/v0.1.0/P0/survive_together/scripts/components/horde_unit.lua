@@ -4,6 +4,7 @@
 -- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
 -- FEAR:      They run from Suspicious Marble outside the walls, attack nothing near it, and walk around it (scarecrow.lua).
 -- BAIT:      On the way they stop for rotten food on the ground, once each (bait.lua).
+-- SPITTERS:  Hit from a distance and over walls (enemy_shots.lua). Cave Spiders hide in their shell. Bosses: bastion_boss.lua
 -- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way. Nor does a bite reach through it.
 
 local NEXT_UNIT_ID = 0
@@ -16,6 +17,10 @@ local Lookout = require("lookout")
 local Scarecrow = require("scarecrow")
 local Bait = require("bait")
 local WallFire = require("wall_fire")
+local Shots = require("enemy_shots")
+local Bosses = require("wave_bosses")
+local BOSS_CONTROL, HUNT_SPEED = require("defs/enemies").BOSSES.boss_control, ENEMIES.warg.hunt_speed
+local HOUNDS = { hound = true, firehound = true }
 local MOST_PUSH = require("defs/effects").most_push
 local DAY_AGGRO = 16      -- by day enemies only notice what is this close
 local WALL_LINE = require("defs/pads").FORTRESS.wall
@@ -44,6 +49,8 @@ local HordeUnit = Class(function(self, inst)
     self.stun_timer = 0
     self.slow_mult = 1.0
     self.slow_timer = 0
+    self.shell_timer, self.shell_wait = 0, 0
+    self.dies_in = 0.9
 
     self.moving_forward = false
     self.current_speed = 0
@@ -81,6 +88,7 @@ function HordeUnit:PlayLoop(name)
 end
 
 function HordeUnit:PlayBite()
+    if self.sounds and self.inst.SoundEmitter then self.inst.SoundEmitter:PlaySound(self.sounds.bite) end
     self.bite_timer = BITE_LENGTH
     self.current_anim = "bite"
     self.inst.AnimState:SetDeltaTimeMultiplier(self.anims.bite_length / BITE_LENGTH)
@@ -92,6 +100,19 @@ function HordeUnit:PlayDeath()
     self.current_anim = self.anims.death or "death"
     self.inst.AnimState:SetDeltaTimeMultiplier(1)
     self.inst.AnimState:PlayAnimation(self.current_anim)
+    if self.sounds and self.inst.SoundEmitter then self.inst.SoundEmitter:PlaySound(self.sounds.death) end
+end
+
+-- Cave Spider: into its shell after a hit, where it takes far less damage (damage.lua) and does nothing
+function HordeUnit:Hide()
+    if self.stats.shell_seconds == nil or self.shell_timer > 0 or self.shell_wait > 0 or self.inst.components.health:IsDead() then return false end
+    self.shell_timer, self.shell_wait = self.stats.shell_seconds, self.stats.shell_wait
+    self.moving_forward, self.current_anim = false, "shell"
+    self:Halt()
+    self.inst.AnimState:SetDeltaTimeMultiplier(1)
+    self.inst.AnimState:PlayAnimation("hide")
+    self.inst.AnimState:PushAnimation("hide_loop", true)
+    return true
 end
 
 -- Gone without having been killed: nothing can hit it any more, and it brings no experience, gold or drops
@@ -102,7 +123,7 @@ function HordeUnit:Vanish()
     self.inst.components.health:SetInvincible(true)
     if TheWorld.components.spatial_grid then TheWorld.components.spatial_grid:Unregister(self.inst) end
     self.inst:DoTaskInTime(BITE_LENGTH, function() self:PlayDeath() end)
-    self.inst:DoTaskInTime(BITE_LENGTH + 0.9, self.inst.Remove) -- 0.9: length of the death animation
+    self.inst:DoTaskInTime(BITE_LENGTH + self.dies_in, self.inst.Remove)
 end
 
 -- Clearing the override alone leaves the last speed running (measured)
@@ -113,7 +134,7 @@ end
 
 -- A weaker push does not cut a stronger one short. Heavy monsters move less: defs/effects.lua
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
-    if self.burrower then return end -- sits in its hole
+    if self.burrower or self.boss then return end -- sits in its hole, or is far too big
     local clamped = math.min(MOST_PUSH, math.max(0, speed)) * Damage.PushFactor(self.id)
     if self.knockback_timer > 0 and clamped < self.kb_speed then return end
     self.knockback_timer, self.kb_speed = 0.14, clamped
@@ -134,13 +155,13 @@ function HordeUnit:Push()
 end
 
 function HordeUnit:ApplyStun(duration)
-    self.stun_timer = math.max(self.stun_timer, duration or 1.0)
+    self.stun_timer = math.max(self.stun_timer, (duration or 1.0) * (self.boss and BOSS_CONTROL or 1))
     self.moving_forward = false
     if self.inst.Physics then self:Halt() end
 end
 
 function HordeUnit:ApplySlow(mult, duration)
-    self.slow_mult = math.min(self.slow_mult, mult or 0.65)
+    self.slow_mult = math.min(self.slow_mult, 1 - (1 - (mult or 0.65)) * (self.boss and BOSS_CONTROL or 1))
     self.slow_timer = math.max(self.slow_timer, duration or 3.0)
 end
 
@@ -158,12 +179,40 @@ end
 function HordeUnit:Hurt(player, damage)
     local procs = player.components.proc_engine
     if procs then damage = procs:DamageTaken(damage, self.id) end
-    player.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst, true)
+    player.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst:IsValid() and self.inst or nil, true)
     player:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
 end
 
--- As at night. Also by day while somebody is on top of the Keep (lookout.lua).
-local function Hunting() return TheWorld.state.isnight or Lookout.Count() > 0 end
+-- Spits at something, over whatever stands between. At the fort it always hits; players can step aside.
+function HordeUnit:Spit(target, tx, tz, mult)
+    local x, _, z = self.inst.Transform:GetWorldPosition()
+    local dx, dz = tx - x, tz - z
+    local dist = math.max(0.1, math.sqrt(dx * dx + dz * dz))
+    Shots.Fire({ fx = "spit", x = x, z = z, ux = dx / dist, uz = dz / dist, speed = self.stats.spit_speed, range = dist,
+        Catches = function(player) return target.components.bastion_pad == nil and not Lookout.IsUp(player) end,
+        OnHit = function(player) self:Hurt(player, self.attack_damage) end,
+        OnEnd = function()
+            if not target:IsValid() then return end
+            if target.components.bastion_pad then target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst:IsValid() and self.inst or nil, self.id)
+            elseif target.components.bastion_fire then target.components.bastion_fire:TakeDamage(self.attack_damage) end
+        end })
+end
+
+-- As at night. Also by day while somebody is on top of the Keep (lookout.lua), bosses always, and hounds while a Varg hunts.
+function HordeUnit:IsHunting() return self.boss ~= nil or TheWorld.state.isnight or Lookout.Count() > 0 or HOUNDS[self.id] and Bosses.Prey() ~= nil end
+
+-- A player a boss can bite without taking a step
+function HordeUnit:WithinBite(x, z)
+    local best, best_d2 = nil, (self.attack_range + 0.5) ^ 2
+    for _, p in ipairs(AllPlayers) do
+        if p:IsValid() and p.components.health and not p.components.health:IsDead() and not Lookout.IsUp(p) then
+            local px, _, pz = p.Transform:GetWorldPosition()
+            local d2 = (px - x) ^ 2 + (pz - z) ^ 2
+            if d2 <= best_d2 and Walls.Between(x, z, px, pz) == nil then best, best_d2 = p, d2 end
+        end
+    end
+    return best, best and math.min(self.attack_range, math.sqrt(best_d2))
+end
 
 -- The distance to something of the fort that still stands, or nil
 local function Standing(pad, x, z)
@@ -175,7 +224,18 @@ end
 
 function HordeUnit:PickTarget()
     local ux, _, uz = self.inst.Transform:GetWorldPosition()
-    local is_night, lured = Hunting(), Lookout.Count() > 0
+    local is_night, lured = self:IsHunting(), Lookout.Count() > 0
+
+    -- A Varg hunts: every hound is after one player, and nothing else (wave_bosses.lua)
+    local prey = HOUNDS[self.id] and Bosses.Prey()
+    if prey then
+        local px, _, pz = prey.Transform:GetWorldPosition()
+        return prey, math.sqrt((px - ux) ^ 2 + (pz - uz) ^ 2)
+    end
+    if self.boss then
+        local player, near = self:WithinBite(ux, uz)
+        if player then return player, near end
+    end
 
     -- Somebody on the Keep: all of them want the treasure box, at once
     local box_dist = lured and Standing(TheWorld.bastion_treasury, ux, uz)
@@ -337,17 +397,29 @@ function HordeUnit:OnUpdate(dt)
     end
 
     if self.burrower then return self.burrower:Update(dt) end
+    if self.boss and self.boss:Update(dt) then return end
+
+    self.shell_wait = self.shell_timer > 0 and self.shell_wait or math.max(0, self.shell_wait - dt)
+    if self.shell_timer > 0 then
+        self.shell_timer = self.shell_timer - dt
+        if self.shell_timer <= 0 then
+            self.inst.AnimState:PlayAnimation("unhide")
+            self.bite_timer, self.current_anim = 0.6, "unhide"
+        end
+        return self:Halt()
+    end
 
     self.attack_timer = math.max(0, self.attack_timer - dt)
     self.bite_timer = math.max(0, self.bite_timer - dt)
     self.tick_counter = (self.tick_counter + 1) % 4
 
-    local is_night = Hunting()
-    local speed_scale = (is_night and 1.0 or self.stats.day_speed) * self.slow_mult
+    local is_night = self:IsHunting()
+    local speed_scale = (is_night and 1.0 or self.stats.day_speed) * self.slow_mult * (HOUNDS[self.id] and Bosses.Prey() and 1 + HUNT_SPEED or 1)
 
     if self.tick_counter == self.bucket then
         local ux, _, uz = self.inst.Transform:GetWorldPosition()
-        local away_x, away_z = self:Flee(ux, uz)
+        local away_x, away_z
+        if not self.boss then away_x, away_z = self:Flee(ux, uz) end
         local target, dist
         local meal, meal_dist
         if away_x == nil then meal, meal_dist = Bait.Find(self, ux, uz) end
@@ -375,10 +447,10 @@ function HordeUnit:OnUpdate(dt)
 
             local barrier
             if dist <= self.attack_range then
-                barrier = Walls.Between(ux, uz, tx, tz)
+                barrier = not (self.stats.spit_speed and is_night) and Walls.Between(ux, uz, tx, tz)
                 if barrier and not is_night then target, dist = nil, 999 end -- by day it leaves the walls alone
             else
-                tx, tz = self:Detour(ux, uz, tx, tz)
+                if not self.boss then tx, tz = self:Detour(ux, uz, tx, tz) end
                 barrier = is_night and self:GetBarrier(ux, uz, tx, tz)
             end
             if barrier and target then
@@ -399,8 +471,11 @@ function HordeUnit:OnUpdate(dt)
                 if self.attack_timer <= 0 then
                     self.attack_timer = self.attack_cd
                     self:PlayBite()
-                    if target.components.bastion_pad then
-                        local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
+                    local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
+                    if self.stats.spit_speed then
+                        self.inst:FacePoint(tx, 0, tz)
+                        self:Spit(target, tx, tz, mult)
+                    elseif target.components.bastion_pad then
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst, self.id)
                         if WallFire.STARTS[self.id] and WallFire.Ignite(target.components.bastion_pad) then return self:Vanish() end
                     elseif target.components.bastion_fire then

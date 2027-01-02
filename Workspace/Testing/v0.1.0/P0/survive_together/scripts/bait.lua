@@ -4,6 +4,7 @@
 -- components/bastion_burrower.lua for the Butcher Mole. The numbers are in defs/enemies.lua.
 
 local RULES = require("defs/enemies").BAIT
+local WAVE_BOSS_MEALS = require("defs/enemies").BOSSES.wave_boss_meals
 local Walls = require("walls")
 local Scarecrow = require("scarecrow")
 
@@ -19,6 +20,11 @@ function M.Add(item)
 end
 
 local function IsBoss(unit) return unit.stats ~= nil and unit.stats.boss == true end
+
+local function MostMeals(unit)
+    if not IsBoss(unit) then return 1 end
+    return unit.stats.wave_boss and WAVE_BOSS_MEALS or RULES.boss_meals
+end
 
 local function Lies(item) return item:IsValid() and not item:IsInLimbo() end
 
@@ -77,7 +83,7 @@ function M.Eat(unit, dist)
         for eater, bite in pairs(bait.eaters) do
             if bite then
                 eater.meals = (eater.meals or 0) + 1
-                eater.fed = eater.meals >= (IsBoss(eater) and RULES.boss_meals or 1)
+                eater.fed = eater.meals >= MostMeals(eater)
             end
             eater.meal = nil
         end

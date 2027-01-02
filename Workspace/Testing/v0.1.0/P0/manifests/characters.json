@@ -1,6 +1,6 @@
 {
   "title": "Characters",
-  "about": "Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these four are balanced (TODO-11).",
+  "about": "Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these five are balanced (TODO-11).",
   "passives": {
     "wilson": {
       "component": "bastion_beard",
@@ -63,6 +63,18 @@
       "dst_hunger": 200,
       "icon": "st_knight_plate",
       "colour": [ 1, 0.84, 0.3, 1 ]
+    },
+    "winona": {
+      "component": "bastion_overtime",
+      "name": "Overtime",
+      "base_health": 150,
+      "backpack_items": 20,
+      "dst_hunger": 150,
+      "overtime_radius": 12,
+      "overtime_speed": 0.25,
+      "icon": "sewing_tape",
+      "colour": [ 0.85, 0.55, 0.25, 1 ],
+      "skin": "winona_factory"
     }
   },
   "forms": {
@@ -109,7 +121,7 @@
       "wonkey": "crossbow",
       "maxwell": "ember_staff",
       "wathgrithr": "iron_broadsword",
-      "winona": "crossbow",
+      "winona": "factory_arbalest",
       "wurt": "halberd",
       "wigfrid": "iron_broadsword",
       "walter": "hunters_longbow",

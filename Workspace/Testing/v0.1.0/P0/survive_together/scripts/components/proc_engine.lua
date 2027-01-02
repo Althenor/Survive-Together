@@ -4,6 +4,7 @@
 
 local POWERUPS = require("defs/powerups")
 local COMBAT = require("defs/player").COMBAT
+local SLOTS_FULL_MIGHT = require("defs/weapons").SLOTS_FULL_MIGHT
 local Damage = require("damage")
 local Rarity = require("rarity")
 local Auras = require("auras")
@@ -56,6 +57,12 @@ function ProcEngine:AddPowerup(powerup_id, count)
         local mult = 1.0 + stacks * POWERUPS.cowards_shoes.move_speed_per_stack
         self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_cowards_shoes", mult)
     end
+end
+
+-- Cards for weapons that came when nothing was left to upgrade
+function ProcEngine:AddVeteran(count)
+    self.veteran = (self.veteran or 0) + count
+    self.might_bonus = self.might_bonus + SLOTS_FULL_MIGHT * count
 end
 
 function ProcEngine:GetStacks(powerup_id)

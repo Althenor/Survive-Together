@@ -23,7 +23,7 @@ DRAWINGS = {  # name: (function, scale)
     "bascinet_front": (bascinet.front, 1), "bascinet_side": (bascinet.side, 1), "bascinet_back": (bascinet.back, 1),
     "bow": (weapons.bow, 1), "bow_drawn": (lambda: weapons.bow(True), 1), "arrow": (weapons.shot, 1),
     "sledgehammer": (weapons.sledge, 1), "morning_star": (weapons.morning_star, 1),
-    "crossbow": (weapons.crossbow, SMALLER), "black_powder_gun": (weapons.gun, SMALLER), "hook_gun": (weapons.cannon, 0.9),
+    "crossbow": (weapons.crossbow, SMALLER), "factory_arbalest": (weapons.arbalest, SMALLER), "black_powder_gun": (weapons.gun, SMALLER), "hook_gun": (weapons.cannon, 0.9),
     "black_powder_revolver": (weapons2.revolver, SMALLER), "fire_brigade_whistle": (weapons2.whistle, 1), "claw_marks": (weapons2.claws, 1),
     "studded_collar": (forge_items.collar, 1), "cleaning_oil": (forge_items.oil, 1), "torch_icon": (forge_items.torch, 1), "torch_bomb": (forge_items.torch_bomb, 1),
     "magnifying_glass": (forge_items.magnifier, 1), "maxwell_dice": (forge_items.dice, 1), "bee_jar": (forge_items.bee_jar, 1),

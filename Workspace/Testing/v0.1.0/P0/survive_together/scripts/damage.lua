@@ -31,7 +31,8 @@ end
 
 function M.EnemyFactor(target, id)
     local unit = target.components.horde_unit
-    return Factor(id, { unit and TYPES.MONSTERS[unit.id] or {} })
+    local hidden = unit and (unit.shell_timer or 0) > 0 and 1 - unit.stats.shell_less or 1 -- a Cave Spider in its shell
+    return Factor(id, { unit and TYPES.MONSTERS[unit.id] or {} }) * hidden
 end
 
 -- Our monsters marked as one, and DST's giants

@@ -3,6 +3,7 @@
 
 local Lookout = require("lookout")
 local POWERUPS = require("defs/powerups")
+local ENEMIES = require("defs/enemies").ENEMIES
 local FIREWALL = POWERUPS.unlicensed_firewall
 local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
 local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
@@ -28,12 +29,17 @@ local FX = {
     -- sweep: the hand-held art to swing
     iron_broadsword    = { slash = true, sweep = "st_knight_sword", scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
     sledgehammer       = { sweep = "st_sledgehammer", slam = true, bank = "cannonball_rock", build = "cannonball_rock", hit = "used", hit_scale = 1.3 },
+    factory_arbalest   = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.5, colour = { 1.0, 0.75, 0.7 } },
+    mark               = { ring = true, build = "reticuleaoe" }, -- Winona: a red ring around what the Ballistas aim at
     crossbow           = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.2 },
     black_powder_revolver = With(GUNSHOT, { colour = { 1.0, 0.7, 0.3 }, scale = 0.6 }),
     hook_gun         = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 0.8, hit_scale = 1.2 },
     fire_brigade_whistle = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.85, hit_scale = 1.2 },
     werewolf           = { claws = true },
-    unlicensed_firewall = { flames = true }, -- from one end of the line to the other
+    unlicensed_firewall = { flames = { FIREWALL.fire_seconds, FIREWALL.fire_length, "level3" } }, -- from one end of the line to the other
+    firehound          = { flames = { ENEMIES.firehound.embers_seconds, 2.6, "level2" } }, -- where a Red Hound died
+    web_shot           = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 1.6, add = 0.6, speed = ENEMIES.spiderqueen.web_speed, catches = true },
+    spit               = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 1.0, colour = { 0.7, 1, 0.5 }, add = 0.15, speed = ENEMIES.spider_spitter.spit_speed, catches = true },
     halberd            = { slash = true, sweep = "st_halberd", scale = 2.0, colour = { 0.9, 0.93, 1.0 } },
     battle_spear       = { sweep = "swap_spear_wathgrithr", thrust = 2.6 },
     ham_bat            = { slash = true, sweep = "swap_ham_bat", scale = 1.8, colour = { 1.0, 0.75, 0.7 } },
@@ -61,7 +67,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura", "explode" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura", "explode", "spider_spit", "splash_spiderweb", "reticuleaoe" } }
 
 -- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
 for id, def in pairs(require("defs/weapons").WEAPONS) do
@@ -212,8 +218,8 @@ local function PlayClaws(sx, sz, tx, tz)
 end
 
 -- A row of flames that grows, burns as long as the real one on the server, and dies down
-local function PlayFlames(ax, az, bx, bz)
-    local seconds, n = FIREWALL.fire_seconds, math.max(2, math.floor(FIREWALL.fire_length / 1.3))
+local function PlayFlames(flame, ax, az, bx, bz)
+    local seconds, n = flame[1], math.max(2, math.floor(flame[2] / 1.3))
     local glow, elapsed, flames = CreateEntity(), 0, {}
     glow.entity:AddTransform()
     glow.entity:AddLight()
@@ -229,7 +235,7 @@ local function PlayFlames(ax, az, bx, bz)
     glow.Light:Enable(true)
     glow.SoundEmitter:PlaySound("dontstarve/wilson/fireball_explo")
     for i = 0, n do
-        local fx = NewFX("campfire_fire", "campfire_fire", i % 2 == 0 and "level3" or "level2", true, 1)
+        local fx = NewFX("campfire_fire", "campfire_fire", i % 2 == 0 and flame[3] or "level2", true, 1)
         fx.Transform:SetPosition(ax + (bx - ax) * i / n, 0, az + (bz - az) * i / n)
         fx.AnimState:SetTime(math.random() * 0.5)
         flames[#flames + 1] = fx
@@ -315,6 +321,28 @@ local function PlayJam(x, z)
     puff:DoTaskInTime(0.8, puff.Remove)
 end
 
+-- A ring that closes in on a marked enemy
+local MARK_TIME = 0.6
+
+local function PlayMark(x, z)
+    local ring, elapsed = NewFX("reticuleaoe", "reticuleaoe", "idle_small", true, 1, { 1, 0.2, 0.12 }), 0
+    ring.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+    ring.AnimState:SetLayer(LAYER_BACKGROUND)
+    ring.AnimState:SetSortOrder(3)
+    ring.Transform:SetPosition(x, 0.05, z)
+    local function Place()
+        local t = elapsed / MARK_TIME
+        local s = 1.3 - 0.6 * math.min(1, 2.5 * t)
+        ring.Transform:SetScale(s, s, s)
+        ring.AnimState:SetMultColour(1, 0.2, 0.12, math.min(1, 2.5 * (1 - t)))
+    end
+    Place()
+    ring:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed < MARK_TIME then Place() else ring:Remove() end
+    end)
+end
+
 local HEAL_TIME, HEAL_PIECES = 0.9, 5
 
 local function PlayHeal(x, z, anim)
@@ -378,6 +406,15 @@ local function PlayBird(x, z)
     end)
 end
 
+local function CatchesPlayer(x, z)
+    for _, p in ipairs(AllPlayers) do
+        if p:IsValid() and not p:HasTag("playerghost") then
+            local px, _, pz = p.Transform:GetWorldPosition()
+            if (px - x) ^ 2 + (pz - z) ^ 2 <= 0.8 then return true end
+        end
+    end
+end
+
 function M.Play(id, sx, sz, tx, tz, now)
     local spec = FX[id]
     if spec == nil then return end
@@ -389,10 +426,11 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.claws then return PlayClaws(sx, sz, tx, tz) end
     if spec.explosion then return PlayExplosion(sx, sz, spec.explosion, spec.volume) end
     if spec.jam then return PlayJam(sx, sz) end
+    if spec.ring then return PlayMark(sx, sz) end
     if spec.smite then return PlaySmite(sx, sz) end
     if spec.heal then return PlayHeal(sx, sz, spec.heal) end
     if spec.bird then return PlayBird(sx, sz) end
-    if spec.flames then return PlayFlames(sx, sz, tx, tz) end
+    if spec.flames then return PlayFlames(spec.flames, sx, sz, tx, tz) end
 
     if spec.sweep then PlaySweep(spec, sx, sz, tx, tz) end
     if spec.slash then
@@ -409,6 +447,7 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.ground then
         fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     end
+    if spec.add then fx.AnimState:SetAddColour(spec.add, spec.add, spec.add, 0) end -- DST's art is nearly black
     local from = Lookout.ShotHeight(sx, sz) or SHOT_HEIGHT
     fx.Transform:SetPosition(sx, from, sz)
     if spec.upright then -- drawn pointing up, like the hand-held art
@@ -418,7 +457,9 @@ function M.Play(id, sx, sz, tx, tz, now)
     end
 
     local dx, dz = tx - sx, tz - sz
-    local flight = math.max(FRAMES, math.min(MAX_FLIGHT, math.sqrt(dx * dx + dz * dz) / SHOT_SPEED))
+    local dist = math.sqrt(dx * dx + dz * dz)
+    -- What monsters spit has its own speed, and ends at the first player in its way, as on the server
+    local flight = math.max(FRAMES, spec.speed and dist / spec.speed or math.min(MAX_FLIGHT, dist / SHOT_SPEED))
     local elapsed = 0
     fx:DoPeriodicTask(0, function()
         elapsed = elapsed + FRAMES
@@ -428,6 +469,7 @@ function M.Play(id, sx, sz, tx, tz, now)
         else
             local t = elapsed / flight
             fx.Transform:SetPosition(sx + dx * t, from * (1 - t) + SHOT_HEIGHT * t, sz + dz * t)
+            if spec.catches and CatchesPlayer(sx + dx * t, sz + dz * t) then fx:Remove() end
         end
     end)
 end

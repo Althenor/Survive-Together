@@ -1041,6 +1041,7 @@ function steps.waves()
         bot.components.locomotor:Stop()
         local x, _, z = bot.Transform:GetWorldPosition()
         mob.components.health:SetMaxHealth(1000000)
+        if def.spit_speed then unit.attack_range = 3 end -- or it would not have to walk; steps.newcomers has the full range
         mob.Transform:SetPosition(ax + (x - ax) * 1.25, 0, az + (z - az) * 1.25)
         local before = damage_taken
         local walked = wait_until(function() return mob.AnimState:IsCurrentAnimation(unit.anims.walk) end, 3)
@@ -1048,13 +1049,14 @@ function steps.waves()
         local bitten = wait_until(function() return unit.current_anim == "bite" and damage_taken > before end, 8)
         local took = GetTime() - started
         mob.components.health:Kill()
-        Sleep(1.2)
+        Sleep(unit.dies_in + 0.3)
         check(def.name .. " walks, bites and dies", #broken == 0 and walked and bitten and not mob:IsValid(),
             string.format("build %s, walked %s, bitten %s after %.1fs, missing animations: %s", tostring(build), tostring(walked), tostring(bitten), took, table.concat(broken, " ")))
         end
     end
     bot:StartUpdatingComponent(bot.components.auto_attacker)
-    world.bastion_wave = 11
+    local late = 21 -- all of them have appeared by then
+    world.bastion_wave = late
     world:PushEvent("ms_setphase", "night")
     local Waves = require("waves")
     local seen_kinds = {}
@@ -1063,10 +1065,10 @@ function steps.waves()
             local id = mob.prefab:sub(7)
             if not mob.bot_checked and not mob.components.health:IsDead() then
                 mob.bot_checked = true
-                if math.abs(mob.components.health.maxhealth / ENEMIES[id].health - Waves.Strength(Waves.Progress(11))) < 0.02 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
+                if math.abs(mob.components.health.maxhealth / ENEMIES[id].health - Waves.Strength(Waves.Progress(late))) < 0.02 then seen_kinds[id] = (seen_kinds[id] or 0) + 1 end
             end
         end
-        for id, def in pairs(ENEMIES) do if def.role ~= "ambusher" and not seen_kinds[id] then return false end end
+        for id, def in pairs(ENEMIES) do if def.role ~= "ambusher" and not def.wave_boss and not seen_kinds[id] then return false end end
         return true
     end
     local WAVES = require("defs/enemies").WAVES
@@ -1077,7 +1079,7 @@ function steps.waves()
     local list = {}
     for id, n in pairs(seen_kinds) do list[#list + 1] = id .. " " .. n end
     table.sort(list)
-    check("wave 11 brings every monster at its full strength", all, table.concat(list, ", "))
+    check("wave 21 brings every monster at its full strength", all, table.concat(list, ", "))
     for _, mob in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do mob:Remove() end
     world.bastion_wave = wave
 end
@@ -1467,7 +1469,13 @@ end
 -- The newest weapons, skills and the transformation, each on the characters who have them
 function steps.new_weapons()
     local poses, WEAPONS = require("weapon_pose").POSES, require("defs/weapons").WEAPONS
-    for who, id in pairs({ wilson = "flintlock_repeater", willow = "fire_brigade_whistle", wolfgang = "sledgehammer", wurt = "halberd" }) do
+    -- Earlier steps leave monsters behind, and a team above level 20 whose guns no longer jam for Wilson
+    local level = world.bastion_level
+    world.bastion_level = 1
+    world:PushEvent("ms_setphase", "day")
+    Sleep(0.3)
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    for who, id in pairs({ wilson = "flintlock_repeater", willow = "fire_brigade_whistle", wolfgang = "sledgehammer", wurt = "halberd", winona = "factory_arbalest" }) do
         local w = SpawnPrefab(who)
         w.entity:SetCanSleep(false)
         w.Transform:SetPosition(ax + 4, 0, az - 4)
@@ -1569,6 +1577,7 @@ function steps.new_weapons()
     shots = {}
     attacker.random = function() return 0 end
     local hp, _, lost = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
+    world.bastion_level = level
     check("a gun can jam, and then hits nothing", lost == 1 and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
     attacker.random = math.random
     w:Remove()
@@ -1966,12 +1975,12 @@ function steps.new_skills()
     front.Transform:SetPosition(ax + 9, 0, az); back.Transform:SetPosition(ax + 9, 0, az + 5)
     Sleep(0.3)
     before = lost(back)
-    attacker:FireWeapon(attacker.slots[1])
+    attacker:FireWeapon(attacker.slots[3])
     local without = lost(back) - before
     procs:AddPowerup("commitment_issues")
     front.Transform:SetPosition(ax + 9, 0, az); back.Transform:SetPosition(ax + 9, 0, az + 5)
     Sleep(0.3)
-    attacker:FireWeapon(attacker.slots[1])
+    attacker:FireWeapon(attacker.slots[3])
     check("Arrow with Commitment Issues: jumps to an enemy beside the line", without == 0 and lost(back) - before > 0, lost(back) - before)
     health:DoDelta(-10000)
     check("without a beard a deadly hit kills", health:IsDead())
@@ -2360,7 +2369,7 @@ function steps.interface()
                 assert((clicked ~= nil) == (Lobby.READY[button.herocharacter] ~= nil), "wrong for " .. button.herocharacter)
             end
         end
-        assert(table.concat(open, " ") == "wilson willow wolfgang wurt", "these can be picked: " .. table.concat(open, " "))
+        assert(table.concat(open, " ") == "wilson willow wolfgang winona wurt", "these can be picked: " .. table.concat(open, " "))
         assert(select_screen:GetCharacter() == "wurt", "a dark character took the portrait")
         return shut .. " are dark"
     end)
@@ -2371,8 +2380,8 @@ function steps.interface()
         local Widget = require("widgets/widget")
         local Plan = require("widgets/st_plan")
         local applied
-        rawset(_G, "TheInventory", { HasSupportForOfflineSkins = function() return true end, CheckOwnership = function(_, skin) return skin == "wurt_shadow" or skin == "wilson_victorian" or skin == "willow_survivorp" end })
-        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt" }) do
+        rawset(_G, "TheInventory", { HasSupportForOfflineSkins = function() return true end, CheckOwnership = function(_, skin) return skin == "wurt_shadow" or skin == "wilson_victorian" or skin == "willow_survivorp" or skin == "winona_factory" end })
+        for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt", "winona" }) do
             local panel = Widget("panel")
             panels[#panels + 1] = panel
             function panel:ChangeTitle(str) if str == "Skill plan" then titles = titles + 1 end end
@@ -2385,10 +2394,10 @@ function steps.interface()
             function loadout:_ApplySkins(skins) applied = skins.base end
             Plan.Attach(loadout)
             assert(not loadout.loadout_root.wardrobe_root.shown and not loadout.switch_context_button.shown and not loadout.portraitbutton.shown, "part of the wardrobe is still there")
-            assert(applied == ({ wurt = "wurt_shadow", wilson = "wilson_victorian", willow = "willow_survivorp", wolfgang = "wolfgang_none" })[character] and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
+            assert(applied == ({ wurt = "wurt_shadow", wilson = "wilson_victorian", willow = "willow_survivorp", wolfgang = "wolfgang_none", winona = "winona_factory" })[character] and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
             local plan = loadout.st_plan
             assert(plan.bottom > -190, character .. "'s skills run into the line below them: " .. plan.bottom)
-            local starts = { wilson = "Flintlock Repeater", willow = "Fire Brigade Whistle", wolfgang = "Sledgehammer", wurt = "Halberd, Knight's Plate, Bascinet" }
+            local starts = { wilson = "Flintlock Repeater", willow = "Fire Brigade Whistle", wolfgang = "Sledgehammer", wurt = "Halberd, Knight's Plate, Bascinet", winona = "Factory Arbalest" }
             assert(plan.start:GetString() == starts[character], character .. " starts with " .. plan.start:GetString())
             assert(plan.detail.status:GetString() == "You start with this", "the starting weapon's card is not open: " .. plan.detail.status:GetString())
             local first = plan.trait
@@ -2402,14 +2411,14 @@ function steps.interface()
                 tile.root.button.onclick()
             end
         end
-        for who, name in pairs({ wurt = "The Triumphant", wilson = "The Victorian", willow = "The Survivor", wolfgang = "The Giant" }) do
+        for who, name in pairs({ wurt = "The Triumphant", wilson = "The Victorian", willow = "The Survivor", wolfgang = "The Giant", winona = "The Industrious" }) do
             local skin = require("defs/characters")[who].skin
             assert(PrefabExists(skin) and STRINGS.SKIN_NAMES[skin] == name, "wrong skin for " .. who .. ": " .. tostring(STRINGS.SKIN_NAMES[skin]))
         end
     end)
     rawset(_G, "TheInventory", inventory) -- also when the step above fails
     Sleep(0.1) -- the title is set a moment later; no Sleep inside try
-    check("interface: the panel is called Skill plan", titles == 4, titles)
+    check("interface: the panel is called Skill plan", titles == 5, titles)
     for _, panel in ipairs(panels) do panel:Kill() end
     try("attack effects", function()
         local fx = require("attack_fx")
@@ -2437,6 +2446,168 @@ local function dummy(prefab, x, z, stun)
     mob.components.horde_unit.ApplyKnockback = function() end
     mob.Transform:SetPosition(x, 0, z)
     return mob
+end
+
+-- The monsters of waves 12, 15 and 18
+function steps.newcomers()
+    local DEFS, Damage = require("defs/enemies").ENEMIES, require("damage")
+    local again, attacker, health = calm(), bot.components.auto_attacker, bot.components.health
+    bot:StopUpdatingComponent(attacker)
+    health:SetMaxHealth(50000)
+    local wall = find_pad("WALL", 12, 5)
+    bot.Transform:SetPosition(ax + 9, 0, az + 5)
+    world:PushEvent("ms_setphase", "night")
+    Sleep(0.3)
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    world.components.spatial_grid.GetActiveCount = function() return 1000 end -- nothing else comes
+    wall.hp = wall.max_hp
+    local spitter = dummy("horde_spider_spitter", ax + 16, az + 5)
+    local before = damage_taken
+    check("a Spitter hits over the wall, and not the wall", wait_until(function() return damage_taken > before end, 8) and wall.hp == wall.max_hp,
+        string.format("%.1f damage, wall %d/%d", damage_taken - before, wall.hp, wall.max_hp))
+    spitter:Remove()
+
+    local hider = dummy("horde_spider_hider", ax + 20, az + 20, 30)
+    local open = Damage.EnemyFactor(hider, "morning_star")
+    Damage.HitEnemy(hider, 10, "morning_star", bot, "bot", true)
+    local shut = Damage.EnemyFactor(hider, "morning_star")
+    hider.components.horde_unit.stun_timer = 0
+    Sleep(0.8)
+    local hidden = hider.AnimState:IsCurrentAnimation("hide_loop")
+    check("a Cave Spider hides in its shell after a hit", hidden and math.abs(shut / open - 1 + DEFS.spider_hider.shell_less) < 0.01, string.format("takes %.2f, then %.2f", open, shut))
+    check("and comes out again", wait_until(function() return hider.components.horde_unit.shell_timer <= 0 and Damage.EnemyFactor(hider, "morning_star") == open end, 4))
+    hider:Remove()
+
+    local chance = DEFS.firehound.embers_wall_chance
+    DEFS.firehound.embers_wall_chance = 1
+    bot.Transform:SetPosition(ax + 14.4, 0, az + 5)
+    wall.hp = wall.max_hp
+    local hound = dummy("horde_firehound", ax + 14, az + 5, 30)
+    hound.components.health:Kill()
+    local lit = wait_until(function() return bot.components.bastion_burning:IsBurning() end, 2)
+    check("a dead Red Hound leaves embers: they burn a player and hay", lit and wait_until(function() return wall.hp < wall.max_hp end, 4), string.format("wall %d/%d", wall.hp, wall.max_hp))
+    DEFS.firehound.embers_wall_chance = chance
+    world.components.spatial_grid.GetActiveCount = nil
+    world:PushEvent("ms_setphase", "day")
+    Sleep(0.5)
+    bot:StartUpdatingComponent(attacker)
+    again()
+end
+
+-- The Spider Queen and the Varg, when they come and what they do
+function steps.bosses()
+    local DEFS, Bosses = require("defs/enemies").ENEMIES, require("wave_bosses")
+    local state, legs, health, wave = world.net.components.bastion_state, bot.components.locomotor, bot.components.health, world.bastion_wave
+    local again = calm()
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    health:SetMaxHealth(50000)
+    bot.Transform:SetPosition(ax + 2, 0, az + 7)
+    local function clear() for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 120, { "horde_enemy" })) do e:Remove() end end
+    for at, id in pairs({ [10] = "spiderqueen", [20] = "warg" }) do
+        world:PushEvent("ms_setphase", "day"); Sleep(0.3)
+        world.bastion_wave = at
+        world:PushEvent("ms_setphase", "night"); Sleep(1)
+        local boss = Bosses.Living()[1]
+        local x, _, z = 0, 0, 0
+        if boss then x, _, z = boss.Transform:GetWorldPosition() end
+        local which, share = state:GetBoss()
+        check("the " .. DEFS[id].name .. " comes with wave " .. at, boss and boss.prefab == "horde_" .. id and boss.components.health.maxhealth == Bosses.Health(id, #AllPlayers) and which > 0 and share > 0.95,
+            boss and string.format("%d health, bar %s at %.2f, %.0f away", boss.components.health.maxhealth, tostring(which), share or -1, math.sqrt((x - ax) ^ 2 + (z - az) ^ 2)))
+        if boss then
+            check("and walks to the Fortress", wait_until(function()
+                local bx, _, bz = boss.Transform:GetWorldPosition()
+                return (bx - ax) ^ 2 + (bz - az) ^ 2 < (x - ax) ^ 2 + (z - az) ^ 2 - 100
+            end, 12))
+            local gold = world.bastion_gold
+            boss.components.health:Kill()
+            Sleep(0.5)
+            check("its death pays the team", world.bastion_gold >= gold + DEFS[id].boss_gold and state:GetBoss() == 0, string.format("%d gold", world.bastion_gold - gold))
+        end
+        clear()
+    end
+    world.bastion_wave = wave
+    world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    clear()
+
+    local ox, oz = open_ground(30, 6)
+    local bx, bz = ax + ox * 30, az + oz * 30
+    bot.Transform:SetPosition(bx, 0, bz)
+    local hexed, full = bot.components.bastion_hexed, legs:GetRunSpeed()
+    local queen = Bosses.Spawn("spiderqueen", bx + 9, bz)
+    queen.components.health:SetMaxHealth(1000000)
+    queen.components.horde_unit.boss.web_in = 0
+    queen.components.horde_unit.boss.brood_in = 99
+    local warned = wait_until(function() return queen.AnimState:IsCurrentAnimation("taunt") end, 2)
+    check("the Spider Queen warns, and her web slows the player to half speed", warned and wait_until(function() return hexed:IsWebbed() end, 4) and math.abs(legs:GetRunSpeed() / full - 0.5) < 0.02,
+        string.format("speed %.1f to %.1f", full, legs:GetRunSpeed()))
+    bot.components.bastion_burning:Ignite(0)
+    check("fire frees them", wait_until(function() return not hexed:IsWebbed() end, 1) and legs:GetRunSpeed() > full * 0.98, string.format("%.1f", legs:GetRunSpeed()))
+    queen.components.horde_unit.boss.web_in, queen.components.horde_unit.boss.brood_in = 99, 0
+    local function spiders() return #TheSim:FindEntities(bx, 0, bz, 30, { "horde_enemy" }) - 1 end
+    check("she lays a brood", wait_until(function() return spiders() >= DEFS.spiderqueen.brood_size end, 4), spiders() .. " spiders")
+    queen.components.horde_unit.boss.brood_in = 99
+    Sleep(2) -- until the brood is out
+    local qx, _, qz = queen.Transform:GetWorldPosition()
+    bot.Transform:SetPosition(qx + 2.5, 0, qz)
+    local bitten, hardest, Delta = damage_taken, 0, health.DoDelta
+    health.DoDelta = function(self, d, ...) hardest = math.max(hardest, -d); return Delta(self, d, ...) end
+    local bit = wait_until(function() return hardest >= DEFS.spiderqueen.attack_damage * 0.5 end, 8)
+    health.DoDelta = Delta
+    check("and bites", bit, string.format("%.0f damage, the hardest %.0f", damage_taken - bitten, hardest))
+    clear()
+
+    local varg = Bosses.Spawn("warg", bx + 9, bz)
+    varg.components.health:SetMaxHealth(1000000)
+    varg.components.horde_unit.boss.howl_in = 0
+    local howled = wait_until(function() return varg.AnimState:IsCurrentAnimation("howl") end, 2)
+    check("the Varg howls: hounds come, and hunt one player", howled and wait_until(function() return hexed:IsHunted() and spiders() >= DEFS.warg.howl_hounds end, 4), spiders() .. " hounds")
+    check("the hunt ends", wait_until(function() return not hexed:IsHunted() and Bosses.Prey() == nil end, DEFS.warg.hunt_seconds + 2))
+    clear()
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
+    again()
+end
+
+-- Winona with her arbalest, and what the towers make of it
+function steps.winona()
+    local Overtime, TRAIT = require("components/bastion_overtime"), require("defs/characters").winona
+    local again = calm()
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    local w = SpawnPrefab("winona")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 9, 0, az + 5)
+    Sleep(0.5)
+    local arms = w.components.auto_attacker
+    w:StopUpdatingComponent(arms)
+    check("Winona starts with the Factory Arbalest and 150 health", arms.held == "factory_arbalest" and w.components.health.maxhealth == TRAIT.base_health, w.components.health.maxhealth .. " health")
+    check_drawing(w, nil, "st_factory_arbalest", "and it shows our own drawing")
+    table.insert(AllPlayers, w)
+    local tower = find_pad("TOWER", 11, 11)
+    local x, _, z = tower.inst.Transform:GetWorldPosition()
+    local near = Overtime.TowerSpeed(x, z)
+    check("towers near her shoot faster, those far away do not", near == 1 + TRAIT.overtime_speed and Overtime.TowerSpeed(ax - 11, az - 11) == 1, near)
+    -- A weak one right at the tower, a strong one further out: she hits the strong one, and then the Ballista does too
+    local weak, strong = dummy("horde_swarmer", ax + 14, az + 14, 60), dummy("horde_swarmer", ax + 20, az + 9, 60)
+    weak.components.health:SetMaxHealth(500000)
+    local Queue, at_strong, at_weak = world.QueueBastionAttack, 0, 0
+    world.QueueBastionAttack = function(self, id, sx, sz, tx, tz, ...)
+        if id == "ballista" and math.abs(sx - x) < 1 and math.abs(sz - z) < 1 then
+            if math.abs(tx - ax - 20) < 1.5 and math.abs(tz - az - 9) < 1.5 then at_strong = at_strong + 1 else at_weak = at_weak + 1 end
+        end
+        return Queue(self, id, sx, sz, tx, tz, ...)
+    end
+    Sleep(3)
+    local first = at_strong
+    arms:FireWeapon(arms.slots[1])
+    local marked = Overtime.IsMarked(strong) and not Overtime.IsMarked(weak)
+    at_strong, at_weak = 0, 0
+    Sleep(3)
+    world.QueueBastionAttack = Queue
+    check("the bolt marks the enemy with the most health, and the Ballista changes to it", marked and first == 0 and at_strong >= 2 and at_weak == 0,
+        string.format("before: %d shots at it, after: %d at it and %d at the other", first, at_strong, at_weak))
+    for i = #AllPlayers, 1, -1 do if AllPlayers[i] == w then table.remove(AllPlayers, i) end end
+    weak:Remove(); strong:Remove(); w:Remove()
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
+    again()
 end
 
 -- Both boxes, built up with U
@@ -2869,6 +3040,116 @@ function steps.respawn()
         and math.abs(procs.armor - (armour - nights * DEF.armor_per_level)) < 0.001, string.format("%d nights, %d to %d maximum health", nights, top, bot.components.health.maxhealth))
     local held = bot.components.auto_attacker.held
     check("and still holds the weapon", held ~= nil and shows(bot, require("weapon_pose").POSES[held].build), held)
+end
+
+-- A run that is saved here, and looked at again by steps.save_back after the server has started anew with the same world
+function steps.save_out()
+    local record = {}
+    calm()
+    world:PushEvent("ms_setphase", "day")
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    -- A player who leaves and comes back. DST does this with GetSaveRecord and SpawnSaveRecord too
+    local w = SpawnPrefab("wilson")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 5, 0, az + 5)
+    Sleep(0.3)
+    local function State(p)
+        local c, skills, arms = p.components, {}, {}
+        for id, n in pairs(c.proc_engine.powerups) do skills[#skills + 1] = id .. " " .. n end
+        for _, slot in ipairs(c.auto_attacker.slots) do arms[#arms + 1] = slot.id .. " " .. slot.level end
+        table.sort(skills)
+        return string.format("%s, holds %s, %s, beard %d, health %.0f/%.0f, armour %.1f, might %.2f, sword %d, rejected %s, kissed %s, %d rocks",
+            table.concat(arms, ", "), c.auto_attacker.held, table.concat(skills, ", "), c.bastion_beard.level, c.health.currenthealth, c.health.maxhealth, c.proc_engine.armor,
+            c.proc_engine.might_bonus, c.bastion_gear:GetLevel("honed_edge") + c.bastion_gear:GetLevel("cleaning_oil"), tostring(c.bastion_unlocks.rejected.ham_bat), tostring(p._st_frog_kissed:value()),
+            c.bastion_backpack.counts.rocks or 0)
+    end
+    local c, GEAR = w.components, require("defs/gear").GEAR
+    for _ = 1, 2 do c.auto_attacker:AddWeapon("flintlock_repeater") end
+    c.auto_attacker:AddWeapon("crossbow"); c.auto_attacker:HoldWeapon("crossbow")
+    c.proc_engine:AddPowerup("magnifying_glass", 3); c.proc_engine:AddPowerup("cowards_shoes", 2); c.proc_engine:AddVeteran(2)
+    for id, def in pairs(GEAR) do if def.levels and (def.only or "wilson") == "wilson" then c.bastion_gear.levels[id] = 1; c.bastion_gear:Apply(def) end end
+    for _ = 1, 3 do c.bastion_beard:Grow() end
+    c.bastion_unlocks.rejected.ham_bat = true
+    w._st_frog_kissed:set(true)
+    c.bastion_backpack:Add("rocks", 4)
+    c.health:SetCurrentHealth(c.health.maxhealth - 37)
+    local before, speed = State(w), c.locomotor:GetRunSpeed()
+    local level = world.bastion_level
+    world.bastion_level = level + 3
+    w.st_cards_level = level + 1 -- two levels have gone by without them
+    w._bastion_drafts_waiting = { "gift_box" }
+    record = w:GetSaveRecord()
+    w:Remove()
+    Sleep(0.1)
+    w = SpawnSaveRecord(record)
+    w.entity:SetCanSleep(false)
+    Sleep(0.3)
+    check("a player who comes back has everything", State(w) == before and math.abs(w.components.locomotor:GetRunSpeed() - speed) < 0.01, before .. " -> " .. State(w))
+    check("and picks cards for what the team reached meanwhile", table.concat(w._bastion_drafts_waiting, " ") == "gift_box catch_up catch_up" and w.st_cards_level == level + 3, table.concat(w._bastion_drafts_waiting, " "))
+    GetModRPCHandler("SurviveTogether", "RequestBuild")(w)
+    check("as soon as their screen is there", w._bastion_draft ~= nil and w._bastion_draft.source == "gift_box" and #w._bastion_drafts_waiting == 2)
+    -- Dead when they left: dead when they come back, and then the usual minute
+    w.components.health:DoDelta(-10000)
+    Sleep(1)
+    record = w:GetSaveRecord()
+    w:Remove()
+    w = SpawnSaveRecord(record)
+    w.entity:SetCanSleep(false)
+    local respawn = w.components.bastion_respawn
+    local lies = wait_until(function() return respawn.left end, 12)
+    respawn.left = 2
+    check("a dead player comes back dead, and returns after the usual time", lies and wait_until(function() return not w.components.health:IsDead() and w.sg:HasStateTag("idle") end, 15)
+        and w.components.auto_attacker:GetLevel("crossbow") == 1, w.components.health.currenthealth .. " health")
+    w:Remove()
+    local late = SpawnPrefab("willow")
+    Sleep(0.3)
+    check("somebody new gets a pick for every level", #late._bastion_drafts_waiting == level + 2, #late._bastion_drafts_waiting)
+    late:Remove()
+
+    -- The world
+    world:AddBastionGold(333 - world.bastion_gold)
+    world.bastion_level, world.bastion_xp, world.bastion_wave = 4, 5, 7
+    world.st_ambushes, world.st_made, world.st_stage = 6, { bot_made = true }, 1
+    local wall, gate, tower, keep = find_pad("WALL", 12, 5), find_pad("GATE", 0, 12), find_pad("TOWER", 11, 11), find_pad("CITADEL")
+    wall.tier = 2; wall.max_hp = wall:ComputeMaxHP(2); wall.hp = wall.max_hp / 2
+    gate:TakeDamage(1000000)
+    tower.tier, tower.branch_id = 3, "pylon"; tower.max_hp = tower:ComputeMaxHP(3); tower.hp = tower.max_hp
+    keep.tier = 3; keep.max_hp = keep:ComputeMaxHP(3); keep.hp = keep.max_hp * 0.75
+    world.components.bastion_storage:Clear()
+    stock("rocks", 12)
+    local Sites = require("building_sites")
+    for _, b in ipairs(Sites.LIST) do Sites.Resume(world, b, b.card == "sales_stall") end
+    world.bastion_stall.st_level:set(3); world.bastion_stall.st_bought:set("log:2")
+    local torch = SpawnPrefab("st_torch_stand")
+    torch.Transform:SetPosition(ax + 20, 0, az)
+    torch.components.bastion_fire.hp = 11
+    world.components.xp_manager:SpawnGem(ax + 30, az, 9)
+    local boss = require("wave_bosses").Spawn("warg", ax + 40, az, 5000)
+    boss.components.health:SetCurrentHealth(2500)
+    boss:StopUpdatingComponent(boss.components.horde_unit)
+    check("the world has something to save", world.components.bastion_run:OnSave().level == 4)
+end
+
+function steps.save_back()
+    local state = world.net.components.bastion_state
+    check("the run goes on: gold, level, wave and experience", world.bastion_gold == 333 and world.bastion_level == 4 and world.bastion_xp >= 5 and world.bastion_wave == 7 and state:GetWave() == 7 and state:GetGold() == 333,
+        string.format("%d gold, level %d, wave %d", world.bastion_gold, world.bastion_level, world.bastion_wave))
+    check("what the team made, and the last stand", world.st_ambushes == 6 and world.st_made ~= nil and world.st_made.bot_made and state:GetStage() == 1)
+    local portal = TheSim:FindFirstEntityWithTag("multiplayer_portal")
+    check("the Fortress stands where it was, once", portal:GetDistanceSqToPoint(ax, 0, az - 5) < 0.01 and #TheSim:FindEntities(ax, 0, az, 3, { "bastion_citadel" }) == 1
+        and #world.bastion_pads == 1 + #require("defs/pads").FORTRESS.pads, #world.bastion_pads .. " pieces")
+    local wall, gate, tower, keep = find_pad("WALL", 12, 5), find_pad("GATE", 0, 12), find_pad("TOWER", 11, 11), find_pad("CITADEL")
+    local function Share(p) return p.hp / p.max_hp end
+    check("with the same pieces", wall.tier == 2 and math.abs(Share(wall) - 0.5) < 0.05 and gate.is_destroyed and tower.branch_id == "pylon" and tower.tier == 3 and keep.tier == 3 and math.abs(Share(keep) - 0.75) < 0.05
+        and tower.pieces[1].AnimState:GetBuild() == "st_tower_pylon", string.format("%s %.2f, %s destroyed %s, %s, %s %.2f", wall:GetName(), Share(wall), gate:GetName(), tostring(gate.is_destroyed), tower:GetName(), keep:GetName(), Share(keep)))
+    check("the storage box", world.components.bastion_storage.counts.rocks == 12, world.components.bastion_storage.counts.rocks)
+    local stalls, fires = TheSim:FindEntities(ax, 0, az, 30, { "st_stall" }), TheSim:FindEntities(ax, 0, az, 30, { "st_fire" })
+    check("the stall, the plan of the hearth and the torch", #stalls == 1 and stalls[1].st_level:value() == 3 and stalls[1].st_bought:value() == "log:2" and world.bastion_hearth_site ~= nil and world.bastion_hearth == nil
+        and #fires == 1 and fires[1].components.bastion_fire.hp == 11, string.format("%d stalls, %d torches", #stalls, #fires))
+    local boss = require("wave_bosses").Living()[1]
+    check("the boss with his wounds, and the gem", boss ~= nil and boss.prefab == "horde_warg" and boss.components.health.maxhealth == 5000 and boss.components.health.currenthealth <= 2500 and #world.components.xp_manager.gems >= 1,
+        boss and boss.components.health.currenthealth)
+    if boss then boss:Remove() end
 end
 
 world:StartThread(function()

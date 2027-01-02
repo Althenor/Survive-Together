@@ -4,16 +4,18 @@
 local DEFS = require("defs/enemies")
 local ENEMIES, WAVES, SPAWNING = DEFS.ENEMIES, DEFS.WAVES, DEFS.SPAWNING
 
-local NEW = {} -- monsters that join later, earliest wave first
+local NEW, BOSSES = {}, {} -- monsters that join later and bosses, earliest wave first
 for id, def in pairs(ENEMIES) do
-    if def.appears_wave then NEW[#NEW + 1] = id end
+    if def.appears_wave then table.insert(def.wave_boss and BOSSES or NEW, id) end
 end
-table.sort(NEW, function(a, b)
+local function Earlier(a, b)
     local x, y = ENEMIES[a].appears_wave, ENEMIES[b].appears_wave
     return x == y and a < b or x < y
-end)
+end
+table.sort(NEW, Earlier)
+table.sort(BOSSES, Earlier)
 
-local M = {}
+local M = { BOSSES = BOSSES }
 
 -- Days since the run began, with the part of the present day: 0 on the first morning, 1 on the second.
 -- Strength and numbers grow with it all the time, not in steps at dawn.
@@ -36,9 +38,9 @@ function M.Numbers(progress)
     return M.Group(progress) / M.Group(0)
 end
 
--- A whole number of monsters. A group of 5.3 is 6 in 3 of 10 cases. roll: 0 to 1, random unless given
-function M.Count(progress, roll)
-    local group = M.Group(progress)
+-- A whole number of monsters. A group of 5.3 is 6 in 3 of 10 cases. roll: 0 to 1, random unless given. share: only a part of them
+function M.Count(progress, roll, share)
+    local group = M.Group(progress) * (share or 1)
     return math.floor(group) + ((roll or math.random()) < group % 1 and 1 or 0)
 end
 
@@ -66,6 +68,11 @@ function M.Pick(wave, roll)
         end
     end
     return "swarmer"
+end
+
+-- The boss of this wave, or nil
+function M.Boss(wave)
+    for _, id in ipairs(BOSSES) do if ENEMIES[id].appears_wave == wave then return id end end
 end
 
 -- Names of the monsters that come for the first time in this wave

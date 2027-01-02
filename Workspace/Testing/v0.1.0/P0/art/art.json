@@ -18,6 +18,10 @@
     "image": "crossbow.png",
     "hand": [82, 209]
   },
+  "st_factory_arbalest": {
+    "image": "factory_arbalest.png",
+    "hand": [95, 189]
+  },
   "st_sledgehammer": {
     "image": "sledgehammer.png",
     "hand": [76, 222]

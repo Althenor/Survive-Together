@@ -2,7 +2,7 @@
 
 A co-op mod for **Don't Starve Together** that turns survival into horde defence. By day you scout, gather gold and build up your keep. By night, waves march on your Fortress, and your weapons fire on their own while you focus on moving and choosing upgrades.
 
-> **Status: early prototype (v0.1.0).** The core loop runs in the game, but the fortress and your upgrades are not saved, and it still uses a normal survival map instead of its own arena. There is no Workshop release.
+> **Status: early prototype (v0.1.0).** The core loop runs in the game and a run can be left and continued, but it still uses a normal survival map instead of its own arena. There is no Workshop release.
 
 ## The idea
 
@@ -18,16 +18,16 @@ It draws on *Vampire Survivors*, *Deep Rock Galactic: Survivor*, *Thronefall* an
 
 | In the code | Still to come |
 |---|---|
-| 13 weapons to switch between, 33 skills (15 of them for one character only) and 18 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | |
+| 14 weapons to switch between, 33 skills (15 of them for one character only) and 18 fortress upgrades, chosen from level-up cards. Each is common, rare or unique: common and rare ones stack, a unique one can be had once. Axe and pickaxe go in the free hand | |
 | A fortress whose walls and gates hold enemies back until they break, with 4 corner towers and a Keep in the middle that shoots arrows and that players can climb. The Keep grows from hay to gold; towers start as hay Ballistas, and cards unlock the other types once they are stone. Hay and wood can burn, and rain slows the fire. All of it is drawn for this mod and shown solid from every camera direction. Walls that hide you turn see-through | |
 | A backpack for 15 to 60 items, depending on the character, that slows you down by the weight of what you carry, emptied into the team's storage box in the fort. Opposite it stands the treasure box. If monsters break a box, the materials or the gold in it are gone; both can be built up, first in wood, then in stone and gold. A fallen Keep is rebuilt for gold; without gold that works only once, and then the game is over. Whoever gets through wave 100 wins. Cards can add a sales stall and a hearth that smokes food | |
 | A character screen with only the ready characters lit up, and a skill plan that puts a star on the cards you want, and a minimap that points to the fort | |
 | Frogs you can kiss once a day to get health back | |
-| A Forge for armour, weapon upgrades, tools, healing, torches and campfires. Towers hit harder in torchlight, and food cooked on a campfire heals more | Saving what you built |
+| A Forge for armour, weapon upgrades, tools, healing, torches and campfires. Towers hit harder in torchlight, and food cooked on a campfire heals more | |
 | Five damage types: every attack has one or two, and characters, armour, monsters and walls resist some and are weak to others. Fire can set monsters and players alight | |
-| Wilson, Willow, Wolfgang and Wurt, who is a paladin, each with a passive and a starting weapon that only they can have. Badly hurt, Wolfgang may turn into a werewolf whose claws also hurt friends | Passives for the other characters |
-| 6 enemy types; every wave brings more of them, each very slightly stronger, with new kinds from wave 3. Some drop building materials. The Butcher Mole tunnels up to players and brings down the walls and towers it digs under; killing it gives cards or a rare material. Now and then a monster drops a gift box with cards for everyone | Bosses, attack patterns that change from night to night |
-| Shared XP, gold and dawn rebuilds | Saving a run, and enough new monsters for 100 waves ([plan](Workspace/Testing/v0.1.0/P0/review/wave_plan.md)) |
+| Wilson, Willow, Wolfgang, Winona, who makes towers near her faster, and Wurt, who is a paladin, each with a passive and a starting weapon that only they can have. Badly hurt, Wolfgang may turn into a werewolf whose claws also hurt friends | Passives for the other characters |
+| 9 enemy types and two bosses, the Spider Queen in wave 10 and the Varg in wave 20, each with an ability of their own; every wave brings more of them, each very slightly stronger, with new kinds from wave 3. Some drop building materials. The Butcher Mole tunnels up to players and brings down the walls and towers it digs under; killing it gives cards or a rare material. Now and then a monster drops a gift box with cards for everyone | Eight more bosses, attack patterns that change from night to night |
+| Shared XP, gold and dawn rebuilds. A run is saved at every dawn and when the host leaves; who comes back has their build and picks cards for the levels they missed | Waves that grow with the team, and enough new monsters for 100 waves ([plan](Workspace/Testing/v0.1.0/P0/review/wave_plan.md)) |
 | | Its own arena map |
 
 Open work is listed in order in the [todo tracker](Workspace/todo-tracker.md), and known problems are in the [review tracker](Workspace/review-tracker.md).

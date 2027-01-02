@@ -364,6 +364,7 @@ return {
         group = "fortress",
         flavor = "Bouncy castle, hostile edition.",
         wall_kick_per_stack = 9,
+        max_copies = 3,
     },
     beefalo_wool_insulation = {
         id = "beefalo_wool_insulation",
@@ -407,6 +408,7 @@ return {
         chill_per_stack = 0.2,
         slowest = 0.4,
         slow_duration = 2,
+        max_copies = 3,
     },
     explosive_rubble = {
         id = "explosive_rubble",

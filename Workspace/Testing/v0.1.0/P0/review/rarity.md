@@ -32,12 +32,12 @@ Nothing epic can be drawn or dropped yet.
 |  | Common | Rare | Unique | Epic |
 |---|---|---|---|---|
 | Materials | Rocks, Cut Stone, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gold Nugget, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |  |
-| Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |  |
+| Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle, Factory Arbalest |  |
 | Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |  |
 | Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Bombard Cannon Plans, Arcane Moon Pylon Plans, Blade-Whirl Bastion Plans, Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Gunpowder-Filled Torches, Morning Clean-Up Crew, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |  |
 | Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe, Torch Stand, Campfire | Marble Suit, Curiosity Trade-In | Houndskull Helmet |  |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |  |
-| Character traits |  |  |  | Beard of Preparation, Firestarter, Berserk, Werewolf, Paladin's Oath |
+| Character traits |  |  |  | Beard of Preparation, Firestarter, Berserk, Werewolf, Overtime, Paladin's Oath |
 
 ## How a skill or fortress card is chosen
 
@@ -191,7 +191,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Weapons
 
-3 common, 6 rare, 4 unique. Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.
+3 common, 6 rare, 5 unique. Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.
 
 | Item | Look | Tier | Change to | Highest level | Damage per second at level 1 | At level 5 | At the highest level | Note |
 |---|---|---|---|---|---|---|---|---|
@@ -202,12 +202,13 @@ Weapons stack by levelling up. Common ones go further.
 | Ham Bat `weapon_tiers.ham_bat.tier` | <img src="https://dontstarve.wiki.gg/images/Ham_Bat.png?5d0157" alt="hambat" height="48"> | Rare |  | 6 | 24 | 42 | 46 |  |
 | Morning Star `weapon_tiers.morning_star.tier` | <img src="../art/morning_star.png" alt="st_morning_star" height="48"> | Rare |  | 6 | 23 | 39 | 43 |  |
 | Black Powder Revolver `weapon_tiers.black_powder_revolver.tier` | <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="48"> | Rare |  | 6 | 36 | 100 | 121 |  |
-| Crossbow `weapon_tiers.crossbow.tier` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | Rare |  | 6 | 33 | 56 | 62 |  |
+| Crossbow `weapon_tiers.crossbow.tier` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> | Rare |  | 6 | 58 | 99 | 110 |  |
 | Hook Gun `weapon_tiers.hook_gun.tier` | <img src="../art/hook_gun.png" alt="st_hook_gun" height="48"> | Rare |  | 6 | 45 | 77 | 86 |  |
 | Halberd `weapon_tiers.halberd.tier` | <img src="../art/halberd.png" alt="st_halberd" height="48"> | Unique |  | 5 | 25 | 86 | 86 | Wurt starts with it, only Wurt can have it |
 | Flintlock Repeater `weapon_tiers.flintlock_repeater.tier` | <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | Unique |  | 5 | 35 | 95 | 95 | Wilson starts with it, only he can have it |
 | Sledgehammer `weapon_tiers.sledgehammer.tier` | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | Unique |  | 5 | 27 | 111 | 111 | Wolfgang starts with it, only he can have it |
 | Fire Brigade Whistle `weapon_tiers.fire_brigade_whistle.tier` | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> | Unique |  | 5 | 25 | 68 | 68 | Willow starts with it, only she can have it |
+| Factory Arbalest `weapon_tiers.factory_arbalest.tier` | <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> | Unique |  | 5 | 58 | 99 | 99 | Winona starts with it, only Winona can have it |
 
 ## Skills
 
@@ -341,7 +342,7 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Character traits
 
-5 epic. Every character starts with their own, and nobody else can get it. The numbers are on the [characters page](characters.md).
+6 epic. Every character starts with their own, and nobody else can get it. The numbers are on the [characters page](characters.md).
 
 | Item | Look | Tier | Change to | Who has it | What it does | Note |
 |---|---|---|---|---|---|---|
@@ -349,6 +350,7 @@ Weapons stack by levelling up. Common ones go further.
 | Firestarter `trait_tiers.willow.tier` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | Epic |  | Willow | Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has a 10% chance to explode for 50% of the hit's damage, which hurts teammates and the fort too. Fire hurts you 90% less. |  |
 | Berserk `trait_tiers.wolfgang.tier` | <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | Epic |  | Wolfgang | Kills and a heavy backpack (60 items) give up to +60% damage, but only +30% at 50% hunger or less, and make you up to 15% slower. Kills fade after 6 seconds. Badly hurt: werewolf form. You take 20% less from blunt. |  |
 | Werewolf `trait_tiers.werewolf.tier` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | Epic |  | Wolfgang | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills give 10 health and 10 food. Drops your backpack, hurts teammates and the fort. |  |
+| Overtime `trait_tiers.winona.tier` | <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="48"> | Epic |  | Winona | Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas aim at whatever your Factory Arbalest hits. |  |
 | Paladin's Oath `trait_tiers.wurt.tier` | <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | Epic |  | Wurt | Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire. |  |
 
 ## Proposal: epic cards

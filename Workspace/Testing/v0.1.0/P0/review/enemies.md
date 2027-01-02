@@ -2,7 +2,7 @@
 
 <!-- GENERATED from manifests/enemies.json. Only the "Change to" column is yours to edit. -->
 
-Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
+Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way, and a boss comes at nightfall of waves 10 and 20. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
@@ -10,9 +10,11 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
 
-| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> |
+| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
-| Spider | Spider Warrior | Hound | Clockwork Knight | Crawling Horror | Butcher Mole |
+| Spider | Spider Warrior | Hound | Clockwork Knight | Crawling Horror | Spitter |
+| <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="64"> |  |
+| Cave Spider | Red Hound | Butcher Mole | Spider Queen | Varg |  |
 
 ## Night by night
 
@@ -29,9 +31,18 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | 7 | 17 | x5.17 | x1.07 | 10% | 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage; Crawling Horror 150 health, 15 damage |
 | 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage; Crawling Horror 151 health, 15 damage |
 | 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage; Crawling Horror 152 health, 15 damage |
-| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage |
+| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage; **boss: Spider Queen**, 4,000 health |
 | 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage |
-| 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage |
+| 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage; Spitter 123 health, 11 damage |
+| 13 | 29 | x8.80 | x1.13 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 395 health, 28 damage; Crawling Horror 158 health, 16 damage; Spitter 124 health, 11 damage |
+| 14 | 31 | x9.41 | x1.14 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 399 health, 28 damage; Crawling Horror 159 health, 16 damage; Spitter 125 health, 11 damage |
+| 15 | 33 | x10.02 | x1.15 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 103 health, 14 damage; Hound 69 health, 11 damage; Clockwork Knight 402 health, 29 damage; Crawling Horror 161 health, 16 damage; Spitter 126 health, 11 damage; Cave Spider 184 health, 14 damage |
+| 16 | 35 | x10.62 | x1.16 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 104 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 406 health, 29 damage; Crawling Horror 162 health, 16 damage; Spitter 127 health, 12 damage; Cave Spider 185 health, 14 damage |
+| 17 | 37 | x11.23 | x1.17 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 105 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 409 health, 29 damage; Crawling Horror 164 health, 16 damage; Spitter 129 health, 12 damage; Cave Spider 187 health, 14 damage |
+| 18 | 39 | x11.83 | x1.18 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 106 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 413 health, 29 damage; Crawling Horror 165 health, 17 damage; Spitter 130 health, 12 damage; Cave Spider 189 health, 14 damage; Red Hound 141 health, 19 damage |
+| 19 | 41 | x12.44 | x1.19 | 15% | 10% | Spider 53 health, 10 damage; Spider Warrior 107 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 416 health, 30 damage; Crawling Horror 166 health, 17 damage; Spitter 131 health, 12 damage; Cave Spider 190 health, 14 damage; Red Hound 143 health, 19 damage |
+| 20 | 43 | x13.05 | x1.20 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 108 health, 14 damage; Hound 72 health, 12 damage; Clockwork Knight 420 health, 30 damage; Crawling Horror 168 health, 17 damage; Spitter 132 health, 12 damage; Cave Spider 192 health, 14 damage; Red Hound 144 health, 19 damage; **boss: Varg**, 8,000 health |
+| 21 | 45 | x13.65 | x1.21 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 109 health, 15 damage; Hound 73 health, 12 damage; Clockwork Knight 423 health, 30 damage; Crawling Horror 169 health, 17 damage; Spitter 133 health, 12 damage; Cave Spider 193 health, 15 damage; Red Hound 145 health, 19 damage |
 
 ### Spider
 
@@ -135,6 +146,79 @@ Walks slowly and bites rarely, but players close to it walk slower until it is d
 | XP per kill `xp` | 9 |  |  |
 | Chance to drop 1 gold `gold_chance` | 25% |  |  |
 
+### Spitter
+
+`enemies.spider_spitter`
+
+<img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="110">
+
+Spits from a distance, over the walls. The first monster that walls alone do not stop. Its spit flies slowly enough to step aside.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 12 |  | Comes at night from this wave on |
+| Weight among the new monsters `mix` | 6 |  | Twice the number comes twice as often |
+| Health `health` | 110 |  |  |
+| Speed at night `move_speed` | 3.8 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x0.68 |  | Of the night speed |
+| Bite damage `attack_damage` | 10 |  | Before the player's armour |
+| Time between bites `attack_cd` | 2.5s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 11 units |  |  |
+| Besieger damage to buildings `siege_damage` | x1 |  | Per bite, from a monster that attacks a building |
+| Speed of its spit `spit_speed` | 14 units |  | Per second. Players run at 6. It spits instead of biting, over walls too |
+| XP per kill `xp` | 10 |  |  |
+| Chance to drop 1 gold `gold_chance` | 25% |  |  |
+
+### Cave Spider
+
+`enemies.spider_hider`
+
+<img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="110">
+
+Hides in its shell when it is hit and then takes far less damage for a moment. Slow, heavy weapons beat it, because the first hit counts in full.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 15 |  | Comes at night from this wave on |
+| Weight among the new monsters `mix` | 6 |  | Twice the number comes twice as often |
+| Health `health` | 160 |  |  |
+| Speed at night `move_speed` | 3.4 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x0.68 |  | Of the night speed |
+| Bite damage `attack_damage` | 12 |  | Before the player's armour |
+| Time between bites `attack_cd` | 1.4s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 2 units |  |  |
+| Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
+| Hides for `shell_seconds` | 2s |  | After a hit. It neither walks nor bites meanwhile |
+| Comes out for at least `shell_wait` | 4s |  | Before it can hide again |
+| Less damage in its shell `shell_less` | 75% |  | From everything, towers too |
+| XP per kill `xp` | 12 |  |  |
+| Chance to drop 1 gold `gold_chance` | 25% |  |  |
+
+### Red Hound
+
+`enemies.firehound`
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="110">
+
+Leaves fire behind when it dies. Players who touch it catch fire, and a wall, gate or tower of hay or wood next to it can too.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 18 |  | Comes at night from this wave on |
+| Weight among the new monsters `mix` | 5 |  | Twice the number comes twice as often |
+| Health `health` | 120 |  |  |
+| Speed at night `move_speed` | 5.8 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x0.68 |  | Of the night speed |
+| Bite damage `attack_damage` | 16 |  | Before the player's armour |
+| Time between bites `attack_cd` | 1s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 2 units |  |  |
+| Besieger damage to buildings `siege_damage` | x1 |  | Per bite, from a monster that attacks a building |
+| Its fire burns for `embers_seconds` | 4s |  |  |
+| Size of the fire `embers_radius` | 1.8 units |  | Players this close catch fire. How much that hurts is under Burning on the effects page |
+| Chance to light a wall `embers_wall_chance` | 15% |  | Once, for the nearest piece of hay or wood next to it. Halved by rain |
+| XP per kill `xp` | 12 |  |  |
+| Chance to drop 1 gold `gold_chance` | 30% |  |  |
+
 ### Butcher Mole
 
 `enemies.butcher_mole` (boss)
@@ -166,6 +250,75 @@ Each new Butcher Mole has x1.025 the health, damage and XP of the one before, wh
 | 30 | x2.046 | 1,637 | 61 | 82 | 164 | 0.40s | 0.40s |
 | 50 | x3.353 | 2,683 | 101 | 134 | 268 | 0.40s | 0.40s |
 | 100 | x11.526 | 9,220 | 346 | 461 | 922 | 0.40s | 0.40s |
+
+### Spider Queen
+
+`enemies.spiderqueen` (boss)
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="110">
+
+Walks slowly towards the Keep and lays spiders as long as she lives.
+
+**Web volley**: spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep.
+
+**How to beat it:** Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits, and spits at where you stood then.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 10 |  | Comes at night from this wave on |
+| Health `health` | 4000 |  |  |
+| Speed at night `move_speed` | 2.2 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x1 |  | Of the night speed |
+| Bite damage `attack_damage` | 60 |  | Before the player's armour |
+| Time between bites `attack_cd` | 2.8s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 4.2 units |  |  |
+| Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
+| Webs at once `web_shots` | 5 |  | Each one flies on its own |
+| Spread `web_spread` | 12 |  | Degrees between two webs |
+| Speed of a web `web_speed` | 12 units |  | Per second. Players run at 6 |
+| Reach of the webs `web_range` | 18 units |  | One side of the fortress is 24 long |
+| Time between volleys `web_every` | 6s |  | Half of it below half health |
+| Warning `web_windup` | 0.8s |  | She rears up before she spits |
+| Webbed players move slower `web_slow` | 50% |  | More webs start the time over but do not add up |
+| Webbed players attack slower `web_attack_slow` | 50% |  | Werewolf claws too |
+| A web lasts `web_seconds` | 5s |  | Unless fire removes it |
+| Fire removes it within `web_fire_range` | 3 units |  | Of a Torch Stand, a Campfire or any of Willow's fire. Burning yourself works too |
+| Time between broods `brood_every` | 10s |  |  |
+| Spiders in a brood `brood_size` | 3 |  | One more for each further player |
+| Most of her spiders alive `brood_most` | 12 |  |  |
+| XP per kill `xp` | 200 |  |  |
+| Chance to drop 1 gold `gold_chance` | 100% |  |  |
+| Gold for killing him `boss_gold` | 60 |  | For the treasury |
+
+### Varg
+
+`enemies.warg` (boss)
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="110">
+
+Fast, and never alone.
+
+**The hunt:** his howl calls hounds and marks one player. For 8 seconds every hound goes only for that player, and faster.
+
+**How to beat it:** The marked player runs behind a wall or leads the pack past the towers, while the others hit the Varg: during a hunt he stands still.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 20 |  | Comes at night from this wave on |
+| Health `health` | 8000 |  |  |
+| Speed at night `move_speed` | 5 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x1 |  | Of the night speed |
+| Bite damage `attack_damage` | 50 |  | Before the player's armour |
+| Time between bites `attack_cd` | 2s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 4 units |  |  |
+| Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
+| Time between howls `howl_every` | 15s |  |  |
+| Hounds that come `howl_hounds` | 6 |  | Two more for each further player |
+| A hunt lasts `hunt_seconds` | 8s |  |  |
+| Hounds run faster `hunt_speed` | 30% |  | During the hunt |
+| XP per kill `xp` | 400 |  |  |
+| Chance to drop 1 gold `gold_chance` | 100% |  |  |
+| Gold for killing him `boss_gold` | 120 |  | For the treasury |
 
 ### Going for torches and campfires
 
@@ -256,7 +409,7 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 
 `rules.bait`
 
-Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble. Bosses eat faster and come back for more. The Butcher Mole comes out of the ground for it and can be hit while it eats. Rotten eggs and fish work too.
+Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble. Bosses eat faster and come back for more; a wave boss stops after fewer meals. The Butcher Mole comes out of the ground for it and can be hit while it eats. Rotten eggs and fish work too.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -279,3 +432,16 @@ A killed Butcher Mole either gives every player a choice of cards, with better o
 | Mole: chance of gold nuggets `mole_nugget_chance` | 50% |  | Besides the cards or the material |
 | Mole: most gold nuggets `mole_nuggets` | 6 |  | From 1 up to this many, each number equally likely |
 | Chance of a gift box `gift_chance` | 0.1% |  | Per kill, besides everything else |
+
+### Wave bosses
+
+`rules.bosses`
+
+One boss comes at nightfall of waves 10 and 20, besides the usual monsters. He heads for the Keep, and bites players who come close. He stays after dawn until he or the Keep has fallen, and is as wild by day as by night. If the Keep falls, he has what he came for and leaves, without a reward. His health does not grow with the waves, only with the number of players when he comes. He is not counted against the limit of monsters alive, nothing pushes him, and he is not afraid of Suspicious Marble. While somebody stands on top of the Keep, he goes for the treasure box like all the others. Killing him brings his experience and gold, and every player picks a card, with the odds of the Butcher Mole.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health for each further player `boss_health_more` | 85% |  | Of his health, which is meant for one player. Counted when he comes |
+| Other monsters while he lives `boss_others` | 50% |  | Of the usual number |
+| Slows and stuns count `boss_control` | 50% |  | How much of a slow or a stun works on a boss. Nothing pushes him |
+| Most rotten meals `wave_boss_meals` | 3 |  | Then he ignores rotten food. The Butcher Mole keeps its own number |

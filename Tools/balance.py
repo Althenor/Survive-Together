@@ -18,10 +18,10 @@ STAGES = (5, 10, 20)  # where the characters are compared with their own weapons
 WAVE, CROWD = 11, 40  # monsters as strong and as mixed as in this wave; this many around the player at all times
 CROWD_SECONDS, BOSS_SECONDS = 15, 20  # of one simulated fight
 BITE_EVERY = 2  # seconds between the hits a wounded Wolfgang takes: how long he waits for the werewolf
-NAME = {"wilson": "Wilson", "willow": "Willow", "wolfgang": "Wolfgang", "wurt": "Wurt"}
+NAME = {"wilson": "Wilson", "willow": "Willow", "wolfgang": "Wolfgang", "wurt": "Wurt", "winona": "Winona"}
 WOLF = "wolfgang, werewolf"
-WIKI = "https://dontstarve.wiki.gg/images/thumb/{0}_Head.png/50px-{0}_Head.png?{1}"  # linked, not copied: the art is Klei's
-HEADS = {"wilson": "e312e4", "willow": "9d8150", "wolfgang": "614698", "wurt": "27e9f4"}
+WIKI = "https://dontstarve.wiki.gg/images/thumb/{0}.png/50px-{0}.png?{1}"  # linked, not copied: the art is Klei's
+HEADS = {"wilson": "e312e4", "willow": "9d8150", "wolfgang": "614698", "wurt": "27e9f4", "winona": "3ee829"}
 ALWAYS = {"wilson": "beard_insurance", "willow": "friendly_fire_department"}  # worth a card although they add no damage
 HALBERD = {"aura_of_personal_space": 3, "more_the_mermier": 3, "lay_on_fins": 3, "divine_snooze_button": 1}  # ten cards for a paladin who stays alive
 ALONE = {"best_friend_bracelets"}  # does nothing without a teammate
@@ -52,7 +52,7 @@ def monsters():
     rules, kinds = D["enemies"]["rules"]["waves"], D["enemies"]["enemies"]
     strength = min(rules["max_strength"], 1 + rules["growth_per_wave"] * (WAVE - 1))
     share = min(rules["new_share_max"], rules["new_share"] + rules["new_share_per_wave"] * (WAVE - 3))
-    new = [k for k in kinds.values() if k.get("appears_wave", 99) <= WAVE]
+    new = [k for k in kinds.values() if "mix" in k and k["appears_wave"] <= WAVE]
     total = sum(k["mix"] for k in new)
     return [[k["health"] * strength, k["move_speed"], part, k["attack_damage"] * strength, k["attack_cd"], k["attack_range"], next(i for i, x in kinds.items() if x is k)]
             for k, part in [(kinds["swarmer"], 1 - share)] + [(k, share * k["mix"] / total) for k in new]]
@@ -281,7 +281,8 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
     oath = p["passives"]["wurt"]
     adds = {"wilson": f"The beard after {D['characters']['passives']['wilson']['levels']} nights, already included; dying resets it. Beard Insurance survives one deadly hit per beard with {D['powerups']['powerups']['beard_insurance']['survive_health'] * 100:.0f}% health",
             "willow": f"Takes {D['damage_types']['character_resists']['willow']['resists']['fire'] * 100:.0f}% less fire damage", "wolfgang": f"More health from the start. The damage above is for a full stomach: at half or less he loses half of Berserk's extra damage, but not as a werewolf. As a werewolf he runs {p['forms']['werewolf']['speed_bonus'] * 100:.0f}% faster",
-            "wurt": f"Heals {oath['oath_heal']} for every {oath['kills_per_heal']} kills, teammates close by too. His Halberd skills are under Staying alive"}
+            "wurt": f"Heals {oath['oath_heal']} for every {oath['kills_per_heal']} kills, teammates close by too. His Halberd skills are under Staying alive",
+            "winona": f"Nothing for herself: towers near her shoot {p['passives']['winona']['overtime_speed'] * 100:.0f}% faster, and Ballistas aim at what her Factory Arbalest hits. **No tower is counted in any table here**, so she is worth more than her own damage"}
     out += [f"| {head(h)} **{NAME[h]}** | {start_toughness(h):.0f} | {toughness(stage[h, last][2]):.0f} | {adds[h]} |" for h in sorted(four, key=lambda h: -toughness(stage[h, last][2]))]
     out += ["", "This is the damage that kills them from full health: health and armour together, without healing.", "", "## Staying alive in a crowd", "", "Health lost to bites and healed again, per second, standing in the middle of the crowd.", "",
             "| | Lost | Healed | Falls after |", "|---|---|---|---|"]
@@ -300,7 +301,7 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
     for h in ranked:
         who, (weapon, build, r) = h.split(",")[0], stage[h, last]
         worn = armour(who)
-        out += [f"### {title(h)}", "", f"![{NAME[who]}]({WIKI.format(NAME[who], HEADS[who])})", "", f"- **Weapon:** {pic('weapon', weapon, 48)} {weapon_name(weapon)}, level {top_level(weapon)}",
+        out += [f"### {title(h)}", "", f"![{NAME[who]}]({WIKI.format("WinonaHead" if who == "winona" else NAME[who] + "_Head", HEADS[who])})", "", f"- **Weapon:** {pic('weapon', weapon, 48)} {weapon_name(weapon)}, level {top_level(weapon)}",
                 f"- **Armour:** {' and '.join(pic('armour', x, 40) + ' ' + D['equipment']['armour'][x]['name'] for x in worn)}" + (" (the helmet can be made only once per team; the next best is the Football Helmet)" if "st_houndskull" in worn else ""),
                 "- **Forge:** " + ", ".join(f"{pic('gear', k)} {g['name']}" for k, g in bought(weapon, who)) + ", all at level 3" + (f", and the {pic('gear', 'studded_collar')} {D['forge']['gear']['studded_collar']['name']}" if who == "wolfgang" else "")]
         out += [f"- **First {n} cards:** {listed(stage[h, n][1])}" for n in STAGES[:-1]]
@@ -372,10 +373,11 @@ def main():
             + [(key[0], key[1], {a: n for a, n in builds[key].items() if a != k}, {}) for key, k in less]
         results = pool.map(final, todo, chunksize=2)
     full = dict(zip(keys, results))
-    start, without, plain = (dict(zip(four, results[len(keys) + i:])) for i in (0, 4, 8))
-    guarded, wolf_start = results[len(keys) + 12:len(keys) + 15], results[len(keys) + 15]
+    start, without, plain = (dict(zip(four, results[len(keys) + i * len(four):])) for i in (0, 1, 2))
+    after = len(keys) + 3 * len(four)
+    guarded, wolf_start = results[after:after + 3], results[after + 3]
     drops = {}
-    for (key, k), r in zip(less, results[len(keys) + 16:]):
+    for (key, k), r in zip(less, results[after + 4:]):
         drops.setdefault(key, {})[k] = 1 - r["score"] / full[key]["score"]
     stage = {(h, n): (own_weapon(h), builds[h, own_weapon(h), n], full[h, own_weapon(h), n]) for h in heroes for n in STAGES}
     strongest = {h: (best[h], builds[h, best[h], CARDS], full[h, best[h], CARDS]) for h in heroes}

@@ -13,7 +13,9 @@ local Walls = require("walls")
 local Lookout = require("lookout")
 local Firewall = require("firewall")
 local Damage = require("damage")
+local Hexed = require("components/bastion_hexed")
 local CHARACTERS = require("defs/characters")
+local Overtime = require("components/bastion_overtime")
 local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
 
 local AutoAttacker = Class(function(self, inst)
@@ -118,6 +120,11 @@ end
 -- Everything one attack needs to know about its weapon
 function AutoAttacker:Hit(enemy, def, damage, origin)
     local extra, _, _, _, boss_less = self.inst.components.proc_engine:GetExtraShots(def.school) -- many bullets are for crowds
+    if def.mark_seconds then
+        Overtime.Mark(enemy, def)
+        local x, _, z = enemy.Transform:GetWorldPosition()
+        TheWorld:QueueBastionAttack("mark", x, z, x, z)
+    end
     damage = damage * self:CloseRange(def, enemy) * (boss_less and Damage.IsBoss(enemy) and math.max(0, 1 - extra * boss_less) or 1)
     self.inst.components.proc_engine:DealDamage(enemy, {
         base_damage = damage,
@@ -139,8 +146,20 @@ local function Reach(def, px, pz)
     end
 end
 
+-- The enemy in reach with the most health, the nearest of them if several have it
+function AutoAttacker:Strongest(px, pz, range, reach)
+    local best, most, best_d2 = nil, 0, 0
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px, pz, range, reach)) do
+        local health, x, _, z = e.components.health.currenthealth, e.Transform:GetWorldPosition()
+        local d2 = (x - px) ^ 2 + (z - pz) ^ 2
+        if health > most or health == most and d2 < best_d2 then best, most, best_d2 = e, health, d2 end
+    end
+    return best
+end
+
 -- One shot along the direction (ux, uz). Returns where it ends, and the enemies it hit.
-function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
+-- aimed: the enemy it was meant for. However many stand in front of it, the last hit is kept for that one
+function AutoAttacker:Shoot(def, damage, px, pz, ux, uz, aimed)
     local hits = {}
     for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55, Reach(def, px, pz))) do
         local ex, _, ez = e.Transform:GetWorldPosition()
@@ -152,6 +171,7 @@ function AutoAttacker:Shoot(def, damage, px, pz, ux, uz)
     end
     table.sort(hits, function(a, b) return a.dist < b.dist end)
     local last = math.min(def.pierce or 1, #hits)
+    for i = last + 1, #hits do if hits[i].ent == aimed then hits[last] = hits[i] end end
     local end_x, end_z, struck = px + ux * def.range, pz + uz * def.range, {}
     for i = 1, last do
         local hit_ent = hits[i].ent
@@ -197,6 +217,7 @@ function AutoAttacker:Spin(def, damage, px, pz, tx, tz)
 end
 
 function AutoAttacker:Blast(def, damage, x, z, origin, reach)
+    if Damage.IsFire(def.id) then Hexed.FireAt(x, z) end
     for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius, reach)) do self:Hit(e, def, damage, origin) end
 end
 
@@ -272,7 +293,7 @@ function AutoAttacker:FireWeapon(slot, form)
 
     local px, _, pz = self.inst.Transform:GetWorldPosition()
     local reach = Reach(def, px, pz)
-    local nearest = grid:FindNearest(px, pz, def.range, reach)
+    local nearest = def.aim == "strongest" and self:Strongest(px, pz, def.range, reach) or grid:FindNearest(px, pz, def.range, reach)
     if nearest == nil then
         return false
     end
@@ -313,7 +334,7 @@ function AutoAttacker:FireWeapon(slot, form)
         end
     elseif def.pattern == "pierce_line" or def.pattern == "bullet" then
         local struck
-        end_x, end_z, struck = self:Shoot(def, dmg, px, pz, ux, uz)
+        end_x, end_z, struck = self:Shoot(def, dmg, px, pz, ux, uz, def.aim and nearest or nil)
         if def.school == "Bow" then self:Jump(def, dmg, end_x, end_z, struck) end
     else -- "fireburst" and "slam" hit everything near the target
         self:Blast(def, dmg, tx, tz, nearest, reach)
@@ -370,6 +391,7 @@ function AutoAttacker:OnUpdate(dt)
     if self.inst.components.health and self.inst.components.health:IsDead() then
         return
     end
+    if self.inst.components.bastion_hexed then dt = dt * self.inst.components.bastion_hexed:AttackShare() end -- webs
     for _, slot in ipairs(self.slots) do slot.cooldown = math.max(0, slot.cooldown - dt) end
 
     if self.form then

@@ -26,6 +26,15 @@ function BastionBeard:Grow()
     self.inst:PushEvent("bastion_passive_changed")
 end
 
+-- A player who comes back
+function BastionBeard:Resume(level)
+    for _ = 1, math.min(level, DEF.levels) do
+        self.level = self.level + 1
+        self.inst.components.bastion_gear:Apply(DEF)
+    end
+    if self.level > 0 then self:Show() end
+end
+
 -- Back to a clean chin. Leaves the present health alone: a dead player has to stay dead.
 function BastionBeard:Lose()
     if self.level <= 0 then return end

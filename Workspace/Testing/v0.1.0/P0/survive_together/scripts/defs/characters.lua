@@ -62,4 +62,16 @@ return {
         icon = "st_knight_plate",
         colour = { 1, 0.84, 0.3, 1 },
     },
+    winona = {
+        component = "bastion_overtime",
+        name = "Overtime",
+        base_health = 150,
+        backpack_items = 20,
+        dst_hunger = 150,
+        overtime_radius = 12,
+        overtime_speed = 0.25,
+        icon = "sewing_tape",
+        colour = { 0.85, 0.55, 0.25, 1 },
+        skin = "winona_factory",
+    },
 }

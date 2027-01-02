@@ -46,6 +46,39 @@ def crossbow():
     s.stroke([(-10,-20),(-26,0),(-25,34)],8.6,7,jit=.3); s.stroke([(-11,-19),(-25,1),(-24,32)],4,3,IRONL,jit=.2)
     s.shape([(-15,66),(20,64),(21,73),(4,81),(-19,75)],IRON,4.6)
     return s
+def arbalest():
+    """Winona's Factory Arbalest: painted red, with arms of spring steel, a brass winch and a pressure pipe."""
+    RED,REDD,REDL=(168,50,42,255),(116,30,28,255),(206,92,74,255)
+    s=Pen((-112,-222,112,88),33)
+    prod=curve([(-98,-104),(-76,-136),(-38,-156),(0,-160),(38,-156),(76,-136),(98,-104)])
+    for m in(-1,1): s.stroke([(m*96,-106),(m*48,-78),(0,-50)],7,7,jit=.2); s.stroke([(m*96,-106),(m*72,-92),(m*48,-78),(m*24,-64),(0,-50)],3.6,3.6,CORD,jit=.1)
+    # stock: red paint over wood, worn off at the edges
+    stock=[(-14,-180),(14,-180),(16,-130),(16,-52),(20,-30),(16,12),(15,38),(25,74),(6,82),(-22,77),(-17,40),(-16,12),(-20,-30),(-16,-52),(-16,-130)]
+    s.fill(stock,RED); s.fill([(4,-180),(14,-180),(16,-130),(16,-52),(20,-30),(16,12),(15,38),(25,74),(6,82),(5,30)],REDD); s.fill([(-12,-112),(-8,-112),(-8,-62),(-12,-58)],REDL); s.fill([(-12,2),(-7,2),(-8,36),(-14,62)],REDL)
+    s.fill([(-19,-36),(-14,-40),(-13,-26)],WOODL); s.fill([(12,40),(18,52),(13,54)],WOODL); s.outline(stock,6)
+    # two leaves of spring steel
+    w=[9,17,22,26,22,17,9]; b=ribbon(prod,w); s.fill(b,MID); s.fill(ribbon(prod,w,1),DARK); s.fill(ribbon([(x,y-5) for x,y in prod[14:42]],[1,5,5,1]),WHITE); s.outline(thin(b,6),5.6)
+    s.stroke([(x,y+3) for x,y in prod[8:48:4]],2.4,2.4,jit=.2)
+    for m in(-1,1):
+        s.shape([(m*88,-116),(m*101,-112),(m*104,-97),(m*92,-97)],GOLD,3.8)
+        s.shape([(m*46,-166),(m*56,-163),(m*52,-137),(m*42,-140)],GOLD,3.6)
+    # clamp with rivets that holds the bow
+    clamp=[(-25,-176),(25,-176),(27,-142),(-27,-142)]; s.fill(clamp,IRON); s.fill([(4,-176),(25,-176),(27,-142),(4,-142)],DARK); s.fill([(-21,-172),(-6,-172),(-8,-167),(-22,-167)],IRONL); s.outline(clamp,5)
+    for x in(-18,18): s.dot(x,-151,3.4,GOLDL)
+    # bolt, heavy, with a wide head
+    s.fill([(-4.6,-190),(4.6,-190),(4.6,-58),(-4.6,-58)],INK); s.fill([(-2.2,-188),(2.2,-188),(2.2,-60),(-2.2,-60)],IRONL)
+    s.shape([(-13,-184),(0,-216),(13,-184),(0,-191)],LIGHT,4.6); s.fill([(1,-208),(10,-186),(1,-191)],DARK)
+    # winch: a gear on each side of the nut
+    for m,r in((-1,19),(1,15)):
+        cx,cy=m*(22+r*.25),-34
+        gear=[(cx+(r if k%2 else r*.76)*math.cos(k*math.pi/9),cy+(r if k%2 else r*.76)*math.sin(k*math.pi/9)) for k in range(18)]
+        s.shape(gear,GOLD,4.4); s.fill([(cx+r*.5*math.cos(a*math.pi/5)+1,cy+r*.5*math.sin(a*math.pi/5)+1) for a in range(10)],(128,90,36,255)); s.dot(cx,cy,r*.24,INK); s.dot(cx-r*.3,cy-r*.42,2.4,GOLDL)
+    nut=[(9.5*math.cos(a*math.pi/5),-50+9*math.sin(a*math.pi/5)) for a in range(10)]; s.shape(nut,IRONL,4)
+    # crank on the right, trigger on the left, steel butt
+    s.stroke([(27,-34),(44,-16),(41,6)],9,8,jit=.3); s.stroke([(28,-33),(43,-16),(41,4)],4.2,3.8,IRONL,jit=.2); s.shape([(34,4),(48,4),(47,22),(35,22)],LEATH,4)
+    s.stroke([(-13,-12),(-30,6),(-29,40)],9,7.4,jit=.3); s.stroke([(-14,-11),(-29,7),(-28,38)],4.2,3.2,IRONL,jit=.2)
+    s.shape([(-19,68),(25,66),(26,76),(6,85),(-23,78)],IRON,4.8)
+    return s
 def sledge():
     s=Pen((-76,-222,76,78),31)
     shaft=[(-9,-150),(9,-150),(10,-60),(9,0),(11,62),(0,68),(-10,62),(-9,0),(-10,-60)]

@@ -5,6 +5,7 @@
 
 local DEF = require("defs/characters").willow
 local FriendlyFire = require("friendly_fire")
+local Hexed = require("components/bastion_hexed")
 
 local BastionFirestarter = Class(function(self, inst)
     self.inst = inst
@@ -26,6 +27,7 @@ function BastionFirestarter:TryExplode(target, damage)
     if self.inst.components.proc_engine:GetPower("friendly_fire_department") <= 0 then
         FriendlyFire.Hit(self.inst, function(px, pz) return (px - x) ^ 2 + (pz - z) ^ 2 <= DEF.blast_radius ^ 2 end, DEF.player_damage, DEF.fort_damage, "willow_blast")
     end
+    Hexed.FireAt(x, z)
     TheWorld:QueueBastionAttack("willow_blast", x, z, x, z)
     return true
 end

@@ -129,6 +129,7 @@
     "fire_brigade_whistle": { "tier": "unique", "note": "Willow starts with it, only she can have it" },
     "black_powder_revolver": { "tier": "rare" },
     "crossbow": { "tier": "rare" },
+    "factory_arbalest": { "tier": "unique", "note": "Winona starts with it, only Winona can have it" },
     "hook_gun": { "tier": "rare" }
   },
   "skill_tiers": {
@@ -258,6 +259,9 @@
       "tier": "epic"
     },
     "werewolf": {
+      "tier": "epic"
+    },
+    "winona": {
       "tier": "epic"
     },
     "wurt": {

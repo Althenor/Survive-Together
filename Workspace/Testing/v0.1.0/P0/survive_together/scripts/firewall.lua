@@ -4,6 +4,7 @@
 
 local DEF = require("defs/powerups").unlicensed_firewall
 local FriendlyFire = require("friendly_fire")
+local Hexed = require("components/bastion_hexed")
 
 local TICK, REACH = 0.5, 1.3 -- seconds between burns, and how far from the line they reach
 local M = { TICK = TICK }
@@ -31,6 +32,7 @@ function M.Cast(player, copies, x, z, ux, uz)
                 })
             end
         end
+        for _, at in ipairs({ -half, 0, half }) do Hexed.FireAt(x - uz * at, z + ux * at) end
         if player.components.proc_engine:GetPower("friendly_fire_department") <= 0 then
             FriendlyFire.Hit(player, Inside, DEF.player_damage * TICK, DEF.fort_damage * TICK, "unlicensed_firewall")
         end

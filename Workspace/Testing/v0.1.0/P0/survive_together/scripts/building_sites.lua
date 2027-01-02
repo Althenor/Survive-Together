@@ -32,6 +32,12 @@ function M.Plan(world, has_card)
     end
 end
 
+-- A saved run: the building or its plan is back where it was
+function M.Resume(world, b, built)
+    local inst = Put(world, b, built and b.prefab or b.prefab .. "_site")
+    world[built and b.key or b.key .. "_site"] = inst
+end
+
 -- Works on server and client. The nearest plan within reach that is closer than the given distance
 function M.Find(player, closer_than)
     local x, _, z = player.Transform:GetWorldPosition()

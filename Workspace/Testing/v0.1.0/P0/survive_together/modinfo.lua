@@ -34,18 +34,6 @@ game_modes = {
 
 configuration_options = {
     {
-        name = "hazard_level",
-        label = "Hazard Level",
-        hover = "Scales enemy HP, spawn rate, and active horde cap.",
-        options = {
-            {description = "Haz 1 (Standard)", data = 1},
-            {description = "Haz 2 (Veteran)", data = 2},
-            {description = "Haz 3 (Nightmare)", data = 3},
-            {description = "Haz 4 (Hell)", data = 4},
-        },
-        default = 1,
-    },
-    {
         name = "horde_cap",
         label = "Max Active Enemies",
         hover = "Caps concurrent horde units for performance tuning.",
@@ -67,16 +55,5 @@ configuration_options = {
             {description = "30 seconds", data = 30},
         },
         default = 15,
-    },
-    {
-        name = "floating_damage_numbers",
-        label = "Floating Damage Numbers",
-        hover = "Experimental: test whether floating Overcrit numbers feel cool or cluttered.",
-        options = {
-            {description = "Off (Clean View)", data = "off"},
-            {description = "Overcrits Only (Experimental)", data = "overcrits"},
-            {description = "All Hits (Experimental)", data = "all"},
-        },
-        default = "off",
     },
 }

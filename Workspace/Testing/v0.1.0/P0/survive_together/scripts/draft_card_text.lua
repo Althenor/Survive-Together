@@ -34,6 +34,10 @@ local WEAPON_ACTION = {
     cleave = function(d) return d.arc_deg == 360 and "Swings all the way around you." or "Slashes every enemy in front of you." end,
     pierce_line = function(d)
         if d.school == "Sword" then return string.format("Stabs through up to %d enemies in a line.", d.pierce) end
+        if d.aim == "strongest" then
+            return string.format("A heavy bolt at the enemy with the most health, through up to %d in its way.", d.pierce)
+                .. (d.mark_seconds and string.format(" Ballistas aim at what it hits, for %s more damage.", Pct(d.mark_damage)) or "")
+        end
         return string.format("An arrow that goes through up to %d enemies.", d.pierce)
     end,
     bullet = function(d) return d.pierce > 1 and string.format("Fast shots that go through up to %d enemies in a line.", d.pierce) or "Fast shots at the nearest enemy." end,
@@ -183,6 +187,9 @@ local PASSIVE_TEXT = {
     werewolf = function(d)
         return string.format("At night, each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Every %d kills give %d health and %d food. Drops your backpack, hurts teammates and the fort.",
             Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest, d.kills_per_drain, d.drain_heal, d.drain_food)
+    end,
+    winona = function(d)
+        return string.format("Towers and the Keep shoot %s faster while you are within %d units. Ballistas aim at whatever your Factory Arbalest hits.", Pct(d.overtime_speed), d.overtime_radius) .. Resists("winona")
     end,
     wurt = function(d)
         local armor = 0

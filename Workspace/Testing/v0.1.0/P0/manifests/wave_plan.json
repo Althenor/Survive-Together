@@ -1,28 +1,7 @@
 {
   "title": "Wave plan",
-  "about": "**A proposal: apart from the monsters marked \"in the game\", nothing on this page exists yet.** The goal is to survive 100 waves. This is which monsters and bosses could come when, so that every stretch asks for something new. All of them are in Don't Starve Together already, so their art and sounds can be used.",
+  "about": "Which monsters and bosses could come when, so that every stretch of the 100 waves asks for something new. **Waves 1 to 21 are in the game**; everything later is a proposal and does not exist yet. All of them are in Don't Starve Together already, so their art and sounds can be used.",
   "new_monsters": {
-    "spider_spitter": {
-      "name": "Spitter",
-      "appears_wave": 12,
-      "health": 110,
-      "attack_damage": 10,
-      "about": "Spits from a distance, over the walls. The first monster that walls alone do not stop."
-    },
-    "spider_hider": {
-      "name": "Cave Spider",
-      "appears_wave": 15,
-      "health": 160,
-      "attack_damage": 12,
-      "about": "Hides in its shell when it is hit and then takes far less damage for a moment. Slow, heavy weapons beat it."
-    },
-    "firehound": {
-      "name": "Red Hound",
-      "appears_wave": 18,
-      "health": 120,
-      "attack_damage": 16,
-      "about": "Leaves fire behind when it dies. Dangerous next to walls of hay and wood."
-    },
     "spider_healer": {
       "name": "Nurse Spider",
       "appears_wave": 23,
@@ -95,41 +74,6 @@
     }
   },
   "bosses": {
-    "spiderqueen": {
-      "name": "Spider Queen",
-      "appears_wave": 10,
-      "health": 4000,
-      "attack_damage": 60,
-      "about": "Walks slowly towards the Keep and lays spiders as long as she lives.",
-      "ability": "**Web volley** (the owner's idea): spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep.",
-      "counter": "Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits.",
-      "web_shots": 5,
-      "web_spread": 12,
-      "web_speed": 12,
-      "web_range": 18,
-      "web_every": 6,
-      "web_windup": 0.8,
-      "web_slow": 0.5,
-      "web_attack_slow": 0.5,
-      "web_seconds": 5,
-      "web_fire_range": 3,
-      "brood_every": 10,
-      "brood_size": 3,
-      "brood_most": 12
-    },
-    "warg": {
-      "name": "Varg",
-      "appears_wave": 20,
-      "health": 8000,
-      "attack_damage": 50,
-      "about": "Fast, and never alone.",
-      "ability": "**The hunt:** his howl calls hounds and marks one player. For 8 seconds every hound goes only for that player, and faster.",
-      "counter": "The marked player runs behind a wall or leads the pack past the towers, while the others hit the Varg: during a hunt he stands still.",
-      "howl_every": 15,
-      "howl_hounds": 6,
-      "hunt_seconds": 8,
-      "hunt_speed": 0.3
-    },
     "beequeen": {
       "name": "Bee Queen",
       "appears_wave": 30,
@@ -201,16 +145,6 @@
       "about": "The last night. Heals from his minions.",
       "ability": "**Cage of bones:** locks each player into a cage of their own, away from the others, and sends his minions to the Keep.",
       "counter": "Break the cages, a teammate's first: from outside they break three times as fast."
-    }
-  },
-  "rules": {
-    "boss_rules": {
-      "name": "Rules for every boss",
-      "about": "What keeps a boss a boss, whatever the team has become by then. He comes at nightfall, stays after dawn until he or the Keep has fallen, and is as wild by day as by night. He is not counted against the limit of monsters alive.",
-      "boss_health_more": 0.85,
-      "boss_others": 0.5,
-      "boss_control": 0.5,
-      "wave_boss_meals": 3
     }
   }
 }

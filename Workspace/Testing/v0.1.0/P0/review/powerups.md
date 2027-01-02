@@ -537,7 +537,8 @@ Gates and walls kick back every enemy that hits them. More copies kick harder.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Kick `wall_kick_per_stack` | 9 | 18 | 36 |  | Push strength, for each copy; 22 is the most the game applies, so more copies than that add nothing |
+| Kick `wall_kick_per_stack` | 9 | 18 | 27 |  | Push strength, for each copy; 22 is the most the game applies, so more copies than that add nothing |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Beefalo-Wool Insulation
 
@@ -598,9 +599,10 @@ Enemies hit by a tower or the Keep are 20% slower for 2s.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Slows by `chill_per_stack` | 20% | 40% | 80% |  | For each copy, down to the limit below. Arrows of the Keep do it too |
+| Slows by `chill_per_stack` | 20% | 40% | 60% |  | For each copy, down to the limit below. Arrows of the Keep do it too |
 | Slowest `slowest` | 40% |  |  |  | Enemies keep at least this much of their speed, however many copies |
 | Slow lasts `slow_duration` | 2s |  |  |  | Restarts with every trigger |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Explosive Rubble
 

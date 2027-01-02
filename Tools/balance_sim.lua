@@ -73,6 +73,7 @@ local function Crowd(kinds, size)
         end
         local angle, dist = math.random() * 2 * math.pi, 3 + 13 * math.random()
         m.x, m.z, m.hp, m.speed = math.cos(angle) * dist, math.sin(angle) * dist, kind[1], kind[2]
+        m.components.health.currenthealth = m.hp
         m.bite, m.every, m.reach, m.ready = kind[4], kind[5], kind[6], 0
         m.components.horde_unit.id = kind[7]
         m.components.bastion_burning:Stop()
@@ -85,6 +86,7 @@ local function Crowd(kinds, size)
         m.components.health = { IsDead = function() return m.hp <= 0 end, DoDelta = function(_, d)
             rt.damage = rt.damage + math.min(m.hp, -d)
             m.hp = m.hp + d
+            m.components.health.currenthealth = m.hp
             if m.hp <= 0 then rt.kills = rt.kills + 1 end
         end }
         m.components.horde_unit = { TriggerHitFlash = function() end,
@@ -123,7 +125,7 @@ end
 -- One monster that cannot die, two steps away or as far as asked. It resists nothing, so it stands for all of them.
 local function Dummy(away)
     local m = Entity(away or 2, 0)
-    m.components.health = { IsDead = function() return false end, DoDelta = function(_, d) rt.damage = rt.damage - d end }
+    m.components.health = { currenthealth = 1e9, IsDead = function() return false end, DoDelta = function(_, d) rt.damage = rt.damage - d end }
     local function nothing() end
     m.components.horde_unit = { TriggerHitFlash = nothing, ApplyKnockback = nothing, ApplyStun = nothing, ApplySlow = nothing }
     m.components.bastion_burning = Burning(m)

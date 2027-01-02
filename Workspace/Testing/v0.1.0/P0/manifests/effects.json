@@ -26,6 +26,11 @@
       "name": "Weakened",
       "about": "Takes more damage",
       "role": "In the game with its own numbers, to be moved here later: Weaponized Wet Goop"
+    },
+    "webbed": {
+      "name": "Webbed",
+      "about": "Moves and attacks slower",
+      "role": "In the game for players: the Spider Queen's webs. Fire takes it off"
     }
   },
   "rules": {
@@ -47,7 +52,10 @@
     "fire_brigade_whistle": { "burn_on_hit": 0.2 },
     "hook_gun": { "burn_on_hit": 0.2 },
     "spontaneous_muffin": { "burn_on_hit": 0.2 },
-    "willow": { "burn_on_hit": 0.2, "note": "For teammates. Willow's own fire sets monsters on fire more often, see Firestarter" },
+    "willow": {
+      "burn_on_hit": 0.2,
+      "note": "For teammates. Willow's own fire sets monsters on fire more often, see Firestarter"
+    },
     "bombard": { "burn_on_hit": 0.3 },
     "unlicensed_firewall": { "burn_on_hit": 1 }
   },
@@ -73,6 +81,25 @@
     "crawling_horror": {
       "withstands": { "burning": 0.5 },
       "note": "A shadow does not burn well"
+    },
+    "spider_spitter": {
+      "withstands": {}
+    },
+    "spider_hider": {
+      "withstands": { "knockback": 0.3 },
+      "note": "Heavy shell"
+    },
+    "firehound": {
+      "withstands": { "burning": 1, "knockback": -0.25 },
+      "note": "Already on fire, and light"
+    },
+    "spiderqueen": {
+      "withstands": { "knockback": 1 },
+      "note": "Nothing pushes a wave boss"
+    },
+    "warg": {
+      "withstands": { "knockback": 1 },
+      "note": "Nothing pushes a wave boss"
     }
   }
 }

@@ -18,7 +18,7 @@ from bench_lua import active_sandbox
 API = "https://dontstarve.wiki.gg/api.php?"
 # Where the wiki's picture has another name than the item
 TITLES = {"hermithouse_laundry_socks": "Stockings", "wateringcan": "Watering Can", "winona_catapult_item": "Winona's Catapult",
-          "treasurechest": "Chest", "dragonflychest": "Scaled Chest", "head_wilson": "Wilson Head", "head_willow": "Willow Head", "head_wolfgang": "Wolfgang Head", "head_wurt": "Wurt Head", "head_winona": "WinonaHead", "spider": "Spider", "spider_spitter": "Spitter", "spider_hider": "Cave Spider", "firehound": "Red Hound", "spiderqueen": "Spider Queen", "warg": "Varg", "crawling_horror": "Crawling Horror", "spider_warrior": "Spider Warrior", "hound": "Hound", "knight": "Clockwork Knight", "mole": "Moleworm"}
+          "treasurechest": "Chest", "dragonflychest": "Scaled Chest", "head_wilson": "Wilson Head", "head_willow": "Willow Head", "head_wolfgang": "Wolfgang Head", "head_wurt": "Wurt Head", "head_winona": "WinonaHead", "spider": "Spider", "spider_spitter": "Spitter", "spider_hider": "Cave Spider", "firehound": "Red Hound", "rook": "Clockwork Rook", "eyeofterror": "Eye of Terror Phase 1", "rook_nightmare": "Damaged Rook", "spiderqueen": "Spider Queen", "warg": "Varg", "crawling_horror": "Crawling Horror", "spider_warrior": "Spider Warrior", "hound": "Hound", "knight": "Clockwork Knight", "mole": "Moleworm"}
 
 
 def game_names(dst):

@@ -60,7 +60,8 @@ Health 150. Hunger 150. Backpack 15 items.
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
 | <img src="../art/ember.png" alt="st_ember" height="48"> | [Echoing Fire Alarm](powerups.md#echoing-fire-alarm) | Rare | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Level-up card, up to 5 copies |
-| <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | [Unlicensed Firewall](powerups.md#unlicensed-firewall) | Rare | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Level-up card, up to 4 copies |
+| <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | [Unlicensed Firewall](powerups.md#unlicensed-firewall) | Rare | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second, critical hits too. Teammates and the fort burn just as much! | Level-up card, up to 4 copies |
+| <img src="../art/permit.png" alt="st_permit" height="48"> | [Retroactive Permit](powerups.md#retroactive-permit) | Common | Your walls of fire are 2 units longer, burn 2 seconds longer and deal 25% more damage. To everyone. | Level-up card, up to 3 copies, after Unlicensed Firewall |
 
 ### Wolfgang
 
@@ -82,7 +83,7 @@ Health 250. Hunger 200. Backpack 60 items.
 | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="48"> | [Paws for Applause](powerups.md#paws-for-applause) | Rare | Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than the last. | Level-up card, up to 3 copies |
 | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="48"> | [Off the Leash](powerups.md#off-the-leash) | Common | Your werewolf rests 0.85s between rows of swipes instead of 1s. | Level-up card, up to 4 copies |
 | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="48"> | [Moonlight Savings Time](powerups.md#moonlight-savings-time) | Rare | You stay a werewolf for 40 seconds instead of 30. | Level-up card, up to 3 copies |
-| <img src="../art/studded_collar.png" alt="st_studded_collar" height="48"> | [Studded Collar](forge.md#studded-collar) | Common | As a werewolf you deal 75% more damage and rest 0.05s less. | Forge: 2 flint, 4 cutgrass, then 4 flint, 6 cutgrass, then 8 flint, 8 cutgrass |
+| <img src="../art/studded_collar.png" alt="st_studded_collar" height="48"> | [Studded Collar](forge.md#studded-collar) | Common | As a werewolf you deal 75% more damage and rest 0.05s less. | Forge: 2 flint, 4 cutgrass, then 4 flint, 6 cutgrass, then 8 flint, 8 cutgrass, 2 houndstooth |
 
 **For anyone, but they need the same kind of weapon as the Sledgehammer (Sword):**
 
@@ -127,8 +128,12 @@ Health 150. Hunger 150. Backpack 20 items.
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="48"> | [Overtime](#overtime) | Epic | Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas aim at whatever your Factory Arbalest hits. | Trait, from the start |
-| <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> | [Factory Arbalest](weapons.md#factory-arbalest) | Unique | A heavy bolt at the enemy with the most health, through up to 5 in its way. Ballistas aim at what it hits, for 20% more damage. 150 damage every 2.60s. +25% crit chance. | Starting weapon |
+| <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="48"> | [Overtime](#overtime) | Epic | Towers and the Keep within 12 units shoot 25% faster. Ballistas aim at what your arbalest hits. Critical hits deal 30% more to enemies that tendrils hold, 20% if held otherwise, 10% if slowed. | Trait, from the start |
+| <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> | [Factory Arbalest](weapons.md#factory-arbalest) | Unique | A heavy bolt at the enemy with the most health, through up to 5 in its way. Ballistas aim at what it hits, for 20% more damage. 150 damage every 2.60s. +25% crit chance. 25% more to bosses. | Starting weapon |
+| <img src="../art/other_side.png" alt="st_tendrils" height="48"> | [The Other Side](powerups.md#the-other-side) | Unique | Each attack has a 10% chance to let tendrils grow around its target. They hold every monster and player they touch until destroyed. Your attacks cut what holds you, and fire hurts it most. | Level-up card, once |
+| <img src="https://dontstarve.wiki.gg/images/Bucket-o-poop.png?e34527" alt="fertilizer" height="48"> | [Miracle Grudge](powerups.md#miracle-grudge) | Common | Your tendrils have 50% more health. | Level-up card, any number of copies, after The Other Side |
+| <img src="https://dontstarve.wiki.gg/images/Garden_Hoe.png?f0c642" alt="farm_hoe" height="48"> | [Green Thumbscrew](powerups.md#green-thumbscrew) | Common | Each attack has a 14% chance to let tendrils grow, instead of 10%. | Level-up card, up to 5 copies, after The Other Side |
+| <img src="https://dontstarve.wiki.gg/images/Seeds.png?3b6169" alt="seeds" height="48"> | [Invasive Species Permit](powerups.md#invasive-species-permit) | Rare | 2 more tendrils grow at a time. | Level-up card, up to 3 copies, after The Other Side |
 
 **For anyone, but they need the same kind of weapon as the Factory Arbalest (Bow):**
 
@@ -173,8 +178,8 @@ Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has
 | Burning enemies explode `explode_chance` | 10% |  | Chance in every second that an enemy burns from the character's hit. What an explosion sets on fire does not explode |
 | Blast radius `blast_radius` | 3 units |  | Around the enemy |
 | Blast damage `blast_share` | 50% |  | Of that hit before bonuses. The explosion then gets the bonuses itself |
-| Damage to teammates `player_damage` | 5 |  | Per hit of the claws, per explosion, or per second in the fire. Before armour and resistance |
-| Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws, per explosion, or per second in the fire, to each wall, gate, tower and box, and to the Keep |
+| Damage to teammates `player_damage` | 5 |  | Per hit of the claws or per explosion. Before armour and resistance |
+| Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws or per explosion, to each wall, gate, tower and box, and to the Keep |
 
 ### Berserk
 
@@ -219,7 +224,7 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 <img src="https://dontstarve.wiki.gg/images/thumb/WinonaHead.png/64px-WinonaHead.png?3ee829" alt="head_winona" height="48"> <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="64">
 
-Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas aim at whatever your Factory Arbalest hits.
+Towers and the Keep within 12 units shoot 25% faster. Ballistas aim at what your arbalest hits. Critical hits deal 30% more to enemies that tendrils hold, 20% if held otherwise, 10% if slowed.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -227,6 +232,9 @@ Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas ai
 | Backpack `backpack_items` | 20 |  | Materials this character can carry, all kinds together |
 | Towers feel it within `overtime_radius` | 12 units |  | Of Winona. One side of the fortress is 24 long, so from the middle she reaches the walls, but not the corners |
 | Towers near her shoot faster `overtime_speed` | 25% |  | Every type of tower, and the Keep. Multiplied with all other bonuses. Two Winonas do not add up, and a dead one does not help |
+| Critical hits on held enemies `weak_held` | 30% |  | Added to the damage of her critical hits on an enemy that tendrils hold |
+| Held by something else `weak_other` | 20% |  | The same when an enemy stands still for another reason: stunned, or eating rotten food |
+| Critical hits on slowed enemies `weak_slowed` | 10% |  | Of all three, only the highest counts |
 
 ## Transformation
 
@@ -257,8 +265,8 @@ At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% fa
 | Swing width `arc_deg` | 360 |  | Degrees; 360 would hit all around |
 | Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
-| Damage to teammates `player_damage` | 5 |  | Per hit of the claws, per explosion, or per second in the fire. Before armour and resistance |
-| Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws, per explosion, or per second in the fire, to each wall, gate, tower and box, and to the Keep |
+| Damage to teammates `player_damage` | 5 |  | Per hit of the claws or per explosion. Before armour and resistance |
+| Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws or per explosion, to each wall, gate, tower and box, and to the Keep |
 
 ## Starting weapons
 

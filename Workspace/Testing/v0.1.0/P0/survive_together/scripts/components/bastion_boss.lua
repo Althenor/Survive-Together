@@ -6,7 +6,6 @@ local RULES = DEFS.BOSSES
 local Ambush = require("ambush")
 local Bosses = require("wave_bosses")
 local Shots = require("enemy_shots")
-local Lookout = require("lookout")
 
 local BROOD_TIME, HATCH_AT = 2.0, 1.0 -- seconds the Queen needs for a brood, and when the spiders are there
 local HOWL_TIME = 1.7
@@ -92,18 +91,8 @@ function Boss:Howl()
     end
 end
 
-local function KeepHasFallen()
-    local keep = Lookout.Keep()
-    return keep ~= nil and keep.components.bastion_pad ~= nil and keep.components.bastion_pad.is_destroyed
-end
-
 function Boss:Update(dt)
     local def = self.def
-    if KeepHasFallen() then
-        TheNet:Announce(string.format("The %s has broken the Keep, and leaves.", def.name))
-        self.unit:Vanish()
-        return true
-    end
     if self.web_in then self.web_in = self.web_in - dt * (self.inst.components.health:GetPercent() < 0.5 and 2 or 1) end
     if self.brood_in then self.brood_in = self.brood_in - dt end
     if self.howl_in then self.howl_in = self.howl_in - dt end

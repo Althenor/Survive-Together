@@ -26,6 +26,8 @@ local SLOT, STEP = 44, 54
 local XP_COLOUR, CITADEL_COLOUR = { 0.35, 0.62, 0.95, 1 }, { 0.85, 0.33, 0.27, 1 }
 local BOSS_COLOUR = { 0.55, 0.16, 0.45, 1 }
 local GREY_EDGE, GREY_WASH = { 0.31, 0.30, 0.27, 1 }, { 0.32, 0.31, 0.30, 0.69 }
+local HORROR = { 0.86, 0.16, 0.13, 1 }
+local WARNING_TIME = 9 -- seconds the warning of a boss night stays
 local BACK = { 0.05, 0.04, 0.03, 0.8 }
 local MATERIAL_COLUMNS = 9
 local BACKPACK_ROWS = 6
@@ -54,6 +56,15 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self.set_boss = Bar(self.boss, -86, 18, BOSS_COLOUR)
     self.boss_text = Card.Label(self.boss, HEADERFONT, 20, "", Card.CREAM, 0, -86, BAR_W, 22)
     self.boss:Hide()
+
+    self.horror = self:AddChild(Widget("st_horror"))
+    self.horror:SetPosition(0, -235)
+    Card.Box(self.horror, 760, 128, { 0.05, 0.01, 0.02, 0.82 })
+    Card.Box(self.horror, 760, 4, HORROR, 0, 64)
+    Card.Box(self.horror, 760, 4, HORROR, 0, -64)
+    Card.Label(self.horror, HEADERFONT, 64, "HORROR NIGHT", HORROR, 0, 22, 740, 70)
+    self.horror_text = Card.Label(self.horror, HEADERFONT, 26, "", Card.CREAM, 0, -34, 740, 40)
+    self.horror:Hide()
 
     self.materials = self:AddChild(Widget("st_materials"))
     self.materials:SetPosition(0, -98)
@@ -238,6 +249,22 @@ function HUD:ShowDetails(info, why)
     end
 end
 
+-- The evening before a boss comes: once, in the middle of the screen
+function HUD:WarnOfBoss(wave, dt)
+    local boss = Waves.Boss(wave)
+    if boss and TheWorld.state.isdusk and self.warned ~= wave then
+        self.warned, self.horror_left = wave, WARNING_TIME
+        self.horror_text:SetString(string.format("The %s comes at nightfall. There is no dawn until it falls.", ENEMIES[boss].name))
+        self.horror:Show()
+        TheFrontEnd:GetSound():PlaySound("dontstarve/charlie/warn")
+    elseif self.horror_left then
+        self.horror_left = self.horror_left - dt
+        if self.horror_left > 0 then return end
+        self.horror_left = nil
+        self.horror:Hide()
+    end
+end
+
 -- On top of the Keep
 function HUD:LookoutHint()
     for _, entry in ipairs(self.owner._bastion_build or {}) do
@@ -277,17 +304,18 @@ function HUD:OnUpdate(dt)
     local boss, share = state:GetBoss()
     if boss > 0 then
         self.set_boss(share)
-        self.boss_text:SetString(ENEMIES[Waves.BOSSES[boss]].name)
+        self.boss_text:SetString(ENEMIES[Waves.BOSSES[boss]].name .. (TheWorld.state.isnight and ": no dawn until it falls" or ""))
         self.boss:Show()
     else
         self.boss:Hide()
     end
+    self:WarnOfBoss(state:GetWave(), 0.2)
     self.materials:SetPosition(0, boss > 0 and -126 or -98)
 
-    self.hint:SetString(self:GetHint(state:GetGold(), stage))
+    self.hint:SetString(self:GetHint(state:GetGold(), stage, state:GetWave()))
 end
 
-function HUD:GetHint(gold, stage)
+function HUD:GetHint(gold, stage, wave)
     local owner = self.owner
     if owner._bastion_respawn then
         return string.format("You return at the Fortress in %d seconds.", owner._bastion_respawn)
@@ -298,6 +326,7 @@ function HUD:GetHint(gold, stage)
     if hexed and hexed:IsWebbed() then return "Webbed! You move and attack slower. Fire burns it off: a torch, a campfire or Willow." end
     if hexed and hexed:IsHunted() then return "All hounds are after you! Get behind a wall or lead them past the towers." end
     if Lookout.IsUp(owner) then return self:LookoutHint() end
+    if owner:HasTag("rooted") then return "Tendrils hold you! Your attacks cut them, and fire hurts them most." end
     local pad, distance = PadReach.Find(owner)
     local site = Sites.Find(owner, pad and distance)
     if site then return Sites.Hint(site, owner, gold) end
@@ -307,7 +336,8 @@ function HUD:GetHint(gold, stage)
     if pad then return pad:GetHint(owner, gold) end
     return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." 
         or Damage.Rain() < 1 and string.format("Rain: all fire does x%.2g damage.", Damage.Rain())
-        or stage == GameOver.LAST_STAND and "If the Keep falls once more, the game is over." or ""
+        or stage == GameOver.LAST_STAND and "If the Keep falls once more, the game is over."
+        or Waves.Boss(wave) and not TheWorld.state.isnight and string.format("Tonight is a Horror Night: the %s comes.", ENEMIES[Waves.Boss(wave)].name) or ""
 end
 
 return HUD

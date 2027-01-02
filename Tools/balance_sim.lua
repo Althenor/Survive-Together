@@ -127,7 +127,8 @@ local function Dummy(away)
     local m = Entity(away or 2, 0)
     m.components.health = { currenthealth = 1e9, IsDead = function() return false end, DoDelta = function(_, d) rt.damage = rt.damage - d end }
     local function nothing() end
-    m.components.horde_unit = { TriggerHitFlash = nothing, ApplyKnockback = nothing, ApplyStun = nothing, ApplySlow = nothing }
+    m.components.horde_unit = { TriggerHitFlash = nothing, ApplyKnockback = nothing, ApplyStun = function(_, s) m.stun = math.max(m.stun or 0, now + s) end,
+        ApplySlow = function(_, mult, s) m.slow, m.slow_until = math.min((m.slow_until or 0) > now and m.slow or 1, mult), math.max(m.slow_until or 0, now + s) end }
     m.components.bastion_burning = Burning(m)
     m.HasTag = function(_, tag) return tag == "epic" end -- it counts as a boss
     return { m }, function() end
@@ -189,6 +190,7 @@ function Fight(o)
         p.components.bastion_berserk:Refresh()
     end
 
+    local who_sees_weak_spots = p.components.bastion_overtime ~= nil
     local warm_up, frame = o.kinds and 5 or 0, 0 -- until the first wave is where it stays
     local start_damage, start_kills, start_taken, start_healed = 0, 0, 0, 0
     while now < o.seconds + warm_up do
@@ -204,6 +206,13 @@ function Fight(o)
             local left = {}
             for _, t in ipairs(tasks) do if not t.dead then left[#left + 1] = t end end
             tasks = left
+        end
+        if who_sees_weak_spots then
+            for i = 1, #mobs do
+                local m = mobs[i]
+                local unit = m.components.horde_unit
+                unit.stun_timer, unit.slow_mult = (m.stun or 0) - now, (m.slow_until or 0) > now and m.slow or 1
+            end
         end
         procs:OnUpdate(STEP)
         attacker:OnUpdate(STEP)

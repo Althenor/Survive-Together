@@ -65,4 +65,16 @@ function M.Start(player, strength, growth)
     return mole
 end
 
+-- A mole from a saved run. It waits below the ground for the players to come back
+function M.Resume(saved)
+    local mole = SpawnPrefab("horde_butcher_mole")
+    mole.Transform:SetPosition(saved.x, 0, saved.z)
+    local unit, digger = mole.components.horde_unit, mole.components.bastion_burrower
+    unit:SetStrength(saved.strength)
+    unit.xp_value = saved.xp
+    mole.components.health:SetCurrentHealth(saved.health)
+    digger.growth, digger.rounds, digger.alone = saved.growth, saved.rounds, -60
+    return mole
+end
+
 return M

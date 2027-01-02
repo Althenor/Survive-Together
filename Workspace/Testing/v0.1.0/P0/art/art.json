@@ -45,7 +45,7 @@
   },
   "st_fire_brigade_whistle": {
     "image": "fire_brigade_whistle.png",
-    "hand": [66, 262]
+    "hand": [66, 196]
   },
   "st_claw_marks": {
     "scale": 1,
@@ -331,10 +331,27 @@
   "st_flame_wall": { "icon": "flame_wall.png" },
   "st_ember": { "icon": "ember.png" },
   "st_torch_bomb": { "icon": "torch_bomb.png" },
+  "st_tendrils": { "icon": "other_side.png" },
+  "st_permit": { "icon": "permit.png" },
+  "st_iron": { "icon": "iron.png" },
+  "st_iron_bar": {
+    "scale": 0.55,
+    "anims": {
+      "idle": { "image": "iron.png", "foot": [66, 80] }
+    }
+  },
   "st_torch": {
     "scale": 2,
     "anims": {
       "torch": { "image": "torch.png", "foot": [78.75, 168.75], "views": 8 }
+    }
+  },
+  "st_tendril": {
+    "scale": 2,
+    "anims": {
+      "grow_0": { "image": "tendril_0_grow.png", "foot": [108.75, 176.25], "frames": 7, "fps": 13 }, "hold_0": { "image": "tendril_0_hold.png", "foot": [108.75, 176.25], "frames": 8, "fps": 9 }, "die_0": { "image": "tendril_0_die.png", "foot": [108.75, 176.25], "frames": 6, "fps": 13 }, "crack_0": { "image": "tendril_0_crack.png", "foot": [108.75, 176.25] },
+      "grow_1": { "image": "tendril_1_grow.png", "foot": [108.75, 176.25], "frames": 7, "fps": 13 }, "hold_1": { "image": "tendril_1_hold.png", "foot": [108.75, 176.25], "frames": 8, "fps": 9 }, "die_1": { "image": "tendril_1_die.png", "foot": [108.75, 176.25], "frames": 6, "fps": 13 }, "crack_1": { "image": "tendril_1_crack.png", "foot": [108.75, 176.25] },
+      "grow_2": { "image": "tendril_2_grow.png", "foot": [108.75, 176.25], "frames": 7, "fps": 13 }, "hold_2": { "image": "tendril_2_hold.png", "foot": [108.75, 176.25], "frames": 8, "fps": 9 }, "die_2": { "image": "tendril_2_die.png", "foot": [108.75, 176.25], "frames": 6, "fps": 13 }, "crack_2": { "image": "tendril_2_crack.png", "foot": [108.75, 176.25] }
     }
   },
   "st_aura": { "scale": 1, "anims": {

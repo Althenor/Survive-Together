@@ -3,6 +3,7 @@
 -- mark of a Varg's hunt. Add it before the client returns: everyone draws the webs and the mark.
 
 local Fires = require("fires")
+local Tendrils = require("tendrils")
 
 local CHECK = 0.25
 local SPLASH_AT = 0.5 -- the moment of DST's web splash at which it stays
@@ -105,8 +106,9 @@ end
 
 local M = Hexed
 
--- Fire struck here: webs on players close by burn off. Called for weapons, skills and walls of fire.
+-- Fire struck here: webs on players close by burn off, and tendrils are hurt. Called for weapons, skills and walls of fire.
 function M.FireAt(x, z)
+    Tendrils.FireAt(x, z, 2)
     for _, player in ipairs(AllPlayers) do
         local hexed = player:IsValid() and player.components.bastion_hexed
         if hexed and hexed.left > 0 then

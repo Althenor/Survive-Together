@@ -1,4 +1,4 @@
--- Wave bosses, the monsters of waves 12 to 18, and what Winona and the Crossbow do against them
+-- Wave bosses, the monsters of waves 11 to 16, and what Winona and the Crossbow do against them
 local DEFS = require("defs/enemies")
 local ENEMIES = DEFS.ENEMIES
 local Waves, Bosses, Shots, Damage = require("waves"), require("wave_bosses"), require("enemy_shots"), require("damage")
@@ -103,11 +103,94 @@ test("bosses: one in his own wave, never in the normal mix, and half the others 
     near(Bosses.Health("warg", 1), VARG.health); near(Bosses.Health("warg", 3), VARG.health * (1 + 2 * DEFS.BOSSES.boss_health_more))
 end)
 
-test("the monsters of waves 12, 15 and 18 join the mix in their wave", function()
-    for id, wave in pairs({ spider_spitter = 12, spider_hider = 15, firehound = 18 }) do
+test("the monsters of waves 11, 14 and 16 join the mix in their wave", function()
+    for id, wave in pairs({ spider_spitter = 11, spider_hider = 14, firehound = 16, rook = 16 }) do
         local function comes(w) for i = 0, 999 do if Waves.Pick(w, i / 1000) == id then return true end end return false end
         eq(comes(wave - 1), false); eq(comes(wave), true)
     end
+end)
+
+-- A Rook on its way from the east to a fortress whose eastern wall, at x = 12, is the only piece
+local function RookAt(x, z, kind, tier)
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z, TheWorld.state.isnight = 0, 0, true
+    local wall = NewEntity(12, 0)
+    wall.components.bastion_pad = { pad_type = kind, tier = tier, hp = 900, lost = 0,
+        TakeDamage = function(self, n) self.lost = self.lost + n; self.hp = self.hp - n; self.is_destroyed = self.hp <= 0 end }
+    TheWorld.bastion_pads = { wall }
+    local mob, unit = Monster("rook", x, z)
+    local px, pz = x, z
+    mob.FacePoint = function(_, a, _, c) mob.ux, mob.uz = a - px, c - pz; local l = math.sqrt(mob.ux ^ 2 + mob.uz ^ 2); mob.ux, mob.uz = mob.ux / l, mob.uz / l end
+    mob.Physics.SetMotorVelOverride = function(_, v) px, pz = px + mob.ux * v * 0.05, pz + mob.uz * v * 0.05; mob.Transform:SetPosition(px, 0, pz) end
+    mob.Physics.ClearMotorVelOverride, mob.Physics.Stop = function() end, function() end
+    local charger = require("components/bastion_charger")(mob)
+    charger.wait = 0
+    return mob, unit, charger, wall.components.bastion_pad
+end
+local ROOK = ENEMIES.rook
+
+test("the Rook: breaks a wall or gate of any material at once and is dazed; a tower only gets damaged", function()
+    local pads, state, old = TheWorld.bastion_pads, TheWorld.state, { TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z }
+    TheWorld.state = { isnight = true }
+    Watch()
+    local ok, err = pcall(function() with_keep(nil, function()
+        for _, case in ipairs({ { "WALL", 1 }, { "WALL", 3 }, { "GATE", 2 }, { "TOWER", 3 } }) do
+            AllPlayers = {}
+            Player(0, 0)
+            local mob, _, charger, bp = RookAt(20, 0, case[1], case[2])
+            eq(charger:Update(0.05), true); eq(charger.state, "paw")
+            local steps = 0
+            while charger.state ~= "dazed" and steps < 200 do charger:Update(0.05); steps = steps + 1 end
+            eq(charger.state, "dazed")
+            if case[1] == "TOWER" then eq(bp.is_destroyed, false); near(bp.lost, ROOK.charge_damage * ROOK.siege_damage) else eq(bp.is_destroyed, true) end
+            eq((mob.Transform:GetWorldPosition()) > 12, true) -- it does not run on into the fortress
+            for _ = 1, ROOK.charge_daze / 0.05 - 1 do eq(charger:Update(0.05), true) end
+            charger:Update(0.05); charger:Update(0.05); eq(charger.state, nil); eq(charger:Update(0.05), false) -- and rests
+            near(charger.wait > ROOK.charge_every - 1 and 1 or 0, 1)
+        end
+    end) end)
+    TheWorld.bastion_pads, TheWorld.state, TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = pads, state, old[1], old[2]
+    if not ok then error(err, 0) end
+end)
+
+test("the Rook: runs each player in its way over once; a stun or a tendril stops it, and it needs room", function()
+    local pads, state, old = TheWorld.bastion_pads, TheWorld.state, { TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z }
+    TheWorld.state = { isnight = true }
+    Watch()
+    local ok, err = pcall(function() with_keep(nil, function()
+        AllPlayers = {}
+        local p, aside = Player(30, 0), Player(30, 5)
+        local _, unit, charger = RookAt(40, 0, "WALL", 1)
+        charger:Update(0.05); eq(charger.state, "paw")
+        for _ = 1, 60 do charger:Update(0.05) end
+        near(p.components.health.lost, ROOK.charge_damage); eq(aside.components.health.lost, 0); eq(charger.state, nil)
+        charger.wait, charger.look = 0, 0
+        for _, stop in ipairs({ function() unit:ApplyStun(1); eq(charger.state, nil); unit.stun_timer = 0 end, function() unit.tendril = {}; eq(charger:Update(0.05), false); eq(charger.state, nil); unit.tendril = nil end }) do
+            _, unit, charger = RookAt(40, 0, "WALL", 1)
+            charger:Update(0.05); eq(charger.state, "paw"); stop()
+        end
+        _, _, charger = RookAt(32, 0, "WALL", 1); eq(charger:Update(0.05), false) -- too close
+        TheWorld.state.isnight = false
+        _, _, charger = RookAt(40, 0, "WALL", 1); TheWorld.state.isnight = false; eq(charger:Update(0.05), false)
+    end) end)
+    TheWorld.bastion_pads, TheWorld.state, TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = pads, state, old[1], old[2]
+    if not ok then error(err, 0) end
+end)
+
+test("clockworks leave iron, hounds teeth and big spiders silk, besides everything else", function()
+    local Loot, Drop, got = require("loot"), require("loot").Drop, {}
+    Loot.Drop = function(tier, _, _, id) got[#got + 1] = tier .. " " .. tostring(id); return id end
+    local ok, err = pcall(function()
+        for _, case in ipairs({ { "rook", "st_iron", "rare" }, { "clockwork_knight", "st_iron", "rare" }, { "hound", "houndstooth", "common" }, { "spider_warrior", "silk", "common" } }) do
+            got = {}
+            local mob = Monster(case[1], 0, 0)
+            require("loot").OnDeath(mob, 1, 1, 1, 1, ENEMIES[case[1]].own_drop_chance - 0.001); eq(got[1], case[3] .. " " .. case[2])
+            require("loot").OnDeath(mob, 1, 1, 1, 1, ENEMIES[case[1]].own_drop_chance); eq(#got, 1)
+        end
+        got = {}
+        Loot.OnDeath(Monster("swarmer", 0, 0), 1, 1, 1, 1, 0); eq(#got, 0)
+    end)
+    Loot.Drop = Drop
+    if not ok then error(err, 0) end
 end)
 
 test("webs: half speed and half the attacks until they end or fire burns them off", function()
@@ -211,7 +294,7 @@ test("the Varg: every hound is after one player until the time is up, by day too
     end)
 end)
 
-test("bosses: no knockback, half the stun and slow, and they leave when the Keep has fallen", function()
+test("bosses: no knockback, half the stun and slow, and they stay when the Keep has fallen", function()
     Watch(); Grid({})
     local queen, unit = Monster("spiderqueen", 0, 0)
     local boss = Boss(queen)
@@ -222,11 +305,10 @@ test("bosses: no knockback, half the stun and slow, and they leave when the Keep
     keep.components.bastion_pad = { pad_type = "CITADEL", tier = 1, is_destroyed = false }
     TheWorld.bastion_pads = { keep }
     with_keep(keep, function()
-        boss:Update(0.03); eq(unit.vanishing, nil)
         keep.components.bastion_pad.is_destroyed = true
         boss:Update(0.03)
     end)
-    eq(unit.vanishing, true); eq(queen.components.health.invincible, true)
+    eq(unit.vanishing, nil)
 end)
 
 test("bosses: gold for the team and a card for everyone", function()

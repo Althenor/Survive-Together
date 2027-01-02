@@ -11,6 +11,7 @@
   "materials": {
     "rocks": { "name": "Rocks", "weight": 10 },
     "marble": { "name": "Marble", "weight": 10 },
+    "st_iron": { "name": "Iron", "weight": 9 },
     "cutstone": { "name": "Cut Stone", "weight": 10 },
     "moonrocknugget": { "name": "Moon Rock", "weight": 9 },
     "goldnugget": { "name": "Gold Nugget", "weight": 8 },

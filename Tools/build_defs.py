@@ -21,8 +21,8 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "market", "materials", "equipment", "enemies", "wave_plan", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive", "ability", "counter"}  # for the review pages, not for the game
-PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "wave_boss", "aim", "dst_hunger"}
-MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "minotaurhorn", "any_unique"]
+PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "wave_boss", "aim", "dst_hunger", "own_drop"}
+MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "silk", "houndstooth", "st_iron", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")  # what cards and drops can be; epic is only for the traits so far
 EPIC = "epic"
@@ -110,6 +110,7 @@ def validate(data, fields):
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
     errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if "wave_boss" not in m and ("appears_wave" in m) != ("mix" in m)]
+    errors += [f"enemies.json {id_} own_drop: there is no {m['own_drop']} in materials.json" for id_, m in data["enemies"]["enemies"].items() if m.get("own_drop", "log") not in data["materials"]["materials"]]
     zones = data["weapons"]["rules"]["close_range"]
     if not zones["zone_1_to"] <= zones["zone_2_to"] <= zones["zone_3_to"] < 1:
         errors.append("weapons.json close_range: each zone must end after the one before it, and the last one before 100%")
@@ -249,6 +250,7 @@ def rarity_module(d):
     return {"ODDS": odds, "OWNED_CHANCE": copies["owned_chance"], "MASTERY_EVERY": copies["mastery_every"],
             "TIER": {"weapon": tier("weapon_tiers"), "powerup": tier("skill_tiers", "fortress_tiers"), "gear": tier("forge_tiers"), "passive": tier("trait_tiers")},
             "DROPS": {t: sorted(k for k, v in dropped.items() if v == t) for t in TIERS},
+            "OWN_TIER": {m["own_drop"]: r["material_tiers"][m["own_drop"]]["tier"] for m in d["enemies"]["enemies"].values() if "own_drop" in m},
             "DROP_NAMES": {k: names[k]["name"] for k in dropped},
             "UNIQUE_MATERIALS": sorted(k for k, v in d["rarity"]["material_tiers"].items() if v["tier"] == "unique")}
 
@@ -267,7 +269,7 @@ def lua_files(d):
 def show(field, value):
     kind = field["kind"]
     if kind == "cost":
-        return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value).replace("any_unique", "unique material of any kind").replace("fruit_or_mushroom", "fruits or mushrooms") or "free"
+        return ", ".join(f"{value[m]} {m}" for m in MATERIALS if m in value).replace("any_unique", "unique material of any kind").replace("fruit_or_mushroom", "fruits or mushrooms").replace("st_iron", "iron") or "free"
     if kind == "resists":
         return ", ".join(f"{value[t] * 100:.6g}% {t}" for t in value if value[t]) or "none"
     if kind == "percent":
@@ -298,7 +300,7 @@ def parse(field, text):
         parts = [re.fullmatch(r"(\d+) (\w+)", p.strip()) for p in text.split(",")]
         if not all(parts):
             raise ValueError("write a price like: 4 log, 2 rocks")
-        return {m[2]: int(m[1]) for m in parts}
+        return {"st_iron" if m[2] == "iron" else m[2]: int(m[1]) for m in parts}
     if kind == "percent" and not text.endswith("%"):
         raise ValueError("write a percentage like: 25%")
     number = re.fullmatch(r"x?(-?\d+(?:\.\d+)?) ?(?:%|s|units)?", text)
@@ -591,7 +593,7 @@ def tier_lists(d, body):
     sold = {g["gives"] for g in d["forge"]["gear"].values() if "gives" in g}
     now = min(levels.values())
     more = {  # extra columns for each kind of item
-        "material_tiers": (["Weight", "Dropped by monsters"], lambda k, x, i: [str(i["weight"]), "Yes" if x.get("drops") else ""]),
+        "material_tiers": (["Weight", "Dropped by monsters"], lambda k, x, i: [str(i["weight"]), "; ".join((["All monsters"] if x.get("drops") else []) + [f"{m['name']} {pct(m['own_drop_chance'])}" for m in d["enemies"]["enemies"].values() if m.get("own_drop") == k])]),
         "weapon_tiers": (["Highest level", "Damage per second at level 1", f"At level {now}", "At the highest level"],
                          lambda k, x, i: [str(levels[x["tier"]])] + [f"{dps(i, n):.0f}" for n in (1, now, levels[x["tier"]])]),
         "skill_tiers": (["What one copy does"], lambda k, x, i: [body("powerup", k)]),
@@ -600,7 +602,7 @@ def tier_lists(d, body):
         "trait_tiers": (["Who has it", "What it does"], lambda k, x, i: [cap(i.get("who", k)), body("passive", k)]),
         "armour_tiers": (["Less damage taken", "In the mod"], lambda k, x, i: [f"{100 - 10000 / (100 + i['worn_armor']):.0f}%", "Worn from the start" if k in wearers else "Sold in the Forge" if k in sold else "Not yet"]),
     }
-    about = {"material_tiers": "Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.",
+    about = {"material_tiers": "Monsters only drop materials that have a use, or will get one with the new towers. \"All monsters\" have the chances in the table above, shared by everything of that tier. Some kinds also leave something of their own: the percentage is an extra chance with each of them, so clockworks are the best source of iron. The others can still be found in the world.",
              "weapon_tiers": "Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.",
              "skill_tiers": "The numbers are on the [powerups page](powerups.md).", "fortress_tiers": "They work for the whole team.",
              "forge_tiers": "No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.",
@@ -613,10 +615,11 @@ def tier_lists(d, body):
                  x.get("note", "")]
                 for id_, x in sorted(r[group].items(), key=lambda kv: (*TIERS, EPIC).index(kv[1]["tier"]))]
         lists[group] = [f"## {title}", "", f"{count}. {about[group]}", ""] + table(["Item", "Look", "Tier", "Change to", *heads, "Note"], rows)
-    lists["epic_ideas"] = ["## Proposal: epic cards", "", "**Not in the game.** Ideas to choose from. Each one changes a core rule and has a price. Once some are approved, they get numbers, are measured, and then built.", ""]
+    lists["epic_ideas"] = ["## Proposal: epic cards", "", "**Not in the game.** Ideas to choose from. Each one changes a core rule and has a price. The first card for each character has numbers, measurements and drawings in [its own proposal](../../../../Design/14-first-epic-cards.md).", ""]
     lists["epic_ideas"] += table(["Card", "For", "What changes", "The price"], [[f"**{x['name']}**", cap(x.get("only", "anyone")), x["about"], x["note"]] for x in r["epic_ideas"].values()])
     lists["epic_ideas"] += ["Proposed rules:", "", "- **Chance:** 0.5% of skill cards at a level-up, and 2% from the Butcher Mole. That is about 1 in 7 players over 30 level-ups. Never from gift boxes.",
-                            "- **One per player** in a run, next to their trait. Like every card, it can be turned down with a right click.", ""]
+                            "- **One per player** in a run. A character's own epic card **replaces the trait they start with, for good**. The other weapons they collected still work, except for a werewolf.",
+                            "- Like every card, it can be turned down with a right click.", ""]
     return lists
 
 
@@ -899,7 +902,7 @@ def game_rules(box, d, counts, start):
         f"- **Numbers:** a group starts at {spawn['night_group']} monsters and grows by {spawn['night_group_per_wave']} every day, without a limit.",
         f"- **Strength:** health and bite damage grow by {pct(waves['growth_per_wave'])} a day, up to x{waves['max_strength']}.",
         "- **New monsters:** " + ", ".join(f"{m['name']} from wave {m['appears_wave']}" for m in later) + f". Together they are {pct(waves['new_share'])} of a night at first and {pct(waves['new_share_max'])} at most.",
-        "- **Bosses:** " + " and ".join(f"the {m['name']} at nightfall of wave {m['appears_wave']} ({m['health']:,} health)" for m in bosses) + f", besides the usual monsters, of which only {pct(er['bosses']['boss_others'])} come while a boss lives. He has {pct(er['bosses']['boss_health_more'])} more health for each further player and stays by day until he or the Keep has fallen. Every player picks a card when he dies. What each of them does and how to beat it: {L('enemies', 'enemies')}.",
+        "- **Bosses:** " + " and ".join(f"the {m['name']} at nightfall of wave {m['appears_wave']} ({m['health']:,} health)" for m in bosses) + f", besides the usual monsters, of which only {pct(er['bosses']['boss_others'])} come while a boss lives. A warning comes at dusk: *Horror Night*. **There is no dawn until the boss is dead:** the clock stops just before it, and monsters keep coming. He does not leave when the Keep falls either. He has {pct(er['bosses']['boss_health_more'])} more health for each further player, and every player picks a card when he dies. What each of them does and how to beat it: {L('enemies', 'enemies')}.",
         f"- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and the storage box. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave {er['fires']['fire_aggro_from_wave']}, a few go for torches and campfires first.",
         f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for materials or gold, or comes back at dawn. Every time a mole comes it is {pct(er['ambush']['growth_per_ambush'])} stronger than the one before, and brings as much more XP. Besides cards or a material, it leaves 1 to {er['loot']['mole_nuggets']} gold nuggets in {pct(er['loot']['mole_nugget_chance'])} of kills. The Keep and those on top of it are safe from it.",
         f"- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after {1 / er['wall_fire']['hay_burn']:.3g} seconds, a wooden one after {1 / er['wall_fire']['wood_burn']:.3g}, and the fire spreads: up to {er['wall_fire']['hay_reach']} pieces each way along hay, which lose {pct(er['wall_fire']['hay_spread'])} of their health, but only {er['wall_fire']['wood_reach']} along wood, which loses {pct(er['wall_fire']['wood_spread'])}. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.",
@@ -938,10 +941,10 @@ def game_rules(box, d, counts, start):
         f"- **Fires** from the Forge light the night. Towers deal {pct(gear['torch_stand']['tower_weakness'])} more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: {L('effects', 'effects')}.", "",
         "## Leaving and coming back", "",
         "- **The world** is saved at every dawn and when the host leaves with *Disconnect*. After a crash the run goes on from the last dawn.",
-        "- **The team keeps** the wave, level, experience and gold, every piece of the fortress with its level and health, the stored materials, the sales stall, the hearth, torches, campfires, gems on the ground and a boss with his wounds.",
+        "- **The team keeps** the wave, level, experience and gold, every piece of the fortress with its level and health, the stored materials, the sales stall, the hearth, torches, campfires, and every monster where it was and with its wounds: bosses and the Butcher Mole too. Gems on the ground are kept as well.",
         "- **Each player keeps** weapons, skills, Forge levels, backpack, rejected cards, health and hunger. Whoever left dead comes back dead and waits the usual time.",
         "- **Levels the team reached without you** each give one pick of cards when you come back. Somebody who joins late for the first time gets one for every level so far.",
-        "- **Not saved:** ordinary monsters, the Butcher Mole and gift boxes on the ground.", "",
+        "- **Not saved:** gift boxes on the ground, and tendrils. Materials that lie around are DST's own items, and DST keeps them.", "",
         "## All pages", "", *[f"- {L(m['title'], n)}" for n, m in d.items()], "- [Character balance](character-balance.md)", ""])
 
 

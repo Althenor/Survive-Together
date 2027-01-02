@@ -13,11 +13,11 @@ The number behind a name is its first wave. The last four columns are worked out
 | Waves | New in this stretch | Boss | Hours played | Monsters every 1.8s | Strength of each | Until 250 are alive, if none die |
 |---|---|---|---|---|---|---|
 | 1 to 10 | Spider (1, in the game), Butcher Mole (2, in the game), Spider Warrior (3, in the game), Crawling Horror (4, in the game), Hound (5, in the game), Clockwork Knight (7, in the game) | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> Spider Queen (10, in the game) | 1.3 h | 23 | x1.10 | 20 s |
-| 11 to 20 | Spitter (12, in the game), Cave Spider (15, in the game), Red Hound (18, in the game) | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> Varg (20, in the game) | 2.7 h | 43 | x1.20 | 10 s |
-| 21 to 30 | Nurse Spider (23), Blue Hound (27) | <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="48"> Bee Queen (30) | 4.0 h | 63 | x1.30 | 7 s |
+| 11 to 20 | Spitter (11, in the game), Cave Spider (14, in the game), Clockwork Rook (16, in the game), Red Hound (16, in the game) | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> Varg (20, in the game) | 2.7 h | 43 | x1.20 | 10 s |
+| 21 to 30 | Nurse Spider (23), Blue Hound (27) | <img src="https://dontstarve.wiki.gg/images/thumb/Eye_of_Terror_Phase_1.png/46px-Eye_of_Terror_Phase_1.png?1e50f7" alt="eyeofterror" height="48"> Eye of Terror (30) | 4.0 h | 63 | x1.30 | 7 s |
 | 31 to 40 | Batilisk (32), Slurtle (37) | <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="48"> Deerclops (40) | 5.3 h | 83 | x1.30 | 5 s |
 | 41 to 50 | Clockwork Bishop (43), Terrorbeak (48) | <img src="https://dontstarve.wiki.gg/images/thumb/Bearger.png/63px-Bearger.png?a53273" alt="bearger" height="48"> Bearger (50) | 6.7 h | 103 | x1.30 | 4 s |
-| 51 to 60 | Clockwork Rook (54) | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Guardian.png/64px-Ancient_Guardian.png?effcb6" alt="minotaur" height="48"> Ancient Guardian (60) | 8.0 h | 123 | x1.30 | 4 s |
+| 51 to 60 | Damaged Rook (54) | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Guardian.png/64px-Ancient_Guardian.png?effcb6" alt="minotaur" height="48"> Ancient Guardian (60) | 8.0 h | 123 | x1.30 | 4 s |
 | 61 to 70 | Dangling Depth Dweller (62) | <img src="https://dontstarve.wiki.gg/images/thumb/Dragonfly.png/54px-Dragonfly.png?fc0b9b" alt="dragonfly" height="48"> Dragonfly (70) | 9.3 h | 143 | x1.30 | 3 s |
 | 71 to 80 | Horror Hound (72) | <img src="https://dontstarve.wiki.gg/images/thumb/Klaus.png/68px-Klaus.png?7e8696" alt="klaus" height="48"> Klaus (80) | 10.7 h | 163 | x1.30 | 3 s |
 | 81 to 90 | Depths Worm (83) | <img src="https://dontstarve.wiki.gg/images/thumb/Nightmare_Werepig.png/75px-Nightmare_Werepig.png?4a1f1f" alt="daywalker" height="48"> Nightmare Werepig (90) | 12.0 h | 183 | x1.30 | 2 s |
@@ -35,7 +35,7 @@ Those that are not in the game yet.
 | Slurtle | <img src="https://dontstarve.wiki.gg/images/thumb/Slurtle.png/70px-Slurtle.png?f9e3d3" alt="slurtle" height="56"> | 37 | 500 | 5 | A walking bomb: explodes at the wall and tears a hole. Kill it from afar. |
 | Clockwork Bishop | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Bishop.png/51px-Clockwork_Bishop.png?eb104f" alt="bishop" height="56"> | 43 | 700 | 40 | Shoots lightning at towers from outside their shortest range. |
 | Terrorbeak | <img src="https://dontstarve.wiki.gg/images/thumb/Terrorbeak.png/41px-Terrorbeak.png?f5ff2e" alt="terrorbeak" height="56"> | 48 | 600 | 45 | The fast relative of the Crawling Horror. Vanishes and comes back behind a player. |
-| Clockwork Rook | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="56"> | 54 | 1,800 | 80 | Charges in a straight line and rams walls and gates. Breaks wood at once. |
+| Damaged Rook | <img src="https://dontstarve.wiki.gg/images/thumb/Damaged_Rook.png/63px-Damaged_Rook.png?ff4398" alt="rook_nightmare" height="56"> | 54 | 1,800 | 80 | The Rook from wave 16, back from the ruins. The first wall no longer stops it: it runs through up to three pieces in a row, and turns around once for a second charge. Only a tower stops it, and dazes it. |
 | Dangling Depth Dweller | <img src="https://dontstarve.wiki.gg/images/Dangling_Depth_Dweller.png?60ebd9" alt="spider_dropper" height="56"> | 62 | 400 | 30 | Drops from above, inside the walls, a few at a time. |
 | Horror Hound | <img src="https://dontstarve.wiki.gg/images/thumb/Horror_Hound.png/67px-Horror_Hound.png?2e035d" alt="mutatedhound" height="56"> | 72 | 900 | 50 | Gets up once more after it has died, unless it was killed with fire. |
 | Depths Worm | <img src="https://dontstarve.wiki.gg/images/thumb/Depths_Worm.png/59px-Depths_Worm.png?cb11f3" alt="worm" height="56"> | 83 | 3,000 | 90 | Comes up under towers and swallows one player until the others hurt it enough. |
@@ -48,7 +48,7 @@ One boss at nightfall of every tenth wave, besides the usual monsters. Health is
 |---|---|---|---|---|---|---|
 | **Spider Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="56"> | 10 | 4,000 | 60 | **Web volley**: spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep. | Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits, and spits at where you stood then. |
 | **Varg** | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="56"> | 20 | 8,000 | 50 | **The hunt:** his howl calls hounds and marks one player. For 8 seconds every hound goes only for that player, and faster. | The marked player runs behind a wall or leads the pack past the towers, while the others hit the Varg: during a hunt he stands still. |
-| **Bee Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="56"> | 30 | 12,000 | 40 | **Royal decree:** her guards form a ring around one tower and it stops shooting until they are dead. Honey on the ground slows players. | Blades and hammers reach the guards, arrows reach her. A split team wins. |
+| **Eye of Terror** | <img src="https://dontstarve.wiki.gg/images/thumb/Eye_of_Terror_Phase_1.png/46px-Eye_of_Terror_Phase_1.png?1e50f7" alt="eyeofterror" height="56"> | 30 | 12,000 | 55 | **Don't blink:** stares at the strongest tower, which stops shooting while it can see it, and lets small Peepers loose on the boxes. At half health it opens its mouth: no more staring, but three charges in a row. | Stand between it and the tower: it stares at you instead, and you only walk slower. Arrows and guns reach it all the time, blades after each charge. |
 | **Deerclops** | <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="56"> | 40 | 20,000 | 90 | **Deep freeze:** his stamp freezes players and towers close to him for 3 seconds. | Keep your distance when he raises his arm. Players next to a fire do not freeze. |
 | **Bearger** | <img src="https://dontstarve.wiki.gg/images/thumb/Bearger.png/63px-Bearger.png?a53273" alt="bearger" height="56"> | 50 | 30,000 | 110 | **Raid:** he eats stored materials, and heals with every bite. What he ate falls out when he dies. | Lure him away with rotten food, or upgrade the storage in time. |
 | **Ancient Guardian** | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Guardian.png/64px-Ancient_Guardian.png?effcb6" alt="minotaur" height="56"> | 60 | 45,000 | 120 | **Battering ram:** charges in a straight line through hay and wood. A stone wall stops him and dazes him for 6 seconds, and then he takes double damage. | Stand in front of a stone wall and step aside at the last moment. |
@@ -166,13 +166,13 @@ The fast relative of the Crawling Horror. Vanishes and comes back behind a playe
 | Health `health` | 600 |  |  |
 | Bite damage `attack_damage` | 45 |  | Before the player's armour |
 
-### Clockwork Rook
+### Damaged Rook
 
-`new_monsters.rook`
+`new_monsters.rook_nightmare`
 
-<img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="110">
+<img src="https://dontstarve.wiki.gg/images/thumb/Damaged_Rook.png/63px-Damaged_Rook.png?ff4398" alt="rook_nightmare" height="110">
 
-Charges in a straight line and rams walls and gates. Breaks wood at once.
+The Rook from wave 16, back from the ruins. The first wall no longer stops it: it runs through up to three pieces in a row, and turns around once for a second charge. Only a tower stops it, and dazes it.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -224,19 +224,19 @@ Comes up under towers and swallows one player until the others hurt it enough.
 
 ## Bosses
 
-### Bee Queen
+### Eye of Terror
 
-`bosses.beequeen`
+`bosses.eyeofterror`
 
-<img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="110">
+<img src="https://dontstarve.wiki.gg/images/thumb/Eye_of_Terror_Phase_1.png/46px-Eye_of_Terror_Phase_1.png?1e50f7" alt="eyeofterror" height="110">
 
-Flies over the walls with a guard of bees.
+Flies over the walls and comes at night of its own accord in Don't Starve Together too. Replaces the Bee Queen, as the owner asked on 2027-01-02.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `appears_wave` | 30 |  | Comes at night from this wave on |
 | Health `health` | 12000 |  |  |
-| Bite damage `attack_damage` | 40 |  | Before the player's armour |
+| Bite damage `attack_damage` | 55 |  | Before the player's armour |
 
 ### Deerclops
 

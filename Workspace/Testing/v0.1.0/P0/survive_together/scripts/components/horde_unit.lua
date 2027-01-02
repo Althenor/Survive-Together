@@ -5,6 +5,8 @@
 -- FEAR:      They run from Suspicious Marble outside the walls, attack nothing near it, and walk around it (scarecrow.lua).
 -- BAIT:      On the way they stop for rotten food on the ground, once each (bait.lua).
 -- SPITTERS:  Hit from a distance and over walls (enemy_shots.lua). Cave Spiders hide in their shell. Bosses: bastion_boss.lua
+-- TENDRILS:  Held by one (tendrils.lua) it stands still and bites it.
+-- CHARGES:   A Clockwork Rook runs walls over (bastion_charger.lua).
 -- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way. Nor does a bite reach through it.
 
 local NEXT_UNIT_ID = 0
@@ -134,7 +136,7 @@ end
 
 -- A weaker push does not cut a stronger one short. Heavy monsters move less: defs/effects.lua
 function HordeUnit:ApplyKnockback(dir_x, dir_z, speed)
-    if self.burrower or self.boss then return end -- sits in its hole, or is far too big
+    if self.burrower or self.boss or self.tendril or self.charger and self.charger.state then return end -- sits in its hole, or is far too big
     local clamped = math.min(MOST_PUSH, math.max(0, speed)) * Damage.PushFactor(self.id)
     if self.knockback_timer > 0 and clamped < self.kb_speed then return end
     self.knockback_timer, self.kb_speed = 0.14, clamped
@@ -157,12 +159,33 @@ end
 function HordeUnit:ApplyStun(duration)
     self.stun_timer = math.max(self.stun_timer, (duration or 1.0) * (self.boss and BOSS_CONTROL or 1))
     self.moving_forward = false
+    if self.charger then self.charger:Stop() end
     if self.inst.Physics then self:Halt() end
 end
 
 function HordeUnit:ApplySlow(mult, duration)
     self.slow_mult = math.min(self.slow_mult, 1 - (1 - (mult or 0.65)) * (self.boss and BOSS_CONTROL or 1))
     self.slow_timer = math.max(self.slow_timer, duration or 3.0)
+end
+
+-- A tendril has caught it. false: that is not possible
+function HordeUnit:Hold(tendril)
+    if self.tendril or self.burrower or self.vanishing or self.inst.components.health:IsDead() then return false end
+    self.tendril, self.meal = tendril, nil
+    self.moving_forward = false
+    self:Halt()
+    return true
+end
+
+-- Held: bites the tendril until it gives way. A boss tears at it harder.
+function HordeUnit:Struggle()
+    self.moving_forward = false
+    self:Halt()
+    self:PlayLoop(self.anims.idle)
+    if self.attack_timer > 0 then return end
+    self.attack_timer = self.attack_cd
+    self:PlayBite()
+    self.tendril:TakeDamage(self.attack_damage / (self.boss and BOSS_CONTROL or 1))
 end
 
 function HordeUnit:TriggerHitFlash()
@@ -398,6 +421,7 @@ function HordeUnit:OnUpdate(dt)
 
     if self.burrower then return self.burrower:Update(dt) end
     if self.boss and self.boss:Update(dt) then return end
+    if self.charger and self.charger:Update(dt) then return end
 
     self.shell_wait = self.shell_timer > 0 and self.shell_wait or math.max(0, self.shell_wait - dt)
     if self.shell_timer > 0 then
@@ -412,6 +436,7 @@ function HordeUnit:OnUpdate(dt)
     self.attack_timer = math.max(0, self.attack_timer - dt)
     self.bite_timer = math.max(0, self.bite_timer - dt)
     self.tick_counter = (self.tick_counter + 1) % 4
+    if self.tendril then return self:Struggle() end
 
     local is_night = self:IsHunting()
     local speed_scale = (is_night and 1.0 or self.stats.day_speed) * self.slow_mult * (HOUNDS[self.id] and Bosses.Prey() and 1 + HUNT_SPEED or 1)

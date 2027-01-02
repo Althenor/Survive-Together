@@ -67,6 +67,12 @@ function M.Find(unit, x, z)
     return best, best_d
 end
 
+-- Whether it stands still at its food right now
+function M.IsEating(unit)
+    local bait = unit.meal and baits[unit.meal]
+    return bait ~= nil and GetTime() - (bait.eaters[unit] or -9) < STILL
+end
+
 -- Called again and again while the monster stands at its food. Returns false as long as it is still on its way.
 function M.Eat(unit, dist)
     if dist > REACH then return false end

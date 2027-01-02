@@ -13,8 +13,8 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | Spider | Spider Warrior | Hound | Clockwork Knight | Crawling Horror | Spitter |
-| <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="64"> |  |
-| Cave Spider | Red Hound | Butcher Mole | Spider Queen | Varg |  |
+| <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="64"> |
+| Cave Spider | Red Hound | Clockwork Rook | Butcher Mole | Spider Queen | Varg |
 
 ## Night by night
 
@@ -32,17 +32,17 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage; Crawling Horror 151 health, 15 damage |
 | 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage; Crawling Horror 152 health, 15 damage |
 | 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage; **boss: Spider Queen**, 4,000 health |
-| 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage |
+| 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage; Spitter 122 health, 11 damage |
 | 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage; Spitter 123 health, 11 damage |
 | 13 | 29 | x8.80 | x1.13 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 395 health, 28 damage; Crawling Horror 158 health, 16 damage; Spitter 124 health, 11 damage |
-| 14 | 31 | x9.41 | x1.14 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 399 health, 28 damage; Crawling Horror 159 health, 16 damage; Spitter 125 health, 11 damage |
+| 14 | 31 | x9.41 | x1.14 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 399 health, 28 damage; Crawling Horror 159 health, 16 damage; Spitter 125 health, 11 damage; Cave Spider 182 health, 14 damage |
 | 15 | 33 | x10.02 | x1.15 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 103 health, 14 damage; Hound 69 health, 11 damage; Clockwork Knight 402 health, 29 damage; Crawling Horror 161 health, 16 damage; Spitter 126 health, 11 damage; Cave Spider 184 health, 14 damage |
-| 16 | 35 | x10.62 | x1.16 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 104 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 406 health, 29 damage; Crawling Horror 162 health, 16 damage; Spitter 127 health, 12 damage; Cave Spider 185 health, 14 damage |
-| 17 | 37 | x11.23 | x1.17 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 105 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 409 health, 29 damage; Crawling Horror 164 health, 16 damage; Spitter 129 health, 12 damage; Cave Spider 187 health, 14 damage |
-| 18 | 39 | x11.83 | x1.18 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 106 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 413 health, 29 damage; Crawling Horror 165 health, 17 damage; Spitter 130 health, 12 damage; Cave Spider 189 health, 14 damage; Red Hound 141 health, 19 damage |
-| 19 | 41 | x12.44 | x1.19 | 15% | 10% | Spider 53 health, 10 damage; Spider Warrior 107 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 416 health, 30 damage; Crawling Horror 166 health, 17 damage; Spitter 131 health, 12 damage; Cave Spider 190 health, 14 damage; Red Hound 143 health, 19 damage |
-| 20 | 43 | x13.05 | x1.20 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 108 health, 14 damage; Hound 72 health, 12 damage; Clockwork Knight 420 health, 30 damage; Crawling Horror 168 health, 17 damage; Spitter 132 health, 12 damage; Cave Spider 192 health, 14 damage; Red Hound 144 health, 19 damage; **boss: Varg**, 8,000 health |
-| 21 | 45 | x13.65 | x1.21 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 109 health, 15 damage; Hound 73 health, 12 damage; Clockwork Knight 423 health, 30 damage; Crawling Horror 169 health, 17 damage; Spitter 133 health, 12 damage; Cave Spider 193 health, 15 damage; Red Hound 145 health, 19 damage |
+| 16 | 35 | x10.62 | x1.16 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 104 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 406 health, 29 damage; Crawling Horror 162 health, 16 damage; Spitter 127 health, 12 damage; Cave Spider 185 health, 14 damage; Red Hound 139 health, 19 damage; Clockwork Rook 695 health, 41 damage |
+| 17 | 37 | x11.23 | x1.17 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 105 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 409 health, 29 damage; Crawling Horror 164 health, 16 damage; Spitter 129 health, 12 damage; Cave Spider 187 health, 14 damage; Red Hound 140 health, 19 damage; Clockwork Rook 701 health, 41 damage |
+| 18 | 39 | x11.83 | x1.18 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 106 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 413 health, 29 damage; Crawling Horror 165 health, 17 damage; Spitter 130 health, 12 damage; Cave Spider 189 health, 14 damage; Red Hound 141 health, 19 damage; Clockwork Rook 707 health, 41 damage |
+| 19 | 41 | x12.44 | x1.19 | 15% | 10% | Spider 53 health, 10 damage; Spider Warrior 107 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 416 health, 30 damage; Crawling Horror 166 health, 17 damage; Spitter 131 health, 12 damage; Cave Spider 190 health, 14 damage; Red Hound 143 health, 19 damage; Clockwork Rook 713 health, 42 damage |
+| 20 | 43 | x13.05 | x1.20 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 108 health, 14 damage; Hound 72 health, 12 damage; Clockwork Knight 420 health, 30 damage; Crawling Horror 168 health, 17 damage; Spitter 132 health, 12 damage; Cave Spider 192 health, 14 damage; Red Hound 144 health, 19 damage; Clockwork Rook 719 health, 42 damage; **boss: Varg**, 8,000 health |
+| 21 | 45 | x13.65 | x1.21 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 109 health, 15 damage; Hound 73 health, 12 damage; Clockwork Knight 423 health, 30 damage; Crawling Horror 169 health, 17 damage; Spitter 133 health, 12 damage; Cave Spider 193 health, 15 damage; Red Hound 145 health, 19 damage; Clockwork Rook 725 health, 42 damage |
 
 ### Spider
 
@@ -81,6 +81,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 6 |  |  |
 | Chance to drop 1 gold `gold_chance` | 20% |  |  |
+| Chance of its own material `own_drop_chance` | 2% |  | Besides the usual drops. Which one is in the list above |
 
 ### Hound
 
@@ -101,6 +102,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Besieger damage to buildings `siege_damage` | x1 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 5 |  |  |
 | Chance to drop 1 gold `gold_chance` | 15% |  |  |
+| Chance of its own material `own_drop_chance` | 2% |  | Besides the usual drops. Which one is in the list above |
 
 ### Clockwork Knight
 
@@ -121,6 +123,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Besieger damage to buildings `siege_damage` | x3 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 20 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
+| Chance of its own material `own_drop_chance` | 5% |  | Besides the usual drops. Which one is in the list above |
 
 ### Crawling Horror
 
@@ -156,7 +159,7 @@ Spits from a distance, over the walls. The first monster that walls alone do not
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| First wave `appears_wave` | 12 |  | Comes at night from this wave on |
+| First wave `appears_wave` | 11 |  | Comes at night from this wave on |
 | Weight among the new monsters `mix` | 6 |  | Twice the number comes twice as often |
 | Health `health` | 110 |  |  |
 | Speed at night `move_speed` | 3.8 units |  | Per second. Players run at 6 |
@@ -168,6 +171,7 @@ Spits from a distance, over the walls. The first monster that walls alone do not
 | Speed of its spit `spit_speed` | 14 units |  | Per second. Players run at 6. It spits instead of biting, over walls too |
 | XP per kill `xp` | 10 |  |  |
 | Chance to drop 1 gold `gold_chance` | 25% |  |  |
+| Chance of its own material `own_drop_chance` | 2% |  | Besides the usual drops. Which one is in the list above |
 
 ### Cave Spider
 
@@ -179,7 +183,7 @@ Hides in its shell when it is hit and then takes far less damage for a moment. S
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| First wave `appears_wave` | 15 |  | Comes at night from this wave on |
+| First wave `appears_wave` | 14 |  | Comes at night from this wave on |
 | Weight among the new monsters `mix` | 6 |  | Twice the number comes twice as often |
 | Health `health` | 160 |  |  |
 | Speed at night `move_speed` | 3.4 units |  | Per second. Players run at 6 |
@@ -193,6 +197,7 @@ Hides in its shell when it is hit and then takes far less damage for a moment. S
 | Less damage in its shell `shell_less` | 75% |  | From everything, towers too |
 | XP per kill `xp` | 12 |  |  |
 | Chance to drop 1 gold `gold_chance` | 25% |  |  |
+| Chance of its own material `own_drop_chance` | 2% |  | Besides the usual drops. Which one is in the list above |
 
 ### Red Hound
 
@@ -204,7 +209,7 @@ Leaves fire behind when it dies. Players who touch it catch fire, and a wall, ga
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| First wave `appears_wave` | 18 |  | Comes at night from this wave on |
+| First wave `appears_wave` | 16 |  | Comes at night from this wave on |
 | Weight among the new monsters `mix` | 5 |  | Twice the number comes twice as often |
 | Health `health` | 120 |  |  |
 | Speed at night `move_speed` | 5.8 units |  | Per second. Players run at 6 |
@@ -218,6 +223,36 @@ Leaves fire behind when it dies. Players who touch it catch fire, and a wall, ga
 | Chance to light a wall `embers_wall_chance` | 15% |  | Once, for the nearest piece of hay or wood next to it. Halved by rain |
 | XP per kill `xp` | 12 |  |  |
 | Chance to drop 1 gold `gold_chance` | 30% |  |  |
+| Chance of its own material `own_drop_chance` | 2% |  | Besides the usual drops. Which one is in the list above |
+
+### Clockwork Rook
+
+`enemies.rook`
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="110">
+
+Paws the ground, then charges in a straight line. **The wall or gate in its way breaks at once**, whether hay, wood or stone, and the Rook is dazed for a moment: the time to hit it. Towers are too heavy for that and only get damaged. Players in its way are run over once. A stun, a tendril or Suspicious Marble stops the charge. Up close it gores like any other monster.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| First wave `appears_wave` | 16 |  | Comes at night from this wave on |
+| Weight among the new monsters `mix` | 1 |  | Twice the number comes twice as often |
+| Health `health` | 600 |  |  |
+| Speed at night `move_speed` | 3.4 units |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x0.68 |  | Of the night speed |
+| Bite damage `attack_damage` | 35 |  | Before the player's armour |
+| Time between bites `attack_cd` | 2s |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 2.8 units |  |  |
+| Besieger damage to buildings `siege_damage` | x3 |  | Per bite, from a monster that attacks a building |
+| Charge: length `charge_range` | 14 units |  |  |
+| Charge: speed `charge_speed` | 11 |  | Players walk at about 6 |
+| Charge: rest `charge_every` | 12s |  | Between two charges. The first comes after a third of it |
+| Charge: warning `charge_windup` | 1s |  | It paws the ground before it runs |
+| Charge: damage `charge_damage` | 50 |  | To each player in the way, once. A tower takes it times its damage to buildings |
+| Charge: dazed `charge_daze` | 4s |  | After it has run into a wall, gate or tower |
+| XP per kill `xp` | 40 |  |  |
+| Chance to drop 1 gold `gold_chance` | 100% |  |  |
+| Chance of its own material `own_drop_chance` | 30% |  | Besides the usual drops. Which one is in the list above |
 
 ### Butcher Mole
 

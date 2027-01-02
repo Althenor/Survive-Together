@@ -15,20 +15,22 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | Beefalo Boot of Yeeting | Comically Large Magnifying Glass (ours) | Loaded Maxwell Dice (ours) | Volt Goat Static Socks | Spontaneous Combustion Muffin | Angry Bee in a Mason Jar (ours) |
 | <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jet_Feather.png?447c3b" alt="feather_crow" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> |
 | Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes (ours) | Light-Fingered Magpie | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans |
-| <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="../art/ember.png" alt="st_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> |
-| Impatient War Horn | Buy One Bullet, Get Two Free | Echoing Fire Alarm (ours) | Unlicensed Firewall (ours) | Unnecessary Spin | Arrow with Commitment Issues |
-| <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> |
-| Beard Insurance | Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure | Who's a Good Boy? |
-| <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> |
-| Paws for Applause | Off the Leash | Moonlight Savings Time | Holy Smackdown | Aura of Personal Space | The More the Mermier |
-| <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64"> | <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="64"> | <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="64"> | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64"> | <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64"> |
-| Lay on Fins | Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes |
-| <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> |
-| Trampoline Battlements | Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease |
-| <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Clean_Sweeper.png?18cf81" alt="reskin_tool" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> | <img src="../art/bombard_icon.png" alt="st_bombard" height="64"> |
-| Explosive Rubble | Gunpowder-Filled Torches (ours) | Cosy Hearth (ours) | Morning Clean-Up Crew | Sales Stall (ours) | Bombard Cannon Plans (ours) |
-| <img src="../art/pylon_icon.png" alt="st_pylon" height="64"> | <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |
-| Arcane Moon Pylon Plans (ours) | Blade-Whirl Bastion Plans (ours) | Pop-Up Spikes |  |  |  |
+| <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="../art/ember.png" alt="st_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="../art/permit.png" alt="st_permit" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> |
+| Impatient War Horn | Buy One Bullet, Get Two Free | Echoing Fire Alarm (ours) | Unlicensed Firewall (ours) | Retroactive Permit (ours) | Unnecessary Spin |
+| <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> |
+| Arrow with Commitment Issues | Beard Insurance | Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure |
+| <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> |
+| Who's a Good Boy? | Paws for Applause | Off the Leash | Moonlight Savings Time | Holy Smackdown | Aura of Personal Space |
+| <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> | <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="64"> | <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="64"> | <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="64"> | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="64"> | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64"> |
+| The More the Mermier | Lay on Fins | Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench |
+| <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> |
+| Illegal Gate Spikes | Trampoline Battlements | Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout |
+| <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Clean_Sweeper.png?18cf81" alt="reskin_tool" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> |
+| Frozen Cannon Grease | Explosive Rubble | Gunpowder-Filled Torches (ours) | Cosy Hearth (ours) | Morning Clean-Up Crew | Sales Stall (ours) |
+| <img src="../art/bombard_icon.png" alt="st_bombard" height="64"> | <img src="../art/pylon_icon.png" alt="st_pylon" height="64"> | <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> | <img src="../art/other_side.png" alt="st_tendrils" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bucket-o-poop.png?e34527" alt="fertilizer" height="64"> |
+| Bombard Cannon Plans (ours) | Arcane Moon Pylon Plans (ours) | Blade-Whirl Bastion Plans (ours) | Pop-Up Spikes | The Other Side (ours) | Miracle Grudge |
+| <img src="https://dontstarve.wiki.gg/images/Garden_Hoe.png?f0c642" alt="farm_hoe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Seeds.png?3b6169" alt="seeds" height="64"> |  |  |  |  |
+| Green Thumbscrew | Invasive Species Permit |  |  |  |  |
 
 ### Beefalo Boot of Yeeting
 
@@ -252,17 +254,31 @@ Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 
 <img src="../art/flame_wall.png" alt="st_flame_wall" height="110">
 
-Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort!
+Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second, critical hits too. Teammates and the fort burn just as much!
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Chance per attack `cast_chance` | 5% | 10% | 15% |  | With a magic weapon, for each copy |
 | Fire damage per second `fire_damage` | 25 | 50 | 75 |  | To each enemy standing in it, before bonuses, for each copy |
 | Burning time `fire_seconds` | 5s |  |  |  |  |
-| Length `fire_length` | 9 units |  |  |  | Across the direction of the attack |
-| Damage to teammates `player_damage` | 6 |  |  |  | Per hit of the claws, per explosion, or per second in the fire. Before armour and resistance |
-| Damage to the fortress `fort_damage` | 20 |  |  |  | Per hit of the claws, per explosion, or per second in the fire, to each wall, gate, tower and box, and to the Keep |
+| Shortest length `fire_length_min` | 6 units |  |  |  | Across the direction of the attack. Each fire has a random length between the two |
+| Longest length `fire_length_max` | 12 units |  |  |  |  |
 | Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
+
+### Retroactive Permit
+
+`powerups.retroactive_permit` (Common)
+
+<img src="../art/permit.png" alt="st_permit" height="110">
+
+Your walls of fire are 2 units longer, burn 2 seconds longer and deal 25% more damage. To everyone.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Longer per copy `fire_length_per_stack` | 2 units |  |  |
+| Damage per copy `fire_damage_per_stack` | 25% |  | Added to the damage of walls of fire, for everyone in them |
+| Burns longer per copy `fire_seconds_per_stack` | 2s |  |  |
+| Most copies `max_copies` | 3 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Unnecessary Spin
 
@@ -719,3 +735,62 @@ Every 4 seconds, spikes shoot out of gates and walls and deal 13.5 damage to ene
 | Spike damage `spike_damage` | 13.5 | 27.0 | 54.0 |  | To every enemy close to a standing wall or gate, for each copy the team has |
 | Time between spikes `spike_seconds` | 4s |  |  |  | Whole seconds |
 | Time with 2 copies or more `spike_seconds_more` | 5s |  |  |  | Whole seconds |
+
+### The Other Side
+
+`powerups.the_other_side` (Unique, only Winona)
+
+<img src="../art/other_side.png" alt="st_tendrils" height="110">
+
+Each attack has a 10% chance to let tendrils grow around its target. They hold every monster and player they touch until destroyed. Your attacks cut what holds you, and fire hurts it most.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Chance that tendrils grow `tendril_chance` | 10% |  | On every attack, whatever the weapon |
+| Health of a tendril `tendril_health` | 100 |  | What it holds bites it or cuts it until it gives way |
+| From one tendril to the next `tendril_gap` | 1.6 units |  |  |
+| Holds whoever comes this close `hold_radius` | 1.1 units |  |  |
+| Most patches at a time `tendril_patches` | 3 |  | For each player. More grow once one is gone |
+| Withers when it holds nobody `tendril_empty` | 10s |  |  |
+| Safe after getting free `player_safe_seconds` | 2s |  | No tendril holds this player again so soon |
+| Damage from fire close by `tendril_fire` | 40 |  | When fire strikes the ground or an enemy next to it |
+| Cutting it with a fire weapon `tendril_fire_mult` | x2 |  | Times the damage of the attack |
+| Share of damage passed on `tendril_share` | 20% |  | Of every hit on a monster or player that a tendril holds, the tendril takes this share too |
+
+### Miracle Grudge
+
+`powerups.miracle_grudge` (Common, only Winona)
+
+<img src="https://dontstarve.wiki.gg/images/Bucket-o-poop.png?e34527" alt="fertilizer" height="64">
+
+Your tendrils have 50% more health.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health of tendrils `tendril_health_per_stack` | 50% |  | Added for each copy |
+
+### Green Thumbscrew
+
+`powerups.green_thumbscrew` (Common, only Winona)
+
+<img src="https://dontstarve.wiki.gg/images/Garden_Hoe.png?f0c642" alt="farm_hoe" height="64">
+
+Each attack has a 14% chance to let tendrils grow, instead of 10%.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Most copies `max_copies` | 5 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
+| Chance that tendrils grow `tendril_chance_per_stack` | 4% |  | Added for each copy |
+
+### Invasive Species Permit
+
+`powerups.invasive_species` (Rare, only Winona)
+
+<img src="https://dontstarve.wiki.gg/images/Seeds.png?3b6169" alt="seeds" height="64">
+
+2 more tendrils grow at a time.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Most copies `max_copies` | 3 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
+| More tendrils at a time `tendrils_per_stack` | 2 |  | For each copy |

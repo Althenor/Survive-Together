@@ -31,9 +31,9 @@ Nothing epic can be drawn or dropped yet.
 
 |  | Common | Rare | Unique | Epic |
 |---|---|---|---|---|
-| Materials | Rocks, Cut Stone, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gold Nugget, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |  |
+| Materials | Rocks, Cut Stone, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Iron, Moon Rock, Gold Nugget, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |  |
 | Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle, Factory Arbalest |  |
-| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |  |
+| Skills | Miracle Grudge, Green Thumbscrew, Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Retroactive Permit, Overdue Manicure, Generous Tithe, Off the Leash | Invasive Species Permit, Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | The Other Side, Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |  |
 | Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Bombard Cannon Plans, Arcane Moon Pylon Plans, Blade-Whirl Bastion Plans, Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Gunpowder-Filled Torches, Morning Clean-Up Crew, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |  |
 | Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe, Torch Stand, Campfire | Marble Suit, Curiosity Trade-In | Houndskull Helmet |  |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |  |
@@ -149,16 +149,16 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Materials
 
-24 common, 7 rare, 4 unique. Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.
+24 common, 8 rare, 4 unique. Monsters only drop materials that have a use, or will get one with the new towers. "All monsters" have the chances in the table above, shared by everything of that tier. Some kinds also leave something of their own: the percentage is an extra chance with each of them, so clockworks are the best source of iron. The others can still be found in the world.
 
 | Item | Look | Tier | Change to | Weight | Dropped by monsters | Note |
 |---|---|---|---|---|---|---|
-| Rocks `material_tiers.rocks.tier` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | Common |  | 10 | Yes |  |
+| Rocks `material_tiers.rocks.tier` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | Common |  | 10 | All monsters |  |
 | Cut Stone `material_tiers.cutstone.tier` | <img src="https://dontstarve.wiki.gg/images/Cut_Stone.png?c2eb47" alt="cutstone" height="48"> | Common |  | 10 |  |  |
 | Nitre `material_tiers.nitre.tier` | <img src="https://dontstarve.wiki.gg/images/Nitre.png?3786a1" alt="nitre" height="48"> | Common |  | 7 |  |  |
 | Flint `material_tiers.flint.tier` | <img src="https://dontstarve.wiki.gg/images/Flint.png?aadd11" alt="flint" height="48"> | Common |  | 6 |  |  |
 | Boards `material_tiers.boards.tier` | <img src="https://dontstarve.wiki.gg/images/Boards.png?79a528" alt="boards" height="48"> | Common |  | 6 |  |  |
-| Log `material_tiers.log.tier` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | Common |  | 5 | Yes |  |
+| Log `material_tiers.log.tier` | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="48"> | Common |  | 5 | All monsters |  |
 | Driftwood Piece `material_tiers.driftwood_log.tier` | <img src="https://dontstarve.wiki.gg/images/Driftwood_Piece.png?4006fa" alt="driftwood_log" height="48"> | Common |  | 4 |  |  |
 | Charcoal `material_tiers.charcoal.tier` | <img src="https://dontstarve.wiki.gg/images/Charcoal.png?af2788" alt="charcoal" height="48"> | Common |  | 3 |  |  |
 | Pig Skin `material_tiers.pigskin.tier` | <img src="https://dontstarve.wiki.gg/images/Pig_Skin.png?3a7624" alt="pigskin" height="48"> | Common |  | 3 |  |  |
@@ -166,27 +166,28 @@ Weapons stack by levelling up. Common ones go further.
 | Manure `material_tiers.poop.tier` | <img src="https://dontstarve.wiki.gg/images/Manure.png?f3cf48" alt="poop" height="48"> | Common |  | 3 |  |  |
 | Twigs `material_tiers.twigs.tier` | <img src="https://dontstarve.wiki.gg/images/Twigs.png?2fb15c" alt="twigs" height="48"> | Common |  | 2 |  |  |
 | Rope `material_tiers.rope.tier` | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="48"> | Common |  | 2 |  |  |
-| Hound's Tooth `material_tiers.houndstooth.tier` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | Common |  | 2 |  |  |
+| Hound's Tooth `material_tiers.houndstooth.tier` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | Common |  | 2 | Hound 2%; Red Hound 2% |  |
 | Tentacle Spots `material_tiers.tentaclespots.tier` | <img src="https://dontstarve.wiki.gg/images/Tentacle_Spots.png?49ca00" alt="tentaclespots" height="48"> | Common |  | 2 |  |  |
 | Pine Cone `material_tiers.pinecone.tier` | <img src="https://dontstarve.wiki.gg/images/Pine_Cone.png?572e0c" alt="pinecone" height="48"> | Common |  | 2 |  |  |
-| Cut Grass `material_tiers.cutgrass.tier` | <img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="48"> | Common |  | 1 | Yes |  |
+| Cut Grass `material_tiers.cutgrass.tier` | <img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="48"> | Common |  | 1 | All monsters |  |
 | Cut Reeds `material_tiers.cutreeds.tier` | <img src="https://dontstarve.wiki.gg/images/Cut_Reeds.png?1ce430" alt="cutreeds" height="48"> | Common |  | 1 |  |  |
 | Papyrus `material_tiers.papyrus.tier` | <img src="https://dontstarve.wiki.gg/images/Papyrus.png?5e1602" alt="papyrus" height="48"> | Common |  | 1 |  |  |
-| Silk `material_tiers.silk.tier` | <img src="https://dontstarve.wiki.gg/images/Silk.png?22ef7f" alt="silk" height="48"> | Common |  | 1 |  |  |
+| Silk `material_tiers.silk.tier` | <img src="https://dontstarve.wiki.gg/images/Silk.png?22ef7f" alt="silk" height="48"> | Common |  | 1 | Spider Warrior 2%; Spitter 2%; Cave Spider 2% |  |
 | Beefalo Wool `material_tiers.beefalowool.tier` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="48"> | Common |  | 1 |  |  |
 | Beard Hair `material_tiers.beardhair.tier` | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | Common |  | 1 |  |  |
 | Stinger `material_tiers.stinger.tier` | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="48"> | Common |  | 1 |  |  |
 | Ashes `material_tiers.ash.tier` | <img src="https://dontstarve.wiki.gg/images/Ashes.png?fa8e86" alt="ash" height="48"> | Common |  | 1 |  |  |
-| Marble `material_tiers.marble.tier` | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="48"> | Rare |  | 10 | Yes |  |
-| Moon Rock `material_tiers.moonrocknugget.tier` | <img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="48"> | Rare |  | 9 | Yes |  |
+| Marble `material_tiers.marble.tier` | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="48"> | Rare |  | 10 | All monsters |  |
+| Iron `material_tiers.st_iron.tier` | <img src="../art/iron.png" alt="st_iron" height="48"> | Rare |  | 9 | All monsters; Clockwork Knight 5%; Clockwork Rook 30% |  |
+| Moon Rock `material_tiers.moonrocknugget.tier` | <img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="48"> | Rare |  | 9 | All monsters |  |
 | Gold Nugget `material_tiers.goldnugget.tier` | <img src="https://dontstarve.wiki.gg/images/Gold_Nugget.png?f67236" alt="goldnugget" height="48"> | Rare |  | 8 |  |  |
-| Gears `material_tiers.gears.tier` | <img src="https://dontstarve.wiki.gg/images/Gears.png?bb1d64" alt="gears" height="48"> | Rare |  | 7 | Yes |  |
+| Gears `material_tiers.gears.tier` | <img src="https://dontstarve.wiki.gg/images/Gears.png?bb1d64" alt="gears" height="48"> | Rare |  | 7 | All monsters |  |
 | Living Log `material_tiers.livinglog.tier` | <img src="https://dontstarve.wiki.gg/images/Living_Log.png?bdc25f" alt="livinglog" height="48"> | Rare |  | 5 |  |  |
-| Steel Wool `material_tiers.steelwool.tier` | <img src="https://dontstarve.wiki.gg/images/Steel_Wool.png?7ec401" alt="steelwool" height="48"> | Rare |  | 3 | Yes |  |
+| Steel Wool `material_tiers.steelwool.tier` | <img src="https://dontstarve.wiki.gg/images/Steel_Wool.png?7ec401" alt="steelwool" height="48"> | Rare |  | 3 | All monsters |  |
 | Electrical Doodad `material_tiers.transistor.tier` | <img src="https://dontstarve.wiki.gg/images/Electrical_Doodad.png?d7bfec" alt="transistor" height="48"> | Rare |  | 3 |  |  |
 | Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | <img src="https://dontstarve.wiki.gg/images/Deerclops_Eyeball.png?ef9ac6" alt="deerclops_eyeball" height="48"> | Unique |  | 6 |  |  |
 | Scales `material_tiers.dragon_scales.tier` | <img src="https://dontstarve.wiki.gg/images/Scales.png?e8adf4" alt="dragon_scales" height="48"> | Unique |  | 4 |  |  |
-| Guardian's Horn `material_tiers.minotaurhorn.tier` | <img src="https://dontstarve.wiki.gg/images/Guardian%27s_Horn.png?ef155d" alt="minotaurhorn" height="48"> | Unique |  | 8 | Yes |  |
+| Guardian's Horn `material_tiers.minotaurhorn.tier` | <img src="https://dontstarve.wiki.gg/images/Guardian%27s_Horn.png?ef155d" alt="minotaurhorn" height="48"> | Unique |  | 8 | All monsters |  |
 | Iridescent Gem `material_tiers.opalpreciousgem.tier` | <img src="https://dontstarve.wiki.gg/images/Iridescent_Gem.png?d67b6f" alt="opalpreciousgem" height="48"> | Unique |  | 3 |  |  |
 
 ## Weapons
@@ -212,26 +213,30 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Skills
 
-9 common, 17 rare, 7 unique. The numbers are on the [powerups page](powerups.md).
+12 common, 18 rare, 8 unique. The numbers are on the [powerups page](powerups.md).
 
 | Item | Look | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|---|
+| Miracle Grudge `skill_tiers.miracle_grudge.tier` | <img src="https://dontstarve.wiki.gg/images/Bucket-o-poop.png?e34527" alt="fertilizer" height="48"> | Common |  | Your tendrils have 50% more health. |  |
+| Green Thumbscrew `skill_tiers.green_thumbscrew.tier` | <img src="https://dontstarve.wiki.gg/images/Garden_Hoe.png?f0c642" alt="farm_hoe" height="48"> | Common |  | Each attack has a 14% chance to let tendrils grow, instead of 10%. |  |
 | Beefalo Boot of Yeeting `skill_tiers.beefalo_boot.tier` | <img src="https://dontstarve.wiki.gg/images/Saddle.png?af2973" alt="saddle_basic" height="48"> | Common |  | Hits knock enemies back 25% further. |  |
 | Comically Large Magnifying Glass `skill_tiers.magnifying_glass.tier` | <img src="../art/magnifying_glass.png" alt="st_magnifying_glass" height="48"> | Common |  | +10% crit chance and +15% crit damage. |  |
 | Angry Bee in a Mason Jar `skill_tiers.angry_bee_jar.tier` | <img src="../art/bee_jar.png" alt="st_bee_jar" height="48"> | Common |  | Hits have up to a 12% chance to sting for 24 and slow the enemy. |  |
 | Coward's Running Shoes `skill_tiers.cowards_shoes.tier` | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="48"> | Common |  | You move 12% faster. |  |
 | Light-Fingered Magpie `skill_tiers.light_fingered_magpie.tier` | <img src="https://dontstarve.wiki.gg/images/Jet_Feather.png?447c3b" alt="feather_crow" height="48"> | Common |  | Experience gems come to you from 3.4 units away instead of 2.2. |  |
 | Overcaffeinated Jellybeans `skill_tiers.overcaffeinated_jellybeans.tier` | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="48"> | Common |  | All your weapons attack 10% faster. |  |
+| Retroactive Permit `skill_tiers.retroactive_permit.tier` | <img src="../art/permit.png" alt="st_permit" height="48"> | Common |  | Your walls of fire are 2 units longer, burn 2 seconds longer and deal 25% more damage. To everyone. |  |
 | Overdue Manicure `skill_tiers.overdue_manicure.tier` | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="48"> | Common |  | As a werewolf you deal 100% more damage to enemies, on-hit skills too. | Wolfgang only |
 | Generous Tithe `skill_tiers.generous_tithe.tier` | <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="48"> | Common |  | In the paladin set (helm, plate, Halberd), your oath heals you and teammates nearby for 3 more. | Wurt only, works in the full paladin set |
 | Off the Leash `skill_tiers.off_the_leash.tier` | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="48"> | Common |  | Your werewolf rests 0.85s between rows of swipes instead of 1s. | Wolfgang only. Up to 4 copies |
+| Invasive Species Permit `skill_tiers.invasive_species.tier` | <img src="https://dontstarve.wiki.gg/images/Seeds.png?3b6169" alt="seeds" height="48"> | Rare |  | 2 more tendrils grow at a time. |  |
 | Loaded Maxwell Dice `skill_tiers.loaded_maxwell_dice.tier` | <img src="../art/maxwell_dice.png" alt="st_maxwell_dice" height="48"> | Rare |  | +15% crit chance. Double crits have a 15% chance to drop 1 gold. |  |
 | Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="48"> | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
 | Weaponized Wet Goop `skill_tiers.weaponized_wet_goop.tier` | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="48"> | Rare |  | Hits have up to a 15% chance to slow an enemy and make it take 25% more damage for 4s, up to 100% if it happens again. |  |
 | Buy One Bullet, Get Two Free `skill_tiers.bonus_bullets.tier` | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | Rare |  | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. Bosses take 10% less from your guns. | Up to 4 copies. Only offered when you have a gun |
 | Echoing Fire Alarm `skill_tiers.echoing_fire_alarm.tier` | <img src="../art/ember.png" alt="st_ember" height="48"> | Rare |  | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Up to 5 copies. Only offered when you have a magic weapon |
-| Unlicensed Firewall `skill_tiers.unlicensed_firewall.tier` | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | Rare |  | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Up to 4 copies. Only offered when you have a magic weapon |
+| Unlicensed Firewall `skill_tiers.unlicensed_firewall.tier` | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | Rare |  | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second, critical hits too. Teammates and the fort burn just as much! | Up to 4 copies. Only offered when you have a magic weapon |
 | Unnecessary Spin `skill_tiers.unnecessary_spin.tier` | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="48"> | Rare |  | Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage. | Up to 4 copies. Only offered when you have a sword-type weapon |
 | Arrow with Commitment Issues `skill_tiers.commitment_issues.tier` | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="48"> | Rare |  | After its last hit, your arrow jumps to 1 more enemy for 50% of the damage. | Up to 4 copies. Only offered when you have a bow or crossbow |
 | Anger Mismanagement `skill_tiers.anger_mismanagement.tier` | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="48"> | Rare |  | Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%. | Wolfgang only, up to 3 copies |
@@ -242,6 +247,7 @@ Weapons stack by levelling up. Common ones go further.
 | Lay on Fins `skill_tiers.lay_on_fins.tier` | <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="48"> | Rare |  | In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you for 1, up to 6 a swing. | Wurt only, works in the full paladin set. Up to 4 copies |
 | Who's a Good Boy? `skill_tiers.whos_a_good_boy.tier` | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="48"> | Rare |  | Every kill as a werewolf gives +4% damage until you change back, up to +100%, and heals you for 1. | Wolfgang only. Up to 4 copies |
 | Paws for Applause `skill_tiers.paws_for_applause.tier` | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="48"> | Rare |  | Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than the last. | Wolfgang only. Up to 3 copies |
+| The Other Side `skill_tiers.the_other_side.tier` | <img src="../art/other_side.png" alt="st_tendrils" height="48"> | Unique |  | Each attack has a 10% chance to let tendrils grow around its target. They hold every monster and player they touch until destroyed. Your attacks cut what holds you, and fire hurts it most. |  |
 | Screaming Mandrake in a Pocket `skill_tiers.screaming_mandrake.tier` | <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="48"> | Unique |  | When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s. |  |
 | Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="48"> | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Only offered when you play with others |
 | Impatient War Horn `skill_tiers.impatient_war_horn.tier` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="48"> | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |
@@ -281,22 +287,22 @@ Weapons stack by levelling up. Common ones go further.
 
 | Item | Look | Tier | Change to | Price | Note |
 |---|---|---|---|---|---|
-| Armour Padding `forge_tiers.armour_padding.tier` | <img src="https://dontstarve.wiki.gg/images/Grass_Suit.png?ea9b5d" alt="armorgrass" height="48"> | Common |  | 4 log, 4 cutgrass then 8 log, 6 rocks then 10 log, 14 rocks |  |
+| Armour Padding `forge_tiers.armour_padding.tier` | <img src="https://dontstarve.wiki.gg/images/Grass_Suit.png?ea9b5d" alt="armorgrass" height="48"> | Common |  | 4 log, 4 cutgrass then 8 log, 6 rocks then 10 log, 14 rocks, 2 iron |  |
 | Stone Helmet `forge_tiers.stone_helmet.tier` | <img src="https://dontstarve.wiki.gg/images/Cookie_Cutter_Cap.png?8ec02b" alt="cookiecutterhat" height="48"> | Common |  | 4 rocks, 2 twigs then 8 rocks, 4 twigs then 14 rocks, 4 flint |  |
 | Football Helmet `forge_tiers.football_helmet.tier` | <img src="https://dontstarve.wiki.gg/images/Football_Helmet.png?34b12f" alt="footballhat" height="48"> | Common |  | 4 twigs, 6 cutgrass |  |
 | Log Suit `forge_tiers.log_suit.tier` | <img src="https://dontstarve.wiki.gg/images/Log_Suit.png?52bcd2" alt="armorwood" height="48"> | Common |  | 8 log, 4 cutgrass |  |
-| Honed Edge `forge_tiers.honed_edge.tier` | <img src="https://dontstarve.wiki.gg/images/Spear.png?63081f" alt="spear" height="48"> | Common |  | 2 rocks, 2 flint then 5 rocks, 5 flint then 10 rocks, 8 flint |  |
-| Quickdraw Rig `forge_tiers.quickdraw_rig.tier` | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="48"> | Common |  | 4 twigs, 4 cutgrass then 8 twigs, 8 cutgrass then 12 twigs, 12 cutgrass |  |
+| Honed Edge `forge_tiers.honed_edge.tier` | <img src="https://dontstarve.wiki.gg/images/Spear.png?63081f" alt="spear" height="48"> | Common |  | 2 rocks, 2 flint then 5 rocks, 5 flint then 10 rocks, 8 flint, 2 iron |  |
+| Quickdraw Rig `forge_tiers.quickdraw_rig.tier` | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="48"> | Common |  | 4 twigs, 4 cutgrass then 8 twigs, 8 cutgrass then 12 twigs, 12 cutgrass, 2 silk |  |
 | Weapon Cleaning Oil `forge_tiers.cleaning_oil.tier` | <img src="../art/cleaning_oil.png" alt="st_cleaning_oil" height="48"> | Common |  | 1 flint, 3 cutgrass then 2 flint, 6 cutgrass then 4 flint, 10 cutgrass | Only helps with guns |
-| Studded Collar `forge_tiers.studded_collar.tier` | <img src="../art/studded_collar.png" alt="st_studded_collar" height="48"> | Common |  | 2 flint, 4 cutgrass then 4 flint, 6 cutgrass then 8 flint, 8 cutgrass | Wolfgang only |
+| Studded Collar `forge_tiers.studded_collar.tier` | <img src="../art/studded_collar.png" alt="st_studded_collar" height="48"> | Common |  | 2 flint, 4 cutgrass then 4 flint, 6 cutgrass then 8 flint, 8 cutgrass, 2 houndstooth | Wolfgang only |
 | Healing Salve `forge_tiers.healing_salve.tier` | <img src="https://dontstarve.wiki.gg/images/Healing_Salve.png?e600cb" alt="healingsalve" height="48"> | Common |  | 3 cutgrass, 2 fruits or mushrooms |  |
 | Axe `forge_tiers.axe.tier` | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="48"> | Common |  | 1 flint, 1 twigs |  |
 | Pickaxe `forge_tiers.pickaxe.tier` | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="48"> | Common |  | 2 flint, 2 twigs |  |
 | Torch Stand `forge_tiers.torch_stand.tier` | <img src="../art/torch_icon.png" alt="st_torch_stand" height="48"> | Common |  | 3 log, 2 twigs, 2 cutgrass |  |
 | Campfire `forge_tiers.campfire.tier` | <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="48"> | Common |  | 2 log, 3 cutgrass |  |
-| Marble Suit `forge_tiers.marble_suit.tier` | <img src="https://dontstarve.wiki.gg/images/Marble_Suit.png?6019ed" alt="armormarble" height="48"> | Rare |  | 20 rocks, 4 flint, 1 marble |  |
+| Marble Suit `forge_tiers.marble_suit.tier` | <img src="https://dontstarve.wiki.gg/images/Marble_Suit.png?6019ed" alt="armormarble" height="48"> | Rare |  | 20 rocks, 4 flint, 1 marble, 2 iron |  |
 | Curiosity Trade-In `forge_tiers.curiosity_trade_in.tier` | <img src="https://dontstarve.wiki.gg/images/Red_Pouch.png?2677bb" alt="redpouch" height="48"> | Rare |  | 1 unique material of any kind | Once a day for the team |
-| Houndskull Helmet `forge_tiers.houndskull.tier` | <img src="../art/houndskull_side.png" alt="st_houndskull" height="48"> | Unique |  | 10 rocks, 6 flint, 1 minotaurhorn | Once per team |
+| Houndskull Helmet `forge_tiers.houndskull.tier` | <img src="../art/houndskull_side.png" alt="st_houndskull" height="48"> | Unique |  | 10 rocks, 6 flint, 3 iron, 1 minotaurhorn | Once per team |
 
 ## Armour
 
@@ -350,16 +356,17 @@ Weapons stack by levelling up. Common ones go further.
 | Firestarter `trait_tiers.willow.tier` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | Epic |  | Willow | Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has a 10% chance to explode for 50% of the hit's damage, which hurts teammates and the fort too. Fire hurts you 90% less. |  |
 | Berserk `trait_tiers.wolfgang.tier` | <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | Epic |  | Wolfgang | Kills and a heavy backpack (60 items) give up to +60% damage, but only +30% at 50% hunger or less, and make you up to 15% slower. Kills fade after 6 seconds. Badly hurt: werewolf form. You take 20% less from blunt. |  |
 | Werewolf `trait_tiers.werewolf.tier` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | Epic |  | Wolfgang | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills give 10 health and 10 food. Drops your backpack, hurts teammates and the fort. |  |
-| Overtime `trait_tiers.winona.tier` | <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="48"> | Epic |  | Winona | Towers and the Keep shoot 25% faster while you are within 12 units. Ballistas aim at whatever your Factory Arbalest hits. |  |
+| Overtime `trait_tiers.winona.tier` | <img src="https://dontstarve.wiki.gg/images/Trusty_Tape.png?19768f" alt="sewing_tape" height="48"> | Epic |  | Winona | Towers and the Keep within 12 units shoot 25% faster. Ballistas aim at what your arbalest hits. Critical hits deal 30% more to enemies that tendrils hold, 20% if held otherwise, 10% if slowed. |  |
 | Paladin's Oath `trait_tiers.wurt.tier` | <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | Epic |  | Wurt | Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire. |  |
 
 ## Proposal: epic cards
 
-**Not in the game.** Ideas to choose from. Each one changes a core rule and has a price. Once some are approved, they get numbers, are measured, and then built.
+**Not in the game.** Ideas to choose from. Each one changes a core rule and has a price. The first card for each character has numbers, measurements and drawings in [its own proposal](../../../../Design/14-first-epic-cards.md).
 
 | Card | For | What changes | The price |
 |---|---|---|---|
-| **Long-Distance Relationship** | Wilson | Puts a scope on the Flintlock Repeater and makes it a marksman's rifle. It aims at the biggest enemy in reach, hits about 8 times as hard and shoots over the small ones. The close-range rule still counts. | Three times slower and one enemy per shot, so spiders are left to the others. Buy One Bullet, Get Two Free becomes inactive and is no longer offered |
+| **1000 Yard Stare** | Wilson | Puts a scope on the Flintlock Repeater: 8 times the damage, 20 units of reach, always at the biggest enemy. | Three times slower, one enemy per shot, and half the damage up to 60% of the range (12 units). Each copy of Buy One Bullet, Get Two Free becomes 10% critical chance instead |
+| **No Fireplace Like Home** | Willow | The whistle stops shooting. A ring of fire burns everything within 4.5 units of you for 60 damage every 0.5 s. Fire never hurts you. 30% less other damage taken, and once a night a deadly hit becomes an explosion and you stand up again. | No reach at all, and your fire hurts teammates and the fortress 50% more |
 | **Double or Nothing** | Anyone | Each level-up shows one card instead of three, but you get it twice. | No choice, and unique cards still come only once |
 | **Stand Your Ground** | Anyone | While you stand still, your damage doubles every 2 seconds, up to x8. One step and it starts again. | You do not attack at all while you walk |
 | **Two-Handed Nonsense** | Anyone | Your two best weapons attack at the same time. | Each attacks 30% slower, and you cannot use tools any more |
@@ -367,10 +374,13 @@ Weapons stack by levelling up. Common ones go further.
 | **Blood Bank** | Anyone | Attacks cost health instead of time: three times as fast, 1 health each. Every kill gives back 2. | Food, frogs and healing cards no longer heal you |
 | **Point Blank Diploma** | Wilson | Turns the close-range rule of guns around: double damage next to you, half at full range. | Your guns reach only half as far |
 | **Phoenix Complex** | Willow | Once a night, death is an explosion across the screen, and you stand up again with half your health. | You always burn a little, and hay and wooden walls you touch catch fire |
-| **No Way Back** | Wolfgang | You are a werewolf from dusk to dawn, every night. | Nothing in your hands and no storage at night, and your claws hurt the fortress twice as much |
+| **No Way Back** | Wolfgang | You are a werewolf from dusk to dawn, every night, at any health, with long claws on both hands. Cards for more chance or time become 25% claw damage each. | You get hungry three times as fast: kill to eat. No weapon, tools, storage or Forge at night, and your claws hurt the fortress twice as much |
+| **Please Form a Queue** | Wurt | Every ordinary monster within 12 units goes for you. Standing still, you take 1% less damage each second, up to 60%. A Templar Sword and Shield replace the Halberd: your critical chance is also the chance to deflect a hit, and half of it heals a random player. | You walk at half speed, one step resets the protection, and the sword is weak |
+| **The Mountaintop** | Winona | The Arbalest fires five micro-missiles, 0.15 s apart. Each explodes for 60 fire damage to everything within 2.5 units. | 4 seconds to reload, the blasts hurt teammates and the fortress, and your towers get nothing from you any more |
 | **Merm Court** | Wurt | Four merm guards fight for you, stand under your auras and come back at dawn. | Your Halberd no longer attacks. You lead, you do not fight |
 
 Proposed rules:
 
 - **Chance:** 0.5% of skill cards at a level-up, and 2% from the Butcher Mole. That is about 1 in 7 players over 30 level-ups. Never from gift boxes.
-- **One per player** in a run, next to their trait. Like every card, it can be turned down with a right click.
+- **One per player** in a run. A character's own epic card **replaces the trait they start with, for good**. The other weapons they collected still work, except for a werewolf.
+- Like every card, it can be turned down with a right click.

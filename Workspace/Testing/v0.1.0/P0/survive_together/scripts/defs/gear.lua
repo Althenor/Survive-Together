@@ -7,7 +7,7 @@ return {
             icon = "armorgrass",
             group = "Armour",
             armor_per_level = 25,
-            costs = { { cutgrass = 4, log = 4 }, { rocks = 6, log = 8 }, { rocks = 14, log = 10 } },
+            costs = { { cutgrass = 4, log = 4 }, { rocks = 6, log = 8 }, { rocks = 14, log = 10, st_iron = 2 } },
             levels = 3,
         },
         stone_helmet = {
@@ -41,7 +41,7 @@ return {
             icon = "armormarble",
             group = "Armour",
             gives = "armormarble",
-            costs = { { rocks = 20, flint = 4, marble = 1 } },
+            costs = { { rocks = 20, flint = 4, marble = 1, st_iron = 2 } },
         },
         houndskull = {
             id = "houndskull",
@@ -49,7 +49,7 @@ return {
             icon = "st_houndskull",
             group = "Armour",
             gives = "st_houndskull",
-            costs = { { rocks = 10, flint = 6, minotaurhorn = 1 } },
+            costs = { { rocks = 10, flint = 6, st_iron = 3, minotaurhorn = 1 } },
         },
         honed_edge = {
             id = "honed_edge",
@@ -57,7 +57,7 @@ return {
             icon = "spear",
             group = "Weapon upgrade",
             might_per_level = 0.1,
-            costs = { { rocks = 2, flint = 2 }, { rocks = 5, flint = 5 }, { rocks = 10, flint = 8 } },
+            costs = { { rocks = 2, flint = 2 }, { rocks = 5, flint = 5 }, { rocks = 10, flint = 8, st_iron = 2 } },
             levels = 3,
         },
         quickdraw_rig = {
@@ -66,7 +66,11 @@ return {
             icon = "rope",
             group = "Weapon upgrade",
             attack_speed_per_level = 0.1,
-            costs = { { twigs = 4, cutgrass = 4 }, { twigs = 8, cutgrass = 8 }, { twigs = 12, cutgrass = 12 } },
+            costs = {
+                { twigs = 4, cutgrass = 4 },
+                { twigs = 8, cutgrass = 8 },
+                { twigs = 12, cutgrass = 12, silk = 2 },
+            },
             levels = 3,
         },
         cleaning_oil = {
@@ -86,7 +90,11 @@ return {
             only = "wolfgang",
             claw_damage_per_level = 0.75,
             claw_rest_less_per_level = 0.05,
-            costs = { { cutgrass = 4, flint = 2 }, { cutgrass = 6, flint = 4 }, { cutgrass = 8, flint = 8 } },
+            costs = {
+                { cutgrass = 4, flint = 2 },
+                { cutgrass = 6, flint = 4 },
+                { cutgrass = 8, flint = 8, houndstooth = 2 },
+            },
             levels = 3,
         },
         healing_salve = {

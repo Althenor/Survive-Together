@@ -4,7 +4,7 @@
 local Lookout = require("lookout")
 local POWERUPS = require("defs/powerups")
 local ENEMIES = require("defs/enemies").ENEMIES
-local FIREWALL = POWERUPS.unlicensed_firewall
+local FIREWALL, PERMIT = POWERUPS.unlicensed_firewall, POWERUPS.retroactive_permit
 local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
 local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
 
@@ -36,8 +36,7 @@ local FX = {
     hook_gun         = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 0.8, hit_scale = 1.2 },
     fire_brigade_whistle = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.85, hit_scale = 1.2 },
     werewolf           = { claws = true },
-    unlicensed_firewall = { flames = { FIREWALL.fire_seconds, FIREWALL.fire_length, "level3" } }, -- from one end of the line to the other
-    firehound          = { flames = { ENEMIES.firehound.embers_seconds, 2.6, "level2" } }, -- where a Red Hound died
+    firehound          = { flames = { ENEMIES.firehound.embers_seconds, "level2" } }, -- where a Red Hound died
     web_shot           = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 1.6, add = 0.6, speed = ENEMIES.spiderqueen.web_speed, catches = true },
     spit               = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 1.0, colour = { 0.7, 1, 0.5 }, add = 0.15, speed = ENEMIES.spider_spitter.spit_speed, catches = true },
     halberd            = { slash = true, sweep = "st_halberd", scale = 2.0, colour = { 0.9, 0.93, 1.0 } },
@@ -62,6 +61,9 @@ local FX = {
     frog_kiss = { kiss = true }, -- hearts and a warm glow around a player
     sawkeep  = { slash = true, scale = 2.0, colour = { 1.0, 0.90, 0.70 } },
 }
+
+-- Unlicensed Firewall, by the number of Retroactive Permits: from one end of the line to the other
+for n = 0, PERMIT.max_copies do FX["unlicensed_firewall_" .. n] = { flames = { FIREWALL.fire_seconds + n * PERMIT.fire_seconds_per_stack, "level3" } } end
 
 local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
@@ -219,7 +221,7 @@ end
 
 -- A row of flames that grows, burns as long as the real one on the server, and dies down
 local function PlayFlames(flame, ax, az, bx, bz)
-    local seconds, n = flame[1], math.max(2, math.floor(flame[2] / 1.3))
+    local seconds, n = flame[1], math.max(2, math.floor(math.sqrt((bx - ax) ^ 2 + (bz - az) ^ 2) / 1.3 + 0.5)) -- a flame every 1.3 units
     local glow, elapsed, flames = CreateEntity(), 0, {}
     glow.entity:AddTransform()
     glow.entity:AddLight()
@@ -235,7 +237,7 @@ local function PlayFlames(flame, ax, az, bx, bz)
     glow.Light:Enable(true)
     glow.SoundEmitter:PlaySound("dontstarve/wilson/fireball_explo")
     for i = 0, n do
-        local fx = NewFX("campfire_fire", "campfire_fire", i % 2 == 0 and flame[3] or "level2", true, 1)
+        local fx = NewFX("campfire_fire", "campfire_fire", i % 2 == 0 and flame[2] or "level2", true, 1)
         fx.Transform:SetPosition(ax + (bx - ax) * i / n, 0, az + (bz - az) * i / n)
         fx.AnimState:SetTime(math.random() * 0.5)
         flames[#flames + 1] = fx

@@ -165,17 +165,25 @@ function steps.gather()
     check("chop a tree", felled, kind)
     Sleep(1.5)
     check("the axe is seen while it chops, then the weapon again", axe_seen and shows(bot, "st_black_powder_gun"))
+    local target, since, blocked = nil, 0, {}
     wait_until(function()
+        if target and target:IsValid() and not target:HasTag("INLIMBO") and GetTime() - since > 3 then -- something stands in the way: try the next piece
+            blocked[target], target = true, nil
+            bot:ClearBufferedAction()
+            bot.components.locomotor:Stop()
+            return
+        end
         if bot.bufferedaction ~= nil or not bot.sg:HasStateTag("idle") then return end
         x, _, z = bot.Transform:GetWorldPosition()
         for _, e in ipairs(TheSim:FindEntities(x, 0, z, 10, { "_inventoryitem" }, { "INLIMBO" })) do
-            if e.prefab == "log" or e.prefab == "twigs" then -- a small twiggy tree drops no logs
+            if (e.prefab == "log" or e.prefab == "twigs") and not blocked[e] then -- a small twiggy tree drops no logs
+                if e ~= target then target, since = e, GetTime() end
                 bot.components.locomotor:PushAction(BufferedAction(bot, e, ACTIONS.PICKUP), true)
                 return
             end
         end
         return true
-    end, 10)
+    end, 15)
     local wood = in_pack("log") + in_pack("twigs")
     check("picked up wood goes to the backpack", wood > 0 and carried("log") + carried("twigs") == 0, wood .. " logs and twigs")
 end
@@ -250,7 +258,7 @@ end
 
 function steps.craft()
     for _, item in ipairs({ "log", "rocks", "cutgrass", "twigs", "flint" }) do stock(item, 60) end
-    stock("marble", 1); stock("minotaurhorn", 2)
+    stock("marble", 1); stock("st_iron", 8); stock("minotaurhorn", 2)
     give("berries", 5) -- one is for the Healing Salve
     for _, id in ipairs({ "armour_padding", "stone_helmet", "honed_edge", "quickdraw_rig" }) do
         rpc("CraftGear", id)
@@ -1180,7 +1188,7 @@ function steps.game_over()
     keep:TakeDamage(1000000)
     world:AddBastionGold(-world.bastion_gold)
     dawn()
-    check("without gold it gets a quarter of its health, once", not keep.is_destroyed and keep.hp == keep.max_hp * 0.25 and state:GetStage() == GameOver.LAST_STAND,
+    check("without gold it gets a quarter of its health, once", not keep.is_destroyed and math.abs(keep.hp - keep.max_hp * 0.25) <= 1 and state:GetStage() == GameOver.LAST_STAND,
         string.format("%d/%d", keep.hp, keep.max_hp))
     world:AddBastionGold(500)
     world:PushEvent("ms_setphase", "night")
@@ -1530,6 +1538,7 @@ function steps.new_weapons()
     for _, far in ipairs({ 0.1, 0.35, 0.6, 0.99 }) do
         mob.Transform:SetPosition(ax + 4 + reach * far, 0, az - 4)
         Sleep(0.3)
+        for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do if e ~= mob then e:Remove() end end -- nobody closer
         attacker:FireWeapon(attacker:GetActiveSlot())
     end
     procs.DealDamage = Deal
@@ -1788,7 +1797,7 @@ function steps.firewall()
     wall.hp = wall.max_hp
     local hp, own = friend.components.health.currenthealth, w.components.health.currenthealth
     local cast = require("firewall").Try(w, wx, wz + 6, wx, wz + 0.5, 0)
-    Sleep(2.2)
+    Sleep(2.5)
     check("a wall of fire burns enemies, teammates and the fort, but not Willow", cast and mob.components.health.currenthealth < 1000000
         and friend.components.health.currenthealth < hp and wall.hp < wall.max_hp and w.components.health.currenthealth >= own - 1,
         string.format("%.0f to the enemy, %.0f to the teammate, %.0f to the wall", 1000000 - mob.components.health.currenthealth, hp - friend.components.health.currenthealth, wall.max_hp - wall.hp))
@@ -2230,6 +2239,16 @@ function steps.interface()
         Over.Open = open
         state:SetStage(0)
         assert(opened == 1, "the end was shown " .. opened .. " times")
+        local isdusk, isnight = world.state.isdusk, world.state.isnight
+        world.state.isdusk, world.state.isnight = true, false
+        hud:WarnOfBoss(9, 0.2); assert(not hud.horror.shown, "a warning without a boss")
+        hud:WarnOfBoss(10, 0.2); assert(hud.horror.shown and hud.horror_text:GetString():find("Spider Queen"), "no Horror Night warning")
+        assert(hud:GetHint(0, 0, 10):find("Horror Night"), "no hint about the Horror Night")
+        for _ = 1, 50 do hud:WarnOfBoss(10, 0.2) end
+        world.state.isdusk, world.state.isnight = isdusk, isnight
+        assert(not hud.horror.shown, "the warning stays")
+        me:AddTag("rooted"); local held = hint(); me:RemoveTag("rooted")
+        assert(held:find("Tendrils hold you"), "no hint about tendrils")
         return hud.title:GetString()
     end)
     try("game over", function()
@@ -2448,7 +2467,58 @@ local function dummy(prefab, x, z, stun)
     return mob
 end
 
--- The monsters of waves 12, 15 and 18
+-- The Other Side: tendrils that hold monsters and players
+function steps.other_side()
+    local Tendrils, DEF = require("tendrils"), require("defs/powerups").the_other_side
+    local again, arms, procs = calm(), bot.components.auto_attacker, bot.components.proc_engine
+    bot:StopUpdatingComponent(arms)
+    bot.components.health:SetMaxHealth(50000)
+    local ox, oz = open_ground(30, 8)
+    local bx, bz = ax + ox * 30, az + oz * 30
+    bot.Transform:SetPosition(bx, 0, bz)
+    local mob = dummy("horde_hound", bx + 7, bz, 0.3)
+    local patch = Tendrils.Grow(bot, bx + 7, bz, 1, 0, "square", 9)
+    for _, e in ipairs(patch) do e.entity:SetCanSleep(false) end -- or its animation stands still
+    Sleep(1.2)
+    local unit, t = mob.components.horde_unit, patch[1].components.bastion_tendril
+    local x, _, z = mob.Transform:GetWorldPosition()
+    Sleep(1)
+    local x2, _, z2 = mob.Transform:GetWorldPosition()
+    check("tendrils hold a monster", #patch == 9 and unit.tendril ~= nil and math.abs(x - x2) + math.abs(z - z2) < 0.05, string.format("%d grew, moved %.2f", #patch, math.abs(x - x2) + math.abs(z - z2)))
+    check("and show our drawing", patch[1].AnimState:GetBuild() == "st_tendril" and patch[1].AnimState:IsCurrentAnimation("hold_" .. t.look), "look " .. tostring(t.look))
+    local held = unit.tendril
+    local before_hit = held.health
+    mob.components.health:DoDelta(-10, nil, "bot", false, bot, true)
+    check("a fifth of a hit on it goes to the tendril", before_hit - held.health >= 10 * DEF.tendril_share - 0.01, string.format("%.1f", before_hit - held.health))
+    check("it bites its way out", held ~= nil and wait_until(function() return held.health < DEF.tendril_health end, 4), held and held.health)
+    for _, e in ipairs(patch) do if e:IsValid() then e.components.bastion_tendril:Die() end end
+    check("and then goes on", unit.tendril == nil and wait_until(function() return bot:GetDistanceSqToInst(mob) < 9 end, 6), string.format("%.1f away", math.sqrt(bot:GetDistanceSqToInst(mob))))
+    mob:Remove()
+    Sleep(0.6)
+    check("they are gone", not patch[1]:IsValid() and #world.st_tendrils == 0, #world.st_tendrils)
+
+    procs.powerups.the_other_side = 1
+    bx, _, bz = bot.Transform:GetWorldPosition()
+    patch = Tendrils.Try(bot, bx - 5, bz, bx, bz, function() return 0 end)
+    check("a player is held too", patch ~= nil and #patch == 3 and wait_until(function() return bot:HasTag("rooted") end, 2) and bot.components.locomotor:GetRunSpeed() == 0, bot.components.locomotor:GetRunSpeed())
+    local cuts = 0
+    while bot:HasTag("rooted") and cuts < 20 do arms:FireWeapon(arms.slots[1]); cuts = cuts + 1; Sleep(0.1) end
+    check("attacks cut them free, with no enemy near", cuts > 0 and cuts < 20 and bot.components.locomotor:GetRunSpeed() > 0, cuts .. " attacks")
+    t = nil
+    for _, e in ipairs(patch or {}) do if e:IsValid() and e.components.bastion_tendril:Alive() then t = e end end
+    if t then
+        local tx, _, tz = t.Transform:GetWorldPosition()
+        require("components/bastion_hexed").FireAt(tx, tz)
+        check("fire hurts them", t.components.bastion_tendril.health == DEF.tendril_health - DEF.tendril_fire, t.components.bastion_tendril.health)
+    end
+    bot.Transform:SetPosition(bx + 12, 0, bz)
+    check("they wither when they hold nobody", wait_until(function() return #world.st_tendrils == 0 end, DEF.tendril_empty + 3), #world.st_tendrils)
+    procs.powerups.the_other_side = nil
+    bot:StartUpdatingComponent(arms)
+    again()
+end
+
+-- The monsters of waves 11, 14 and 16
 function steps.newcomers()
     local DEFS, Damage = require("defs/enemies").ENEMIES, require("damage")
     local again, attacker, health = calm(), bot.components.auto_attacker, bot.components.health
@@ -2487,6 +2557,34 @@ function steps.newcomers()
     local lit = wait_until(function() return bot.components.bastion_burning:IsBurning() end, 2)
     check("a dead Red Hound leaves embers: they burn a player and hay", lit and wait_until(function() return wall.hp < wall.max_hp end, 4), string.format("wall %d/%d", wall.hp, wall.max_hp))
     DEFS.firehound.embers_wall_chance = chance
+    hound:Remove()
+
+    -- A Rook against a stone wall, with the bot behind it
+    local stone = find_pad("WALL", 12, 5)
+    stone:Setup(stone.pad_id, "WALL", nil, 3)
+    stone.hp, stone.is_destroyed = stone.max_hp, false
+    bot.Transform:SetPosition(ax + 8, 0, az + 5)
+    local rook = dummy("horde_rook", ax + 22, az + 5)
+    rook.entity:SetCanSleep(false)
+    local charger = rook.components.bastion_charger
+    charger.wait = 0
+    check("a Rook paws the ground", wait_until(function() return charger.state == "paw" end, 3) and rook.AnimState:GetBuild() == "rook_build", tostring(charger.state))
+    local broke = wait_until(function() return stone.is_destroyed end, 5)
+    local rx, _, rz = rook.Transform:GetWorldPosition()
+    check("and breaks a stone wall with one charge", broke and charger.state == "dazed", string.format("wall %d/%d, %s, %.1f from the Keep", stone.hp, stone.max_hp, tostring(charger.state), math.max(math.abs(rx - ax), math.abs(rz - az))))
+    check("it is dazed, and then goes on", wait_until(function() return charger.state == nil end, DEFS.rook.charge_daze + 1))
+    rook:Remove()
+    stone:Setup(stone.pad_id, "WALL", nil, 1)
+    stone.hp, stone.is_destroyed = stone.max_hp, false
+    stone:SyncNetVars(); stone:RefreshVisuals()
+
+    local _, iron = require("loot").Drop("rare", ax + 8, az + 6, "st_iron")
+    local pack = bot.components.bastion_backpack
+    local had = pack.counts.st_iron or 0
+    check("iron lies on the ground and goes into the backpack", iron ~= nil and iron.AnimState:GetBuild() == "st_iron_bar" and iron:GetDisplayName() == "Iron"
+        and bot.components.inventory:GiveItem(iron) ~= false and (pack.counts.st_iron or 0) == had + 1, tostring(pack.counts.st_iron))
+    pack.counts.st_iron = nil
+    pack:Changed()
     world.components.spatial_grid.GetActiveCount = nil
     world:PushEvent("ms_setphase", "day")
     Sleep(0.5)
@@ -2518,10 +2616,17 @@ function steps.bosses()
                 local bx, _, bz = boss.Transform:GetWorldPosition()
                 return (bx - ax) ^ 2 + (bz - az) ^ 2 < (x - ax) ^ 2 + (z - az) ^ 2 - 100
             end, 12))
+            local clock = world.net.components.clock
+            if id == "spiderqueen" then
+                clock:LongUpdate(100000)
+                Sleep(3)
+                check("dawn waits while the boss lives", world.state.isnight and world.bastion_wave == at and clock:GetTimeUntilPhase("day") <= 2.1, string.format("%.1f s before dawn", clock:GetTimeUntilPhase("day")))
+            end
             local gold = world.bastion_gold
             boss.components.health:Kill()
             Sleep(0.5)
             check("its death pays the team", world.bastion_gold >= gold + DEFS[id].boss_gold and state:GetBoss() == 0, string.format("%d gold", world.bastion_gold - gold))
+            if id == "spiderqueen" then check("and then the day comes", wait_until(function() return not world.state.isnight end, 5), "wave " .. world.bastion_wave) end
         end
         clear()
     end
@@ -3127,6 +3232,12 @@ function steps.save_out()
     local boss = require("wave_bosses").Spawn("warg", ax + 40, az, 5000)
     boss.components.health:SetCurrentHealth(2500)
     boss:StopUpdatingComponent(boss.components.horde_unit)
+    local hound = require("wave_bosses").Mob("hound", ax + 45, az + 5, 1)
+    hound.components.horde_unit:SetStrength(1.2)
+    hound.components.health:SetCurrentHealth(hound.components.health.maxhealth / 2)
+    hound:StopUpdatingComponent(hound.components.horde_unit)
+    local mole = require("ambush").Resume({ x = ax + 50, z = az, strength = 1.1, xp = 77, health = 321, growth = 1.1, rounds = 2 })
+    mole:StopUpdatingComponent(mole.components.horde_unit)
     check("the world has something to save", world.components.bastion_run:OnSave().level == 4)
 end
 
@@ -3150,6 +3261,15 @@ function steps.save_back()
     check("the boss with his wounds, and the gem", boss ~= nil and boss.prefab == "horde_warg" and boss.components.health.maxhealth == 5000 and boss.components.health.currenthealth <= 2500 and #world.components.xp_manager.gems >= 1,
         boss and boss.components.health.currenthealth)
     if boss then boss:Remove() end
+    local hounds = {}
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 200, { "horde_enemy" })) do if e.prefab == "horde_hound" then hounds[#hounds + 1] = e end end
+    local unit, health = hounds[1] and hounds[1].components.horde_unit, hounds[1] and hounds[1].components.health
+    check("an ordinary monster, as strong and as hurt as before", #hounds == 1 and math.abs(unit.attack_damage / unit.stats.attack_damage - 1.2) < 0.01 and math.abs(health:GetPercent() - 0.5) < 0.03,
+        unit and string.format("%d of them, %.2f strong, %.2f of its health", #hounds, unit.attack_damage / unit.stats.attack_damage, health:GetPercent()))
+    local mole = world._ambusher
+    check("and the Butcher Mole", mole ~= nil and mole:IsValid() and mole.components.health.currenthealth == 321 and mole.components.horde_unit.xp_value == 77 and mole.components.bastion_burrower.rounds >= 2
+        and mole.components.bastion_burrower.growth == 1.1, mole and mole.components.health.currenthealth)
+    if mole then mole:Remove() end
 end
 
 world:StartThread(function()

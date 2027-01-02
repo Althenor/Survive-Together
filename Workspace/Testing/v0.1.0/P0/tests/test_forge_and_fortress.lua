@@ -404,7 +404,7 @@ test("extra bullets: each one takes 5% off what guns deal to bosses, the first b
             if who == "epic" then mobs[1].HasTag = function(_, tag) return tag == "epic" end else mobs[1].components.horde_unit = { id = who } end
             for copies, less in ipairs({ 0, 0.10, 0.15, 0.20, 0.25, 0.25 }) do
                 attacker:Hit(mobs[1], def, 100)
-                eq(string.format("%.3f", mobs[1].hits[copies]), string.format("%.3f", 100 * (1 - (boss and def.school == "Gun" and less or 0))))
+                eq(string.format("%.3f", mobs[1].hits[copies]), string.format("%.3f", 100 * (1 - (boss and def.school == "Gun" and less or 0)) * (1 + (boss and def.boss_damage or 0))))
                 procs:AddPowerup("bonus_bullets"); procs:AddPowerup("echoing_fire_alarm")
             end
         end
@@ -475,7 +475,7 @@ test("the sledgehammer and the hook gun hit everything near the target, the cros
     eq(#mobs[5].hits, 1); eq(#mobs[6].hits, 0)
 end)
 
-test("wall of fire: burns enemies, teammates and the fort on its line, but not its maker, and then goes out", function()
+test("wall of fire: burns enemies, teammates and the fort on its line just as much, but not its maker, and then goes out", function()
     local Firewall = require("firewall")
     local p, mobs, shots, _, procs = Range("fire_brigade_whistle", { { 8, 0 }, { 8, 4 }, { 8, 9 }, { 4, 0 } })
     eq(Firewall.Try(p, 0, 0, 8, 0, 0), false) -- without the skill
@@ -488,15 +488,25 @@ test("wall of fire: burns enemies, teammates and the fort on its line, but not i
     local gate = NewEntity(8, 2); gate.components.bastion_pad = wall
     TheWorld.bastion_pads = { gate }
     local burn, stopped
-    TheWorld.DoPeriodicTask = function(_, every, fn) eq(every, 0.5); burn = fn; return { Cancel = function() stopped = true end } end
-    eq(Firewall.Try(p, 0, 0, 8, 0, 0.049), true)
-    eq(shots[1].id, "unlicensed_firewall"); eq(shots[1].x, 8); eq(math.abs(shots[1].z), 4.5)
+    TheWorld.DoPeriodicTask = function(_, every, fn) eq(every, 1); burn = fn; return { Cancel = function() stopped = true end } end
+    local crit = { 0, 1 }
+    procs.RollOvercrit = function() return crit[1], crit[2] end
+    function procs:DealDamage(target, opts) target.hits[#target.hits + 1] = opts.base_damage * opts.crit[2] end
+    eq(Firewall.Try(p, 0, 0, 8, 0, 0.049, 0.5), true) -- 9 units long
+    eq(shots[1].id, "unlicensed_firewall_0"); eq(shots[1].x, 8); eq(math.abs(shots[1].z), 4.5)
     local hp = wall.hp
-    for _ = 1, 9 do burn() end
+    for _ = 1, 4 do burn() end
     eq(stopped, nil); burn(); eq(stopped, true)
-    eq(#mobs[1].hits, 10); eq(mobs[1].hits[1], 12.5); eq(#mobs[2].hits, 10); eq(#mobs[3].hits, 0); eq(#mobs[4].hits, 0)
-    eq(friend.components.health.lost, 30); eq(far.components.health.lost, 0); eq(p.components.health.lost, 0)
-    eq(hp - wall.hp, 150) -- hay burns well
+    eq(#mobs[1].hits, 5); eq(mobs[1].hits[1], 25); eq(#mobs[2].hits, 5); eq(#mobs[3].hits, 0); eq(#mobs[4].hits, 0)
+    eq(friend.components.health.lost, 125); eq(far.components.health.lost, 0); eq(p.components.health.lost, 0)
+    eq(hp - wall.hp, 125 * 1.5) -- hay burns well
+    crit, wall.hp = { 1, 2 }, hp -- one roll for all of them
+    eq(Firewall.Try(p, 0, 0, 8, 0, 0, 0.5), true); burn()
+    eq(mobs[1].hits[6], 50); eq(friend.components.health.lost, 175); eq(hp - wall.hp, 75)
+    crit = { 0, 1 }
+    local length, damage, seconds = Firewall.Size(1, 0, 0); eq(length, 6); eq(damage, 25); eq(seconds, 5)
+    eq((Firewall.Size(1, 0, 1)), 12)
+    length, damage, seconds = Firewall.Size(2, 3, 1); eq(length, 18); eq(damage, 87.5); eq(seconds, 11)
     procs:AddPowerup("unlicensed_firewall", 9)
     eq(Firewall.Chance(procs:GetPower("unlicensed_firewall")), 0.2)
     procs:AddPowerup("friendly_fire_department") -- spares friends and the fort from now on
@@ -1234,7 +1244,7 @@ end)
 test("cards: half of the time another copy of what you have; a unique one only once; bracelets only with teammates", function()
     local Draft, Rarity, ODDS = require("draft"), require("rarity"), require("defs/rarity").ODDS
     local players, random = AllPlayers, Seeded()
-    local function open(id) return POWERUPS[id].only == nil end
+    local function open(id) return POWERUPS[id].only == nil and POWERUPS[id].after == nil end
     local have = { overcaffeinated_jellybeans = 1, impatient_war_horn = 1 }
     local function count(id) -- share of common cards, and how often a unique one came up
         local hits, common, unique, bracelets = 0, 0, 0, 0
@@ -1273,7 +1283,7 @@ test("forge: a unique item costs a unique material and is made once per team", f
     eq(TheWorld.components.bastion_storage.counts.minotaurhorn, 1)
     TheWorld.st_made = nil
     eq(CardText.Describe("gear", "houndskull", 0).tag, "Unique armour")
-    eq(CardText.Describe("gear", "houndskull", 0).status, "10 rocks, 6 flint, 1 Guardian's Horn")
+    eq(CardText.Describe("gear", "houndskull", 0).status, "10 rocks, 6 flint, 3 iron, 1 Guardian's Horn")
 end)
 
 test("weapons stop at the highest level of their tier", function()

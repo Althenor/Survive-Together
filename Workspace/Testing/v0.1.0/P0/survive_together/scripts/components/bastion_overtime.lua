@@ -1,8 +1,9 @@
 -- scripts/components/bastion_overtime.lua
 -- Winona: towers near her work faster, and Ballistas shoot at what her Factory Arbalest has marked.
--- The towers ask for both in components/bastion_pad.lua.
+-- The towers ask for both in components/bastion_pad.lua. Her critical hits are harder on enemies that cannot get away.
 
 local DEF = require("defs/characters").winona
+local Bait = require("bait")
 
 local Overtime = Class(function(self, inst) self.inst = inst end)
 
@@ -31,6 +32,15 @@ function Overtime.Marked(x, z, range, filter)
         if Overtime.IsMarked(enemy) and enemy.components.health.currenthealth > most then best, most = enemy, enemy.components.health.currenthealth end
     end
     return best
+end
+
+-- How much more a critical hit of hers does to this enemy. What counts most counts alone.
+function Overtime.WeakSpot(enemy)
+    local unit = enemy.components.horde_unit
+    if unit == nil then return 0 end
+    if unit.tendril then return DEF.weak_held end
+    local stands = (unit.stun_timer or 0) > 0 or Bait.IsEating(unit)
+    return math.max(stands and DEF.weak_other or 0, (unit.slow_mult or 1) < 1 and DEF.weak_slowed or 0)
 end
 
 return Overtime

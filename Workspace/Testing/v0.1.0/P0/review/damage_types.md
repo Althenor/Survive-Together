@@ -11,7 +11,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Type | What it is | Weapons | Skills and traits | Fortress | Monsters |
 |---|---|---|---|---|---|
 | Blade | Swords, axes and claws | Iron Broadsword, Halberd, Werewolf claws | None yet | Blade-Whirl Bastion | Butcher Mole, Varg |
-| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble, Gunpowder-Filled Torches | Clockwork Knight |
+| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble, Gunpowder-Filled Torches | Clockwork Knight, Clockwork Rook |
 | Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Factory Arbalest, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes, Fortress Keep | Spider, Spider Warrior, Hound, Spitter, Cave Spider, Red Hound, Spider Queen |
 | Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon, Gunpowder-Filled Torches | None yet |
 | Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | Crawling Horror |
@@ -47,6 +47,7 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 | Spitter |  |  |  | -20% |  |
 | Cave Spider | +20% | -25% | +20% |  |  |
 | Red Hound |  |  |  | +75% |  |
+| Clockwork Rook | +30% | -30% | +30% | +30% | -30% |
 | Spider Queen |  | +10% |  | -20% |  |
 | Varg |  | +15% |  |  |  |
 | **Walls, gates and towers** |  |  |  |  |  |
@@ -77,9 +78,9 @@ It compares with monsters without resistances, if only one type of damage is use
 | Wave 1 | +0% | +0% | +0% | +20% | +0% |
 | Wave 3 | +0% | -2% | +0% | +20% | +0% |
 | Wave 7 | -4% | +0% | -3% | +12% | +3% |
-| Wave 11 | -6% | +0% | -5% | +9% | +4% |
+| Wave 11 | -5% | +0% | -4% | +11% | +3% |
 | Wave 15 | -6% | +2% | -5% | +11% | +3% |
-| Wave 18 | -5% | +1% | -4% | -1% | +2% |
+| Wave 18 | -6% | +2% | -5% | -2% | +3% |
 | Clockwork Knight | -30% | +30% | -30% | -30% | +30% |
 | Butcher Mole | +0% | -25% | +0% | +20% | +0% |
 
@@ -153,6 +154,7 @@ All resistances of a target to one type are added up first, for example from the
 | Spitter `monster_types.spider_spitter.type` | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="48"> | Piercing |  |  |
 | Cave Spider `monster_types.spider_hider.type` | <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="48"> | Piercing |  |  |
 | Red Hound `monster_types.firehound.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="48"> | Piercing |  |  |
+| Clockwork Rook `monster_types.rook.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="48"> | Blunt |  |  |
 | Spider Queen `monster_types.spiderqueen.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> | Piercing |  |  |
 | Varg `monster_types.warg.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> | Blade |  |  |
 
@@ -190,6 +192,7 @@ All resistances of a target to one type are added up first, for example from the
 | Spitter `monster_resists.spider_spitter.resists` | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="48"> | -20% fire |  | Burns easily, like every spider |
 | Cave Spider `monster_resists.spider_hider.resists` | <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="48"> | 20% blade, 20% piercing, -25% blunt |  | A shell of stone. Hammers crack it |
 | Red Hound `monster_resists.firehound.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="48"> | 75% fire |  | Made of fire |
+| Clockwork Rook `monster_resists.rook.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="48"> | 30% blade, 30% piercing, 30% fire, -30% blunt, -30% arcane |  | Metal, like the Knight |
 | Spider Queen `monster_resists.spiderqueen.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> | 10% blunt, -20% fire |  | The biggest spider still burns |
 | Varg `monster_resists.warg.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> | 15% blunt |  | Thick fur |
 

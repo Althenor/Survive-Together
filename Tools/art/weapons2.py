@@ -1,6 +1,6 @@
 """Revolver, Fire Brigade Whistle and the werewolf's claw marks. The hand is at 0,0."""
 from pen import *
-REDP,REDD,REDL=(176,44,38,255),(118,28,28,255),(222,92,72,255); FLAME,FLAME2,FLAME3=(226,96,34,255),(250,176,60,255),(255,236,150,255)
+REDP,REDD,REDL=(176,44,38,255),(118,28,28,255),(222,92,72,255)
 def revolver():
     s=Pen((-64,-176,46,66),71)
     # grip, curving away from the trigger side... the trigger is on the left
@@ -22,12 +22,8 @@ def revolver():
     guard=curve([(-18,-42),(-36,-36),(-40,-18),(-28,-4),(-10,-6)]); s.stroke(guard,9,9,jit=.3); s.stroke(guard,4.2,4.2,GOLD,jit=.2); s.stroke([(-15,-32),(-26,-24),(-25,-16)],5.4,4)
     s.rivet(6,-42,2)
     return s
-def flame(s,x,y,k,lean=0,seed=0):
-    f=lambda pts:[(x+px*k+lean*(-py)*k*.25,y+py*k) for px,py in pts]
-    s.shape(f([(-22,4),(-27,-16),(-17,-34),(-15,-50),(-5,-38),(2,-74),(12,-46),(20,-54),(23,-26),(28,-12),(20,6),(0,12)]),FLAME,5.2)
-    s.fill(f([(-14,2),(-17,-14),(-9,-28),(-4,-22),(2,-50),(9,-30),(15,-24),(16,-8),(11,4)]),FLAME2); s.fill(f([(-7,2),(-8,-10),(1,-28),(7,-10),(5,3)]),FLAME3)
 def whistle():
-    s=Pen((-66,-262,72,84),81)
+    s=Pen((-66,-196,72,84),81)
     shaft=[(-8,-112),(9,-112),(10,-40),(9,10),(11,66),(1,76),(-10,68),(-9,10),(-10,-40)]
     s.fill(shaft,REDP); s.fill([(3,-112),(9,-112),(10,-40),(9,10),(11,66),(1,76),(3,10)],REDD); s.fill([(-6,-100),(-3,-100),(-3,-40),(-6,-34)],REDL); s.outline(shaft,5.8)
     for y in(-84,-62,-44): s.stroke([(6,y),(1,y+9)],2,.6)
@@ -35,7 +31,6 @@ def whistle():
     for y in range(-18,24,9): s.stroke([(-12,y+6),(12,y-2)],3,2.2)
     for y in(-32,34): s.shape([(-13,y-5),(14,y-6),(14,y+5),(-13,y+6)],GOLD,4); s.fill([(-9,y-2),(0,y-3),(0,y),(-9,y+1)],GOLDL)
     s.shape([(-13,60),(14,59),(13,71),(1,80),(-13,72)],GOLD,4.8)
-    flame(s,6,-176,.95,.25)
     # the whistle: a round body with the pea slot, and the mouthpiece to the left
     mouth=[(-56,-168),(-10,-172),(-8,-146),(-56,-146)]; s.fill(mouth,GOLD); s.fill([(-56,-154),(-8,-155),(-8,-146),(-56,-146)],GOLDD); s.fill([(-50,-165),(-16,-168),(-16,-164),(-50,-161)],GOLDL); s.outline(mouth,5.6)
     s.shape([(-62,-171),(-52,-172),(-52,-143),(-62,-143)],BRZ,4.8)

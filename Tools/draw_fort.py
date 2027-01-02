@@ -598,6 +598,73 @@ def torch(s):
     s.tufts(.62, .62, 9)
 
 
+VINE, VINE_DEAD = ((112, 78, 84), (74, 50, 60), (44, 29, 39)), ((104, 98, 96), (76, 71, 72), (50, 46, 49))
+GLOW = (186, 44, 38)
+
+
+def tendril(s, line, r0, colour):
+    """One bent tube that gets thinner, along these points."""
+    line, n, rings = [np.asarray(p, float) for p in line], 7, []
+    for i, p in enumerate(line):
+        u = line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]
+        u /= np.linalg.norm(u) or 1
+        side = np.cross(u, (0, 1, 0) if abs(u[1]) < .95 else (1, 0, 0)); side /= np.linalg.norm(side)
+        up, r = np.cross(side, u), r0 * (1 - .82 * i / (len(line) - 1))
+        rings += [p + r * (side * math.cos(t) + up * math.sin(t)) for t in (2 * math.pi * k / n for k in range(n))]
+    for i in range(len(line) - 1): # short pieces: mesh() tells inside from outside by the middle of what it is given
+        s.prism(rings[i * n:(i + 1) * n], rings[(i + 1) * n:(i + 2) * n], colour, ink=0, rough=0)
+    c, d = math.cos(s.a), math.sin(s.a)
+    for sign in (-1, 1): # the outline, on both sides as seen from the camera
+        edge = []
+        for i, p in enumerate(line):
+            q = s.screen(s.turn(np.array([line[max(i - 1, 0)], line[min(i + 1, len(line) - 1)]])))
+            v = q[1] - q[0]; v /= np.linalg.norm(v) or 1
+            r = r0 * (1 - .82 * i / (len(line) - 1)) * sign
+            right, high = -v[1] * r, v[0] * r
+            edge.append(p + np.array([right * c, -high * CAM[1], right * d]))
+        s.line(edge, 4.2, 1.6, lift=.25)
+    for i in range(2, len(line) - 2, 2): # rings in the bark, and thorns
+        p, r = line[i], r0 * (1 - .82 * i / (len(line) - 1))
+        a = s.r.uniform(0, 6.3)
+        out = np.array([math.cos(a), .5, math.sin(a)])
+        s.round(p + out * r * .6, p + out * (r + .1), r * .42, .004, colour, 5, ink=1.5)
+
+
+def other_side(s, kind, t, seed):
+    """Tendrils that close around whoever stands in them. kind: grow, hold or die. t: 0 to 1 through it.
+    crack: only the hole they come from, which lies under the one they hold."""
+    rnd = random.Random(seed)
+    if kind == "crack":
+        ends = [(k * 2 * math.pi / 16, rnd.uniform(.66, 1.06)) for k in range(16)]
+        lay = Image.new("RGBA", (s.w, s.h)); d = ImageDraw.Draw(lay)
+        for k, colour in ((1.0, (*INK, 255)), (.84, (92, 22, 24, 255)), (.66, (16, 9, 12, 255))):
+            d.polygon([tuple(q) for q in s.screen(s.turn([(r * k * math.cos(a), 0, r * k * math.sin(a)) for a, r in ends]))], fill=colour)
+        s.rgb[:] = np.array(lay)
+        for j in range(8): # cracks that run out of it
+            a = rnd.uniform(0, 6.3); b = a + rnd.uniform(-.35, .35)
+            s.line([(.75 * math.cos(a), 0, .75 * math.sin(a)), (math.cos(b), 0, math.sin(b)), (1.25 * math.cos(a), 0, 1.25 * math.sin(a))], 4, .6, lift=.02)
+        return
+    size = {"grow": min(1, .12 + t * 1.0), "hold": 1, "die": 1 - .45 * t}[kind]
+    colour = VINE if kind != "die" else tuple(tuple(int(a + (b - a) * t) for a, b in zip(x, y)) for x, y in zip(VINE, VINE_DEAD))
+    for k in range(6):
+        a0, twist, high = k * math.pi / 3 + rnd.uniform(-.3, .3), rnd.choice((-1, 1)) * rnd.uniform(1.7, 2.7), rnd.uniform(1.15, 2.0)
+        thick, late, swing = rnd.uniform(.1, .145), rnd.uniform(0, .3), rnd.uniform(0, 6.3)
+        here = max(.06, min(1, (size - late * (1 - size)) )) if kind == "grow" else size
+        pull = .13 * math.sin(2 * math.pi * t + swing) if kind == "hold" else 0
+        line = []
+        for i in range(13):
+            u = i / 12 * here
+            a = a0 + twist * u ** 1.25 + pull * u * 2.2
+            r = .52 * (1 - u) ** .8 + .36 + .16 * math.sin(3 * u + swing) * u - pull * u
+            y = high * math.sin(min(1, u * 1.08) * math.pi * .56) + (.16 * math.sin(u * 9 + swing) * u)
+            if kind == "die": y *= 1 - .75 * t; r += .35 * t * u
+            line.append((r * math.cos(a), max(.03, y), r * math.sin(a)))
+        tendril(s, line, thick * (1 if kind != "die" else 1 - .3 * t), colour)
+        if kind != "die": # the other side shines through the bark
+            for i in range(2, 9, 3):
+                p, q = np.array(line[i]), np.array(line[i + 1]); s.line([p + (p * .0), (p + q) / 2, q], 2.6, .8, GLOW, .16)
+
+
 WALL_BOX, TOWER_BOX = (-1.3, -3.1, 1.3, .95), (-2.35, -5.2, 2.35, 1.75)
 KEEP_HALF, KEEP_TOP = 2.25, 6.4 # the height of the roof players stand on is also in scripts/lookout.lua
 def battlements(s, half, y, size=.3, n=4, h=.34, colour=SLAB):
@@ -1110,6 +1177,10 @@ for k, (name, fn) in enumerate({"treasury_gold": treasury_stone, "treasury_gold_
 JOBS["storage"], JOBS["storage_ruin"] = (storage, (), BOX_BOX, 8, 88), (storage_ruin, (), BOX_BOX, 8, 89)
 JOBS["stall"], JOBS["stall_icon"] = (stall, (), STALL_BOX, 8, 64), (stall, (math.radians(35),), (-2.1, -3.1, 2.1, 1.1), 1, 64)
 for k, fn in enumerate((ballista, bombard, pylon, sawkeep, ballista_hay, ballista_wood)): JOBS[fn.__name__ + "_icon"] = (fn, (), TOWER_BOX, 1, 40 + k) # for the cards
+FILMS = {"grow": 7, "hold": 8, "die": 6} # frames of each, for three different clumps
+for v in range(3):
+    for m, (kind, many) in enumerate(FILMS.items()): JOBS[f"tendril_{v}_{kind}"] = (other_side, (kind, v), (-1.45, -2.35, 1.45, 1.05), many, 200 + v)
+    JOBS[f"tendril_{v}_crack"] = (other_side, ("crack", v), (-1.45, -2.35, 1.45, 1.05), 1, 200 + v)
 SHRINK = {n: .75 for n in JOBS if n.startswith("keep")} # so that all eight sides fit on one sheet of 2048
 JOBS["smoker"] = (smoker, (), (-1.6, -2.4, 1.6, 1.0), 1, 65)
 
@@ -1117,6 +1188,11 @@ JOBS["smoker"] = (smoker, (), (-1.6, -2.4, 1.6, 1.0), 1, 65)
 def draw(job):
     name, view = job
     fn, args, box, _, seed = JOBS[name]
+    if fn is other_side: # the frames of a film instead of views
+        kind, v = args
+        s, t = Scene(v, box, seed), .2 if kind == "icon" else view / JOBS[name][3] if kind == "hold" else view / max(1, JOBS[name][3] - 1)
+        fn(s, kind, t, seed)
+        return s.finish(name)
     s = Scene(view, box, seed)
     fn(s, *args)
     return s.finish(name)
@@ -1125,7 +1201,7 @@ def draw(job):
 if __name__ == "__main__":
     wanted = [n for n in JOBS if len(sys.argv) < 2 or sys.argv[1] in n]
     jobs = [(n, v) for n in wanted for v in range(JOBS[n][3])]
-    with Pool(6) as pool: images = dict(zip(jobs, pool.map(draw, jobs)))
+    with Pool(12) as pool: images = dict(zip(jobs, pool.map(draw, jobs)))
     for n in wanted:
         views = [images[n, v] for v in range(JOBS[n][3])]
         strip = Image.new("RGBA", (views[0].width * len(views), views[0].height))

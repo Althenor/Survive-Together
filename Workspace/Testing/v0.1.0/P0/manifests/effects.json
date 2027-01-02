@@ -31,6 +31,11 @@
       "name": "Webbed",
       "about": "Moves and attacks slower",
       "role": "In the game for players: the Spider Queen's webs. Fire takes it off"
+    },
+    "held": {
+      "name": "Held",
+      "about": "Cannot move until what holds it is destroyed",
+      "role": "In the game for monsters and players: the tendrils of The Other Side"
     }
   },
   "rules": {
@@ -92,6 +97,10 @@
     "firehound": {
       "withstands": { "burning": 1, "knockback": -0.25 },
       "note": "Already on fire, and light"
+    },
+    "rook": {
+      "withstands": { "burning": 1, "knockback": 0.8 },
+      "note": "Metal does not burn, and it is very heavy"
     },
     "spiderqueen": {
       "withstands": { "knockback": 1 },

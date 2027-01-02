@@ -164,7 +164,8 @@
       "aim": "strongest",
       "only": "winona",
       "mark_seconds": 5,
-      "mark_damage": 0.2
+      "mark_damage": 0.2,
+      "boss_damage": 0.25
     },
     "flintlock_repeater": {
       "name": "Flintlock Repeater",

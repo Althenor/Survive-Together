@@ -114,9 +114,11 @@ def anim_bin(name, symbol, image, joint, flat):
             + names(*dict.fromkeys((name, symbol, "idle", "layer"))))
 
 
-def building_bins(name, scale, parts, sheet):
-    """Still pictures of things that stand on the ground, one animation each. parts: [(animation, image, foot, spot on the sheet)]"""
-    frames, verts, anims = b"", [], b""
+def building_bins(name, scale, parts, sheet, films={}):
+    """Still pictures of things that stand on the ground, one animation each. parts: [(animation, image, foot, spot on the sheet)]
+    films: { animation: (its pictures in order, frames a second) }, for things that move"""
+    frames, verts, anims, boxes = b"", [], b"", {}
+    moving = {p for pictures, _ in films.values() for p in pictures}
     for anim, image, (fx, fy), (sx, sy) in sorted(parts, key=lambda p: strhash(p[0])):  # DST looks symbols up by hash
         w, h = image.size
         x0, y0, x1, y1 = -fx * scale, -fy * scale, (w - fx) * scale, (h - fy) * scale
@@ -125,12 +127,18 @@ def building_bins(name, scale, parts, sheet):
         box = struct.pack("<ffff", (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0)
         frames += struct.pack("<IIII", strhash(anim), 1, 0, 1) + box + struct.pack("<II", len(verts), 6)
         verts += [(x, y, 0, u, v, 0) for x, y, u, v in (a, b, c, b, d, c)]
+        boxes[anim] = box
+        if anim in moving: continue
         anims += (packed(anim) + struct.pack("<BIfI", 255, strhash(name), 30, 1) + box + struct.pack("<II", 0, 1)
                   + struct.pack("<III7f", strhash(anim), 0, strhash("layer"), 1, 0, 0, 1, 0, 0, -5))
-    symbols = [p[0] for p in parts]
+    for anim, (pictures, rate) in films.items():
+        anims += packed(anim) + struct.pack("<BIfI", 255, strhash(name), rate, len(pictures))
+        for p in pictures:
+            anims += boxes[p] + struct.pack("<II", 0, 1) + struct.pack("<III7f", strhash(p), 0, strhash("layer"), 1, 0, 0, 1, 0, 0, -5)
+    symbols, count = [p[0] for p in parts], len(parts) - len(moving) + len(films)
     build = (b"BILD" + struct.pack("<III", 6, len(parts), len(parts)) + packed(name) + struct.pack("<I", 1) + packed("atlas-0.tex")
              + frames + struct.pack("<I", len(verts)) + b"".join(struct.pack("<6f", *v) for v in verts) + names(*symbols))
-    return b"ANIM" + struct.pack("<IIIII", 4, len(parts), len(parts), 0, len(parts)) + anims + names(name, "layer", *symbols), build
+    return b"ANIM" + struct.pack("<IIIII", 4, len(parts), len(parts), 0, count) + anims + names(name, "layer", *symbols, *films), build
 
 
 def write_anim(mod, name, anim, sheet, build):
@@ -141,16 +149,17 @@ def write_anim(mod, name, anim, sheet, build):
 
 
 def make_building(name, spec, mod):
-    parts = []
+    parts, films = [], {}
     for anim, part in spec["anims"].items():
-        strip, count = Image.open(BOX / "art" / part["image"]).convert("RGBA"), part.get("views", 1)
+        strip, count = Image.open(BOX / "art" / part["image"]).convert("RGBA"), part.get("views", part.get("frames", 1))
+        if "frames" in part: films[anim] = [f"{anim}_{i}" for i in range(count)], part["fps"]
         width = strip.width // count
         for view in range(count):
             image = strip.crop((view * width, 0, (view + 1) * width, strip.height))
             box = image.getbbox()
             parts.append((f"{anim}_{view}" if count > 1 else anim, image.crop(box), (part["foot"][0] - box[0], part["foot"][1] - box[1])))
     sheet, spots = pack([p[1] for p in parts])
-    anim, build = building_bins(name, spec["scale"], [(*p, spot) for p, spot in zip(parts, spots)], sheet)
+    anim, build = building_bins(name, spec["scale"], [(*p, spot) for p, spot in zip(parts, spots)], sheet, films)
     write_anim(mod, name, anim, sheet, build)
     print(f"wrote {name}: {len(parts)} pictures on a {sheet.width}x{sheet.height} sheet")
 

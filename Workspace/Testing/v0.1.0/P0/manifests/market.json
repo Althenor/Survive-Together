@@ -111,6 +111,12 @@
       "pieces": 1,
       "price": 20
     },
+    "st_iron": {
+      "name": "Iron",
+      "stall_level": 4,
+      "pieces": 1,
+      "price": 15
+    },
     "carrot": {
       "name": "Carrots",
       "stall_level": 4,

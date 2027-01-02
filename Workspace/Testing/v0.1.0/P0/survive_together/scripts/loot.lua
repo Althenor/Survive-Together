@@ -41,6 +41,14 @@ function M.Nuggets(x, z, roll, amount_roll)
     return n
 end
 
+-- What only this kind of monster leaves behind, besides everything else: iron from clockworks. Returns its name or nil
+function M.Own(stats, x, z, roll)
+    if stats.own_drop and (roll or math.random()) < stats.own_drop_chance then
+        M.Drop(RARITY.OWN_TIER[stats.own_drop], x - 0.8, z - 0.8, stats.own_drop)
+        return stats.own_drop
+    end
+end
+
 -- The tier of a drop, or nil for nothing. What the three chances leave over is the chance of nothing.
 function M.Tier(odds, roll)
     for _, tier in ipairs({ "unique", "rare", "common" }) do
@@ -58,12 +66,13 @@ function M.Gift(x, z)
     return gift
 end
 
--- roll, tier_roll, gift_roll, nugget_roll: 0 to 1, random unless given
-function M.OnDeath(inst, roll, tier_roll, gift_roll, nugget_roll)
+-- roll, tier_roll, gift_roll, nugget_roll, own_roll: 0 to 1, random unless given
+function M.OnDeath(inst, roll, tier_roll, gift_roll, nugget_roll, own_roll)
     roll = roll or math.random()
     local x, _, z = inst.Transform:GetWorldPosition()
     if (gift_roll or math.random()) < LOOT.gift_chance then M.Gift(x, z) end
     local stats = inst.components.horde_unit.stats
+    M.Own(stats, x, z, own_roll)
     if stats.wave_boss then
         TheWorld:AddBastionGold(stats.boss_gold)
         TheNet:Announce(string.format("The %s is dead! %d gold, and everyone picks a card.", stats.name, stats.boss_gold))

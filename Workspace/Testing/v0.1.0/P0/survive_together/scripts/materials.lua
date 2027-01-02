@@ -4,13 +4,14 @@
 -- "any_unique" is a unique material of any kind. "fruit_or_mushroom" is raw food from the inventory of the player who pays:
 -- food never goes into storage.
 
-local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "minotaurhorn", "any_unique" }
+local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "silk", "houndstooth", "st_iron", "minotaurhorn", "any_unique" }
 local NAMES = {
     log = { "log", "logs" }, rocks = { "rock", "rocks" }, flint = { "flint", "flint" },
     twigs = { "twig", "twigs" }, cutgrass = { "grass", "grass" }, gold = { "gold", "gold" },
     berries = { "berry", "berries" }, carrot = { "carrot", "carrots" }, petals = { "petal", "petals" },
     goldnugget = { "gold nugget", "gold nuggets" }, moonrocknugget = { "moon rock", "moon rocks" }, gears = { "gears", "gears" },
     marble = { "marble", "marble" }, minotaurhorn = { "Guardian's Horn", "Guardian's Horns" },
+    st_iron = { "iron", "iron" }, silk = { "silk", "silk" }, houndstooth = { "hound's tooth", "hound's teeth" },
     any_unique = { "unique material", "unique materials" }, fruit_or_mushroom = { "fruit or mushroom", "fruits or mushrooms" },
 }
 
@@ -79,7 +80,7 @@ function M.Progress(cost, have)
 end
 
 -- Always carried in the backpack, even by characters who could eat them
-M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true, minotaurhorn = true, deerclops_eyeball = true }
+M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true, minotaurhorn = true, deerclops_eyeball = true, st_iron = true }
 
 -- These work on server and client: clients get copies through the BackpackState and StorageState RPCs.
 function M.GetStorage(player)

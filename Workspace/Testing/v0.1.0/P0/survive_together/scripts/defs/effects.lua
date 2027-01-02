@@ -23,6 +23,7 @@ return {
         spider_spitter = {},
         spider_hider = { knockback = 0.3 },
         firehound = { burning = 1, knockback = -0.25 },
+        rook = { burning = 1, knockback = 0.8 },
         spiderqueen = { knockback = 1 },
         warg = { knockback = 1 },
     },

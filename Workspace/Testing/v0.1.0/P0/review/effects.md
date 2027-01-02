@@ -16,6 +16,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Stunned | Cannot move or attack | In the game with its own numbers, to be moved here later: Screaming Mandrake |
 | Weakened | Takes more damage | In the game with its own numbers, to be moved here later: Weaponized Wet Goop |
 | Webbed | Moves and attacks slower | In the game for players: the Spider Queen's webs. Fire takes it off |
+| Held | Cannot move until what holds it is destroyed | In the game for monsters and players: the tendrils of The Other Side |
 
 ## How far each weapon pushes
 
@@ -92,5 +93,6 @@ Burning lasts shorter and pushes are weaker by this much; 100% is immune, below 
 | Spitter `effect_resists.spider_spitter.withstands` | <img src="https://dontstarve.wiki.gg/images/Spitter.png?472894" alt="spider_spitter" height="48"> | None |  |  |
 | Cave Spider `effect_resists.spider_hider.withstands` | <img src="https://dontstarve.wiki.gg/images/Cave_Spider.png?935018" alt="spider_hider" height="48"> | 30% knockback |  | Heavy shell |
 | Red Hound `effect_resists.firehound.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Red_Hound.png/61px-Red_Hound.png?ea39fe" alt="firehound" height="48"> | 100% burning, -25% knockback |  | Already on fire, and light |
+| Clockwork Rook `effect_resists.rook.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="48"> | 100% burning, 80% knockback |  | Metal does not burn, and it is very heavy |
 | Spider Queen `effect_resists.spiderqueen.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> | 100% knockback |  | Nothing pushes a wave boss |
 | Varg `effect_resists.warg.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> | 100% knockback |  | Nothing pushes a wave boss |

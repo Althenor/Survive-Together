@@ -6,6 +6,7 @@ return {
     WEIGHTS = {
         rocks = 10,
         marble = 10,
+        st_iron = 9,
         cutstone = 10,
         moonrocknugget = 9,
         goldnugget = 8,

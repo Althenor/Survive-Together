@@ -7,6 +7,7 @@ local COMBAT = require("defs/player").COMBAT
 local SLOTS_FULL_MIGHT = require("defs/weapons").SLOTS_FULL_MIGHT
 local Damage = require("damage")
 local Rarity = require("rarity")
+local Overtime = require("components/bastion_overtime")
 local Auras = require("auras")
 local MAX_PROC_DEPTH = 2
 
@@ -191,6 +192,13 @@ function ProcEngine:TryMandrakeShriek()
     end
 end
 
+-- Everything that makes this player's hits stronger, whatever they hit
+function ProcEngine:GetDamageFactor(school)
+    local might = math.max(0.25, 1.0 + self.might_bonus + self:CountCoopBraceletAllies() * POWERUPS.best_friend_bracelets.coop_might_per_ally)
+    return might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult * math.max(0.25, 1.0 + (school and self.school_bonus[school] or 0))
+end
+
+-- opts.crit: { tier, factor }, when one roll counts for several targets
 function ProcEngine:DealDamage(target, opts)
     if target == nil or not target:IsValid() or target.components.health == nil or target.components.health:IsDead() then
         return 0, 0
@@ -203,17 +211,16 @@ function ProcEngine:DealDamage(target, opts)
     local proc_depth = opts.proc_depth or 0
     local knockback = opts.knockback or 0
 
-    local coop_allies = self:CountCoopBraceletAllies()
-    local m_might = math.max(0.25, 1.0 + self.might_bonus + coop_allies * POWERUPS.best_friend_bracelets.coop_might_per_ally)
-    local m_school = math.max(0.25, 1.0 + (school and self.school_bonus[school] or 0))
     local m_elem = 1.0 + (opts.elem_bonus or 0)
-    local crit_tier, m_crit = self:RollOvercrit(self:GetTotalCritChance(opts.bonus_crit_chance))
+    local crit_tier, m_crit
+    if opts.crit then crit_tier, m_crit = opts.crit[1], opts.crit[2] else crit_tier, m_crit = self:RollOvercrit(self:GetTotalCritChance(opts.bonus_crit_chance)) end
+    if crit_tier > 0 and self.inst.components.bastion_overtime then m_crit = m_crit * (1 + Overtime.WeakSpot(target)) end
     local m_vuln = 1.0 + Damage.Vulnerability(target)
 
     local armor = target.bastion_armor or 0
     local m_armor = 100 / (100 + math.max(0, armor - (opts.armor_pierce or 0)))
 
-    local hit = base_dmg * m_might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult * m_school * m_elem * m_crit * m_armor
+    local hit = base_dmg * self:GetDamageFactor(school) * m_elem * m_crit * m_armor
     local final_dmg = math.max(1, math.floor(hit * m_vuln * Damage.EnemyFactor(target, opts.weapon_id) + 0.5))
 
     target.components.health:DoDelta(-final_dmg, nil, opts.weapon_id or "bastion_weapon", false, self.inst, true)

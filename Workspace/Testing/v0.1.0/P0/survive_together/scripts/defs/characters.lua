@@ -73,5 +73,8 @@ return {
         icon = "sewing_tape",
         colour = { 0.85, 0.55, 0.25, 1 },
         skin = "winona_factory",
+        weak_held = 0.3,
+        weak_other = 0.2,
+        weak_slowed = 0.1,
     },
 }

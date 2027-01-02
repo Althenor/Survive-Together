@@ -174,6 +174,7 @@ return {
             only = "winona",
             mark_seconds = 5,
             mark_damage = 0.2,
+            boss_damage = 0.25,
             max_level = 5,
         },
         flintlock_repeater = {

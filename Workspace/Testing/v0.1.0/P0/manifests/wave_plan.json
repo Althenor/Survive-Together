@@ -44,12 +44,12 @@
       "attack_damage": 45,
       "about": "The fast relative of the Crawling Horror. Vanishes and comes back behind a player."
     },
-    "rook": {
-      "name": "Clockwork Rook",
+    "rook_nightmare": {
+      "name": "Damaged Rook",
       "appears_wave": 54,
       "health": 1800,
       "attack_damage": 80,
-      "about": "Charges in a straight line and rams walls and gates. Breaks wood at once."
+      "about": "The Rook from wave 16, back from the ruins. The first wall no longer stops it: it runs through up to three pieces in a row, and turns around once for a second charge. Only a tower stops it, and dazes it."
     },
     "spider_dropper": {
       "name": "Dangling Depth Dweller",
@@ -74,14 +74,14 @@
     }
   },
   "bosses": {
-    "beequeen": {
-      "name": "Bee Queen",
+    "eyeofterror": {
+      "name": "Eye of Terror",
       "appears_wave": 30,
       "health": 12000,
-      "attack_damage": 40,
-      "about": "Flies over the walls with a guard of bees.",
-      "ability": "**Royal decree:** her guards form a ring around one tower and it stops shooting until they are dead. Honey on the ground slows players.",
-      "counter": "Blades and hammers reach the guards, arrows reach her. A split team wins."
+      "attack_damage": 55,
+      "about": "Flies over the walls and comes at night of its own accord in Don't Starve Together too. Replaces the Bee Queen, as the owner asked on 2027-01-02.",
+      "ability": "**Don't blink:** stares at the strongest tower, which stops shooting while it can see it, and lets small Peepers loose on the boxes. At half health it opens its mouth: no more staring, but three charges in a row.",
+      "counter": "Stand between it and the tower: it stares at you instead, and you only walk slower. Arrows and guns reach it all the time, blades after each charge."
     },
     "deerclops": {
       "name": "Deerclops",

@@ -82,6 +82,7 @@
   "material_tiers": {
     "rocks": { "tier": "common", "drops": true },
     "marble": { "tier": "rare", "drops": true },
+    "st_iron": { "tier": "rare", "drops": true },
     "cutstone": { "tier": "common" },
     "moonrocknugget": { "tier": "rare", "drops": true },
     "goldnugget": { "tier": "rare" },
@@ -133,6 +134,10 @@
     "hook_gun": { "tier": "rare" }
   },
   "skill_tiers": {
+    "the_other_side": { "tier": "unique" },
+    "miracle_grudge": { "tier": "common" },
+    "green_thumbscrew": { "tier": "common" },
+    "invasive_species": { "tier": "rare" },
     "beefalo_boot": { "tier": "common" },
     "magnifying_glass": { "tier": "common" },
     "loaded_maxwell_dice": { "tier": "rare" },
@@ -148,6 +153,7 @@
     "impatient_war_horn": { "tier": "unique" },
     "bonus_bullets": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a gun" },
     "echoing_fire_alarm": { "tier": "rare", "note": "Up to 5 copies. Only offered when you have a magic weapon" },
+    "retroactive_permit": { "tier": "common" },
     "unlicensed_firewall": { "tier": "rare", "note": "Up to 4 copies. Only offered when you have a magic weapon" },
     "unnecessary_spin": {
       "tier": "rare",
@@ -269,11 +275,17 @@
     }
   },
   "epic_ideas": {
-    "long_distance_relationship": {
-      "name": "Long-Distance Relationship",
-      "about": "Puts a scope on the Flintlock Repeater and makes it a marksman's rifle. It aims at the biggest enemy in reach, hits about 8 times as hard and shoots over the small ones. The close-range rule still counts.",
-      "note": "Three times slower and one enemy per shot, so spiders are left to the others. Buy One Bullet, Get Two Free becomes inactive and is no longer offered",
+    "thousand_yard_stare": {
+      "name": "1000 Yard Stare",
+      "about": "Puts a scope on the Flintlock Repeater: 8 times the damage, 20 units of reach, always at the biggest enemy.",
+      "note": "Three times slower, one enemy per shot, and half the damage up to 60% of the range (12 units). Each copy of Buy One Bullet, Get Two Free becomes 10% critical chance instead",
       "only": "wilson"
+    },
+    "no_fireplace_like_home": {
+      "name": "No Fireplace Like Home",
+      "about": "The whistle stops shooting. A ring of fire burns everything within 4.5 units of you for 60 damage every 0.5 s. Fire never hurts you. 30% less other damage taken, and once a night a deadly hit becomes an explosion and you stand up again.",
+      "note": "No reach at all, and your fire hurts teammates and the fortress 50% more",
+      "only": "willow"
     },
     "double_or_nothing": {
       "name": "Double or Nothing",
@@ -314,9 +326,21 @@
     },
     "no_way_back": {
       "name": "No Way Back",
-      "about": "You are a werewolf from dusk to dawn, every night.",
-      "note": "Nothing in your hands and no storage at night, and your claws hurt the fortress twice as much",
+      "about": "You are a werewolf from dusk to dawn, every night, at any health, with long claws on both hands. Cards for more chance or time become 25% claw damage each.",
+      "note": "You get hungry three times as fast: kill to eat. No weapon, tools, storage or Forge at night, and your claws hurt the fortress twice as much",
       "only": "wolfgang"
+    },
+    "please_form_a_queue": {
+      "name": "Please Form a Queue",
+      "about": "Every ordinary monster within 12 units goes for you. Standing still, you take 1% less damage each second, up to 60%. A Templar Sword and Shield replace the Halberd: your critical chance is also the chance to deflect a hit, and half of it heals a random player.",
+      "note": "You walk at half speed, one step resets the protection, and the sword is weak",
+      "only": "wurt"
+    },
+    "the_mountaintop": {
+      "name": "The Mountaintop",
+      "about": "The Arbalest fires five micro-missiles, 0.15 s apart. Each explodes for 60 fire damage to everything within 2.5 units.",
+      "note": "4 seconds to reload, the blasts hurt teammates and the fortress, and your towers get nothing from you any more",
+      "only": "winona"
     },
     "merm_court": {
       "name": "Merm Court",

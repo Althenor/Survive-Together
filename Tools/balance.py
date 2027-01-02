@@ -24,7 +24,8 @@ WIKI = "https://dontstarve.wiki.gg/images/thumb/{0}.png/50px-{0}.png?{1}"  # lin
 HEADS = {"wilson": "e312e4", "willow": "9d8150", "wolfgang": "614698", "wurt": "27e9f4", "winona": "3ee829"}
 ALWAYS = {"wilson": "beard_insurance", "willow": "friendly_fire_department"}  # worth a card although they add no damage
 HALBERD = {"aura_of_personal_space": 3, "more_the_mermier": 3, "lay_on_fins": 3, "divine_snooze_button": 1}  # ten cards for a paladin who stays alive
-ALONE = {"best_friend_bracelets"}  # does nothing without a teammate
+ALONE = {"best_friend_bracelets",  # does nothing without a teammate
+         "the_other_side", "miracle_grudge", "green_thumbscrew", "invasive_species"}  # holding is not damage, and the simulation does not show it
 
 D = F = BOX = RT = None
 

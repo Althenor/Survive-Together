@@ -94,7 +94,10 @@ local POWERUP_TEXT = {
     end,
     echoing_fire_alarm = function(d, n) return string.format("Your staffs throw %d fireballs at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
     unlicensed_firewall = function(d, n)
-        return string.format("Magic attacks have a %s chance to raise a wall of fire: %d damage a second. It also burns teammates and the fort!", Pct(d.cast_chance * n), d.fire_damage * n)
+        return string.format("Magic attacks have a %s chance to raise a wall of fire: %d damage a second, critical hits too. Teammates and the fort burn just as much!", Pct(d.cast_chance * n), d.fire_damage * n)
+    end,
+    retroactive_permit = function(d, n)
+        return string.format("Your walls of fire are %d units longer, burn %d seconds longer and deal %s more damage. To everyone.", d.fire_length_per_stack * n, d.fire_seconds_per_stack * n, Pct(d.fire_damage_per_stack * n))
     end,
     unnecessary_spin = function(d, n) return string.format("Every %dth attack with a sword-type weapon also hits everything around you for %s of its damage.", d.spin_every, Pct(d.spin_damage + d.spin_per_copy * (n - 1))) end,
     commitment_issues = function(d, n)
@@ -126,6 +129,14 @@ local POWERUP_TEXT = {
     divine_snooze_button = function(d)
         return string.format("In the paladin set, a hit below %s health: nothing hurts you or teammates nearby for %ds. Once every %ds.", Pct(d.shield_below), d.shield_seconds, d.shield_rest)
     end,
+    the_other_side = function(d)
+        return string.format("Each attack has a %s chance to let tendrils grow around its target. They hold every monster and player they touch until destroyed. Your attacks cut what holds you, and fire hurts it most.", Pct(d.tendril_chance))
+    end,
+    miracle_grudge = function(d) return string.format("Your tendrils have %s more health.", Pct(d.tendril_health_per_stack)) end,
+    green_thumbscrew = function(d, n)
+        return string.format("Each attack has a %s chance to let tendrils grow, instead of %s.", Pct(POWERUPS.the_other_side.tendril_chance + d.tendril_chance_per_stack * n), Pct(POWERUPS.the_other_side.tendril_chance))
+    end,
+    invasive_species = function(d, n) return string.format("%d more tendrils grow at a time.", d.tendrils_per_stack * n) end,
     courier_pigeons = function() return "Materials that monsters drop fly straight into the storage box." end,
     best_friend_bracelets = function(d) return string.format("+%s damage and +%s crit chance for each teammate who also has these.", Pct(d.coop_might_per_ally), Pct(d.coop_crit_per_ally)) end,
 }
@@ -189,7 +200,8 @@ local PASSIVE_TEXT = {
             Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest, d.kills_per_drain, d.drain_heal, d.drain_food)
     end,
     winona = function(d)
-        return string.format("Towers and the Keep shoot %s faster while you are within %d units. Ballistas aim at whatever your Factory Arbalest hits.", Pct(d.overtime_speed), d.overtime_radius) .. Resists("winona")
+        return string.format("Towers and the Keep within %d units shoot %s faster. Ballistas aim at what your arbalest hits. Critical hits deal %s more to enemies that tendrils hold, %s if held otherwise, %s if slowed.",
+            d.overtime_radius, Pct(d.overtime_speed), Pct(d.weak_held), Pct(d.weak_other), Pct(d.weak_slowed)) .. Resists("winona")
     end,
     wurt = function(d)
         local armor = 0
@@ -289,6 +301,7 @@ function M.Describe(kind, id, owned, slots_full, current)
         if d.bonus_crit_chance then
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
+        if d.boss_damage then card.body = card.body .. string.format(" %s more to bosses.", Pct(d.boss_damage)) end
         if d.school == "Gun" then card.body = card.body .. string.format(" %s of shots jam it for %ds.", Pct(WEAPON_DATA.JAM_CHANCE + (d.extra_jam_chance or 0)), WEAPON_DATA.JAM_SECONDS) .. string.format(" Up to %s weaker at close range.", Pct(WEAPON_DATA.CLOSE_RANGE.zone_1_less)) end
         if d.burn_chance then card.body = card.body .. string.format(" %s of attacks fail: you catch fire, and the next one takes %ds longer.", Pct(d.burn_chance), d.burn_seconds) end
         if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end

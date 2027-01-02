@@ -24,6 +24,8 @@ PrefabFiles = {
     "st_hearth",
     "st_site",
     "st_smoked",
+    "st_tendril",
+    "st_iron",
 }
 
 local WEAPON_DATA = require("defs/weapons")
@@ -43,6 +45,7 @@ local PLAYER_DEFS = require("defs/player")
 local CHARACTERS = require("defs/characters")
 local FORMS = require("defs/forms")
 local SPAWNING = require("defs/enemies").SPAWNING
+local ENEMY_DEFS = require("defs/enemies").ENEMIES
 local AMBUSH = require("defs/enemies").AMBUSH
 local Waves = require("waves")
 local Ambush = require("ambush")
@@ -65,7 +68,7 @@ Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_factory_arbalest", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_ember", "st_torch_bomb", "st_ballista", "st_ballista_hay", "st_ballista_wood", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_factory_arbalest", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_ember", "st_torch_bomb", "st_tendrils", "st_permit", "st_iron", "st_ballista", "st_ballista_hay", "st_ballista_wood", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -76,6 +79,7 @@ for _, def in pairs(GEAR_DATA.GEAR) do
         GLOBAL.STRINGS.NAMES[string.upper(def.places .. "_item")] = def.name
     end
 end
+GLOBAL.STRINGS.NAMES.ST_IRON = "Iron"
 GLOBAL.STRINGS.NAMES.ST_HEARTH = "Cosy Hearth"
 GLOBAL.STRINGS.NAMES.BASTION_CITADEL = "Keep"
 for raw in pairs(Smoking.FOODS) do
@@ -85,6 +89,7 @@ GLOBAL.STRINGS.NAMES.ST_KNIGHT_PLATE = "Knight's Plate"
 GLOBAL.STRINGS.NAMES.ST_BASCINET = "Bascinet"
 GLOBAL.STRINGS.NAMES.ST_HOUNDSKULL = "Houndskull Helmet"
 AddStategraphState("wilson", WeaponPose.MakeState())
+AddComponentPostInit("clock", require("long_night").Patch) -- dawn waits for a boss
 AddComponentAction("SCENE", "workable", WeaponWork.SceneAction)
 AddComponentPostInit("playercontroller", WeaponWork.PatchController)
 
@@ -876,6 +881,8 @@ local function InitializeBastionArena(world)
             if free then TheNet:Announce("There was no gold to put the Keep back up. It was patched up, but only this once: if it falls again, the game is over!") end
         elseif phase == "dusk" then
             TheNet:Announce("Dusk falls! Finish upgrading Gates & Towers before Night Siege!")
+            local boss = Waves.Boss(world.bastion_wave)
+            if boss then TheNet:Announce(string.format("Horror Night! The %s comes at nightfall, and there is no dawn until it falls.", ENEMY_DEFS[boss].name)) end
         elseif phase == "night" then
             TheNet:Announce(string.format("Night Siege Wave %d! Build locked — defend the Fortress!", world.bastion_wave))
             local new = Waves.NewIn(world.bastion_wave)

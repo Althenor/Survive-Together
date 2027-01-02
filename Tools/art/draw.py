@@ -1,4 +1,5 @@
-"""Draw our weapons, armour, icons and effects as PNGs. Walls and towers have their own script, Tools/draw_fort.py.
+"""Draw our weapons, armour, icons and effects as PNGs. Walls and towers have their own script, Tools/draw_fort.py,
+and concept art for the epic cards is in Tools/art/epics.py.
 
   python Tools/art/draw.py                      list the drawings
   python Tools/art/draw.py morning_star         write <sandbox>/art/morning_star.png (any part of a name works)
@@ -12,7 +13,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 sys.path.insert(0, str(Path(__file__).parent))
-import auras, bascinet, effects, forge_items, halberd, knight, pen, sword, weapons, weapons2
+import auras, bascinet, effects, forge_items, halberd, knight, other_side, pen, sword, weapons, weapons2
 
 BOX = sorted((Path(__file__).resolve().parents[2] / "Workspace/Testing").glob("v*/P*"))[-1]
 SMALLER = 0.85  # long guns are drawn larger than they are held
@@ -28,6 +29,7 @@ DRAWINGS = {  # name: (function, scale)
     "studded_collar": (forge_items.collar, 1), "cleaning_oil": (forge_items.oil, 1), "torch_icon": (forge_items.torch, 1), "torch_bomb": (forge_items.torch_bomb, 1),
     "magnifying_glass": (forge_items.magnifier, 1), "maxwell_dice": (forge_items.dice, 1), "bee_jar": (forge_items.bee_jar, 1),
     "worn_shoes": (forge_items.worn_shoes, 1), "hearth": (forge_items.hearth, 1), "flame_wall": (forge_items.flame_wall, 1), "ember": (forge_items.ember, 1),
+    "iron": (forge_items.iron, 1), "permit": (forge_items.permit, 1), "other_side": (other_side.creature, 1),
     "aura_emblem": (auras.emblem, 1), "aura_mark": (auras.mark, 1), "aura_shield": (auras.shield, 1), "aura_heal": (auras.plus, 1), "aura_blessing": (auras.blessing, 1),
     "kiss_heart": (effects.heart_, 1), "kiss_star": (effects.star_, 1), "wall_spikes": (effects.spikes, 1),
 }

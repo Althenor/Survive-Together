@@ -220,7 +220,7 @@ A heavy bolt at the enemy with the most health, through up to 5 in its way. 150 
 
 <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="110">
 
-A heavy bolt at the enemy with the most health, through up to 5 in its way. Ballistas aim at what it hits, for 20% more damage. 150 damage every 2.60s. +25% crit chance.
+A heavy bolt at the enemy with the most health, through up to 5 in its way. Ballistas aim at what it hits, for 20% more damage. 150 damage every 2.60s. +25% crit chance. 25% more to bosses.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -234,6 +234,7 @@ A heavy bolt at the enemy with the most health, through up to 5 in its way. Ball
 | Extra critical chance `bonus_crit_chance` | 25% |  | Only for this weapon |
 | Marks what it hits for `mark_seconds` | 5s |  | Every Ballista shoots at a marked enemy first, the one with the most health, if it is in range and not behind the tower |
 | Ballistas hurt it more `mark_damage` | 20% |  | Only marked enemies, and only Ballista Spires |
+| Damage to bosses `boss_damage` | 25% |  | Added against wave bosses and the Butcher Mole |
 
 ### Flintlock Repeater
 

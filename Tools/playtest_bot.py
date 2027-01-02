@@ -28,7 +28,7 @@ PARTS = {
     "waves": "waves mole",
     "crowd": "crowd keep_weapons newcomers bosses winona win",
     "characters": "cards stats firestarter berserk paladin damage_types new_weapons firewall werewolf knockback game_over",
-    "skills": "new_skills fort_upgrades",
+    "skills": "new_skills fort_upgrades other_side",
     "screens": "dst_skills interface frog fires marble bait wall_fire wild respawn",
     "save": "save_out|save_back",  # the server starts a second time with the saved world
 }

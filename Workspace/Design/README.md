@@ -64,6 +64,7 @@
    - The crossbow against bosses, Winona, ideas for her own cards, and a scoped Flintlock as the first epic card
 
 13. **[13 — Team size and the long run](13-team-and-long-run.md)** (proposal)
+14. **[14 — First epic cards](14-first-epic-cards.md)** (proposal: one for each character, with numbers and drawings)
    - How waves grow with the number of players, and more health for players and fortress with every beaten boss
 
 ---

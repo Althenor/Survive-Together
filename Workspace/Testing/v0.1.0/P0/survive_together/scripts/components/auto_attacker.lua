@@ -14,6 +14,8 @@ local Lookout = require("lookout")
 local Firewall = require("firewall")
 local Damage = require("damage")
 local Hexed = require("components/bastion_hexed")
+local Tendrils = require("tendrils")
+local OTHER_SIDE = require("defs/powerups").the_other_side
 local CHARACTERS = require("defs/characters")
 local Overtime = require("components/bastion_overtime")
 local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
@@ -125,7 +127,8 @@ function AutoAttacker:Hit(enemy, def, damage, origin)
         local x, _, z = enemy.Transform:GetWorldPosition()
         TheWorld:QueueBastionAttack("mark", x, z, x, z)
     end
-    damage = damage * self:CloseRange(def, enemy) * (boss_less and Damage.IsBoss(enemy) and math.max(0, 1 - extra * boss_less) or 1)
+    damage = damage * self:CloseRange(def, enemy)
+    if (boss_less or def.boss_damage) and Damage.IsBoss(enemy) then damage = damage * math.max(0, 1 - extra * (boss_less or 0)) * (1 + (def.boss_damage or 0)) end
     self.inst.components.proc_engine:DealDamage(enemy, {
         base_damage = damage,
         school = def.school,
@@ -279,6 +282,11 @@ function AutoAttacker:WaitAfter(slot)
     return wait
 end
 
+-- Held by a tendril: every attack cuts it as well. Fire does it more harm.
+local function CutFree(tendril, def, damage)
+    tendril:TakeDamage(damage * (Damage.IsFire(def.id) and OTHER_SIDE.tendril_fire_mult or 1))
+end
+
 -- form: what a transformed character fights with instead of the weapon
 -- Returns whether it used its turn, and how many extra seconds a jam or a burn costs
 function AutoAttacker:FireWeapon(slot, form)
@@ -294,8 +302,12 @@ function AutoAttacker:FireWeapon(slot, form)
     local px, _, pz = self.inst.Transform:GetWorldPosition()
     local reach = Reach(def, px, pz)
     local nearest = def.aim == "strongest" and self:Strongest(px, pz, def.range, reach) or grid:FindNearest(px, pz, def.range, reach)
+    local held = Tendrils.Holding(self.inst)
     if nearest == nil then
-        return false
+        if held == nil then return false end
+        WeaponPose.Attack(self.inst, def.id, px + 1, pz)
+        CutFree(held, def, CardText.WeaponDamage(def, form and 1 or slot.level) * power)
+        return true
     end
 
     if def.school == "Gun" and self.random() < self:JamChance(def) then
@@ -355,6 +367,8 @@ function AutoAttacker:FireWeapon(slot, form)
     end
     if def.school == "Sword" and not form then self:Spin(def, dmg, px, pz, tx, tz) end
     if def.school == "Magic" then Firewall.Try(self.inst, px, pz, tx, tz) end
+    if held then CutFree(held, def, dmg) end
+    Tendrils.Try(self.inst, px, pz, tx, tz)
     return true
 end
 

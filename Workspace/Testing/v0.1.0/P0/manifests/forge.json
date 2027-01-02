@@ -7,7 +7,7 @@
       "icon": "armorgrass",
       "group": "Armour",
       "armor_per_level": 25,
-      "costs": [{ "cutgrass": 4, "log": 4 }, { "rocks": 6, "log": 8 }, { "rocks": 14, "log": 10 }]
+      "costs": [{ "cutgrass": 4, "log": 4 }, { "rocks": 6, "log": 8 }, { "rocks": 14, "log": 10, "st_iron": 2 }]
     },
     "stone_helmet": {
       "name": "Stone Helmet",
@@ -35,28 +35,28 @@
       "icon": "armormarble",
       "group": "Armour",
       "gives": "armormarble",
-      "costs": [{ "rocks": 20, "flint": 4, "marble": 1 }]
+      "costs": [{ "rocks": 20, "flint": 4, "marble": 1, "st_iron": 2 }]
     },
     "houndskull": {
       "name": "Houndskull Helmet",
       "icon": "st_houndskull",
       "group": "Armour",
       "gives": "st_houndskull",
-      "costs": [{ "rocks": 10, "flint": 6, "minotaurhorn": 1 }]
+      "costs": [{ "rocks": 10, "flint": 6, "st_iron": 3, "minotaurhorn": 1 }]
     },
     "honed_edge": {
       "name": "Honed Edge",
       "icon": "spear",
       "group": "Weapon upgrade",
       "might_per_level": 0.1,
-      "costs": [{ "rocks": 2, "flint": 2 }, { "rocks": 5, "flint": 5 }, { "rocks": 10, "flint": 8 }]
+      "costs": [{ "rocks": 2, "flint": 2 }, { "rocks": 5, "flint": 5 }, { "rocks": 10, "flint": 8, "st_iron": 2 }]
     },
     "quickdraw_rig": {
       "name": "Quickdraw Rig",
       "icon": "rope",
       "group": "Weapon upgrade",
       "attack_speed_per_level": 0.1,
-      "costs": [{ "twigs": 4, "cutgrass": 4 }, { "twigs": 8, "cutgrass": 8 }, { "twigs": 12, "cutgrass": 12 }]
+      "costs": [{ "twigs": 4, "cutgrass": 4 }, { "twigs": 8, "cutgrass": 8 }, { "twigs": 12, "cutgrass": 12, "silk": 2 }]
     },
     "cleaning_oil": {
       "name": "Weapon Cleaning Oil",
@@ -72,7 +72,7 @@
       "only": "wolfgang",
       "claw_damage_per_level": 0.75,
       "claw_rest_less_per_level": 0.05,
-      "costs": [{ "cutgrass": 4, "flint": 2 }, { "cutgrass": 6, "flint": 4 }, { "cutgrass": 8, "flint": 8 }]
+      "costs": [{ "cutgrass": 4, "flint": 2 }, { "cutgrass": 6, "flint": 4 }, { "cutgrass": 8, "flint": 8, "houndstooth": 2 }]
     },
     "healing_salve": {
       "name": "Healing Salve",

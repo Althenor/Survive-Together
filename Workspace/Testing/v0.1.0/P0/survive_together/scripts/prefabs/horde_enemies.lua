@@ -28,6 +28,10 @@ local LOOKS = {
     warg             = { bank = "warg", build = "warg_build", files = { "warg_actions", "warg_build" }, six_faced = true, shadow = { 2.5, 1.5 }, sound = "vargr",
                          anims = { idle = "idle_loop", walk = "run_loop", bite = { "atk" }, bite_length = 1.13 }, dies_in = 1.13,
                          sounds = { howl = "dontstarve_DLC001/creatures/vargr/howl", bite = "dontstarve_DLC001/creatures/vargr/attack", death = "dontstarve_DLC001/creatures/vargr/death" } },
+    rook             = { bank = "rook", build = "rook_build", files = { "rook", "rook_build" }, shadow = { 2, 0.85 }, scale = 0.65, sound = "chess",
+                         anims = { idle = "idle", walk = "walk_loop", bite = { "gore" }, bite_length = 0.6 }, dies_in = 0.6,
+                         sounds = { paw = "dontstarve/creatures/rook/pawground", run = "dontstarve/creatures/rook/steam", crash = "dontstarve/creatures/rook/explo",
+                                    bite = "dontstarve/creatures/rook/steam", death = "dontstarve/creatures/rook/liedown" } },
     -- Driven by bastion_burrower
     butcher_mole     = { bank = "mole", build = "mole_build", files = { "mole_basic", "mole_build" }, sound = "mole", scale = 1.9, tint = { 1, 0.62, 0.62, 1 }, burrows = true,
                          anims = { idle = "idle_under", walk = "walk_loop", bite = { "action" }, bite_length = 0.9 } },
@@ -72,7 +76,7 @@ local function MakeEnemy(id)
         MakeCharacterPhysics(inst, 10, 0.4)
         inst.Physics:ClearCollidesWith(COLLISION.SMALLOBSTACLES) -- fortress bodies are for the players; horde_unit stops enemies itself
         if look.shadow then inst.DynamicShadow:SetSize(unpack(look.shadow)) end
-        if look.burrows or stats.wave_boss then inst.Physics:SetCollisionMask(COLLISION.WORLD) end -- digs under everything except water, or walks over it
+        if look.burrows or stats.wave_boss or stats.charge_speed then inst.Physics:SetCollisionMask(COLLISION.WORLD) end -- digs under everything except water, walks over it, or runs it over
         if look.six_faced then inst.Transform:SetSixFaced() else inst.Transform:SetFourFaced() end -- as its art is drawn: otherwise it is missing from some sides
 
         inst.AnimState:SetBank(look.bank)
@@ -101,6 +105,7 @@ local function MakeEnemy(id)
         inst.components.horde_unit.dies_in = look.dies_in or 0.9 -- length of the death animation
         if stats.shell_seconds then inst:ListenForEvent("healthdelta", function(_, data) if data.newpercent < data.oldpercent then inst.components.horde_unit:Hide() end end) end
         if stats.wave_boss then inst:AddComponent("bastion_boss") end
+        if stats.charge_speed then inst:AddComponent("bastion_charger") end
         inst:ListenForEvent("death", OnDeath)
 
         if look.burrows then

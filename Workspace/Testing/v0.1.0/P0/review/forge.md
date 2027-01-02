@@ -31,7 +31,7 @@ You take 20% less damage.
 | Armour `armor_per_level` | 25 | 50 | 75 |  | Damage taken is multiplied by 100 / (100 + armour) |
 | Price, level 1 `costs.1` | 4 log, 4 cutgrass |  |  |  |  |
 | Price, level 2 `costs.2` | 8 log, 6 rocks |  |  |  |  |
-| Price, level 3 `costs.3` | 10 log, 14 rocks |  |  |  |  |
+| Price, level 3 `costs.3` | 10 log, 14 rocks, 2 iron |  |  |  |  |
 
 ### Stone Helmet
 
@@ -82,7 +82,7 @@ Wear it on your body to take 29% less damage. You walk 15% slower. It never brea
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Price, level 1 `costs.1` | 20 rocks, 4 flint, 1 marble |  |  |
+| Price, level 1 `costs.1` | 20 rocks, 4 flint, 1 marble, 2 iron |  |  |
 
 ### Houndskull Helmet
 
@@ -94,7 +94,7 @@ Wear it on your head to take 20% less damage. It never breaks. Also 15% less fro
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Price, level 1 `costs.1` | 10 rocks, 6 flint, 1 minotaurhorn |  |  |
+| Price, level 1 `costs.1` | 10 rocks, 6 flint, 3 iron, 1 minotaurhorn |  |  |
 
 ### Honed Edge
 
@@ -109,7 +109,7 @@ All your weapons deal 10% more damage.
 | Damage, all weapons `might_per_level` | 10% | 20% | 30% |  |  |
 | Price, level 1 `costs.1` | 2 rocks, 2 flint |  |  |  |  |
 | Price, level 2 `costs.2` | 5 rocks, 5 flint |  |  |  |  |
-| Price, level 3 `costs.3` | 10 rocks, 8 flint |  |  |  |  |
+| Price, level 3 `costs.3` | 10 rocks, 8 flint, 2 iron |  |  |  |  |
 
 ### Quickdraw Rig
 
@@ -124,7 +124,7 @@ All your weapons attack 10% faster.
 | Attack speed, all weapons `attack_speed_per_level` | 10% | 20% | 30% |  |  |
 | Price, level 1 `costs.1` | 4 twigs, 4 cutgrass |  |  |  |  |
 | Price, level 2 `costs.2` | 8 twigs, 8 cutgrass |  |  |  |  |
-| Price, level 3 `costs.3` | 12 twigs, 12 cutgrass |  |  |  |  |
+| Price, level 3 `costs.3` | 12 twigs, 12 cutgrass, 2 silk |  |  |  |  |
 
 ### Weapon Cleaning Oil
 
@@ -155,7 +155,7 @@ As a werewolf you deal 75% more damage and rest 0.05s less.
 | Shorter rest `claw_rest_less_per_level` | 0.05s | 0.1s | 0.15s |  | Between two rows of swipes, before attack speed |
 | Price, level 1 `costs.1` | 2 flint, 4 cutgrass |  |  |  |  |
 | Price, level 2 `costs.2` | 4 flint, 6 cutgrass |  |  |  |  |
-| Price, level 3 `costs.3` | 8 flint, 8 cutgrass |  |  |  |  |
+| Price, level 3 `costs.3` | 8 flint, 8 cutgrass, 2 houndstooth |  |  |  |  |
 
 ### Healing Salve
 

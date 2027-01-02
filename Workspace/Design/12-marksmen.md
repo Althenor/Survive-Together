@@ -1,6 +1,6 @@
 # 12: Marksmen: the crossbow, Winona and a scoped Flintlock
 
-**Status:** the Crossbow and Winona are in the game since 2027-01-02. The owner changed one number: the bolt goes through up to 5 enemies, not 1. Winona's own cards and the scoped Flintlock are ideas only.
+**Status:** the Crossbow and Winona are in the game since 2027-01-02. The owner changed one number: the bolt goes through up to 5 enemies, not 1. Later that day came The Other Side with three gardening cards, weak spots, and 25% more damage to bosses. The cards further down and the scoped Flintlock are ideas only.
 
 ## The Crossbow
 
@@ -14,7 +14,7 @@ One heavy bolt for the biggest enemy.
 | Critical chance of its own | 10% | 25% |
 | Aims at | The nearest | The enemy in reach with the most health |
 
-Measured in the damage simulation with the finished weapon: median of 16 random builds for each character, every weapon at its top level, everything from the Forge. Damage per second to **one tough enemy**, and to a crowd in brackets. Winona's own weapon is the Factory Arbalest; what the Ballistas add is not counted.
+Measured in the damage simulation when the weapon was finished, before the weak spots and the bonus against bosses; today's numbers are in the [character balance](../Testing/v0.1.0/P0/review/character-balance.md): median of 16 random builds for each character, every weapon at its top level, everything from the Forge. Damage per second to **one tough enemy**, and to a crowd in brackets. Winona's own weapon is the Factory Arbalest; what the Ballistas add is not counted.
 
 | | 0 cards: own weapon | Crossbow | 10 cards: own weapon | Crossbow | 20 cards: own weapon | Crossbow |
 |---|---|---|---|---|---|---|
@@ -26,14 +26,15 @@ Measured in the damage simulation with the finished weapon: median of 16 random 
 
 - **Against one big enemy** it beats the four others' own weapons: by 34 to 161% with 10 cards, and by 14 to 54% with 20.
 - **Against a crowd** five enemies per bolt make it about two to four times as good as the one-enemy bolt first proposed, but it still does only 20 to 54% of what their own weapon does with 10 cards.
-- **With the very best 20 cards it falls behind.** Fast weapons gain more from cards that trigger on every hit. Winona's best build deals 2,817 to one enemy with the Iron Broadsword and 1,475 with her arbalest ([character balance](../Testing/v0.1.0/P0/review/character-balance.md)). The simulation lets a sword stand next to the enemy for free, so a real boss fight will be kinder to the Crossbow. By how much is for a playtest.
+- **With the very best 20 cards it falls behind.** Fast weapons gain more from cards that trigger on every hit. Winona's best build deals 3,087 to one enemy with the Iron Broadsword and 2,218 with her arbalest ([character balance](../Testing/v0.1.0/P0/review/character-balance.md)). The simulation lets a sword stand next to the enemy for free, so a real boss fight will be kinder to the Crossbow. By how much is for a playtest.
 
 ## Who carries it: Winona
 
 Of DST's characters she fits best: an engineer, and the Ballista Spire is a crossbow too. Walter is also a shooter, but the slingshot is his own weapon.
 
-- **Trait, Overtime:** towers within 12 units of her shoot 25% faster.
-- **Unique weapon, Factory Arbalest:** the Crossbow above, and its hit marks the target for 5 seconds. Every Ballista aims at a marked enemy first and deals 20% more damage to it.
+- **Trait, Overtime:** towers within 12 units of her shoot 25% faster. Her critical hits deal 30% more to enemies that tendrils hold, 20% more to those held by something else, and 10% more to slowed ones.
+- **Unique weapon, Factory Arbalest:** the Crossbow above, and its hit marks the target for 5 seconds. Every Ballista aims at a marked enemy first and deals 20% more damage to it. It deals 25% more to bosses.
+- **Unique card, The Other Side:** each of her attacks has a 10% chance to let 3 to 9 tendrils grow around the target. They hold monsters and players until they are destroyed. Miracle Grudge, Green Thumbscrew and the Invasive Species Permit make them tougher, more frequent and more numerous.
 - **Role:** the first character who is stronger through the fortress. Weak alone in a crowd, so she needs her towers or a teammate.
 - **Health and backpack:** 150 and 20, to be balanced with the others.
 - **Skin:** The Industrious, by default (our choice).
@@ -42,7 +43,7 @@ The plain Crossbow stays a card for everybody, without the mark. Health, backpac
 
 ### Ideas for cards of her own
 
-Not built; the other characters have between one and seven.
+Not built.
 
 | Card | Tier | What it would do |
 |---|---|---|
@@ -50,12 +51,6 @@ Not built; the other characters have between one and seven.
 | **Unpaid Overtime** | Rare, up to 3 | Towers near her shoot another 10% faster, and she reaches 3 units further, for each copy |
 | **Union Rules** | Unique | When a marked enemy dies, the mark jumps to the next one, and every Ballista in reach shoots at once |
 
-## First epic card: Long-Distance Relationship (Wilson)
+## His scoped Flintlock
 
-Concept only. It is on the [rarity page](../Testing/v0.1.0/P0/review/rarity.md#proposal-epic-cards) with the other epic ideas.
-
-- A scope turns the Flintlock Repeater into a marksman's rifle: it aims at the biggest enemy, hits about 8 times as hard, is three times slower and reaches 20 units instead of 13.5.
-- **Buy One Bullet, Get Two Free becomes inactive** if he already has it, and is no longer offered.
-- Jams and the close-range rule stay, so he wants distance or the roof of the Keep.
-- First measurement, one tough enemy (crowd): 198 (43) without skills, 328 (58) with 10 and 693 (177) with 20. That is close to the proposed Crossbow. With 5 times the damage it was weaker than his normal Flintlock at 20 cards (456 against 566), so 5 is not enough.
-- Open: what the lost bullet cards give him. Proposal: each copy becomes 10% critical chance, so an epic card never destroys earlier choices.
+It is now the epic card 1000 Yard Stare, with the other four in [first epic cards](14-first-epic-cards.md).

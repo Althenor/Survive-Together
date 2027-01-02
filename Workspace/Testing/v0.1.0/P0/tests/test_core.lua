@@ -487,7 +487,7 @@ end)
 test("loot: monsters drop common, rare and unique materials at their own chance; the mole gives cards or a material", function()
     local Loot, DATA, world, spawn, net = require("loot"), require("defs/rarity"), TheWorld, SpawnPrefab, TheNet
     eq(table.concat(DATA.DROPS.common, " "), "cutgrass log rocks")
-    eq(table.concat(DATA.DROPS.rare, " "), "gears marble moonrocknugget steelwool")
+    eq(table.concat(DATA.DROPS.rare, " "), "gears marble moonrocknugget st_iron steelwool")
     eq(table.concat(DATA.DROPS.unique, " "), "minotaurhorn")
     local told, odds_for = 0, nil
     local gifts = 0

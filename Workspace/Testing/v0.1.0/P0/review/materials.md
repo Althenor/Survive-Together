@@ -30,6 +30,7 @@ It grows with every item, so 15 rocks slow you by 20%. Emptying the backpack at 
 | Rocks `materials.rocks.weight` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | 10 | 40% |  | Wall, Gate, Tower, Treasure box, Storage box, Fortress Keep, Armour Padding, Stone Helmet, Marble Suit, Houndskull Helmet, Honed Edge, unlocking Weaponized Wet Goop |
 | Marble `materials.marble.weight` | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="48"> | 10 | 40% |  | Tower, Treasure box, Storage box, Fortress Keep, Marble Suit, rebuilding a tower as Bombard Cannon |
 | Cut Stone `materials.cutstone.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Stone.png?c2eb47" alt="cutstone" height="48"> | 10 | 40% |  | Nothing yet |
+| Iron `materials.st_iron.weight` | <img src="../art/iron.png" alt="st_iron" height="48"> | 9 | 36% |  | Armour Padding, Marble Suit, Houndskull Helmet, Honed Edge |
 | Moon Rock `materials.moonrocknugget.weight` | <img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="48"> | 9 | 36% |  | rebuilding a tower as Arcane Moon Pylon |
 | Gold Nugget `materials.goldnugget.weight` | <img src="https://dontstarve.wiki.gg/images/Gold_Nugget.png?f67236" alt="goldnugget" height="48"> | 8 | 32% |  | Tower, Treasure box, Storage box, Fortress Keep, rebuilding a tower as Ballista Spire, rebuilding a tower as Bombard Cannon, rebuilding a tower as Arcane Moon Pylon, rebuilding a tower as Blade-Whirl Bastion |
 | Guardian's Horn `materials.minotaurhorn.weight` | <img src="https://dontstarve.wiki.gg/images/Guardian%27s_Horn.png?ef155d" alt="minotaurhorn" height="48"> | 8 | 32% |  | Houndskull Helmet |
@@ -51,13 +52,13 @@ It grows with every item, so 15 rocks slow you by 20%. Emptying the backpack at 
 | Iridescent Gem `materials.opalpreciousgem.weight` | <img src="https://dontstarve.wiki.gg/images/Iridescent_Gem.png?d67b6f" alt="opalpreciousgem" height="48"> | 3 | 12% |  | Nothing yet |
 | Twigs `materials.twigs.weight` | <img src="https://dontstarve.wiki.gg/images/Twigs.png?2fb15c" alt="twigs" height="48"> | 2 | 8% |  | Stone Helmet, Football Helmet, Quickdraw Rig, Axe, Pickaxe, Torch Stand, unlocking Spontaneous Combustion Muffin, unlocking Illegal Gate Spikes |
 | Rope `materials.rope.weight` | <img src="https://dontstarve.wiki.gg/images/Rope.png?41fbab" alt="rope" height="48"> | 2 | 8% |  | Nothing yet |
-| Hound's Tooth `materials.houndstooth.weight` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | 2 | 8% |  | Nothing yet |
+| Hound's Tooth `materials.houndstooth.weight` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | 2 | 8% |  | Studded Collar |
 | Tentacle Spots `materials.tentaclespots.weight` | <img src="https://dontstarve.wiki.gg/images/Tentacle_Spots.png?49ca00" alt="tentaclespots" height="48"> | 2 | 8% |  | Nothing yet |
 | Pine Cone `materials.pinecone.weight` | <img src="https://dontstarve.wiki.gg/images/Pine_Cone.png?572e0c" alt="pinecone" height="48"> | 2 | 8% |  | Nothing yet |
 | Cut Grass `materials.cutgrass.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="48"> | 1 | 4% |  | Wall, Gate, Tower, Armour Padding, Football Helmet, Log Suit, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Torch Stand, Campfire, unlocking Weaponized Wet Goop |
 | Cut Reeds `materials.cutreeds.weight` | <img src="https://dontstarve.wiki.gg/images/Cut_Reeds.png?1ce430" alt="cutreeds" height="48"> | 1 | 4% |  | Nothing yet |
 | Papyrus `materials.papyrus.weight` | <img src="https://dontstarve.wiki.gg/images/Papyrus.png?5e1602" alt="papyrus" height="48"> | 1 | 4% |  | Nothing yet |
-| Silk `materials.silk.weight` | <img src="https://dontstarve.wiki.gg/images/Silk.png?22ef7f" alt="silk" height="48"> | 1 | 4% |  | Nothing yet |
+| Silk `materials.silk.weight` | <img src="https://dontstarve.wiki.gg/images/Silk.png?22ef7f" alt="silk" height="48"> | 1 | 4% |  | Quickdraw Rig |
 | Beefalo Wool `materials.beefalowool.weight` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="48"> | 1 | 4% |  | Nothing yet |
 | Beard Hair `materials.beardhair.weight` | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | 1 | 4% |  | Nothing yet |
 | Stinger `materials.stinger.weight` | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="48"> | 1 | 4% |  | Nothing yet |

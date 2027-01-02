@@ -360,6 +360,18 @@ test("extra bullets slow the Black Powder Revolver down, and no other gun", func
     has(CardText.Describe("powerup", "bonus_bullets", 0).body, "waits 50% longer"); has(CardText.Describe("powerup", "bonus_bullets", 3).body, "waits 125% longer")
 end)
 
+test("extra bullets: each one adds 1% to the chance of a jam, for every gun", function()
+    for id, base in pairs({ flintlock_repeater = 0.10, black_powder_revolver = 0.20, hook_gun = 0.10 }) do
+        local _, _, _, attacker, procs = Range(id, { { 5, 0 } })
+        local def = require("defs/weapons").WEAPONS[id]
+        for _, more in ipairs({ 0, 0.02, 0.03, 0.04, 0.05, 0.05 }) do
+            eq(string.format("%.4f", attacker:JamChance(def)), string.format("%.4f", base + more))
+            procs:AddPowerup("bonus_bullets")
+        end
+    end
+    eq(CardText.Describe("powerup", "bonus_bullets", 0).body:find("20% of the damage and adds 1%", 1, true) ~= nil, true)
+end)
+
 test("extra bullets: three shots at first, up to six, the extra ones weaker and to both sides", function()
     local _, mobs, shots, attacker, procs = Range("flintlock_repeater", { { 10, 0 }, { 10 * math.cos(math.rad(12)), 10 * math.sin(math.rad(12)) }, { 10 * math.cos(math.rad(12)), -10 * math.sin(math.rad(12)) } })
     attacker:FireWeapon(attacker.slots[1])
@@ -367,7 +379,7 @@ test("extra bullets: three shots at first, up to six, the extra ones weaker and 
     procs:AddPowerup("bonus_bullets")
     attacker:FireWeapon(attacker.slots[1])
     eq(#shots, 4); eq(mobs[1].hits[2], 26); eq(#mobs[1].hits, 2)
-    eq(mobs[2].hits[1], 26 * 0.35); eq(mobs[3].hits[1], 26 * 0.35)
+    eq(mobs[2].hits[1], 26 * 0.2); eq(mobs[3].hits[1], 26 * 0.2)
     for copies, want in ipairs({ 3, 4, 5, 6, 6 }) do eq(1 + procs:GetExtraShots("Gun"), want) procs:AddPowerup("bonus_bullets") end
     eq(procs:GetExtraShots("Bow"), 0); eq(procs:GetExtraShots("Magic"), 0); eq(procs:GetExtraShots("Sword"), 0)
 end)

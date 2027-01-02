@@ -180,6 +180,7 @@
   "extra_shots": {"label": "Extra shots", "kind": "number", "text": "Added by the first copy", "min": 0, "max": 12},
   "extra_per_copy": {"label": "Extra shots per further copy", "kind": "number", "text": "Added by each copy after the first", "min": 0, "max": 12},
   "extra_damage": {"label": "Damage of an extra shot", "kind": "percent", "text": "Share of the weapon's damage. The first shot always deals all of it", "min": 0, "max": 2},
+  "extra_jam": {"label": "Jams more per extra shot", "kind": "percent", "text": "Added to the chance that a gun jams, for each extra shot", "min": 0, "max": 1},
   "spread_deg": {"label": "Spread", "kind": "number", "text": "Degrees between two shots of a gun. Extra fireballs fly to other enemies instead", "min": 0, "max": 90},
   "cast_chance": {"label": "Chance per attack", "kind": "percent", "text": "With a magic weapon", "min": 0, "max": 1, "stacks": true},
   "fire_damage": {"label": "Fire damage per second", "kind": "number", "text": "To each enemy standing in it, before bonuses", "min": 0, "max": 1000, "stacks": true},

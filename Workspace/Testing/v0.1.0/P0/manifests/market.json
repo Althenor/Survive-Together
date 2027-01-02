@@ -69,17 +69,17 @@
       "pieces": 5,
       "price": 2
     },
+    "watermelon": {
+      "name": "Watermelon",
+      "stall_level": 2,
+      "pieces": 1,
+      "price": 6
+    },
     "cave_banana": {
       "name": "Banana",
       "stall_level": 3,
       "pieces": 1,
       "price": 4
-    },
-    "watermelon": {
-      "name": "Watermelon",
-      "stall_level": 3,
-      "pieces": 1,
-      "price": 6
     },
     "pomegranate": {
       "name": "Pomegranate",
@@ -113,7 +113,7 @@
     },
     "carrot": {
       "name": "Carrots",
-      "stall_level": 5,
+      "stall_level": 4,
       "pieces": 2,
       "price": 6
     },

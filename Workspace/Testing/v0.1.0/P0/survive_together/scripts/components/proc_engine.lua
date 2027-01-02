@@ -72,7 +72,7 @@ function ProcEngine:GetExtraShots(school)
     local def = SPLIT[school]
     local copies = def and self:GetPower(def.id) or 0
     if copies <= 0 then return 0 end
-    return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg
+    return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg, def.extra_jam
 end
 
 -- Wolfgang as a werewolf: everything he does hurts enemies more (1 while he is himself), then swipes in a row, and the

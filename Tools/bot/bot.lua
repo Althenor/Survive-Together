@@ -678,7 +678,7 @@ function steps.fight()
             if d and (best == nil or d < best) then gem, best = g, d end
         end
         if gem ~= stuck_at then stuck_at, since = gem, GetTime() end
-        if gem and GetTime() - since > 3 then skip[gem] = true; skipped = skipped + 1 -- behind a wall
+        if gem and GetTime() - since > 3 then skip[gem] = true; skipped = skipped + 1; bot.Transform:SetPosition(gem.Transform:GetWorldPosition()) -- behind a wall
         elseif gem then bot.components.locomotor:GoToPoint(gem:GetPosition(), nil, true) end
         if bot._bastion_draft then rpc("PickDraftChoice", 1); picks = picks + 1 end
         return picks > 0
@@ -2077,7 +2077,7 @@ function steps.interface()
         stall.st_level:set(2)
         panel:Toggle(); panel:OnUpdate(1)
         local cards = panel.cards
-        local fine = cards ~= nil and #cards == #require("defs/market").ORDER and cards[6].status:GetString():find("gold") and cards[7].status:GetString() == "Not sold yet"
+        local fine = cards ~= nil and #cards == #require("defs/market").ORDER and cards[7].status:GetString():find("gold") and cards[8].status:GetString() == "Not sold yet"
             and panel.upgrade.status:GetString() == require("defs/market").LEVEL_PRICES[2] .. " gold"
         stall.st_level:set(6); panel:OnUpdate(1)
         fine = fine and panel.upgrade.status:GetString() == "Done" and cards ~= panel.cards and panel.cards[#panel.cards].status:GetString():find("gold")

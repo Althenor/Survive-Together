@@ -81,8 +81,8 @@ local POWERUP_TEXT = {
     end,
     bonus_bullets = function(d, n)
         local extra = d.extra_shots + d.extra_per_copy * (n - 1)
-        return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage. The revolver then waits %s longer between shots.",
-            1 + extra, Pct(d.extra_damage), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot))
+        return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage and adds %s to the chance of a jam. The revolver waits %s longer.",
+            1 + extra, Pct(d.extra_damage), Pct(d.extra_jam), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot))
     end,
     echoing_fire_alarm = function(d, n) return string.format("Your staffs throw %d fireballs at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
     unlicensed_firewall = function(d, n)

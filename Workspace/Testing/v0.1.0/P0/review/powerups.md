@@ -216,13 +216,14 @@ Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 
 <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64">
 
-Your guns fire 3 shots at once. Each extra one deals 35% of the damage. The revolver then waits 50% longer between shots.
+Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Extra shots `extra_shots` | 2 |  | Added by the first copy |
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
-| Damage of an extra shot `extra_damage` | 35% |  | Share of the weapon's damage. The first shot always deals all of it |
+| Damage of an extra shot `extra_damage` | 20% |  | Share of the weapon's damage. The first shot always deals all of it |
+| Jams more per extra shot `extra_jam` | 1% |  | Added to the chance that a gun jams, for each extra shot |
 | Spread `spread_deg` | 12 |  | Degrees between two shots of a gun. Extra fireballs fly to other enemies instead |
 | Most copies `max_copies` | 4 |  | How many copies one player can have. These never count double |
 

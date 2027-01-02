@@ -208,7 +208,8 @@ end
 function AutoAttacker:JamChance(def)
     local trait = CHARACTERS[self.inst.prefab]
     local trained = trait and trait.jam_less_per_team_level or 0
-    return WEAPON_DATA.JAM_CHANCE + (def.extra_jam_chance or 0) - (self.inst.components.proc_engine.jam_less or 0) - trained * (TheWorld.bastion_level or 1)
+    local extra, _, _, per_shot = self.inst.components.proc_engine:GetExtraShots(def.school)
+    return WEAPON_DATA.JAM_CHANCE + (def.extra_jam_chance or 0) + extra * (per_shot or 0) - (self.inst.components.proc_engine.jam_less or 0) - trained * (TheWorld.bastion_level or 1)
 end
 
 -- A gun that jams fires nothing

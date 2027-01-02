@@ -21,7 +21,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "market", "materials", "equipment", "enemies", "wave_plan", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "dst_health", "dst_hunger"}
+PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "dst_hunger"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")  # what cards and drops can be; epic is only for the traits so far
@@ -451,10 +451,10 @@ def material_list(d):
         uses = list(dict.fromkeys(n for n, c in priced if id_ in c))
         rows.append([f"{x['name']} `materials.{id_}.weight`", look(id_), str(x["weight"]), f"{x['weight'] / HEAVIEST * top * 100:.0f}%", "", ", ".join(uses) or "Nothing yet"])
     return ["## How weight works", "",
-            f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is a full backpack of {size} items at weight {HEAVIEST}.", "",
-            f"It grows with every item, so half a backpack of rocks slows you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "
+            f"Slowdown = {top * 100:.6g}% x (weight of everything carried / {size * HEAVIEST}). {size * HEAVIEST} is {size} items at weight {HEAVIEST}. How many items fit depends on the character: " + ", ".join(f"{cap(who)} {x['backpack_items']}" for who, x in d['characters']['passives'].items()) + ".", "",
+            f"It grows with every item, so {size // 2} rocks slow you by {top * 50:.6g}%. Emptying the backpack at the storage box ends it. "
             "Food, weapons, tools and the team's gold weigh nothing.", "",
-            f"**Wolfgang** carries {wolf['backpack_times']:.6g} times as much. The weight makes him up to {wolf['damage_at_full'] * 100:.6g}% stronger and only up to {wolf['slow_at_full'] * 100:.6g}% slower, both reached with {size * wolf['backpack_times']:.6g} rocks. He drops it all when he becomes a werewolf.", "",
+            f"**Wolfgang** carries {wolf['backpack_items']} items. The weight makes him up to {wolf['damage_at_full'] * 100:.6g}% stronger and only up to {wolf['slow_at_full'] * 100:.6g}% slower, both reached with {wolf['backpack_items']} rocks. He drops it all when he becomes a werewolf.", "",
             "## Materials", ""] + table(["Material", "Look", "Weight", f"Slowdown with {size} of them", "Change to", "Used for"], rows)
 
 
@@ -487,13 +487,13 @@ HUNGER_PER_DAY = 75  # DST's own (tuning.lua), the same for these four
 
 def stats(d, who):
     """Health, hunger and backpack of a character, as they start."""
-    trait, p, slow = d["characters"]["passives"][who], d["player"]["rules"], d["materials"]["rules"]["rules"]["max_slowdown"]
-    pct = lambda v: f"{v * 100:.6g}%"
-    health, hunger = trait["dst_health"], trait["dst_hunger"]
+    trait, size, slow = d["characters"]["passives"][who], d["player"]["rules"]["gathering"]["backpack_size"], d["materials"]["rules"]["rules"]["max_slowdown"]
+    pct = lambda v: f"{v * 100:.3g}%"
+    health, hunger, items = trait["base_health"], trait["dst_hunger"], trait["backpack_items"]
     grown = f", {health + trait['max_health_per_level'] * trait['levels']} after {trait['levels']} nights" if "max_health_per_level" in trait else ""
-    own = "backpack_times" in trait
-    return [f"{health}{grown}", str(hunger), f"{hunger / HUNGER_PER_DAY:.1f} days".replace(".0 ", " "), f"{p['gathering']['backpack_size'] * trait.get('backpack_times', 1)} items",
-            f"{pct(trait['slow_at_full'] if own else slow)} slower" + (f", and +{pct(trait['damage_at_full'])} damage" if own else "")]
+    own = "slow_at_full" in trait
+    return [f"{health}{grown}", str(hunger), f"{hunger / HUNGER_PER_DAY:.1f} days".replace(".0 ", " "), f"{items} items",
+            f"{pct(trait['slow_at_full'] if own else slow * min(1, items / size))} slower" + (f", and +{pct(trait['damage_at_full'])} damage" if own else "")]
 
 
 def character_lists(d, body):
@@ -510,7 +510,7 @@ def character_lists(d, body):
     out = ["## Everything by character", "", "The names lead to the numbers. \"What it does\" is the text on the card, for the first copy or level. Each character can also get everything that isn't tied to somebody: see [Powerups](powerups.md), [Weapons](weapons.md) and [Forge](forge.md).", ""]
     fallen = d["player"]["rules"]["fallen"]["hunger"]
     out += table(["", "Character", "Health", "Hunger", "A full stomach lasts", "Backpack", "Full of rocks"], [[look("head_" + who), cap(who), *stats(d, who)] for who in c["passives"]])
-    out += [f"Health and hunger are DST's own. Everybody uses up {HUNGER_PER_DAY} hunger a day, {fallen:.6g} times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).", ""]
+    out += [f"Hunger is DST's own; health and backpack can be changed further down. A rock weighs the same for everybody but Wolfgang, so a smaller backpack also slows you down less. Everybody uses up {HUNGER_PER_DAY} hunger a day, {fallen:.6g} times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).", ""]
     for who, trait in c["passives"].items():
         health, hunger, _, items, _ = stats(d, who)
         start = c["starters"]["starters"][who]
@@ -708,6 +708,20 @@ def wave_table(d):
         + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Go for torches and campfires", "Who comes, and how strong"], rows)
 
 
+def mole_growth(d):
+    """What growth_per_ambush does to the Butcher Mole. The same sums are in scripts/ambush.lua."""
+    m, r = d["enemies"]["enemies"]["butcher_mole"], d["enemies"]["rules"]["ambush"]
+    step, rows = 1 + r["growth_per_ambush"], []
+    def cd(faster): return f"{max(r['min_attack_cd'], m['attack_cd'] / faster):.2f}s"
+    for visit in (1, 2, 5, 10, 20, 30, 50, 100):
+        g = step ** (visit - 1)
+        rows.append([str(visit), f"x{g:.3f}", f"{m['health'] * g:,.0f}", f"{m['attack_damage'] * g:.0f}", f"{r['burst_damage'] * g:.0f}", f"{m['xp'] * g:.0f}", cd(g), cd(g * r["rage_speed"])])
+    return ["**Every one that comes is stronger than the last**", "",
+            f"Each new Butcher Mole has x{step:.6g} the health, damage and XP of the one before, whether that one was killed or not. The time between its bites is divided by {step:.6g} each time, but never gets shorter than {r['min_attack_cd']:.6g} seconds. There is no limit to the rest. "
+            "Health and damage are also multiplied by the strength of the current wave, which is not in this table.", ""] \
+        + table(["Visit", "Stronger", "Health", "Bite damage", "Burst damage", "XP", "Time between bites", "Enraged"], rows)
+
+
 def stall_levels(d):
     m = d["market"]
     prices = [0] + [v["level_price"] for v in m["levels"].values()]
@@ -796,6 +810,7 @@ def page(name, manifest, fields, body, lists, every=0):
                     more = [show(field, min(top, value * (n + (n // every if every and group == "powerups" and "max_copies" not in item else 0)))) if field.get("stacks") else "" for n in STACKS[1:]]
                 out.append("| " + " | ".join([f"{field['label']} `{path}`", f"{look(value)} {value}" if group == "starters" else show(field, value), *more, "", field["text"]]) + " |")
             out.append("")
+            out += lists.get(f"after {group}.{id_}", [])
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -866,11 +881,11 @@ def game_rules(box, d, counts, start):
         f"- **Strength:** health and bite damage grow by {pct(waves['growth_per_wave'])} a day, up to x{waves['max_strength']}.",
         "- **New monsters:** " + ", ".join(f"{m['name']} from wave {m['appears_wave']}" for m in later) + f". Together they are {pct(waves['new_share'])} of a night at first and {pct(waves['new_share_max'])} at most.",
         f"- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and the storage box. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave {er['fires']['fire_aggro_from_wave']}, a few go for torches and campfires first.",
-        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for the price of its last upgrade, or comes back for free at dawn. Every time a mole comes it is {pct(er['ambush']['growth_per_ambush'])} stronger than the one before. The Keep and those on top of it are safe from it.",
-        f"- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after {1 / er['wall_fire']['hay_burn']:.3g} seconds, a wooden one after {1 / er['wall_fire']['wood_burn']:.3g}, and its neighbours are badly damaged. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.",
+        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for the price of its last upgrade, or comes back for free at dawn. Every time a mole comes it is {pct(er['ambush']['growth_per_ambush'])} stronger than the one before, and brings as much more XP. Besides cards or a material, it leaves 1 to {er['loot']['mole_nuggets']} gold nuggets in {pct(er['loot']['mole_nugget_chance'])} of kills. The Keep and those on top of it are safe from it.",
+        f"- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after {1 / er['wall_fire']['hay_burn']:.3g} seconds, a wooden one after {1 / er['wall_fire']['wood_burn']:.3g}, and the fire spreads: up to {er['wall_fire']['hay_reach']} pieces each way along hay, which lose {pct(er['wall_fire']['hay_spread'])} of their health, but only {er['wall_fire']['wood_reach']} along wood, which loses {pct(er['wall_fire']['wood_spread'])}. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.",
         f"- **Rain** multiplies all fire damage by {d['damage_types']['rules']['rules']['rain_fire']:.3g}, yours and the monsters': fire weapons and skills, the Bombard, burning, campfires and burning walls.",
         f"- **Suspicious Marble** put down outside the walls keeps monsters {f['rules']['suspicious_marble']['fear_radius']} units away: they run from it, attack nothing near it, and go around it. Inside the walls it does nothing. The Butcher Mole is not afraid of it.",
-        f"- **Rotten food** on the ground holds monsters up. Those on their way past within {er['bait']['bait_range']} units stop and eat for {er['bait']['bait_seconds']} seconds, up to {er['bait']['bait_eaters']} at one piece; with {er['bait']['bait_eaters']} of them it is gone after {er['bait']['bait_seconds_full']}. Each piece of a stack is a meal of its own, and a monster eats only once. The Butcher Mole does not stop for it.",
+        f"- **Rotten food** on the ground holds monsters up. Those on their way past within {er['bait']['bait_range']} units stop and eat for {er['bait']['bait_seconds']} seconds, up to {er['bait']['bait_eaters']} at one piece; with {er['bait']['bait_eaters']} of them it is gone after {er['bait']['bait_seconds_full']}. Each piece of a stack is a meal of its own, and a monster eats only once. Bosses stop too: {er['bait']['boss_meal_seconds']} seconds a piece, and up to {er['bait']['boss_meals']} pieces each. The Butcher Mole comes out of the ground for it.",
         "- **Wild creatures** that attack a player, such as bees or a Treeguard, are fought like monsters: weapons, skills and towers hit them for as long as they do. They keep their usual loot, and give no experience or gold. Creatures that leave you alone are never hit.", "",
         f"Night by night: {L('enemies', 'enemies')}. Who is weak to what: {L('damage types', 'damage_types')}.", "",
         "## Experience and cards", "",
@@ -890,7 +905,7 @@ def game_rules(box, d, counts, start):
         "### How much there can be", "", "If the team killed every monster of a wave and collected every gem. Real runs stay below this.", "",
         *table(["Wave", "Monsters at night", "Gold by day and dusk", "Gold at night", "Team level by dawn"], nights),
         "## Materials", "",
-        f"1. **Gather.** A backpack holds {p['gathering']['backpack_size']} pieces, for Wolfgang {p['gathering']['backpack_size'] * d['characters']['passives']['wolfgang']['backpack_times']}. The heavier it is, the slower you walk: {L('materials', 'materials')}.",
+        f"1. **Gather.** How many pieces fit into a backpack depends on the character: " + ", ".join(f"{cap(who)} {x['backpack_items']}" for who, x in d['characters']['passives'].items()) + f". The heavier it is, the slower you walk: {L('materials', 'materials')}.",
         f"2. **Store.** Within {p['gathering']['drop_off_range']} units of the storage box it empties by itself. The storage belongs to the team and has no limit. If monsters break the box, all materials in it are gone, and backpacks are not emptied before it is rebuilt at dawn. It can be built up to a barn, a stone warehouse and a gilded one. When you die, everything in your backpack falls to the ground.",
         f"3. **Spend.** Gold nuggets, marble, moon rocks and gears pay for towers. Mine them, or buy them at the sales stall; they are not gold for the treasury. The {L('fortress', 'fortress')} and the {L('Forge', 'forge')} take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.", "",
         f"Monsters can drop materials too: a common one in {pct(rar['monster_drops']['common_drop'])} of kills, a rare one in {pct(rar['monster_drops']['rare_drop'])}, a unique one in {pct(rar['monster_drops']['unique_drop'])}. The rest is under {L('rarity', 'rarity')}.", "",
@@ -949,7 +964,7 @@ def outputs(box, data, fields):
     read_pictures(box)
     SAME_LOOK.update({k: w["icon"] for k, w in data["weapons"]["weapons"].items()})
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **character_lists(data, body), **close_range(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **character_lists(data, body), **close_range(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "after enemies.butcher_mole": mole_growth(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
     files["review/README.md"] = overview(data, body)
     files["review/game-rules.md"] = game_rules(box, data, counts, start)
     for name, manifest in data.items():

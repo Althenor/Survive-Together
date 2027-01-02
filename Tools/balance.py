@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from bench_lua import active_sandbox, lua51
-from build_defs import TIERS, load, stamp
+from build_defs import TIERS, load, look, read_pictures, stamp
 
 CARDS = 20  # skill cards in the strongest builds: what 20 level-ups give
 STAGES = (5, 10, 20)  # where the characters are compared with their own weapons
@@ -33,6 +33,7 @@ def setup(box):
     global D, F, BOX, RT
     BOX = box
     D, F = load(box)
+    read_pictures(box)
     RT = lua51.LuaRuntime()
     g = RT.globals()
     g.SCRIPTS, g.TESTS = (box / "survive_together/scripts").as_posix(), (box / "tests").as_posix()
@@ -69,7 +70,7 @@ def fight(who, weapon, build, seeds, maxed=True, form=None, trait=True, loaded=T
     """Average damage and kills per second in the crowd, and damage per second to one tough monster."""
     gear = {k: len(g["costs"]) for k, g in D["forge"]["gear"].items() if "might_per_level" in g or "attack_speed_per_level" in g or "armor_per_level" in g or "max_health_per_level" in g or "jam_less_per_level" in g or "claw_damage_per_level" in g}
     pieces = list(D["characters"]["passives"][who].get("outfit", []) if not maxed or any("needs_outfit" in D["powerups"]["powerups"][k] for k in build) else armour(who))
-    o = {"who": who if trait else "nobody", "health": D["characters"]["passives"][who]["dst_health"], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
+    o = {"who": who if trait else "nobody", "health": D["characters"]["passives"][who]["base_health"], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
          "gear": gear if maxed else {}, "traits_grown": maxed, "loaded": loaded and maxed and not form, "size": CROWD,
          "pieces": pieces, "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in pieces)}
     if form:
@@ -181,6 +182,24 @@ def weapon_name(w):
     return D["weapons"]["weapons"][w]["name"]
 
 
+def pic(group, k, height=28):
+    """The picture of a skill, weapon, trait, form, or piece of armour."""
+    items = {"skill": D["powerups"]["powerups"], "weapon": D["weapons"]["weapons"], "gear": D["forge"]["gear"], "armour": D["equipment"]["armour"],
+             "trait": D["characters"]["passives"], "form": D["characters"]["forms"]}[group]
+    return look(k, items[k], height)
+
+
+def head(h, height=32):
+    return look("head_" + h.split(",")[0], None, height)
+
+
+def bought(weapon, who):
+    """Forge upgrades with three levels that count in these fights."""
+    gun = D["weapons"]["weapons"][weapon]["school"] == "Gun"
+    return [(k, g) for k, g in D["forge"]["gear"].items() if len(g["costs"]) == 3 and "only" not in g and "gives" not in g and (gun or "jam_less_per_level" not in g)
+            and any(s in g for s in ("might_per_level", "attack_speed_per_level", "armor_per_level", "max_health_per_level", "jam_less_per_level"))]
+
+
 def bar(value, top, width=20):
     return "█" * max(1, round(width * value / top))
 
@@ -198,7 +217,7 @@ def toughness(r):
 
 
 def start_toughness(who):
-    return D["characters"]["passives"][who]["dst_health"] * (100 + sum(D["equipment"]["armour"][x]["worn_armor"] for x in D["characters"]["passives"][who].get("outfit", []))) / 100
+    return D["characters"]["passives"][who]["base_health"] * (100 + sum(D["equipment"]["armour"][x]["worn_armor"] for x in D["characters"]["passives"][who].get("outfit", []))) / 100
 
 
 def same_as_wave(kills):
@@ -211,7 +230,7 @@ def title(h):
 
 
 def listed(build):
-    return ", ".join(f"{n} x {skill(k)}" for k, n in sorted(build.items(), key=lambda x: (-x[1], skill(x[0]))))
+    return ", ".join(f"{pic('skill', k)} {n} x {skill(k)}" for k, n in sorted(build.items(), key=lambda x: (-x[1], skill(x[0]))))
 
 
 def level_note():
@@ -231,7 +250,7 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
         top = max(r[-1] for r in rows.values())
         out = [f"| {text} | Start | " + " | ".join(f"{n} cards" for n in STAGES) + f" | At {last} cards |", "|---|" + "---|" * (len(STAGES) + 2)]
         for name, r in sorted(rows.items(), key=lambda x: -x[1][-1]):
-            out.append(f"| **{name}** | " + " | ".join(f"{v:,.0f}" for v in r) + f" | {bar(r[-1], top)} |")
+            out.append(f"| {pic('form', 'werewolf', 32) if 'while he is' in name else head(name.split(',')[0].lower())} **{name}** | " + " | ".join(f"{v:,.0f}" for v in r) + f" | {bar(r[-1], top)} |")
         return out
     def spread(key, n):
         order = sorted(four, key=lambda h: -stage[h, n][2][key])
@@ -261,9 +280,9 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
             "| | Start | With everything from the Forge | What the character adds |", "|---|---|---|---|"]
     oath = p["passives"]["wurt"]
     adds = {"wilson": f"The beard after {D['characters']['passives']['wilson']['levels']} nights, already included; dying resets it. Beard Insurance survives one deadly hit per beard with {D['powerups']['powerups']['beard_insurance']['survive_health'] * 100:.0f}% health",
-            "willow": f"Takes {D['damage_types']['character_resists']['willow']['resists']['fire'] * 100:.0f}% less fire damage", "wolfgang": f"More health from the start. As a werewolf he runs {p['forms']['werewolf']['speed_bonus'] * 100:.0f}% faster",
+            "willow": f"Takes {D['damage_types']['character_resists']['willow']['resists']['fire'] * 100:.0f}% less fire damage", "wolfgang": f"More health from the start. The damage above is for a full stomach: at half or less he loses half of Berserk's extra damage, but not as a werewolf. As a werewolf he runs {p['forms']['werewolf']['speed_bonus'] * 100:.0f}% faster",
             "wurt": f"Heals {oath['oath_heal']} for every {oath['kills_per_heal']} kills, teammates close by too. His Halberd skills are under Staying alive"}
-    out += [f"| **{NAME[h]}** | {start_toughness(h):.0f} | {toughness(stage[h, last][2]):.0f} | {adds[h]} |" for h in sorted(four, key=lambda h: -toughness(stage[h, last][2]))]
+    out += [f"| {head(h)} **{NAME[h]}** | {start_toughness(h):.0f} | {toughness(stage[h, last][2]):.0f} | {adds[h]} |" for h in sorted(four, key=lambda h: -toughness(stage[h, last][2]))]
     out += ["", "This is the damage that kills them from full health: health and armour together, without healing.", "", "## Staying alive in a crowd", "", "Health lost to bites and healed again, per second, standing in the middle of the crowd.", "",
             "| | Lost | Healed | Falls after |", "|---|---|---|---|"]
     def alive(name, r):
@@ -276,19 +295,19 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
     def more(a, b, key="crowd"):
         gain = a[key] / b[key] - 1
         return "No difference" if abs(gain) < 0.03 else f"{gain * 100:+.0f}%"
-    out += [f"| {NAME[h]} | {p['passives'][h]['name']} | {more(start[h], plain[h])} | {more(stage[h, mid][2], without[h])} | {more(stage[h, mid][2], without[h], 'boss')} |" for h in four]
-    out += ["", "Wilson's beard and Wurt's healing keep them alive instead; see the table above. Wolfgang's werewolf is not part of this.", "", "## The best cards for each character", "", "Pictures: [Don't Starve Wiki](https://dontstarve.wiki.gg/wiki/Characters), art by Klei Entertainment.", ""]
+    out += [f"| {head(h)} {NAME[h]} | {pic('trait', h)} {p['passives'][h]['name']} | {more(start[h], plain[h])} | {more(stage[h, mid][2], without[h])} | {more(stage[h, mid][2], without[h], 'boss')} |" for h in four]
+    out += ["", "Wilson's beard and Wurt's healing keep them alive instead; see the table above. Wolfgang's werewolf is not part of this.", "", "## The best cards for each character", "", "Some pictures were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.", ""]
     for h in ranked:
         who, (weapon, build, r) = h.split(",")[0], stage[h, last]
         worn = armour(who)
-        out += [f"### {title(h)}", "", f"![{NAME[who]}]({WIKI.format(NAME[who], HEADS[who])})", "", f"- **Weapon:** {weapon_name(weapon)}, level {top_level(weapon)}",
-                f"- **Armour:** {' and '.join(D['equipment']['armour'][x]['name'] for x in worn)}" + (" (the helmet can be made only once per team; the next best is the Football Helmet)" if "st_houndskull" in worn else ""),
-                "- **Forge:** Armour Padding, Stone Helmet, Honed Edge" + (", Quickdraw Rig and Weapon Cleaning Oil" if D["weapons"]["weapons"][weapon]["school"] == "Gun" else " and Quickdraw Rig") + ", all at level 3" + (", and the Studded Collar" if who == "wolfgang" else "")]
+        out += [f"### {title(h)}", "", f"![{NAME[who]}]({WIKI.format(NAME[who], HEADS[who])})", "", f"- **Weapon:** {pic('weapon', weapon, 48)} {weapon_name(weapon)}, level {top_level(weapon)}",
+                f"- **Armour:** {' and '.join(pic('armour', x, 40) + ' ' + D['equipment']['armour'][x]['name'] for x in worn)}" + (" (the helmet can be made only once per team; the next best is the Football Helmet)" if "st_houndskull" in worn else ""),
+                "- **Forge:** " + ", ".join(f"{pic('gear', k)} {g['name']}" for k, g in bought(weapon, who)) + ", all at level 3" + (f", and the {pic('gear', 'studded_collar')} {D['forge']['gear']['studded_collar']['name']}" if who == "wolfgang" else "")]
         out += [f"- **First {n} cards:** {listed(stage[h, n][1])}" for n in STAGES[:-1]]
-        out += ["", f"| With {last} cards | Copies | Tier | Damage lost without it |", "|---|---|---|---|"]
+        out += ["", f"| | With {last} cards | Copies | Tier | Damage lost without it |", "|---|---|---|---|---|"]
         for k, n in sorted(build.items(), key=lambda x: -drop[h].get(x[0], 0)):
             lost_here = "Adds safety, not damage" if k in ALWAYS.values() else f"{max(0, drop[h][k]) * 100:.0f}%"
-            out.append(f"| {skill(k)} | {n} | {D['rarity']['skill_tiers'][k]['tier'].capitalize()} | {lost_here} |")
+            out.append(f"| {pic('skill', k, 40)} | {skill(k)} | {n} | {D['rarity']['skill_tiers'][k]['tier'].capitalize()} | {lost_here} |")
         out.append("")
         if h == WOLF:
             w, moon = p["forms"]["werewolf"], "full_moon_subscription" in build
@@ -298,18 +317,18 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
     out += [f"## The strongest builds with any weapon, {last} cards", "", "| | Weapon | Crowd | One tough enemy | Cards |", "|---|---|---|---|---|"]
     for h in sorted(heroes, key=lambda h: -strongest[h][2]["score"]):
         weapon, build, r = strongest[h]
-        held = f"Claws, and the {weapon_name(weapon)} before he changes" if h == WOLF else weapon_name(weapon) + (" (own)" if weapon == own_weapon(h) else "")
-        out.append(f"| **{title(h)}** | {held} | {r['crowd']:,.0f} | {r['boss']:,.0f} | {listed(build)} |")
+        held = f"{pic('form', 'werewolf', 40)} Claws, and the {pic('weapon', weapon, 40)} {weapon_name(weapon)} before he changes" if h == WOLF else f"{pic('weapon', weapon, 40)} {weapon_name(weapon)}" + (" (own)" if weapon == own_weapon(h) else "")
+        out.append(f"| {head(h)} **{title(h)}** | {held} | {r['crowd']:,.0f} | {r['boss']:,.0f} | {listed(build)} |")
     same_weapon, switched = ([h for h in heroes if (strongest[h][0] == own_weapon(h)) == own] for own in (True, False))
     out += ["", "How this fits the tables under *Each character with their own weapon*:", "", f"- **Same numbers:** {'; '.join(title(h) for h in same_weapon)}. Their own weapon is their strongest."] if same_weapon else [""]
-    out += [f"- **{NAME[h]}** is stronger with the {weapon_name(strongest[h][0])} than with the {weapon_name(own_weapon(h))}: {strongest[h][2]['crowd']:,.0f} instead of {stage[h, last][2]['crowd']:,.0f} to a crowd, and {strongest[h][2]['boss']:,.0f} instead of {stage[h, last][2]['boss']:,.0f} to one tough enemy." for h in switched]
+    out += [f"- **{NAME[h]}** is {'stronger' if strongest[h][2]['score'] > stage[h, last][2]['score'] * 1.05 else 'about as strong'} with the {weapon_name(strongest[h][0])} {'than' if strongest[h][2]['score'] > stage[h, last][2]['score'] * 1.05 else 'as'} with the {weapon_name(own_weapon(h))}: {strongest[h][2]['crowd']:,.0f} instead of {stage[h, last][2]['crowd']:,.0f} to a crowd, and {strongest[h][2]['boss']:,.0f} instead of {stage[h, last][2]['boss']:,.0f} to one tough enemy." for h in switched]
     out += ["", f"They kill monsters as fast as about wave {same_as_wave(min(strongest[h][2]['kills'] for h in four))} would send them, if all of them came to one player.", "",
             "## Weapon by weapon", "", f"The best build found for each weapon with {last} cards, as a share of the character's strongest one. Crowd and tough enemy count the same. The werewolf fights only with his claws, so the weapons do not apply to him.", "",
-            "| | " + " | ".join(title(h) for h in heroes) + " |", "|---|" + "---|" * len(heroes)]
-    out.append("| Werewolf claws | " + " | ".join("100%" if h == WOLF else "–" for h in heroes) + " |")
+            "| | | " + " | ".join(f"{head(h)} {title(h)}" for h in heroes) + " |", "|---|---|" + "---|" * len(heroes)]
+    out.append(f"| {pic('form', 'werewolf', 40)} | Werewolf claws | " + " | ".join("100%" if h == WOLF else "–" for h in heroes) + " |")
     for w in sorted(D["weapons"]["weapons"], key=lambda w: -max(other[h].get(w, 0) / max(other[h].values()) for h in four)):
         cells = ["N/A" if h == WOLF else f"{other[h][w] / max(other[h].values()) * 100:.0f}%" if w in other[h] else "–" for h in heroes]
-        out.append(f"| {weapon_name(w)}{' (starting weapon)' if 'only' in D['weapons']['weapons'][w] else ''} | " + " | ".join(cells) + " |")
+        out.append(f"| {pic('weapon', w, 40)} | {weapon_name(w)}{' (starting weapon)' if 'only' in D['weapons']['weapons'][w] else ''} | " + " | ".join(cells) + " |")
     out += ["", "## How it was worked out", "",
             f"- **Crowd:** {CROWD} monsters on all sides at all times, as strong and as mixed as in wave {WAVE}. They walk up, bite, get knocked back, and a killed one is replaced at once. Only damage a monster still had health for counts, so very strong builds level off: the monsters cannot reach them any faster.",
             "- **Tough enemy:** one monster two steps away that does not die. So close, all shots of a split gun hit it, but guns are at their weakest. It counts as a boss. Nothing that needs kills works here: Wolfgang's strength from kills and the Impatient War Horn.",

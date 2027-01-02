@@ -27,20 +27,31 @@ local M = { ORDER = ORDER }
 -- Works on server and client
 function M.BackpackSize(player)
     local trait = CHARACTERS[player.prefab]
-    return BACKPACK_SIZE * (trait and trait.backpack_times or 1)
+    return trait and trait.backpack_items or BACKPACK_SIZE
 end
 
--- How heavy the backpack is: 0 to 1, a full one with only the heaviest material
+-- How heavy the backpack is, 0 to 1. A rock weighs the same for everyone, however many they can carry, but Wolfgang is strong:
+-- for him 1 is his own backpack full of the heaviest material.
 function M.Load(counts, player)
     local load = 0
     for item, n in pairs(counts) do load = load + n * (WEIGHT.WEIGHTS[item] or WEIGHT.other_weight) end
-    return math.min(1, load / (M.BackpackSize(player) * WEIGHT.HEAVIEST))
+    local trait = CHARACTERS[player.prefab]
+    return math.min(1, load / ((trait and trait.slow_at_full and trait.backpack_items or BACKPACK_SIZE) * WEIGHT.HEAVIEST))
+end
+
+-- Wolfgang hits less hard on an empty stomach, but not as a werewolf: the share of his extra damage that is left.
+-- Works on server and client; clients do not need to know about the werewolf, whose backpack is empty.
+function M.WellFed(player)
+    local trait, hunger = CHARACTERS[player.prefab], player.components.hunger or player.replica and player.replica.hunger
+    local wolf = player.components.bastion_werewolf
+    if trait == nil or trait.hungry_below == nil or hunger == nil or wolf and wolf.active then return 1 end
+    return hunger:GetPercent() <= trait.hungry_below and 1 - trait.hungry_damage or 1
 end
 
 -- The share of speed lost by carrying these materials, and the extra damage Wolfgang gets from it
 function M.Slowdown(counts, player)
     local load, trait = M.Load(counts, player), CHARACTERS[player.prefab]
-    if trait and trait.backpack_times then return load * trait.slow_at_full, load * trait.damage_at_full end
+    if trait and trait.slow_at_full then return load * trait.slow_at_full, load * trait.damage_at_full * M.WellFed(player) end
     return load * WEIGHT.max_slowdown, 0
 end
 

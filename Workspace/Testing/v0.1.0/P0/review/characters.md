@@ -12,18 +12,18 @@ The names lead to the numbers. "What it does" is the text on the card, for the f
 
 |  | Character | Health | Hunger | A full stomach lasts | Backpack | Full of rocks |
 |---|---|---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> | Wilson | 150, 250 after 10 nights | 150 | 2 days | 30 items | 40% slower |
-| <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> | Willow | 150 | 150 | 2 days | 30 items | 40% slower |
-| <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> | Wolfgang | 200 | 200 | 2.7 days | 60 items | 15% slower, and +60% damage |
-| <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> | Wurt | 150 | 200 | 2.7 days | 30 items | 40% slower |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> | Wilson | 150, 250 after 10 nights | 150 | 2 days | 20 items | 26.7% slower |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> | Willow | 150 | 150 | 2 days | 15 items | 20% slower |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> | Wolfgang | 250 | 200 | 2.7 days | 60 items | 15% slower, and +60% damage |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> | Wurt | 200 | 200 | 2.7 days | 30 items | 40% slower |
 
-Health and hunger are DST's own. Everybody uses up 75 hunger a day, 1.5 times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).
+Hunger is DST's own; health and backpack can be changed further down. A rock weighs the same for everybody but Wolfgang, so a smaller backpack also slows you down less. Everybody uses up 75 hunger a day, 1.5 times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).
 
 ### Wilson
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="64">
 
-Health 150, 250 after 10 nights. Hunger 150. Backpack 30 items.
+Health 150, 250 after 10 nights. Hunger 150. Backpack 20 items.
 
 **Only Wilson:**
 
@@ -44,7 +44,7 @@ Health 150, 250 after 10 nights. Hunger 150. Backpack 30 items.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="64">
 
-Health 150. Hunger 150. Backpack 30 items.
+Health 150. Hunger 150. Backpack 15 items.
 
 **Only Willow:**
 
@@ -65,14 +65,14 @@ Health 150. Hunger 150. Backpack 30 items.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="64">
 
-Health 200. Hunger 200. Backpack 60 items.
+Health 250. Hunger 200. Backpack 60 items.
 
 **Only Wolfgang:**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | [Berserk](#berserk) | Epic | Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt. | Trait, from the start |
-| <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | [Werewolf](#werewolf) | Epic | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort. | Trait, from the start |
+| <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | [Berserk](#berserk) | Epic | Kills and a heavy backpack (60 items) give up to +60% damage, but only +30% at 50% hunger or less, and make you up to 15% slower. Kills fade after 6 seconds. Badly hurt: werewolf form. You take 20% less from blunt. | Trait, from the start |
+| <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | [Werewolf](#werewolf) | Epic | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills give 10 health and 10 food. Drops your backpack, hurts teammates and the fort. | Trait, from the start |
 | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | [Sledgehammer](weapons.md#sledgehammer) | Unique | Smashes the ground and hits everything near the target. 54 damage every 2.00s. It also mines rocks, 100% faster with a pickaxe. | Starting weapon |
 | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="48"> | [Full Moon Subscription](powerups.md#full-moon-subscription) | Unique | You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s. | Level-up card, once |
 | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="48"> | [Anger Mismanagement](powerups.md#anger-mismanagement) | Rare | Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%. | Level-up card, up to 3 copies |
@@ -93,7 +93,7 @@ Health 200. Hunger 200. Backpack 60 items.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="64">
 
-Health 150. Hunger 200. Backpack 30 items.
+Health 200. Hunger 200. Backpack 30 items.
 
 **Only Wurt:**
 
@@ -131,6 +131,8 @@ Every night you survive grows your beard: +10 health and 2% less damage taken, u
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
 |---|---|---|---|---|---|
 | Levels `levels` | 10 |  |  |  | One for each night. DST draws three beard sizes, so he looks different about every third night. He loses them all when he dies |
+| Health `base_health` | 150 |  |  |  | At the start, before traits and upgrades |
+| Backpack `backpack_items` | 20 |  |  |  | Materials this character can carry, all kinds together |
 | Armour `armor_per_level` | 2.5 | 5.0 | 7.5 |  | Damage taken is multiplied by 100 / (100 + armour) |
 | Maximum health `max_health_per_level` | 10 | 20 | 30 |  |  |
 | Guns jam less `jam_less_per_team_level` | 0.5% |  |  |  | Taken off the chance to jam, for each team level |
@@ -145,6 +147,8 @@ Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
+| Health `base_health` | 150 |  | At the start, before traits and upgrades |
+| Backpack `backpack_items` | 15 |  | Materials this character can carry, all kinds together |
 | Sets enemies on fire `ignite_chance` | 35% |  | Chance for every hit that deals fire damage, if it has no higher one of its own |
 | Burning enemies explode `explode_chance` | 10% |  | Chance in every second that an enemy burns from the character's hit. What an explosion sets on fire does not explode |
 | Blast radius `blast_radius` | 3 units |  | Around the enemy |
@@ -158,17 +162,20 @@ Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="64">
 
-Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt.
+Kills and a heavy backpack (60 items) give up to +60% damage, but only +30% at 50% hunger or less, and make you up to 15% slower. Kills fade after 6 seconds. Badly hurt: werewolf form. You take 20% less from blunt.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Fades after `calm_after` | 4s |  | Without a kill |
+| Fades after `calm_after` | 6s |  | Without a kill |
 | Slowdown at full strength `slow_at_full` | 15% |  | Movement speed lost; grows the same way. Replaces the slowdown other characters get from a heavy backpack |
 | Damage at full strength `damage_at_full` | 60% |  | Kills and the weight in the backpack add up to it; multiplies all other bonuses |
+| Hungry at `hungry_below` | 50% |  | Of a full stomach, or less. Does not count as a werewolf |
+| Lost while hungry `hungry_damage` | 50% |  | Of the extra damage. He stays just as slow |
+| Health `base_health` | 250 |  | At the start, before traits and upgrades |
+| Backpack `backpack_items` | 60 |  | Materials this character can carry, all kinds together |
 | Fades by `fade_per_second` | 5 |  | Strength per second |
 | Strength per kill `gain_per_kill` | 4 |  |  |
 | Resting strength `rest` | 50 |  | Out of 100. DST draws him bigger from 75 and smaller below 25 |
-| Backpack size `backpack_times` | x2 |  | Of everyone else's: more items, and more weight until it is at its heaviest |
 
 ### Paladin's Oath
 
@@ -183,6 +190,8 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 | Kills for a heal `kills_per_heal` | 10 |  |  |
 | Health restored `oath_heal` | 10 |  | To the paladin and to teammates nearby |
 | Heals teammates within `oath_radius` | 10 units |  |  |
+| Health `base_health` | 200 |  | At the start, before traits and upgrades |
+| Backpack `backpack_items` | 30 |  | Materials this character can carry, all kinds together |
 
 ## Transformation
 
@@ -192,7 +201,7 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="64">
 
-At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort.
+At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills give 10 health and 10 food. Drops your backpack, hurts teammates and the fort.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -207,7 +216,8 @@ At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% fa
 | Rest after the last swipe `swipe_rest` | 1s |  | Attack speed from skills and the Forge shortens it |
 | Shortest rest `swipe_rest_min` | 0.25s |  | Attack speed cannot go below this |
 | Kills for a heal `kills_per_drain` | 10 |  | Kills in this form |
-| Health for those kills `drain_heal` | 15 |  |  |
+| Health for those kills `drain_heal` | 10 |  |  |
+| Hunger for those kills `drain_food` | 10 |  | Food points, as if he had eaten |
 | Range `range` | 4.5 units |  | One ground tile is 4 units |
 | Swing width `arc_deg` | 360 |  | Degrees; 360 would hit all around |
 | Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |

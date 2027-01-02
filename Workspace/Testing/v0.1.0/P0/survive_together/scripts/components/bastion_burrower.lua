@@ -7,6 +7,7 @@
 local RULES = require("defs/enemies").AMBUSH
 local Ambush = require("ambush")
 local Walls = require("walls")
+local Bait = require("bait")
 
 local SOUND = "dontstarve_DLC001/creatures/mole/"
 local BURST_TIME, DIVE_TIME = 0.6, 1.1 -- the animations take 0.93s and 2s and are sped up to this
@@ -18,6 +19,7 @@ local Burrower = Class(function(self, inst)
     self.inst, self.unit = inst, inst.components.horde_unit
     self.unit.burrower = self
     self.rounds, self.dust = 0, 0
+    self.growth = 1 -- how much stronger than the first one: ambush.lua
     self:Enter("dig")
 end)
 
@@ -73,6 +75,15 @@ local ENTER = {
     up = function(self)
         self:Play("idle", true)
         self.cooldown, self.lost, self.strike = 0, 0, nil
+    end,
+    feast = function(self) -- rotten food: comes out without hurting anybody, and can be hit
+        self.inst.Physics:ClearMotorVelOverride()
+        self.inst.Physics:Stop()
+        self.inst.SoundEmitter:KillSound("move")
+        self.inst.SoundEmitter:PlaySound(SOUND .. "emerge")
+        self:SetBelow(false)
+        self:Play("enter", false, BURST_TIME)
+        self.munching = false
     end,
     dive = function(self)
         self.inst.SoundEmitter:PlaySound(SOUND .. "jump")
@@ -133,17 +144,21 @@ local UPDATE = {
             self.inst.Physics:Stop()
             return
         end
-        if dist < 0.7 then return self:Enter("warn") end
-        local x, _, z = target.Transform:GetWorldPosition()
+        local mx, _, mz = self.inst.Transform:GetWorldPosition()
+        self.unit.moving_forward = true
+        local food, food_dist = Bait.Find(self.unit, mx, mz)
+        if food and food_dist < 0.7 then return self:Enter("feast") end
+        if food == nil and dist < 0.7 then return self:Enter("warn") end
+        local x, _, z = (food or target).Transform:GetWorldPosition()
         if self.time > DIG_LIMIT then
             self.time = 0
             local nx, nz = Ambush.FindLand(x, z, 4, 6, Walls.Inside(x, z))
             if nx then
                 self.inst.Transform:SetPosition(nx, 0, nz)
                 self.from = nil
+                mx, mz = nx, nz
             end
         end
-        local mx, _, mz = self.inst.Transform:GetWorldPosition()
         self:Undermine(mx, mz)
         self.inst:FacePoint(x, 0, z)
         self.inst.Physics:SetMotorVelOverride(RULES.dig_speed * self:Rage(), 0, 0)
@@ -171,13 +186,23 @@ local UPDATE = {
         elseif self.time >= RULES.surface_time or self.lost >= LOST_TIME then
             self:Enter("dive")
         elseif near and self.cooldown <= 0 then
-            local cd = self.unit.attack_cd / self:Rage()
+            local cd = Ambush.Cooldown(self.unit.attack_cd, self.growth * self:Rage())
             self.cooldown, self.strike = cd, STRIKE_DELAY
             self.inst:FacePoint(target.Transform:GetWorldPosition())
             self:Play("action", false, cd)
             self.inst.AnimState:PushAnimation("idle", true)
             self.inst.SoundEmitter:PlaySound(SOUND .. "pickup")
         end
+    end,
+    feast = function(self)
+        if self.time < BURST_TIME then return end
+        if not self.munching then
+            self.munching = true
+            self:Play("action", true)
+        end
+        local x, _, z = self.inst.Transform:GetWorldPosition()
+        local food, dist = Bait.Find(self.unit, x, z) -- still there, or the next piece
+        if food == nil or not Bait.Eat(self.unit, dist) then self:Enter("dive") end
     end,
     dive = function(self)
         if self.time >= DIVE_TIME then self:Enter("dig") end

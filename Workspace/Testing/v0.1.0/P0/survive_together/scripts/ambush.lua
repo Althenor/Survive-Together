@@ -43,18 +43,24 @@ function M.FindLand(x, z, min, max, inside_too)
     end
 end
 
--- How much stronger the next one is than the first: every one that came before adds to it
+-- How much stronger the next one is than the first: every one that came before adds to it. For health, damage and XP
 function M.Growth(before) return (1 + RULES.growth_per_ambush) ^ (before or 0) end
 
--- strength: of the current wave, times Growth
-function M.Start(player, strength)
+-- Seconds between two bites. faster: how much faster than the first one, from Growth and rage together
+function M.Cooldown(seconds, faster) return math.max(RULES.min_attack_cd, seconds / faster) end
+
+-- strength: of the current wave. growth: see above
+function M.Start(player, strength, growth)
+    growth = growth or 1
     local x, _, z = player.Transform:GetWorldPosition()
     local sx, sz = M.FindLand(x, z, 14, 18)
     if sx == nil then return nil end
     local mole = SpawnPrefab("horde_butcher_mole")
     mole.Transform:SetPosition(sx, 0, sz)
-    mole.components.horde_unit:SetStrength(strength)
-    mole.components.bastion_burrower.target = player
+    local unit, digger = mole.components.horde_unit, mole.components.bastion_burrower
+    unit:SetStrength(strength * growth)
+    unit.xp_value = math.floor(unit.stats.xp * growth + 0.5)
+    digger.growth, digger.target = growth, player
     if player.components.talker then player.components.talker:Say("Something is digging towards me!") end
     return mole
 end

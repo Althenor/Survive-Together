@@ -431,7 +431,7 @@ test("loot: monsters drop common, rare and unique materials at their own chance;
     local function dies(role, roll, tier_roll, gift_roll)
         local mob = NewEntity(3, 4)
         mob.components.horde_unit = { stats = { role = role } }
-        return Loot.OnDeath(mob, roll, tier_roll, gift_roll or 1)
+        return Loot.OnDeath(mob, roll, tier_roll, gift_roll or 1, 1)
     end
     local tier_of = { cards = "cards" }
     for tier, list in pairs(DATA.DROPS) do for _, id in ipairs(list) do tier_of[id] = tier end end

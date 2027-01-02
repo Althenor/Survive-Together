@@ -911,7 +911,7 @@ local function InitializeBastionArena(world)
         if #players == 0 or GameOver.IsOver() then return end
         calm = calm + AMBUSH.check_every
         if Ambush.Comes(world.bastion_wave, calm) then
-            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)) * Ambush.Growth(world.st_ambushes))
+            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)), Ambush.Growth(world.st_ambushes))
             if world._ambusher then world.st_ambushes = (world.st_ambushes or 0) + 1 end
         end
     end)
@@ -971,6 +971,12 @@ end)
 --------------------------------------------------------------------------------
 -- 5. Player Initialization: Strip Survival Traps & Deferred Prestige Sidegrades
 --------------------------------------------------------------------------------
+-- DST reads these for its texts, and sets the health of Wurt from them a moment after the start. Wilson's are left alone,
+-- because every character starts from them.
+for who, def in pairs(CHARACTERS) do
+    if who ~= "wilson" then GLOBAL.TUNING[string.upper(who) .. "_HEALTH"] = def.base_health end
+end
+
 AddPlayerPostInit(function(inst)
     require("dst_skills_off").Apply(inst) -- on the server and on every client
     inst:AddComponent("bastion_burning") -- here too: clients draw the flames
@@ -998,6 +1004,9 @@ AddPlayerPostInit(function(inst)
     inst:WatchWorldState("israining", OnRain)
     OnRain(inst)
 
+    local passive = CHARACTERS[inst.prefab]
+    if passive then inst.components.health:SetMaxHealth(passive.base_health) end -- before a saved game and the beard change it
+
     inst:AddComponent("proc_engine")
     inst:AddComponent("auto_attacker")
     inst:ListenForEvent("oneat", OnEat)
@@ -1009,7 +1018,6 @@ AddPlayerPostInit(function(inst)
     inst:AddComponent("bastion_gear")
     inst:AddComponent("bastion_unlocks")
     inst:AddComponent("bastion_worn")
-    local passive = CHARACTERS[inst.prefab]
     if passive then
         inst:AddComponent(passive.component)
         inst:ListenForEvent("bastion_passive_changed", SendBuild)

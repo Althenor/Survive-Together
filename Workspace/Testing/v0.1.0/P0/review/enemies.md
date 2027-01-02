@@ -152,6 +152,21 @@ Hunts one player at a random time, day or night, and is not part of the waves. V
 | XP per kill `xp` | 80 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
 
+**Every one that comes is stronger than the last**
+
+Each new Butcher Mole has x1.025 the health, damage and XP of the one before, whether that one was killed or not. The time between its bites is divided by 1.025 each time, but never gets shorter than 0.4 seconds. There is no limit to the rest. Health and damage are also multiplied by the strength of the current wave, which is not in this table.
+
+| Visit | Stronger | Health | Bite damage | Burst damage | XP | Time between bites | Enraged |
+|---|---|---|---|---|---|---|---|
+| 1 | x1.000 | 800 | 30 | 40 | 80 | 0.80s | 0.62s |
+| 2 | x1.025 | 820 | 31 | 41 | 82 | 0.78s | 0.60s |
+| 5 | x1.104 | 883 | 33 | 44 | 88 | 0.72s | 0.56s |
+| 10 | x1.249 | 999 | 37 | 50 | 100 | 0.64s | 0.49s |
+| 20 | x1.599 | 1,279 | 48 | 64 | 128 | 0.50s | 0.40s |
+| 30 | x2.046 | 1,637 | 61 | 82 | 164 | 0.40s | 0.40s |
+| 50 | x3.353 | 2,683 | 101 | 134 | 268 | 0.40s | 0.40s |
+| 100 | x11.526 | 9,220 | 346 | 461 | 922 | 0.40s | 0.40s |
+
 ### Going for torches and campfires
 
 `rules.fires`
@@ -168,14 +183,18 @@ Every monster except the Butcher Mole rolls once, when it arrives. If it goes fo
 
 `rules.wall_fire`
 
-The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nothing puts that out before dawn. The Horror that lit it disappears and brings no experience, gold or drops. At stone, and at a piece that already burns, it stays and bites. When such a piece has burned down, both of its neighbours take heavy damage, by their own material, but do not catch fire. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.
+The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nobody can put that out. The Horror that lit it disappears and brings no experience, gold or drops. At stone, and at a piece that already burns, it stays and bites. The bitten piece burns down. While pieces burn, the fire jumps to their neighbours: along hay it runs over more than one whole side of the fortress, along wood it only reaches the next piece, and stone stops it. What caught fire this way is badly damaged, but the fire goes out before it falls, unless it was damaged already. Where hay meets wood, the fire ends at the first wooden piece. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Hay loses per second `hay_burn` | 20% |  | Of its full health |
 | Wood loses per second `wood_burn` | 8% |  | Of its full health |
-| A hay neighbour loses `hay_spread` | 60% |  | Of its full health, when the burning piece falls |
-| A wooden neighbour loses `wood_spread` | 35% |  | Of its full health, when the burning piece falls |
+| Hay that the fire jumps to loses `hay_spread` | 80% |  | Of its full health, then the fire goes out |
+| Wood that the fire jumps to loses `wood_spread` | 50% |  | Of its full health, then the fire goes out |
+| Along hay, the fire gets `hay_reach` | 4 |  | Pieces further, in both directions. The fortress has 16 pieces, 5 on each side with the corner towers |
+| Along wood, the fire gets `wood_reach` | 1 |  | Pieces further, in both directions |
+| From hay, jumps after `hay_jump` | 1s |  | To the next pieces |
+| From wood, jumps after `wood_jump` | 3s |  | To the next pieces |
 | On the Keep `keep_burn` | 20% |  | Of what the same material loses elsewhere |
 | On the Keep, goes out after `keep_seconds` | 5s |  | Since the last bite |
 
@@ -212,12 +231,13 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `ambush_from_wave` | 2 |  | Never comes before this wave |
-| Stronger every time `growth_per_ambush` | 2.5% |  | Health and damage, on top of the time before |
+| Stronger every time `growth_per_ambush` | 2.5% |  | Health, damage and XP, on top of the time before. The time between bites gets shorter by the same factor |
+| Shortest time between bites `min_attack_cd` | 0.4s |  | However often it came, and enraged too |
 | Time between rolls `check_every` | 30s |  | How often the chance below is rolled |
 | Chance per roll `ambush_chance` | 15% |  | That one comes |
 | Quiet time `quiet_time` | 120s |  | At least this long between two of them |
@@ -235,7 +255,7 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 
 `rules.bait`
 
-Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble, and the Butcher Mole does not care for it. Rotten eggs and fish work too.
+Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble. Bosses eat faster and come back for more. The Butcher Mole comes out of the ground for it and can be hit while it eats. Rotten eggs and fish work too.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -243,14 +263,18 @@ Rotten food on the ground holds monsters up: those on their way past stop and ea
 | Most eaters `bait_eaters` | 3 |  | Monsters that share one meal |
 | With all places taken `bait_seconds_full` | 3s |  | More mouths, shorter meal |
 | Smelled from `bait_range` | 5 units |  | One side of the fortress is 24 long |
+| A meal takes a boss `boss_meal_seconds` | 3s |  | However many eat with it |
+| Most meals of a boss `boss_meals` | 10 |  | One boss, one visit. After that it ignores rotten food |
 
 ### Loot
 
 `rules.loot`
 
-A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.
+A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. Either way it can also leave gold nuggets. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Mole: chance of cards `mole_cards` | 50% |  | Otherwise it drops a rare material |
+| Mole: chance of gold nuggets `mole_nugget_chance` | 50% |  | Besides the cards or the material |
+| Mole: most gold nuggets `mole_nuggets` | 6 |  | From 1 up to this many, each number equally likely |
 | Chance of a gift box `gift_chance` | 0.1% |  | Per kill, besides everything else |

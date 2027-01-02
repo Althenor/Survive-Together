@@ -12,16 +12,16 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most a backpack can slow you `max_slowdown` | 40% |  | Reached with a full backpack of the heaviest material. The owner set 40% as the absolute maximum |
+| Most a backpack can slow you `max_slowdown` | 40% |  | Reached with 30 of the heaviest material. The owner set 40% as the absolute maximum |
 | Weight of anything not listed `other_weight` | 3 |  | For materials missing from the list |
 
 ## How weight works
 
-Slowdown = 40% x (weight of everything carried / 300). 300 is a full backpack of 30 items at weight 10.
+Slowdown = 40% x (weight of everything carried / 300). 300 is 30 items at weight 10. How many items fit depends on the character: Wilson 20, Willow 15, Wolfgang 60, Wurt 30.
 
-It grows with every item, so half a backpack of rocks slows you by 20%. Emptying the backpack at the storage box ends it. Food, weapons, tools and the team's gold weigh nothing.
+It grows with every item, so 15 rocks slow you by 20%. Emptying the backpack at the storage box ends it. Food, weapons, tools and the team's gold weigh nothing.
 
-**Wolfgang** carries 2 times as much. The weight makes him up to 60% stronger and only up to 15% slower, both reached with 60 rocks. He drops it all when he becomes a werewolf.
+**Wolfgang** carries 60 items. The weight makes him up to 60% stronger and only up to 15% slower, both reached with 60 rocks. He drops it all when he becomes a werewolf.
 
 ## Materials
 

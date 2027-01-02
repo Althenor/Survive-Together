@@ -1,7 +1,7 @@
 -- scripts/components/bastion_werewolf.lua
 -- Wolfgang: at night, every hit he takes while badly hurt may turn him into a werewolf for a while. He is much faster and fights with
 -- claws, which also hurt teammates and the fortress. Afterwards he needs a rest before it can happen again.
--- At dawn he is himself again. Kills in this form give him some health back.
+-- At dawn he is himself again. Kills in this form give him back some health and hunger, and being hungry does not weaken him.
 -- Everything in his backpack falls to the ground when he changes.
 -- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint.
 
@@ -44,7 +44,10 @@ end
 function BastionWerewolf:OnKill()
     if not self.active then return end
     self.fed = self.fed + 1
-    if self.fed % DEF.kills_per_drain == 0 then self.inst.components.health:DoDelta(DEF.drain_heal, nil, "werewolf") end
+    if self.fed % DEF.kills_per_drain == 0 then
+        self.inst.components.health:DoDelta(DEF.drain_heal, nil, "werewolf")
+        if self.inst.components.hunger then self.inst.components.hunger:DoDelta(DEF.drain_food) end
+    end
     local copies = self:Power("whos_a_good_boy")
     if copies > 0 then self.inst.components.health:DoDelta(copies * POWERUPS.whos_a_good_boy.frenzy_heal, true, "whos_a_good_boy") end
     if self:Power("full_moon_subscription") <= 0 then return end
@@ -67,6 +70,7 @@ function BastionWerewolf:Apply()
     local inst = self.inst
     inst.components.locomotor:SetExternalSpeedMultiplier(inst, "bastion_werewolf", self.active and 1 + DEF.speed_bonus or 1)
     inst.components.auto_attacker:SetForm(self.active and DEF or nil)
+    if inst.components.bastion_berserk then inst.components.bastion_berserk:Refresh() end -- hunger counts again, or no longer
     local x, _, z = inst.Transform:GetWorldPosition()
     SpawnPrefab("weremoose_transform_fx").Transform:SetPosition(x, 0, z)
     inst:PushEvent("bastion_passive_changed")

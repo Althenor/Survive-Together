@@ -21,7 +21,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Backpack size `backpack_size` | 30 |  | Materials one player can carry, all kinds together. Food, weapons and tools are not counted |
+| Backpack size `backpack_size` | 30 |  | For characters without their own number on the characters page. This many of the heaviest material also give the full slowdown. Food, weapons and tools are not counted |
 | Drop-off range `drop_off_range` | 4 units |  | How close to the storage box the backpack empties |
 | Gems come from `gem_range` | 2.25 units |  | How close an experience gem must be before it comes to a player |
 

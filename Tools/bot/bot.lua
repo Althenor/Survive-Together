@@ -183,20 +183,21 @@ end
 function steps.backpack()
     local pack, storage = bot.components.bastion_backpack, world.components.bastion_storage
     bot.Transform:SetPosition(ax + 25, 0, az)
-    local free = bot.components.locomotor:GetRunSpeed() / bot.components.locomotor:GetExternalSpeedMultiplier() -- without a load
+    local free = TUNING.WILSON_RUN_SPEED -- without a load
     give("rocks", 40)
     local loaded = bot.components.locomotor:GetRunSpeed()
-    check("a backpack full of rocks slows the player", loaded < free * 0.65 and loaded > free * 0.59, string.format("speed %.1f to %.1f", free, loaded))
+    local slower = require("materials").Slowdown(pack.counts, bot) -- it also holds the wood from before
+    check("a backpack full of rocks slows the player", slower > 0.2 and math.abs(loaded / free - (1 - slower)) < 0.01, string.format("speed %.1f to %.1f", free, loaded))
     local x, _, z = bot.Transform:GetWorldPosition()
     local left = 0
     for _, e in ipairs(TheSim:FindEntities(x, 0, z, 6, { "_inventoryitem" }, { "INLIMBO" })) do
         if e.prefab == "rocks" then left = left + e.components.stackable:StackSize() end
     end
-    check("the backpack holds 30 and leaves the rest on the ground", pack:GetTotal() == 30 and left == 40 - in_pack("rocks"),
+    check("Wilson's backpack holds 20 and leaves the rest on the ground", pack:GetTotal() == 20 and left == 40 - in_pack("rocks"),
         string.format("%d carried, %d rocks on the ground", pack:GetTotal(), left))
     local rocks = in_pack("rocks")
     Sleep(1)
-    check("nothing is stored from far away", pack:GetTotal() == 30)
+    check("nothing is stored from far away", pack:GetTotal() == 20)
     local bx, _, bz = world.bastion_box.Transform:GetWorldPosition()
     local real, heard = bot.SoundEmitter, {}
     bot.SoundEmitter = setmetatable({ PlaySound = function(_, sound, ...) heard[sound] = true; return real:PlaySound(sound, ...) end },
@@ -841,7 +842,7 @@ function steps.mole()
         bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
         local victim = SpawnPrefab("horde_butcher_mole")
         victim.Transform:SetPosition(ax + 4, 0, az - 4)
-        local got = Loot.OnDeath(victim, roll, tier_roll, 1)
+        local got = Loot.OnDeath(victim, roll, tier_roll, 1, 1)
         victim:Remove()
         return got
     end
@@ -861,6 +862,17 @@ function steps.mole()
         check("which goes into the backpack", in_pack(rare) == had + 1, in_pack(rare))
     end
     bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
+    local left, lying = Loot.Nuggets(ax + 4, az - 4, 0, 0.7), 0 -- the fifth of six numbers
+    for _, e in ipairs(TheSim:FindEntities(ax + 4, 0, az - 4, 3)) do
+        if e.prefab == "goldnugget" then lying = lying + e.components.stackable:StackSize(); e:Remove() end
+    end
+    check("and it can leave gold nuggets", left == 5 and lying == 5, lying)
+    local first, later = Ambush.Start(bot, 1), Ambush.Start(bot, 1, Ambush.Growth(10))
+    local u1, u2 = first.components.horde_unit, later.components.horde_unit
+    check("the eleventh mole is x1.28 stronger and worth more XP", later.components.health.maxhealth == 1024 and math.abs(u2.attack_damage / u1.attack_damage - 1.025 ^ 10) < 0.001 and u1.xp_value == 80 and u2.xp_value == 102,
+        string.format("%d health, %.1f damage, %d XP", later.components.health.maxhealth, u2.attack_damage, u2.xp_value))
+    first:Remove()
+    later:Remove()
     local bx, _, bz = bot.Transform:GetWorldPosition()
     local gift = Loot.Gift(bx + 6, bz)
     Sleep(1)
@@ -1191,7 +1203,7 @@ function steps.stats()
         Sleep(0.2) -- DST sets the hunger of Wurt a moment later
         local health, hunger = w.components.health.maxhealth, w.components.hunger
         local a_day = hunger.hungerrate * hunger.burnrate * hunger.burnratemodifiers:Get() * TUNING.TOTAL_DAY_TIME
-        if health ~= def.dst_health or hunger.max ~= def.dst_hunger or math.abs(a_day - 75) > 0.5 then
+        if health ~= def.base_health or w.components.health.currenthealth ~= health or hunger.max ~= def.dst_hunger or math.abs(a_day - 75) > 0.5 then
             wrong[#wrong + 1] = string.format("%s: %d health, %d hunger, %.1f used a day", who, health, hunger.max, a_day)
         end
         w:Remove()
@@ -1214,6 +1226,7 @@ function steps.firestarter()
     end
     Sleep(0.5)
     for _, p in ipairs({ w, friend }) do p:StopUpdatingComponent(p.components.auto_attacker) end
+    for _, mob in ipairs(mobs) do mob.components.bastion_burning:Stop() end -- she may have lit one already
     local blasts, harm, trait = 0, 0, w.components.bastion_firestarter
     mobs[2]:ListenForEvent("healthdelta", function(_, d) if d.cause == "willow_blast" then blasts = blasts + 1 end end)
     friend:ListenForEvent("healthdelta", function(_, d) if d.cause == "willow_blast" then harm = harm - d.amount end end)
@@ -2006,10 +2019,21 @@ function steps.berserk()
         rocks.components.stackable:SetStackSize(35)
         w.components.inventory:GiveItem(rocks)
     end
-    check("he carries twice as much, and a heavy backpack makes him just as strong", pack:GetTotal() == 60 and berserk:GetRage() == 0 and math.abs(procs.rage_bonus - 0.6) < 0.001
+    check("he carries 60 items, and a heavy backpack makes him just as strong", pack:GetTotal() == 60 and berserk:GetRage() == 0 and math.abs(procs.rage_bonus - 0.6) < 0.001
         and math.abs(w.components.locomotor:GetRunSpeed() / speed - 0.85) < 0.01, string.format("%d items, +%d%% damage, speed %.1f to %.1f", pack:GetTotal(), procs.rage_bonus * 100, speed, w.components.locomotor:GetRunSpeed()))
     for _ = 1, 13 do w:PushEvent("bastion_kill", {}) end
     check("kills on top of it add nothing more", math.abs(procs.rage_bonus - 0.6) < 0.001)
+    local hunger = w.components.hunger
+    hunger:SetPercent(0.4) -- ten kills as a werewolf do not bring him above half
+    local weak = procs.rage_bonus
+    w.components.bastion_werewolf:Begin()
+    for _ = 1, 10 do w:PushEvent("bastion_kill", {}) end
+    local wolf_bonus, fed = procs.rage_bonus, hunger.current - hunger.max * 0.4
+    w.components.bastion_werewolf:End()
+    local after = procs.rage_bonus
+    hunger:SetPercent(0.8)
+    check("hungry, he has half of the extra damage, but not as a werewolf, whose kills feed him", math.abs(weak - 0.3) < 0.001 and math.abs(wolf_bonus - 0.6) < 0.001 and fed > 9.5 and fed <= 10
+        and math.abs(after - 0.3) < 0.001 and math.abs(procs.rage_bonus - 0.6) < 0.001, string.format("+%d%%, werewolf +%d%%, %.1f food, again +%d%%, fed +%d%%", weak * 100, wolf_bonus * 100, fed, after * 100, procs.rage_bonus * 100))
     w:Remove()
 end
 
@@ -2110,10 +2134,10 @@ function steps.interface()
         hud.icons[2].button.onlosefocusfn()
         assert(grey() == "grey colour grey colour colour", "wrong icons with the broadsword: " .. grey())
         assert(not hud.icons[2].wash.shown and hud.icons[2].edge_colour[1] == hud.icons[2].colour[1], "the icon is still grey")
-        me._bastion_backpack = { log = 30 }
+        me._bastion_backpack = { log = require("materials").BackpackSize(me) }
         me:PushEvent("bastion_backpack_updated")
         assert(hint():find("Backpack full"), "no warning about a full backpack")
-        assert(hud.backpack_slower:GetString() == "20% slower", "wrong slowdown: " .. hud.backpack_slower:GetString())
+        assert(hud.backpack_slower:GetString() == string.format("%d%% slower", math.floor(me._bastion_backpack.log * 2 / 3 + 0.5)), "wrong slowdown: " .. hud.backpack_slower:GetString())
         local who = me.prefab
         me.prefab, me._bastion_backpack = "wolfgang", { rocks = 30 }
         me:PushEvent("bastion_backpack_updated")
@@ -2557,6 +2581,29 @@ function steps.bait()
         for _, m in ipairs(mobs) do m:Remove() end
         if food:IsValid() then food:Remove() end
     end
+    -- The Butcher Mole comes out of the ground for it, twice, and only then goes on to the player
+    bot.components.health:SetInvincible(true) -- until steps.wild
+    bot.Transform:SetPosition(mx + ox * 9, 0, mz + oz * 9)
+    local meal = SpawnPrefab("spoiled_food")
+    meal.components.stackable:SetStackSize(2)
+    meal.Transform:SetPosition(mx, 0, mz)
+    local mole = require("ambush").Start(bot, 1)
+    mole.entity:SetCanSleep(false)
+    mole.Transform:SetPosition(mx - ox * 4, 0, mz - oz * 4)
+    mole.components.health:SetMaxHealth(100000)
+    local digger, unit = mole.components.bastion_burrower, mole.components.horde_unit
+    local out = wait_until(function() return digger.state == "feast" end, 6)
+    local came, near_food = GetTime(), mole:GetDistanceSqToPoint(mx, 0, mz) < 2 ^ 2
+    Sleep(1)
+    local before = mole.components.health.currenthealth
+    mole.components.health:DoDelta(-50)
+    local hurt = math.abs(before - mole.components.health.currenthealth - 50) < 0.01
+    local ate = wait_until(function() return not meal:IsValid() end, 10)
+    local lasted = GetTime() - came
+    check("rotten food brings the Butcher Mole out of the ground, for three seconds a piece", out and near_food and hurt and ate and unit.meals == 2 and lasted > 5.8 and lasted < 7.8, string.format("%s meals in %.1f seconds, out %s, at the food %s, hurt %s (%.1f), ate %s", tostring(unit.meals), lasted, tostring(out), tostring(near_food), tostring(hurt), before, tostring(ate)))
+    check("then it goes on to the player", wait_until(function() return digger.state == "up" and mole:GetDistanceSqToInst(bot) < 3 ^ 2 end, 8), digger.state)
+    mole:Remove()
+    if meal:IsValid() then meal:Remove() end
     bot:StartUpdatingComponent(bot.components.auto_attacker)
     bot.Transform:SetPosition(ax + 4, 0, az + 4)
     again()
@@ -2649,12 +2696,26 @@ function steps.wall_fire()
         return wall.is_destroyed
     end, 9)
     check("the wall burns down in about five seconds", wall.is_destroyed and GetTime() - start < 1 / F.hay_burn + 1 and not wall._net_fire:value(), string.format("%.1f seconds", GetTime() - start))
-    check("and its neighbours are badly damaged", math.abs(gate.hp - gate.max_hp * (1 - F.hay_spread)) < 1 and math.abs(tower.hp - tower.max_hp * (1 - F.hay_spread)) < 1 and not gate.fire, string.format("gate %d/%d, tower %d/%d", gate.hp, gate.max_hp, tower.hp, tower.max_hp))
+    wait_until(function()
+        for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+        for _, e in ipairs(world.bastion_pads) do if e.components.bastion_pad.fire then return false end end
+        return true
+    end, 9)
+    local burnt, whole = 0, 0
+    for _, e in ipairs(world.bastion_pads) do
+        local bp = e.components.bastion_pad
+        if require("walls").BLOCKS[bp.pad_type] then
+            if bp.is_destroyed or bp.hp < bp.max_hp * 0.25 then burnt = burnt + 1 elseif bp.hp == bp.max_hp then whole = whole + 1 end
+        end
+    end
+    check("the fire runs over more than a whole side of the fortress", burnt == 9 and whole == 7, string.format("%d pieces burnt, %d whole", burnt, whole))
+    check("and the next pieces are badly damaged, but stand", not gate.is_destroyed and not tower.is_destroyed and math.abs(gate.hp - gate.max_hp * (1 - F.hay_spread)) < 1 and math.abs(tower.hp - tower.max_hp * (1 - F.hay_spread)) < 1 and not gate.fire, string.format("gate %d/%d, tower %d/%d", gate.hp, gate.max_hp, tower.hp, tower.max_hp))
     local other = find_pad("WALL", -5, -12)
     WallFire.Draw(other, "WALL", true) -- a server without a player does not draw them itself
     local drawn = other.flames and #other.flames
     WallFire.Draw(other, "WALL", false)
     check("everyone sees six flames, until it is out", drawn == 6 and other.flames == nil, drawn)
+    WallFire.Stop(other); other.is_destroyed = false
     other.tier = 2; other.max_hp = other:ComputeMaxHP(2); other.hp = other.max_hp
     WallFire.Ignite(other)
     Sleep(4)

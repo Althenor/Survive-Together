@@ -65,6 +65,9 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self.backpack = right_root:AddChild(Widget("st_backpack"))
     self.backpack:SetPosition(-46, 100)
     self.inst:ListenForEvent("bastion_backpack_updated", function() self:ShowBackpack() end, owner)
+    self.inst:ListenForEvent("hungerdelta", function()
+        if Materials.WellFed(owner) ~= self.well_fed then self:ShowBackpack() end -- Wolfgang
+    end, owner)
     self:ShowBackpack()
     self.inst:ListenForEvent("bastion_unlocks_updated", function() self:ShowLocked() end, owner)
     self:ShowLocked()
@@ -173,11 +176,12 @@ function HUD:ShowBackpack()
     local size, slower, stronger = Materials.BackpackSize(self.owner), Materials.Slowdown(counts, self.owner)
     local more = stronger > 0 and 16 or 0 -- room for Wolfgang's extra line
     self.backpack_full = total >= size
+    self.well_fed = Materials.WellFed(self.owner)
     Card.Box(self.backpack_rows, 84, 58 + more, BACK, 0, -9 - more / 2)
     Card.Label(self.backpack_rows, CHATFONT, 16, "Backpack", Card.CREAM, 0, 10, 84, 18)
     Card.Label(self.backpack_rows, HEADERFONT, 20, string.format("%d / %d", total, size), self.backpack_full and Card.RED or Card.GOLD, 0, -8, 84, 20)
     slower, stronger = math.floor(slower * 100 + 0.5), math.floor(stronger * 100 + 0.5)
-    if stronger > 0 then self.backpack_stronger = Card.Label(self.backpack_rows, CHATFONT, 16, string.format("+%d%% damage", stronger), Card.GOLD, 0, -42, 90, 18) end
+    if stronger > 0 then self.backpack_stronger = Card.Label(self.backpack_rows, CHATFONT, 16, string.format(self.well_fed < 1 and "+%d%% (hungry)" or "+%d%% damage", stronger), self.well_fed < 1 and Card.RED or Card.GOLD, 0, -42, 90, 18) end
     self.backpack_slower = Card.Label(self.backpack_rows, CHATFONT, 16, slower > 0 and string.format("%d%% slower", slower) or "", Card.RED, 0, -26, 84, 18)
     for i = 1, math.min(#kinds, BACKPACK_ROWS) do
         local y = -20 - more - i * 40

@@ -176,12 +176,12 @@ local PASSIVE_TEXT = {
             Pct(d.ignite_chance), Pct(d.explode_chance), Pct(d.blast_share), Pct(RESISTS.CHARACTERS.willow.fire))
     end,
     wolfgang = function(d)
-        return string.format("Kills and a heavy backpack, %s the size, make you stronger but slower: up to +%s damage, %s slower. Kills fade after %d seconds. Badly hurt: werewolf form.",
-            d.backpack_times == 2 and "twice" or string.format("%.3g times", d.backpack_times), Pct(d.damage_at_full), Pct(d.slow_at_full), d.calm_after) .. Resists("wolfgang")
+        return string.format("Kills and a heavy backpack (%d items) give up to +%s damage, but only +%s at %s hunger or less, and make you up to %s slower. Kills fade after %d seconds. Badly hurt: werewolf form.",
+            d.backpack_items, Pct(d.damage_at_full), Pct(d.damage_at_full * (1 - d.hungry_damage)), Pct(d.hungry_below), Pct(d.slow_at_full), d.calm_after) .. Resists("wolfgang")
     end,
     werewolf = function(d)
-        return string.format("At night, each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Every %d kills heal you for %d. Drops your backpack, hurts teammates and the fort.",
-            Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest, d.kills_per_drain, d.drain_heal)
+        return string.format("At night, each hit below %s health: %s chance to be a werewolf for %ds. %s faster, %d swipes all around, %ds rest. Every %d kills give %d health and %d food. Drops your backpack, hurts teammates and the fort.",
+            Pct(d.below_health), Pct(d.form_chance), d.form_seconds, Pct(d.speed_bonus), d.swipes, d.swipe_rest, d.kills_per_drain, d.drain_heal, d.drain_food)
     end,
     wurt = function(d)
         local armor = 0

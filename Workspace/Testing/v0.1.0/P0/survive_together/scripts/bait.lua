@@ -1,6 +1,7 @@
 -- scripts/bait.lua
 -- Rotten food on the ground: monsters on their way past stop and eat it. One piece of a stack is one meal, for a few of them
--- at once. A monster eats only once. Server only; components/horde_unit.lua does the walking. The numbers are in defs/enemies.lua.
+-- at once. A monster eats only once, a boss several times. Server only; components/horde_unit.lua does the walking, and
+-- components/bastion_burrower.lua for the Butcher Mole. The numbers are in defs/enemies.lua.
 
 local RULES = require("defs/enemies").BAIT
 local Walls = require("walls")
@@ -16,6 +17,8 @@ function M.Add(item)
     baits[item] = { eaters = {}, done = 0 }
     item:ListenForEvent("onremove", function() baits[item] = nil end)
 end
+
+local function IsBoss(unit) return unit.stats ~= nil and unit.stats.boss == true end
 
 local function Lies(item) return item:IsValid() and not item:IsInLimbo() end
 
@@ -64,13 +67,18 @@ function M.Eat(unit, dist)
     local item, now = unit.meal, GetTime()
     local bait = baits[item]
     bait.eaters[unit] = now
-    local n = 0
+    local n, boss = 0, false
     for _, bite in pairs(bait.eaters) do if bite and now - bite < STILL then n = n + 1 end end
-    bait.done = bait.done + math.min(STILL, now - (bait.last or now)) / (n >= RULES.bait_eaters and RULES.bait_seconds_full or RULES.bait_seconds)
+    for eater, bite in pairs(bait.eaters) do boss = boss or bite and IsBoss(eater) end
+    local seconds = boss and RULES.boss_meal_seconds or n >= RULES.bait_eaters and RULES.bait_seconds_full or RULES.bait_seconds
+    bait.done = bait.done + math.min(STILL, now - (bait.last or now)) / seconds
     bait.last = now
     if bait.done >= 1 then
         for eater, bite in pairs(bait.eaters) do
-            if bite then eater.fed = true end
+            if bite then
+                eater.meals = (eater.meals or 0) + 1
+                eater.fed = eater.meals >= (IsBoss(eater) and RULES.boss_meals or 1)
+            end
             eater.meal = nil
         end
         bait.eaters, bait.done, bait.last = {}, 0, nil

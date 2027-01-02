@@ -48,7 +48,7 @@ return function(src, name, scripts, env_names)
   end
   TheNet = {IsDedicated = function() return false end}
   TheInput = {AddKeyDownHandler = noop}
-  TheSim, AllPlayers, SpawnPrefab, STRINGS = {}, {}, noop, {NAMES = {}, ACTIONS = {}}
+  TheSim, AllPlayers, SpawnPrefab, STRINGS, TUNING = {}, {}, noop, {NAMES = {}, ACTIONS = {}}, {}
   State, EventHandler, ActionHandler = noop, noop, noop -- stategraph.lua
   ACTIONS = {DROP = {}, DEPLOY = {}}
   package.preload["widgets/redux/characterselect"] = function() return {} end -- a Klei file that modmain changes

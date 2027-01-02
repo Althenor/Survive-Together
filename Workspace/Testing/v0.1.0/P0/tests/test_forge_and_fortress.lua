@@ -523,7 +523,15 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     eq(w.attacker:HoldWeapon("iron_broadsword"), false); eq(w.attacker.held, "sledgehammer"); eq(WeaponWork.Job(p), nil)
     for _ = 1, 100 do w.attacker:OnUpdate(0.1) end
     for _, shot in ipairs(w.shots) do eq(shot.id, "werewolf") end
-    w.kill(); w.now = 30; w.later()
+    local food, healed = 0, 0
+    p.components.hunger = { DoDelta = function(_, n) food = food + n end }
+    p.components.health.DoDelta = function(_, n, _, cause) if cause == "werewolf" then healed = healed + n end end
+    for _ = 1, 9 do w.kill() end
+    eq(food, 0); eq(healed, 0)
+    w.kill(); eq(food, 10); eq(healed, 10)
+    for _ = 1, 10 do w.kill() end
+    eq(food, 20); eq(healed, 20)
+    w.now = 30; w.later()
     eq(wolf.active, false); eq(p.components.locomotor.bastion_werewolf, 1)
     w.attacker:OnUpdate(1); eq(w.shots[#w.shots].id, "sledgehammer"); eq(WeaponWork.Job(p).action, "MINE")
     eq(w.attacker:HoldWeapon("iron_broadsword"), true)
@@ -565,7 +573,7 @@ test("werewolf upgrades: more swipes, a shorter rest, and kills that make his cl
     w.hurt(0.3, 0.2); eq(wolf.active, true)
     local before = w.p.components.health.lost
     for _ = 1, 10 do w.kill() end
-    eq(round(procs:GetClawMultiplier()), "1.80"); eq(w.p.components.health.lost, before - 20 - 15) -- and 15 for every tenth kill
+    eq(round(procs:GetClawMultiplier()), "1.80"); eq(w.p.components.health.lost, before - 20 - 10) -- and 10 for every tenth kill
     for _ = 1, 50 do w.kill() end
     eq(round(procs:GetClawMultiplier()), "3.00")
     for swipe, want in ipairs({ "3.00", "3.90", "4.80" }) do w.attacker.form_swipes = swipe - 1; eq(round(procs:GetClawMultiplier()), want) end -- each swipe in a row is stronger
@@ -1087,8 +1095,19 @@ test("wolfgang: every kill adds damage and a little weight, and calming down tak
     eq(hit(), 105); eq(speed < 1, true)
     for _ = 1, 20 do on.bastion_kill() end
     eq(hit(), 160); eq(string.format("%.2f", speed), "0.85")
-    now = 3; b:Tick(); eq(strength, 100)
-    for t = 4, 60 do now = t; b:Tick() end
+    now = 5.9; b:Tick(); eq(strength, 100)
+    -- Hungry at half a stomach or less: half the extra damage, just as slow. Not as a werewolf.
+    p.prefab = "wolfgang"
+    local food = 0.5
+    p.components.hunger = { GetPercent = function() return food end }
+    on.hungerdelta(); eq(hit(), 130); eq(string.format("%.2f", speed), "0.85")
+    p.components.bastion_werewolf = { active = true }; on.hungerdelta(); eq(procs.rage_bonus, 0.6)
+    p.components.bastion_werewolf = nil; on.hungerdelta(); eq(hit(), 130)
+    food = 0.51; on.hungerdelta(); eq(hit(), 160)
+    eq(select(2, Materials.Slowdown({ rocks = 60 }, p)), 0.6); food = 0.2; eq(select(2, Materials.Slowdown({ rocks = 60 }, p)), 0.3)
+    eq(Materials.WellFed({ prefab = "wilson", components = p.components }), 1)
+    p.components.hunger = nil; on.hungerdelta()
+    for t = 6, 60 do now = t; b:Tick() end
     eq(strength, 50); eq(speed, 1); eq(hit(), 100)
     -- A heavy backpack does the same, and both together stop at full strength
     p.prefab, p.components.bastion_berserk = "wolfgang", b
@@ -1100,7 +1119,8 @@ test("wolfgang: every kill adds damage and a little weight, and calming down tak
     eq(hit(), 160)
     strength = 50; on.mightinessdelta()
     pack:Add("rocks", 30); eq(hit(), 160); eq(string.format("%.2f", speed), "0.85"); eq(pack:GetTotal(), 60)
-    eq(Materials.BackpackSize(p), 60); eq(Materials.BackpackSize({ prefab = "wilson" }), 30)
+    eq(Materials.BackpackSize(p), 60); for who, size in pairs({ wilson = 20, willow = 15, wurt = 30, woodie = 30 }) do eq(Materials.BackpackSize({ prefab = who }), size) end
+    eq(string.format("%.3f", Materials.Slowdown({ rocks = 20 }, { prefab = "wilson" })), "0.267"); eq(Materials.Slowdown({ rocks = 15 }, { prefab = "willow" }), 0.2)
     local stone = SpawnPrefab("rocks")
     p.components.inventory:GiveItem(stone); eq(pack:GetTotal(), 60); eq(stone.removed, nil) -- full
     -- Changing into the werewolf drops it all

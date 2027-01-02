@@ -215,6 +215,29 @@ test("mole: every time it comes it is 2.5% stronger than the last time", functio
     local Ambush = require("ambush")
     eq(Ambush.Growth(nil), 1); eq(Ambush.Growth(0), 1)
     eq(math.abs(Ambush.Growth(1) - 1.025) < 1e-9, true); eq(math.abs(Ambush.Growth(10) - 1.025 ^ 10) < 1e-9, true)
+    local function near(a, b) eq(math.abs(a - b) < 1e-9, true) end
+    near(Ambush.Cooldown(0.8, 1), 0.8); near(Ambush.Cooldown(0.8, Ambush.Growth(1)), 0.8 / 1.025)
+    near(Ambush.Cooldown(0.8, Ambush.Growth(28)), 0.8 / 1.025 ^ 28); near(Ambush.Cooldown(0.8, Ambush.Growth(29)), 0.4); near(Ambush.Cooldown(0.8, 100), 0.4)
+end)
+
+test("mole: half of them leave 1 to 6 gold nuggets, besides the cards or the material", function()
+    local Loot, LOOT, world, spawn = require("loot"), require("defs/enemies").LOOT, TheWorld, SpawnPrefab
+    local dropped = {}
+    TheWorld = { PushEvent = function() end }
+    SpawnPrefab = function(id) dropped[#dropped + 1] = id; return NewEntity(0, 0) end
+    local real = require("fort_upgrades").Power
+    require("fort_upgrades").Power = function() return 0 end
+    eq(Loot.Nuggets(0, 0, LOOT.mole_nugget_chance, 0), 0); eq(#dropped, 0)
+    local seen = {}
+    for i = 0, 5 do
+        dropped = {}
+        local n = Loot.Nuggets(0, 0, 0, (i + 0.5) / 6)
+        eq(n, i + 1); eq(#dropped, n); seen[dropped[n]] = true
+    end
+    eq(Loot.Nuggets(0, 0, 0, 1), 6)
+    eq(next(seen), "goldnugget"); eq(next(seen, "goldnugget"), nil)
+    require("fort_upgrades").Power = real
+    TheWorld, SpawnPrefab = world, spawn
 end)
 
 test("rotten food: two monsters eat for five seconds, three for three, a fourth walks on, and nobody eats twice", function()
@@ -260,6 +283,18 @@ test("rotten food: two monsters eat for five seconds, three for three, a fourth 
     eq(Bait.Eat({ meal = other }, 3), false)
     other.held = true; eq((Bait.Find(far, 2, 0)), nil)
     other:Remove()
+    -- A boss takes three seconds and comes back for more, up to ten times
+    local RULES = require("defs/enemies").BAIT
+    local plenty, boss = Food(0, 20), Mob()
+    boss.stats = { boss = true }
+    for meal = 1, RULES.boss_meals do
+        eq((Bait.Find(boss, 2, 0)), plenty)
+        local start = clock
+        while boss.meal do Bait.Eat(boss, 1); clock = clock + 0.1 end
+        eq(math.abs(clock - start - RULES.boss_meal_seconds) < 0.35, true); eq(boss.meals, meal)
+    end
+    eq((Bait.Find(boss, 2, 0)), nil); eq(RULES.boss_meals, 10); eq(RULES.boss_meal_seconds, 3)
+    plenty:Remove()
     GetTime = real
 end)
 
@@ -494,34 +529,74 @@ end)
 
 local function near(a, b) if math.abs(a - b) > 1e-6 then error(a .. " is not " .. b, 2) end end
 
-test("burning walls: hay is gone in five seconds, wood lasts longer, stone does not burn, and the neighbours suffer", function()
-    local WallFire, F = require("wall_fire"), require("defs/enemies").WALL_FIRE
-    TheWorld.bastion_pads = {}
-    local function piece(x, kind, tier)
-        local e, tick = NewEntity(x, 12), nil
+test("burning walls: fire runs along more than a whole side of hay, only to the next piece of wood, and never past stone", function()
+    local WallFire, F, Damage = require("wall_fire"), require("defs/enemies").WALL_FIRE, require("damage")
+    local pads
+    local draw = WallFire.Draw
+    WallFire.Draw = function() end -- the bot draws them in the real engine
+    local function piece(x, z, kind, tier)
+        local e = NewEntity(x, z)
         e.DoPeriodicTask = function(_, _, fn) e.tick = fn; return { Cancel = function() e.tick = nil end } end
         e.components.bastion_pad = require("components/bastion_pad")(e)
         e.components.bastion_pad:Setup(1, kind, nil, tier)
-        TheWorld.bastion_pads[#TheWorld.bastion_pads + 1] = e
-        return e, e.components.bastion_pad
+        pads[#pads + 1] = e
+        return e.components.bastion_pad
     end
-    local function burn(e) local n = 0; while e.tick do e.tick(); n = n + 0.5 end; return n end
-    local e, hay = piece(0, "WALL", 1)
-    local _, near_hay = piece(5, "GATE", 1)
-    local _, near_wood = piece(-5, "WALL", 2)
-    local _, far = piece(11, "WALL", 1)
-    eq(WallFire.Ignite(hay), true); eq(WallFire.Ignite(hay), false)
-    eq(burn(e), 1 / F.hay_burn); eq(hay.is_destroyed, true)
-    near(near_hay.hp / near_hay.max_hp, 1 - F.hay_spread); near(near_wood.hp / near_wood.max_hp, 1 - F.wood_spread); eq(far.hp, far.max_hp)
-    local w, wood = piece(40, "WALL", 2)
-    WallFire.Ignite(wood); eq(burn(w) > 10, true)
-    TheWorld.state.israining = true                         -- rain: twice as long, and half the damage to the neighbour
-    local r, wet = piece(140, "WALL", 1)
-    local _, beside = piece(145, "GATE", 1)
-    WallFire.Ignite(wet); near(burn(r), 1 / (F.hay_burn * require("damage").Rain())); near(beside.hp / beside.max_hp, 1 - F.hay_spread * require("damage").Rain())
+    -- The real fortress, all of one material. Returns its pieces by place
+    local function fort(tier)
+        pads = {}
+        TheWorld.bastion_pads = pads
+        local at = {}
+        for _, p in ipairs(require("defs/pads").FORTRESS.pads) do
+            if require("walls").BLOCKS[p.type] then at[p.dx .. "," .. p.dz] = piece(p.dx, p.dz, p.type, tier) end
+        end
+        return at
+    end
+    -- Until every fire is out. Returns seconds, and the most pieces that burned at once
+    local function burn()
+        local n, most = 0, 0
+        while true do
+            local lit = {}
+            for _, e in ipairs(pads) do if e.tick then lit[#lit + 1] = e end end
+            if #lit == 0 then return n, most end
+            most, n = math.max(most, #lit), n + 0.5
+            for _, e in ipairs(lit) do if e.tick then e.tick() end end
+        end
+    end
+    local function count()
+        local gone, hurt, whole = 0, 0, 0
+        for _, e in ipairs(pads) do
+            local bp = e.components.bastion_pad
+            if bp.is_destroyed then gone = gone + 1 elseif bp.hp < bp.max_hp then hurt = hurt + 1 else whole = whole + 1 end
+        end
+        return gone .. " " .. hurt .. " " .. whole
+    end
+
+    local hay = fort(1)
+    eq(WallFire.Ignite(hay["5,12"]), true); eq(WallFire.Ignite(hay["5,12"]), false)
+    local seconds, most = burn()
+    eq(count(), "1 8 7"); eq(hay["5,12"].is_destroyed, true); eq(seconds <= 9, true); eq(most >= 5, true)
+    for _, place in ipairs({ "11,11", "0,12", "-5,12", "-11,11", "-12,5", "12,5", "12,0", "12,-5" }) do near(hay[place].hp / hay[place].max_hp, 1 - F.hay_spread) end
+    hay["5,12"].is_destroyed = false; hay["5,12"].hp = 1
+    WallFire.Ignite(hay["0,12"]); burn(); eq(hay["-5,12"].is_destroyed, true); eq(hay["11,11"].is_destroyed, true) -- a second fire brings it all down
+
+    local wood = fort(2)
+    WallFire.Ignite(wood["5,12"]); eq(burn() > 10, true); eq(count(), "1 2 13")
+    near(wood["0,12"].hp / wood["0,12"].max_hp, 1 - F.wood_spread)
+
+    local mixed = fort(1) -- stone on one side, wood on the other
+    mixed["0,12"]:Setup(1, "GATE", nil, 3); mixed["11,11"]:Setup(1, "TOWER", "ballista", 2)
+    WallFire.Ignite(mixed["5,12"]); burn(); eq(count(), "1 1 14"); near(mixed["11,11"].hp / mixed["11,11"].max_hp, 1 - F.wood_spread)
+    eq(WallFire.Ignite(mixed["0,12"]), false)
+
+    TheWorld.state.israining = true -- rain halves speed, distance and damage
+    local wet = fort(1)
+    WallFire.Ignite(wet["5,12"]); eq(burn(), 1 / (F.hay_burn * Damage.Rain())); eq(count(), "1 4 11"); near(wet["0,12"].hp / wet["0,12"].max_hp, 1 - F.hay_spread * Damage.Rain())
     TheWorld.state.israining = nil
-    local _, stone = piece(60, "WALL", 3); eq(WallFire.Ignite(stone), false)
-    local k, keep = piece(80, "CITADEL", 1)                 -- the Keep only loses a part, and dawn puts a fire out
-    WallFire.Ignite(keep); eq(burn(k), F.keep_seconds); near(keep.hp / keep.max_hp, 1 - F.hay_burn * F.keep_burn * F.keep_seconds)
-    local d, late = piece(100, "WALL", 1); WallFire.Ignite(late); d.tick(); late:OnDawn(); eq(d.tick, nil); eq(late.hp, late.max_hp)
+
+    pads = {}; TheWorld.bastion_pads = pads
+    local keep = piece(0, 0, "CITADEL", 1); local beside = piece(5, 0, "WALL", 1)
+    WallFire.Ignite(keep); eq(burn(), F.keep_seconds); near(keep.hp / keep.max_hp, 1 - F.hay_burn * F.keep_burn * F.keep_seconds); eq(beside.hp, beside.max_hp)
+    local late = piece(100, 0, "WALL", 1); WallFire.Ignite(late); pads[3].tick(); late:OnDawn(); eq(pads[3].tick, nil); eq(late.hp, late.max_hp)
+    WallFire.Draw = draw
 end)

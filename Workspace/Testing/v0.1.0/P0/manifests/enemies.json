@@ -100,11 +100,15 @@
     },
     "wall_fire": {
       "name": "Burning walls",
-      "about": "The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nothing puts that out before dawn. The Horror that lit it disappears and brings no experience, gold or drops. At stone, and at a piece that already burns, it stays and bites. When such a piece has burned down, both of its neighbours take heavy damage, by their own material, but do not catch fire. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.",
+      "about": "The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nobody can put that out. The Horror that lit it disappears and brings no experience, gold or drops. At stone, and at a piece that already burns, it stays and bites. The bitten piece burns down. While pieces burn, the fire jumps to their neighbours: along hay it runs over more than one whole side of the fortress, along wood it only reaches the next piece, and stone stops it. What caught fire this way is badly damaged, but the fire goes out before it falls, unless it was damaged already. Where hay meets wood, the fire ends at the first wooden piece. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.",
       "hay_burn": 0.2,
       "wood_burn": 0.08,
-      "hay_spread": 0.6,
-      "wood_spread": 0.35,
+      "hay_spread": 0.8,
+      "wood_spread": 0.5,
+      "hay_reach": 4,
+      "wood_reach": 1,
+      "hay_jump": 1,
+      "wood_jump": 3,
       "keep_burn": 0.2,
       "keep_seconds": 5
     },
@@ -130,9 +134,10 @@
     },
     "ambush": {
       "name": "Ambush",
-      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
+      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
       "ambush_from_wave": 2,
       "growth_per_ambush": 0.025,
+      "min_attack_cd": 0.4,
       "check_every": 30,
       "ambush_chance": 0.15,
       "quiet_time": 120,
@@ -148,16 +153,20 @@
     },
     "bait": {
       "name": "Rotten food",
-      "about": "Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble, and the Butcher Mole does not care for it. Rotten eggs and fish work too.",
+      "about": "Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble. Bosses eat faster and come back for more. The Butcher Mole comes out of the ground for it and can be hit while it eats. Rotten eggs and fish work too.",
       "bait_seconds": 5,
       "bait_eaters": 3,
       "bait_seconds_full": 3,
-      "bait_range": 5
+      "bait_range": 5,
+      "boss_meal_seconds": 3,
+      "boss_meals": 10
     },
     "loot": {
       "name": "Loot",
-      "about": "A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.",
+      "about": "A killed Butcher Mole either gives every player a choice of cards, with better odds than a level-up, or drops a material. Either way it can also leave gold nuggets. What it and the other monsters drop, and how often, is under Rarity. Any monster, the mole included, can also drop a gift box. Walk up to it, and every player picks a card, as for a new level.",
       "mole_cards": 0.5,
+      "mole_nugget_chance": 0.5,
+      "mole_nuggets": 6,
       "gift_chance": 0.001
     }
   }

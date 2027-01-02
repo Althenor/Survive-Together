@@ -13,6 +13,7 @@ local TowerPlans = require("tower_plans")
 local Lookout = require("lookout")
 local POWERUPS = require("defs/powerups")
 local WallFire = require("wall_fire")
+local GameOver = require("game_over")
 
 local FORT = require("defs/fortress")
 local TOWER_BRANCHES, STRUCTURES, RULES = FORT.TOWERS, FORT.STRUCTURES, FORT.RULES
@@ -186,6 +187,7 @@ function BastionPad:TryBuildOrUpgrade(player)
     if TheWorld.state.isnight then
         return false, "I cannot build during the night siege!"
     end
+    if self.pad_type == "CITADEL" and self.is_destroyed then return false, "It has fallen. We can put it back up at dawn." end
     local cost = self:GetUpgradeCost()
     if cost == nil then return false, "That is fully upgraded." end
     local paid, msg = Materials.Pay(cost, player)
@@ -221,7 +223,7 @@ function BastionPad:TakeDamage(dmg, attacker, id)
         self.is_destroyed = true
         if self.pad_type == "CITADEL" then
             SetFallen(true)
-            TheNet:Announce("The fortress has fallen! Everyone is weaker, slower and hungrier until dawn.")
+            TheNet:Announce(GameOver.OnFall() and "The fortress has fallen for good. Game over!" or "The fortress has fallen! Everyone is weaker, slower and hungrier until dawn.")
         elseif self.pad_type == "TREASURY" then
             TheNet:Announce(string.format("The treasure box is broken! The team loses %d gold.", TheWorld.bastion_gold))
             TheWorld:AddBastionGold(-TheWorld.bastion_gold)
@@ -238,9 +240,10 @@ end
 -- What restoring the Keep costs at the dawn after this night, when it has lost everything
 function BastionPad.RestorePrice(night) return RULES.restore_gold + RULES.restore_gold_per_wave * (night - 1) end
 
--- The Keep gets its health back for gold, as far as the treasury allows. Returns the gold and the share of its health.
+-- The Keep gets its health back for gold, as far as the treasury allows. A fallen one gets restore_least for free, but only once.
+-- Returns the gold, the share of its health, and whether that one free repair was needed.
 function BastionPad:Restore(night)
-    local missing, paid = 1 - self.hp / self.max_hp, 0
+    local missing, paid, free = 1 - self.hp / self.max_hp, 0, false
     if missing > 0 then
         local price = math.ceil(BastionPad.RestorePrice(night) * missing - 1e-6)
         paid = math.min(price, TheWorld.bastion_gold)
@@ -248,13 +251,16 @@ function BastionPad:Restore(night)
         self.hp = self.max_hp * (1 - missing * (1 - (price > 0 and paid / price or 1)))
     end
     if self.is_destroyed then
-        self.hp = math.max(self.hp, self.max_hp * RULES.restore_least)
+        if self.hp < self.max_hp * RULES.restore_least then
+            self.hp, free = self.max_hp * RULES.restore_least, true
+            GameOver.LastStand()
+        end
         self.is_destroyed = false
         SetFallen(false)
     end
     self:SyncNetVars()
     self:RefreshVisuals()
-    return paid, self.hp / self.max_hp
+    return paid, self.hp / self.max_hp, free
 end
 
 -- Thronefall Dawn Rule: Free rebuild of destroyed pads; surviving Economy pads pay Gold! The Keep: Restore

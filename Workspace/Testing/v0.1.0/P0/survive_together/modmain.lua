@@ -681,6 +681,8 @@ local function XPForLevel(level)
     return math.floor(l.xp_base + l.xp_per_level * level + l.xp_curve * level ^ l.xp_power + 0.5)
 end
 
+local GameOver = require("game_over")
+
 local function InitializeBastionArena(world)
     if not world.ismastersim then return end
 
@@ -810,6 +812,7 @@ local function InitializeBastionArena(world)
     -- Phase Announcements + Thronefall Dawn Rebuilds & Economy Payouts
     local last_phase = world.state.phase
     world:ListenForEvent("phasechanged", function(_, phase)
+        if GameOver.IsOver() then return end
         local after_night = last_phase == "night"
         last_phase = phase
         if phase == "day" and after_night then -- the first day of a run is not a dawn
@@ -820,13 +823,14 @@ local function InitializeBastionArena(world)
                     pad.components.bastion_pad:OnDawn()
                 end
             end
-            local paid, health = citadel.components.bastion_pad:Restore(world.bastion_wave - 1) -- after the treasure chests have paid
+            local paid, health, free = citadel.components.bastion_pad:Restore(world.bastion_wave - 1) -- after the treasure chests have paid
             world:PushEvent("bastion_dawn")
             world.st_today = nil -- what the Forge does a limited number of times a day
             for _, p in ipairs(AllPlayers) do Frog.Ready(p) end
             SyncState()
             TheNet:Announce(string.format("Dawn (Day %d)! %s Treasury: %dg", world.bastion_wave,
                 paid == 0 and health >= 1 and "The fortress is repaired." or string.format("Restoring the Fortress cost %dg%s.", paid, health < 1 and string.format(", enough for %d%% of its health", math.floor(health * 100)) or ""), world.bastion_gold))
+            if free then TheNet:Announce("There was no gold to put the Keep back up. It was patched up, but only this once: if it falls again, the game is over!") end
         elseif phase == "dusk" then
             TheNet:Announce("Dusk falls! Finish upgrading Gates & Towers before Night Siege!")
         elseif phase == "night" then
@@ -839,7 +843,7 @@ local function InitializeBastionArena(world)
     -- Day (calm sparse skirmishers outside Ring-0) vs Night (approaching siege waves)
     local horde_cap = GetModConfigData("horde_cap") or 250
     world:DoPeriodicTask(SPAWNING.interval, function()
-        if #AllPlayers == 0 then return end
+        if #AllPlayers == 0 or GameOver.IsOver() then return end
         local grid = world.components.spatial_grid
         local active = grid and grid:GetActiveCount() or 0
 
@@ -880,7 +884,7 @@ local function InitializeBastionArena(world)
             calm = 0
             return
         end
-        if #players == 0 then return end
+        if #players == 0 or GameOver.IsOver() then return end
         calm = calm + AMBUSH.check_every
         if Ambush.Comes(world.bastion_wave, calm) then
             world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)))

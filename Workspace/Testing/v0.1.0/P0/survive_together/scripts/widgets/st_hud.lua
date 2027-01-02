@@ -13,6 +13,7 @@ local SeeThrough = require("see_through")
 local FortView = require("fort_view")
 local Market = require("market")
 local Lookout = require("lookout")
+local GameOver = require("game_over")
 local WEAPONS = require("defs/weapons").WEAPONS
 local PadReach = require("pad_reach")
 local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
@@ -245,18 +246,24 @@ function HUD:OnUpdate(dt)
     local state = TheWorld and TheWorld.net and TheWorld.net.components.bastion_state
     if state == nil or not self.owner:IsValid() then return end
 
+    local stage = state:GetStage()
+    if stage == GameOver.OVER and not self.over then
+        self.over = true
+        require("widgets/st_game_over").Open(state:GetWave() - 1, state:GetLevel())
+    end
+
     local progress = Waves.Progress(state:GetWave())
     self.title:SetString(string.format("Level %d     Gold %d     Wave %d     Monsters: strength x%.2f, numbers x%.2f",
         state:GetLevel(), state:GetGold(), state:GetWave(), Waves.Strength(progress), Waves.Numbers(progress)))
     self.set_xp(state:GetXP() / math.max(1, state:GetXPNext()))
     local hp, max_hp = state:GetCitadelHP()
     self.set_citadel(hp / math.max(1, max_hp))
-    self.citadel_text:SetString(hp > 0 and string.format("Fortress %d / %d", hp, max_hp) or "Fallen: less damage, slower, hungrier until dawn")
+    self.citadel_text:SetString(hp > 0 and string.format(stage == GameOver.LAST_STAND and "Last stand: Fortress %d / %d" or "Fortress %d / %d", hp, max_hp) or "Fallen: less damage, slower, hungrier until dawn")
 
-    self.hint:SetString(self:GetHint(state:GetGold()))
+    self.hint:SetString(self:GetHint(state:GetGold(), stage))
 end
 
-function HUD:GetHint(gold)
+function HUD:GetHint(gold, stage)
     local owner = self.owner
     if owner._bastion_respawn then
         return string.format("You return at the Fortress in %d seconds.", owner._bastion_respawn)
@@ -270,7 +277,8 @@ function HUD:GetHint(gold)
     local pad = PadReach.Find(owner)
     if pad then return pad:GetHint(owner, gold) end
     return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." 
-        or Damage.Rain() < 1 and string.format("Rain: all fire does x%.2g damage.", Damage.Rain()) or ""
+        or Damage.Rain() < 1 and string.format("Rain: all fire does x%.2g damage.", Damage.Rain())
+        or stage == GameOver.LAST_STAND and "If the Keep falls once more, the game is over." or ""
 end
 
 return HUD

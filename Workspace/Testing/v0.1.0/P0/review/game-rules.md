@@ -6,7 +6,7 @@ How a run works: the day, the waves, and where experience, gold and materials co
 
 ## In short
 
-You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. A run has no end yet: nobody wins or loses.
+You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). Nobody can win yet.
 
 ## One day
 
@@ -18,6 +18,17 @@ You defend the Fortress together. Weapons attack by themselves. By day you gathe
 | Dawn | A moment | The next wave number begins | The fortress is repaired, treasure chests pay, and every player can [kiss a frog](player.md) again |
 
 The lengths are DST's own and change with the season: winter nights last three times as long.
+
+## Game over
+
+The run ends with the Keep:
+
+1. **The Keep falls.** The night goes on. Everyone is weaker, slower and hungrier until dawn.
+2. **Dawn puts it back up for gold.** As long as the treasury pays for at least 25% of its health, it may fall any number of times.
+3. **Without that gold it is patched up for free, to 25% of its health, but only once in a game.** From then on the bar at the top says *Last stand*, also after the Keep has been repaired or built up.
+4. **When it falls after that, the game is over,** whatever the treasury holds. The screen turns black with *Game Over* in the middle, the number of nights the fortress stood and the team's level. The Menu button or Esc leads to the menu, to leave the world.
+
+What the repair costs: [fortress](fortress.md).
 
 ## Waves
 
@@ -111,12 +122,12 @@ Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.
 
 - **Food** heals 0.5 health for each point of hunger it restores. Cooked food heals 2 times as much; cook it on a Campfire from the [Forge](forge.md). Food smoked on the Cosy Hearth heals the same and keeps 10 times as long.
 - **Dead players** return at the Keep after 60 seconds.
-- **When the Keep falls,** nobody loses, but until dawn everyone deals 25% less damage, walks 15% slower and gets hungry 50% faster.
+- **When the Keep falls,** until dawn everyone deals 25% less damage, walks 15% slower and gets hungry 50% faster. Whether it comes back: [Game over](#game-over).
 - **Fires** from the Forge light the night. Towers deal 10% more damage in the light of a Torch Stand. A Campfire burns whoever walks over it: [effects](effects.md).
 
 ## Not settled yet
 
-- **Nothing ends a run,** and nothing is saved: the fortress and your build are gone when the world is left.
+- **Nobody can win yet,** and nothing is saved: the fortress and your build are gone when the world is left.
 
 ## All pages
 

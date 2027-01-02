@@ -36,7 +36,7 @@ Worked out from the settings further down; change the numbers there.
 | Treasure chest | None | Pays 2, 4, 7 gold at dawn (level 1, 2, 3) if it survived the night. Besiegers who come within 6 units turn aside to rob it. |
 | Treasure box | None | Holds the team's gold. If monsters break it, all of it is lost. It is rebuilt at dawn, empty. Besiegers who come within 10 units turn aside for it. |
 | Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have. If monsters break it, all of it is lost. It is rebuilt at dawn, empty; until then, backpacks are not emptied. Besiegers who come within 10 units turn aside for it. |
-| Fortress Keep | Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage). Up to 4 players can climb it: each makes its arrows 15% stronger and lets them fly 5% further, and their own bows, guns and staffs deal 25% more damage and reach 30% further. Meanwhile every monster goes for the treasure box. | Enemies and players cannot walk through it. Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. At dawn its health is restored with the team's gold: 10 gold for all of it after the first night, and 5 more every night. |
+| Fortress Keep | Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage). Up to 4 players can climb it: each makes its arrows 15% stronger and lets them fly 5% further, and their own bows, guns and staffs deal 25% more damage and reach 30% further. Meanwhile every monster goes for the treasure box. | Enemies and players cannot walk through it. Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. At dawn its health is restored with the team's gold: 10 gold for all of it after the first night, and 5 more every night. Without enough gold it is patched up for free, but only once; when it falls again after that, the game is over. |
 | Cosy hearth | Food cooked on it is smoked: it heals like cooked food, and keeps 10 times as long. | Comes with the card of that name, which also heals everyone inside the walls. |
 | Sales stall | Sells materials for gold: see [Sales stall](market.md). | Comes with the card of that name. Each further copy of the card adds more goods, up to level 6. |
 
@@ -78,7 +78,7 @@ All four towers start as a hay Ballista Spire. Stand at a tower by day and press
 - A destroyed element comes back at dawn for free, at the level it had.
 - Damaged walls, gates and towers get back 100% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.
 - A damaged treasure chest keeps its damage until it is upgraded, or destroyed and rebuilt.
-- The Keep's health is restored at dawn for gold: 10 gold for all of it after the first night, and 5 more every night. Less damage costs less. If the gold runs out, only part of it is restored, but a destroyed Keep always comes back with 25% of its health.
+- The Keep's health is restored at dawn for gold: 10 gold for all of it after the first night, and 5 more every night. Less damage costs less. If the gold runs out, only part of it is restored, and a fallen Keep comes back with at least 25% of its health for free, but only once in a game. When it falls again after that, the game is over.
 - Level-up cards bring [fortress upgrades](powerups.md) for the whole team, such as more health, walls that kick and towers that slow.
 - For example, each Illegal Gate Spikes adds 30 damage to enemies that bite a gate or wall, at any level, and each Unionized Wrench makes towers fire 15% faster.
 
@@ -101,7 +101,7 @@ All four towers start as a hay Ballista Spire. Stand at a tower by day and press
 | Treasure box: besiegers come from `treasury_rob_range` | 10 units |  | Besiegers this close turn aside for it |
 | Restoring the Keep `restore_gold` | 10 |  | Gold for all of its health at the first dawn. Less damage costs less |
 | More every night `restore_gold_per_wave` | 5 |  | Gold |
-| Without any gold `restore_least` | 25% |  | A destroyed Keep comes back with at least this much health |
+| Free repair, once `restore_least` | 25% |  | Without enough gold, a fallen Keep comes back with this much health. That works once; when it falls again, the game is over |
 
 ### On top of the Keep
 

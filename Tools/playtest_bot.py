@@ -22,7 +22,7 @@ SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
 LIMIT = 150  # seconds for one part
 PARTS = {
-    "fort": "fortress fort_art doors ring boxes",
+    "fort": "fortress fort_art doors ring boxes game_over",
     "gather": "climb towers gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
     "waves": "waves mole",

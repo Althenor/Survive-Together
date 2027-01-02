@@ -232,7 +232,7 @@
   "treasury_rob_range": {"label": "Treasure box: besiegers come from", "kind": "units", "text": "Besiegers this close turn aside for it", "min": 0, "max": 100},
   "restore_gold": {"label": "Restoring the Keep", "kind": "number", "text": "Gold for all of its health at the first dawn. Less damage costs less", "min": 0, "max": 10000},
   "restore_gold_per_wave": {"label": "More every night", "kind": "number", "text": "Gold", "min": 0, "max": 1000},
-  "restore_least": {"label": "Without any gold", "kind": "percent", "text": "A destroyed Keep comes back with at least this much health", "min": 0.01, "max": 1},
+  "restore_least": {"label": "Free repair, once", "kind": "percent", "text": "Without enough gold, a fallen Keep comes back with this much health. That works once; when it falls again, the game is over", "min": 0.01, "max": 1},
   "dread_slow": {"label": "Players close to it walk slower", "kind": "percent", "text": "Until it is dead or far away", "min": 0, "max": 0.9},
   "dread_radius": {"label": "How close", "kind": "units", "text": "", "min": 0, "max": 40},
   "stall_level": {"label": "Sold from stall level", "kind": "number", "text": "The level is the number of copies of the card the team has", "min": 1, "max": 6},

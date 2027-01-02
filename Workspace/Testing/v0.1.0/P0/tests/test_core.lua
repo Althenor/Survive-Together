@@ -101,6 +101,26 @@ test("dawn: damaged walls, gates and towers are repaired for free; the Keep cost
     eq((bp:Restore(1)), 0); eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp * RULES.restore_least)
 end)
 
+test("game over: one free repair of the Keep, and the end when it falls after that", function()
+    local GameOver, RULES = require("game_over"), require("defs/fortress").RULES
+    TheWorld.DoTaskInTime = function() end
+    local bp = pad("CITADEL", 1)
+    for _ = 1, 3 do -- with enough gold it may fall as often as it likes
+        TheWorld.bastion_gold = 100
+        bp:TakeDamage(99999); eq(GameOver.Stage(), GameOver.FINE)
+        eq((bp:TryBuildOrUpgrade(NewEntity(0, 0))), false) -- building it up is no way around dawn
+        eq(select(3, bp:Restore(1)), false)
+    end
+    TheWorld.bastion_gold = 0
+    bp:TakeDamage(bp.max_hp * 0.9)
+    eq(select(3, bp:Restore(1)), false); eq(GameOver.Stage(), GameOver.FINE) -- badly damaged is not fallen
+    bp:TakeDamage(99999)
+    eq(select(3, bp:Restore(1)), true); eq(bp.hp, bp.max_hp * RULES.restore_least); eq(GameOver.Stage(), GameOver.LAST_STAND)
+    TheWorld.bastion_gold = 1000
+    bp:Restore(2); eq(bp.hp, bp.max_hp); eq(GameOver.Stage(), GameOver.LAST_STAND) -- gold later does not bring the free repair back
+    bp:TakeDamage(99999); eq(GameOver.IsOver(), true)
+end)
+
 test("treasure box: besiegers go for it, all gold is lost with it, and it comes back empty at dawn", function()
     local bp = pad("TREASURY", 1)
     TheWorld.bastion_gold = 77

@@ -1058,6 +1058,38 @@ function steps.dawn()
     check("dawn starts the next wave", world.bastion_wave == wave + 1, "wave " .. world.bastion_wave)
 end
 
+-- Ends the run, so it has to be the last step of its part
+function steps.game_over()
+    local GameOver, keep = require("game_over"), find_pad("CITADEL")
+    local state = world.net.components.bastion_state
+    local function dawn()
+        world:PushEvent("ms_setphase", "night"); Sleep(0.5)
+        world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    end
+    world:AddBastionGold(500 - world.bastion_gold)
+    keep:TakeDamage(1000000)
+    dawn()
+    check("with gold a fallen Keep is simply restored", not keep.is_destroyed and keep.hp == keep.max_hp and state:GetStage() == GameOver.FINE)
+    keep:TakeDamage(1000000)
+    world:AddBastionGold(-world.bastion_gold)
+    local yield = 0
+    for _, pad in ipairs(world.bastion_pads) do if pad.components.bastion_pad.pad_type == "ECONOMY" and pad.components.bastion_pad.tier > 0 then yield = yield + 1 end end
+    dawn()
+    check("without gold it gets a quarter of its health, once", not keep.is_destroyed and keep.hp == keep.max_hp * 0.25 and state:GetStage() == GameOver.LAST_STAND,
+        string.format("%d/%d, %d treasure chests", keep.hp, keep.max_hp, yield))
+    world:AddBastionGold(500)
+    world:PushEvent("ms_setphase", "night")
+    local function monsters() return #TheSim:FindEntities(ax, 0, az, 100, { "horde_enemy" }) end
+    check("the next night comes", wait_until(function() return monsters() > 0 end, 10), monsters() .. " monsters")
+    keep:TakeDamage(1000000)
+    Sleep(0.5)
+    local wave, hp = world.bastion_wave, bot.components.health.currenthealth
+    check("when it falls again the game is over, gold or not", state:GetStage() == GameOver.OVER and monsters() == 0 and bot.components.health:IsInvincible())
+    Sleep(3)
+    world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    check("and nothing goes on after that", monsters() == 0 and world.bastion_wave == wave and keep.is_destroyed and bot.components.health.currenthealth == hp, "wave " .. world.bastion_wave)
+end
+
 function steps.cards()
     -- Two level-ups at once: the second set of cards must wait for the first
     while bot._bastion_draft do rpc("PickDraftChoice", 1) end
@@ -1993,7 +2025,26 @@ function steps.interface()
         me._bastion_respawn = 42
         assert(hint():find("42 seconds"), "no respawn countdown")
         me._bastion_respawn = nil
+        local Over, state, opened = require("widgets/st_game_over"), world.net.components.bastion_state, 0
+        local open = Over.Open
+        Over.Open = function() opened = opened + 1 end
+        state:SetStage(1)
+        assert(hint():find("the game is over") and hud.citadel_text:GetString():find("Last stand"), "no warning at the last stand")
+        state:SetStage(2); hint(); hint()
+        Over.Open = open
+        state:SetStage(0)
+        assert(opened == 1, "the end was shown " .. opened .. " times")
         return hud.title:GetString()
+    end)
+    try("game over", function()
+        local over = require("widgets/st_game_over")(3, 5)
+        assert(not over.root.shown, "the words come before the black")
+        over:OnUpdate(1); over:OnUpdate(1)
+        local words = over.title:GetString() .. ": " .. over.note:GetString()
+        local black = over.black.tint or {}
+        over:Kill()
+        assert(over.time > 1.5 and words:find("^Game Over: The fortress stood for 3 nights"), words)
+        return words .. " " .. tostring(black[4])
     end)
     try("minimap", function()
         -- A dedicated server has no map to draw, so this only runs the widget's own logic

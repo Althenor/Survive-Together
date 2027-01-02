@@ -16,7 +16,10 @@ local BastionState = Class(function(self, inst)
     self._citadel_max = net_ushortint(inst.GUID, "bastion.citadel_max", "bastionstatedirty")
     self._wave        = net_byte(inst.GUID,      "bastion.wave", "bastionstatedirty")
 
+    self._stage       = net_tinybyte(inst.GUID,  "bastion.stage", "bastionstatedirty") -- game_over.lua
+
     if TheWorld.ismastersim then
+        self._stage:set(0)
         self._gold:set(require("defs/player").ECONOMY.start_gold)
         self._xp:set(0)
         self._xp_next:set(43)
@@ -35,6 +38,12 @@ function BastionState:GetXPNext()     return self._xp_next:value() end
 function BastionState:GetLevel()      return self._level:value() end
 function BastionState:GetCitadelHP()  return self._citadel_hp:value(), self._citadel_max:value() end
 function BastionState:GetWave()       return self._wave:value() end
+
+function BastionState:GetStage()      return self._stage:value() end
+
+function BastionState:SetStage(stage)
+    if TheWorld.ismastersim then self._stage:set(stage) end
+end
 
 function BastionState:SetGold(v)
     if TheWorld.ismastersim then self._gold:set(math.max(0, math.min(65535, math.floor(v)))) end

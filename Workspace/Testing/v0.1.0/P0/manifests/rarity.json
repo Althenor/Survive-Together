@@ -265,6 +265,12 @@
     }
   },
   "epic_ideas": {
+    "long_distance_relationship": {
+      "name": "Long-Distance Relationship",
+      "about": "Puts a scope on the Flintlock Repeater and makes it a marksman's rifle. It aims at the biggest enemy in reach, hits about 8 times as hard and shoots over the small ones. The close-range rule still counts.",
+      "note": "Three times slower and one enemy per shot, so spiders are left to the others. Buy One Bullet, Get Two Free becomes inactive and is no longer offered",
+      "only": "wilson"
+    },
     "double_or_nothing": {
       "name": "Double or Nothing",
       "about": "Each level-up shows one card instead of three, but you get it twice.",

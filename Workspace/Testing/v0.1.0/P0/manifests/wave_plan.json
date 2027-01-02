@@ -100,70 +100,117 @@
       "appears_wave": 10,
       "health": 4000,
       "attack_damage": 60,
-      "about": "Slow. Lays spiders as long as she lives."
+      "about": "Walks slowly towards the Keep and lays spiders as long as she lives.",
+      "ability": "**Web volley** (the owner's idea): spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep.",
+      "counter": "Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits.",
+      "web_shots": 5,
+      "web_spread": 12,
+      "web_speed": 12,
+      "web_range": 18,
+      "web_every": 6,
+      "web_windup": 0.8,
+      "web_slow": 0.5,
+      "web_attack_slow": 0.5,
+      "web_seconds": 5,
+      "web_fire_range": 3,
+      "brood_every": 10,
+      "brood_size": 3,
+      "brood_most": 12
     },
     "warg": {
       "name": "Varg",
       "appears_wave": 20,
       "health": 8000,
       "attack_damage": 50,
-      "about": "Howls for hounds of every kind that has appeared so far."
+      "about": "Fast, and never alone.",
+      "ability": "**The hunt:** his howl calls hounds and marks one player. For 8 seconds every hound goes only for that player, and faster.",
+      "counter": "The marked player runs behind a wall or leads the pack past the towers, while the others hit the Varg: during a hunt he stands still.",
+      "howl_every": 15,
+      "howl_hounds": 6,
+      "hunt_seconds": 8,
+      "hunt_speed": 0.3
     },
     "beequeen": {
       "name": "Bee Queen",
       "appears_wave": 30,
       "health": 12000,
       "attack_damage": 40,
-      "about": "Flies over the walls with a guard of bees, and slows with honey."
+      "about": "Flies over the walls with a guard of bees.",
+      "ability": "**Royal decree:** her guards form a ring around one tower and it stops shooting until they are dead. Honey on the ground slows players.",
+      "counter": "Blades and hammers reach the guards, arrows reach her. A split team wins."
     },
     "deerclops": {
       "name": "Deerclops",
       "appears_wave": 40,
       "health": 20000,
       "attack_damage": 90,
-      "about": "Walks straight to the Keep and breaks a wall with each blow. Freezes players nearby."
+      "about": "Walks straight to the Keep and breaks a wall with each blow.",
+      "ability": "**Deep freeze:** his stamp freezes players and towers close to him for 3 seconds.",
+      "counter": "Keep your distance when he raises his arm. Players next to a fire do not freeze."
     },
     "bearger": {
       "name": "Bearger",
       "appears_wave": 50,
       "health": 30000,
       "attack_damage": 110,
-      "about": "Goes for the storage box first. Rotten food holds even him up."
+      "about": "Goes for the storage box first. Rotten food holds even him up.",
+      "ability": "**Raid:** he eats stored materials, and heals with every bite. What he ate falls out when he dies.",
+      "counter": "Lure him away with rotten food, or upgrade the storage in time."
     },
     "minotaur": {
       "name": "Ancient Guardian",
       "appears_wave": 60,
       "health": 45000,
       "attack_damage": 120,
-      "about": "Charges through walls and is dazed when he hits a stone one."
+      "about": "Charges through walls.",
+      "ability": "**Battering ram:** charges in a straight line through hay and wood. A stone wall stops him and dazes him for 6 seconds, and then he takes double damage.",
+      "counter": "Stand in front of a stone wall and step aside at the last moment."
     },
     "dragonfly": {
       "name": "Dragonfly",
       "appears_wave": 70,
       "health": 65000,
       "attack_damage": 130,
-      "about": "Sets everything of wood on fire. Rain helps a lot."
+      "about": "Sets everything of wood on fire.",
+      "ability": "**Scorched earth:** leaves a burning trail where she walks, and becomes faster with every fire that burns.",
+      "counter": "Stone walls, rain, and putting your own campfires out before she comes."
     },
     "klaus": {
       "name": "Klaus",
       "appears_wave": 80,
       "health": 90000,
       "attack_damage": 120,
-      "about": "Gets up a second time, stronger. His two deer cast ice and fire."
+      "about": "Gets up a second time, stronger. His two deer cast ice and fire.",
+      "ability": "**Naughty list:** steals the best skill of the player who dealt the most damage and uses it himself until he falls.",
+      "counter": "Share the damage, or keep the strongest player back until the theft."
     },
     "daywalker": {
       "name": "Nightmare Werepig",
       "appears_wave": 90,
       "health": 120000,
       "attack_damage": 150,
-      "about": "Leaps at whoever stands furthest away and hunts one player at a time."
+      "about": "Hunts one player at a time.",
+      "ability": "**Leap:** jumps at whoever stands furthest away, over the walls too, and pins them down until the others hurt him enough.",
+      "counter": "Stay together. Nobody survives this alone in a corner."
     },
     "stalker_atrium": {
       "name": "Ancient Fuelweaver",
       "appears_wave": 100,
       "health": 200000,
       "attack_damage": 160,
-      "about": "The last night. Heals from his minions, and builds cages of bone around players."
+      "about": "The last night. Heals from his minions.",
+      "ability": "**Cage of bones:** locks each player into a cage of their own, away from the others, and sends his minions to the Keep.",
+      "counter": "Break the cages, a teammate's first: from outside they break three times as fast."
+    }
+  },
+  "rules": {
+    "boss_rules": {
+      "name": "Rules for every boss",
+      "about": "What keeps a boss a boss, whatever the team has become by then. He comes at nightfall, stays after dawn until he or the Keep has fallen, and is as wild by day as by night. He is not counted against the limit of monsters alive.",
+      "boss_health_more": 0.85,
+      "boss_others": 0.5,
+      "boss_control": 0.5,
+      "wave_boss_meals": 3
     }
   }
 }

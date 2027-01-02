@@ -58,7 +58,7 @@ Health 150. Hunger 150. Backpack 15 items.
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="48"> | [Echoing Fire Alarm](powerups.md#echoing-fire-alarm) | Rare | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Level-up card, up to 5 copies |
+| <img src="../art/ember.png" alt="st_ember" height="48"> | [Echoing Fire Alarm](powerups.md#echoing-fire-alarm) | Rare | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Level-up card, up to 5 copies |
 | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | [Unlicensed Firewall](powerups.md#unlicensed-firewall) | Rare | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Level-up card, up to 4 copies |
 
 ### Wolfgang
@@ -152,9 +152,9 @@ Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has
 | Sets enemies on fire `ignite_chance` | 35% |  | Chance for every hit that deals fire damage, if it has no higher one of its own |
 | Burning enemies explode `explode_chance` | 10% |  | Chance in every second that an enemy burns from the character's hit. What an explosion sets on fire does not explode |
 | Blast radius `blast_radius` | 3 units |  | Around the enemy |
-| Blast damage `blast_share` | 50% |  | Share of the damage of the hit that set the enemy on fire |
-| Damage to teammates `player_damage` | 5 |  | Claws: per hit. Fire: per second. 0 switches it off |
-| Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Fortress. 0 switches it off |
+| Blast damage `blast_share` | 50% |  | Of that hit before bonuses. The explosion then gets the bonuses itself |
+| Damage to teammates `player_damage` | 5 |  | Per hit of the claws, per explosion, or per second in the fire. Before armour and resistance |
+| Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws, per explosion, or per second in the fire, to each wall, gate, tower and box, and to the Keep |
 
 ### Berserk
 
@@ -222,8 +222,8 @@ At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% fa
 | Swing width `arc_deg` | 360 |  | Degrees; 360 would hit all around |
 | Knockback `knockback` | 5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
-| Damage to teammates `player_damage` | 5 |  | Claws: per hit. Fire: per second. 0 switches it off |
-| Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Fortress. 0 switches it off |
+| Damage to teammates `player_damage` | 5 |  | Per hit of the claws, per explosion, or per second in the fire. Before armour and resistance |
+| Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws, per explosion, or per second in the fire, to each wall, gate, tower and box, and to the Keep |
 
 ## Starting weapons
 

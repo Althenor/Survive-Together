@@ -52,26 +52,26 @@ local POWERUP_TEXT = {
     spontaneous_muffin = function(d, n) return string.format("Hits have up to a %s chance to explode for %d damage.", Chance(d, n), d.blast_damage) end,
     angry_bee_jar = function(d, n) return string.format("Hits have up to a %s chance to sting for %d and slow the enemy.", Chance(d, n), d.sting_damage) end,
     screaming_mandrake = function(d) return string.format("When you are hurt, stuns nearby enemies for %.1fs. Recharges in %ds.", d.stun_duration, d.cooldown) end,
-    weaponized_wet_goop = function(d) return string.format("Hits have up to a %s chance to slow an enemy and make it take %s more damage, for %ds.", Pct(d.base_proc_chance), Pct(d.vuln_bonus), d.duration) end,
-    unionized_wrench = function(d) return string.format("All towers fire %s faster.", Pct(d.turret_rof_per_stack)) end,
-    illegal_gate_spikes = function(d) return string.format("Gates and walls deal %d damage to enemies that hit them.", d.gate_thorns_per_stack) end,
+    weaponized_wet_goop = function(d, n) return string.format("Hits have up to a %s chance to slow an enemy and make it take %s more damage for %ds, up to %s if it happens again.", Chance(d, n), Pct(d.vuln_bonus), d.duration, Pct(d.vuln_max)) end,
+    unionized_wrench = function(d) return string.format("All towers and the Keep fire %s faster.", Pct(d.turret_rof_per_stack)) end,
+    illegal_gate_spikes = function(d) return string.format("Gates and walls deal %d more damage to enemies that hit them.", d.gate_thorns_per_stack) end,
     trampoline_battlements = function() return "Gates and walls kick back every enemy that hits them. More copies kick harder." end,
     pop_up_spikes = function(d, n)
         return string.format("Every %d seconds, spikes shoot out of gates and walls and deal %.4g damage to enemies close by.", n > 1 and d.spike_seconds_more or d.spike_seconds, d.spike_damage * Rarity.Power(d.id, n))
     end,
     beefalo_wool_insulation = function(d) return string.format("The Keep, walls, gates, towers and both boxes have %s more health.", Pct(d.fort_health_per_stack)) end,
     night_shift_masons = function(d) return string.format("Walls, gates and towers that still stand repair %.1f%% of their health every second.", d.fort_repair_per_stack * 100) end,
-    pointier_ammunition = function(d) return string.format("All towers deal %s more damage.", Pct(d.turret_damage_per_stack)) end,
-    nosy_lookout = function(d) return string.format("All towers reach %s further.", Pct(d.turret_range_per_stack)) end,
-    frozen_cannon_grease = function(d) return string.format("Enemies hit by a tower are %s slower for %ds.", Pct(d.chill_per_stack), d.slow_duration) end,
-    explosive_rubble = function(d) return string.format("A wall, gate or tower that breaks explodes and deals %d damage to enemies nearby.", d.rubble_damage) end,
+    pointier_ammunition = function(d) return string.format("All towers and the Keep deal %s more damage.", Pct(d.turret_damage_per_stack)) end,
+    nosy_lookout = function(d) return string.format("All towers and the Keep reach %s further.", Pct(d.turret_range_per_stack)) end,
+    frozen_cannon_grease = function(d, n) return string.format("Enemies hit by a tower or the Keep are %s slower for %ds.", Pct(math.min(1 - d.slowest, d.chill_per_stack * Rarity.Power(d.id, n))), d.slow_duration) end,
+    explosive_rubble = function(d, n) return string.format("A wall, gate or tower that breaks explodes and deals %d damage to enemies nearby.", d.rubble_damage * Rarity.Power(d.id, n)) end,
     gunpowder_torches = function(d, n)
         return string.format("A Torch Stand that monsters destroy explodes: %d damage to every enemy up to %d squares away in each direction.", d.torch_blast_damage * Rarity.Power(d.id, n), d.torch_blast_squares)
     end,
     cosy_hearth = function(d) return string.format("Plans for a hearth in the fort: build it for %s. Players inside the walls then heal %.1f health every second, and food smoked on it keeps %d times as long as cooked food.", Materials.Text(FORT.OTHER.cosy_hearth.build_cost), d.hearth_heal_per_stack, SMOKED_KEEPS) end,
     bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press U.", FORT.TOWERS.bombard.base_damage) end,
     pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press U.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
-    sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press U.", FORT.TOWERS.sawkeep.base_damage) end,
+    sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything near its target, very fast. Stand at a tower and press U.", FORT.TOWERS.sawkeep.base_damage) end,
     morning_cleanup_crew = function(d, n)
         return string.format("At dawn, %s of the experience gems on the ground fly in and count for the team, unless the Keep fell that night.", Pct(math.min(1, d.dawn_gems + d.dawn_gems_per_copy * (n - 1))))
     end,
@@ -86,6 +86,7 @@ local POWERUP_TEXT = {
         local extra = d.extra_shots + d.extra_per_copy * (n - 1)
         return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage and adds %s to the chance of a jam. The revolver waits %s longer. Bosses take %s less from your guns.",
             1 + extra, Pct(d.extra_damage), Pct(d.extra_jam), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot), Pct(extra * d.extra_boss_less))
+            .. (n >= d.miss_from_copy and string.format(" %s of the time one extra shot misses.", Pct(d.miss_chance)) or "")
     end,
     echoing_fire_alarm = function(d, n) return string.format("Your staffs throw %d fireballs at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
     unlicensed_firewall = function(d, n)
@@ -111,7 +112,7 @@ local POWERUP_TEXT = {
     off_the_leash = function(d, n) return string.format("Your werewolf rests %.2fs between rows of swipes instead of %ds.", FORMS.werewolf.swipe_rest - d.claw_rest_less_per_stack * n, FORMS.werewolf.swipe_rest) end,
     overdue_manicure = function(d) return string.format("As a werewolf you deal %s more damage to enemies, on-hit skills too.", Pct(d.claw_damage_per_stack)) end,
     moonlight_savings_time = function(d, n) return string.format("You stay a werewolf for %d seconds instead of %d.", FORMS.werewolf.form_seconds + d.seconds_per_stack * n, FORMS.werewolf.form_seconds) end,
-    holy_smackdown = function(d) return string.format("When your oath heals, golden light deals %d damage to enemies close to you.", d.smite_damage) end,
+    holy_smackdown = function(d, n) return string.format("When your oath heals, golden light deals %d damage to enemies close to you.", d.smite_damage * Rarity.Power(d.id, n)) end,
     aura_of_personal_space = function(d, n) return string.format("In the paladin set (helm, plate, Halberd), you and teammates nearby take %s less damage.", Pct(d.aura_guard_per_stack * n)) end,
     more_the_mermier = function(d, n)
         return string.format("In the paladin set (helm, plate, Halberd), you take %s less damage for every enemy close to you, up to %s.", Pct(d.guard_per_enemy * n), Pct(d.guard_per_enemy * n * d.guard_most_enemies))

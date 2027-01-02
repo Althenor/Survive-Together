@@ -426,6 +426,29 @@ test("extra bullets: three shots at first, up to six, the extra ones weaker and 
     eq(procs:GetExtraShots("Bow"), 0); eq(procs:GetExtraShots("Magic"), 0); eq(procs:GetExtraShots("Sword"), 0)
 end)
 
+test("extra bullets: from the third copy on, one in ten volleys loses one extra bullet, never the first", function()
+    local function fire(copies, rolls, weapon)
+        local a, b = 10 * math.cos(math.rad(12)), 10 * math.sin(math.rad(12))
+        if weapon == "hook_gun" then a, b = 5, 0 end
+        local _, mobs, shots, attacker, procs = Range(weapon or "flintlock_repeater", { { weapon and 5 or 10, 0 }, { a, b }, { a, -b } })
+        procs:AddPowerup("bonus_bullets", copies)
+        local k = 1
+        attacker.random = function() k = k + 1; return rolls[k - 1] or 0.99 end
+        attacker:FireWeapon(attacker.slots[1])
+        return #mobs[1].hits, #mobs[2].hits, #mobs[3].hits, #shots
+    end
+    local function same(want, ...) eq(table.concat({ ... }, " "), want) end
+    same("1 1 1 5", fire(3, { 0.99, 0.10 }))         -- the first number is the jam, then the miss, then which one
+    same("1 0 1 5", fire(3, { 0.99, 0.09, 0 }))      -- it is still seen flying
+    same("1 1 0 5", fire(3, { 0.99, 0.09, 0.3 }))
+    same("1 1 1 5", fire(3, { 0.99, 0.09, 0.99 }))   -- a bullet that would have hit nobody
+    same("1 1 1 4", fire(2, { 0.99, 0, 0 }))         -- two copies never miss
+    same("1 1 0 6", fire(4, { 0.99, 0, 0.3 }))
+    same("4 4 4 5", fire(3, { 0.99, 0, 0 }, "hook_gun")) -- five blasts, one of them without damage
+    local function text(copies) return CardText.Describe("powerup", "bonus_bullets", copies).body:find("10% of the time one extra shot misses", 1, true) ~= nil end
+    eq(text(1), false); eq(text(2), true); eq(text(3), true)
+end)
+
 test("extra fireballs: two at first, up to six, each to another enemy; alone, next to the same one", function()
     local _, mobs, shots, attacker, procs = Range("fire_brigade_whistle", { { 5, 0 }, { 0, 9 }, { 0, -11 } })
     procs:AddPowerup("echoing_fire_alarm")
@@ -1287,4 +1310,16 @@ test("fortress upgrades: the team's copies add up, and enemies are kicked straig
     AllPlayers = {}
     eq(kicked(5, 13), nil)
     AllPlayers, TheWorld = players, real
+end)
+
+test("card texts: what a card says is what its copies do together", function()
+    local function says(id, owned, part)
+        local body = CardText.Describe("powerup", id, owned).body
+        if not body:find(part, 1, true) then error(id .. " with " .. owned .. ": " .. body) end
+    end
+    says("weaponized_wet_goop", 0, "15% chance"); says("weaponized_wet_goop", 1, "30% chance"); says("weaponized_wet_goop", 2, "60% chance") -- the third counts double
+    says("weaponized_wet_goop", 0, "up to 100% if it happens again")
+    says("frozen_cannon_grease", 0, "20% slower"); says("frozen_cannon_grease", 1, "40% slower"); says("frozen_cannon_grease", 5, "60% slower")
+    says("holy_smackdown", 0, "deals 50 damage"); says("holy_smackdown", 1, "deals 100 damage")
+    says("illegal_gate_spikes", 0, "more damage"); says("pointier_ammunition", 0, "towers and the Keep")
 end)

@@ -47,7 +47,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Bite damage `attack_damage` | 8 |  | Before the player's armour |
 | Time between bites `attack_cd` | 1s |  | The bite animation takes 0.8s |
 | Bite range `attack_range` | 1.9 units |  |  |
-| Besieger damage to buildings `siege_damage` | x2 |  |  |
+| Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 3 |  |  |
 | Chance to drop 1 gold `gold_chance` | 10% |  |  |
 
@@ -67,7 +67,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Bite damage `attack_damage` | 12 |  | Before the player's armour |
 | Time between bites `attack_cd` | 1.2s |  | The bite animation takes 0.8s |
 | Bite range `attack_range` | 2 units |  |  |
-| Besieger damage to buildings `siege_damage` | x2 |  |  |
+| Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 6 |  |  |
 | Chance to drop 1 gold `gold_chance` | 20% |  |  |
 
@@ -87,7 +87,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Bite damage `attack_damage` | 10 |  | Before the player's armour |
 | Time between bites `attack_cd` | 1s |  | The bite animation takes 0.8s |
 | Bite range `attack_range` | 2 units |  |  |
-| Besieger damage to buildings `siege_damage` | x1 |  |  |
+| Besieger damage to buildings `siege_damage` | x1 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 5 |  |  |
 | Chance to drop 1 gold `gold_chance` | 15% |  |  |
 
@@ -107,7 +107,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | Bite damage `attack_damage` | 25 |  | Before the player's armour |
 | Time between bites `attack_cd` | 1.8s |  | The bite animation takes 0.8s |
 | Bite range `attack_range` | 2.6 units |  |  |
-| Besieger damage to buildings `siege_damage` | x3 |  |  |
+| Besieger damage to buildings `siege_damage` | x3 |  | Per bite, from a monster that attacks a building |
 | XP per kill `xp` | 20 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
 
@@ -129,7 +129,7 @@ Walks slowly and bites rarely, but players close to it walk slower until it is d
 | Bite damage `attack_damage` | 14 |  | Before the player's armour |
 | Time between bites `attack_cd` | 1.6s |  | The bite animation takes 0.8s |
 | Bite range `attack_range` | 2.2 units |  |  |
-| Besieger damage to buildings `siege_damage` | x1 |  |  |
+| Besieger damage to buildings `siege_damage` | x1 |  | Per bite, from a monster that attacks a building |
 | Players close to it walk slower `dread_slow` | 5% |  | Until it is dead or far away |
 | How close `dread_radius` | 7 units |  |  |
 | XP per kill `xp` | 9 |  |  |
@@ -207,8 +207,9 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Growth per wave `growth_per_wave` | 1% |  | Added bit by bit over each day and night |
-| Strongest `max_strength` | 130% |  | Waves stop growing here |
-| Nights to win `waves_to_win` | 100 |  | The team wins at the dawn after this night |
+| Strongest `max_strength` | 130% |  | Strength stops growing here. The numbers go on growing |
+| Nights to win `waves_to_win` | 20 |  | The team wins at the dawn after this night |
+| End goal `goal_waves` | 100 |  | Nights to win once the game is finished. Only the wave plan uses it; the game ends at the number above |
 | New monsters at first `new_share` | 5% |  | Of all monsters at night, in the first wave that has any; spiders are the rest |
 | New monsters, added per wave `new_share_per_wave` | 1.25% |  |  |
 | New monsters at most `new_share_max` | 15% |  | Of all monsters at night |

@@ -321,11 +321,14 @@ function AutoAttacker:FireWeapon(slot, form)
     WeaponPose.Attack(self.inst, def.id, tx, tz)
     self:Show(def, px, pz, end_x, end_z)
 
-    local n, share, spread = proc:GetExtraShots(def.school)
+    local n, share, spread, _, _, miss_chance = proc:GetExtraShots(def.school)
     if n > 0 and def.pattern ~= "cleave" and def.pattern ~= "slam" then
-        for _, at in ipairs(self:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest)) do
+        local missed = (miss_chance or 0) > 0 and self.random() < miss_chance and math.floor(self.random() * n) + 1 -- one extra shot, never the first
+        for i, at in ipairs(self:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest)) do
             local x, z = at.x, at.z
-            if def.aoe_radius then self:Blast(def, dmg * share, x, z) else x, z = self:Shoot(def, dmg * share, px, pz, at.ux, at.uz) end
+            if i == missed then -- it flies past everything
+                x, z = px + (at.ux or ux) * def.range, pz + (at.uz or uz) * def.range
+            elseif def.aoe_radius then self:Blast(def, dmg * share, x, z) else x, z = self:Shoot(def, dmg * share, px, pz, at.ux, at.uz) end
             self:Show(def, px, pz, x, z)
         end
     end

@@ -20,7 +20,7 @@ from pathlib import Path
 from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "market", "materials", "equipment", "enemies", "wave_plan", "player", "rarity", "damage_types", "effects"]
-DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
+DOC_ONLY = {"about", "issue", "active", "passive", "ability", "counter"}  # for the review pages, not for the game
 PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "dst_hunger"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
@@ -746,8 +746,8 @@ def wave_plan(box, d):
     now += [(1, e["enemies"]["swarmer"]["name"], ", in the game"), (e["rules"]["ambush"]["ambush_from_wave"], e["enemies"]["butcher_mole"]["name"], ", in the game")]
     new = sorted(now + [(m["appears_wave"], m["name"], "") for m in plan["new_monsters"].values()])
     rows = []
-    for first in range(1, w["waves_to_win"] + 1, 10):
-        last = min(first + 9, w["waves_to_win"])
+    for first in range(1, w["goal_waves"] + 1, 10):
+        last = min(first + 9, w["goal_waves"])
         group = sp["night_group"] + sp["night_group_per_wave"] * (last - 1 + NIGHTFALL)
         rows.append([f"{first} to {last}", ", ".join(f"{n} ({at}{now})" for at, n, now in new if first <= at <= last) or "Nobody new",
                      ", ".join(f"{look(k, height=48)} {b['name']} ({b['appears_wave']})" for k, b in plan["bosses"].items() if first <= b["appears_wave"] <= last),
@@ -756,10 +756,16 @@ def wave_plan(box, d):
                                [[m["name"], look(k, height=56), str(m["appears_wave"]), f"{m['health']:,}", str(m["attack_damage"]), m["about"]] for k, m in sorted(plan[g].items(), key=lambda kv: kv[1]["appears_wave"])])
     return ["## The run in ten stretches", "", "The number behind a name is its first wave. The last four columns are worked out from today's settings, at the end of each stretch.", ""] \
         + table(["Waves", "New in this stretch", "Boss", "Hours played", f"Monsters every {sp['interval']}s", "Strength of each", f"Until {alive} are alive, if none die"], rows) \
-        + ["## New monsters at a glance", ""] + table_of("new_monsters") + ["## Bosses at a glance", "", "One boss at nightfall of every tenth wave, besides the usual monsters.", ""] + table_of("bosses") \
+        + ["## New monsters at a glance", ""] + table_of("new_monsters") + ["## Bosses at a glance", "", "One boss at nightfall of every tenth wave, besides the usual monsters. Health is for one player; each further one adds " + show({"kind": "percent"}, plan["rules"]["boss_rules"]["boss_health_more"]) + ".", ""] \
+        + table(["Boss", "Look", "Wave", "Health", "Damage", "What makes him unique", "How to beat it"],
+                [[f"**{m['name']}**", look(k, height=56), str(m["appears_wave"]), f"{m['health']:,}", str(m["attack_damage"]), m["ability"], m["counter"]] for k, m in plan["bosses"].items()]) \
+        + ["### Why these numbers", "", "Measured on 2027-01-02 in the damage simulation: twelve random builds for each character, with the character's own weapon at its top level and everything from the Forge, against one enemy that is always in reach.", ""] \
+        + table(["Skill cards", "About wave", "Damage per second of one player", "Spider Queen, 1 player", "Varg, 1 player", "Spider Queen with today's fixed health, 4 players"],
+                [["10", "10", "170 to 400", "10 to 24 s", "20 to 47 s", "3 to 6 s"], ["20", "20", "390 to 710", "6 to 10 s", "11 to 21 s", "1 to 3 s"]]) \
+        + ["In a real fight the crowd catches most shots and webs cost attacks, so expect two to three times as long. That fits a night of a minute for one player. Without health for each further player, a team of four kills either boss before he reaches the wall.", ""] \
         + ["## What has to be solved first", "",
-           f"1. **Saving.** {w['waves_to_win']} waves are {w['waves_to_win'] * day / 3600:.0f} hours, and today the fortress and every build are gone when the world is left. This has to come before anything else on this page.",
-           f"2. **Length.** Even with saving, {w['waves_to_win'] * day / 3600:.0f} hours is long. Halving day and dusk would make it {w['waves_to_win'] * (day - (DAY['Day'] + DAY['Dusk']) / 2) / 3600:.0f} hours, but also leaves half the time to gather.",
+           f"1. **Saving.** {w['goal_waves']} waves are {w['goal_waves'] * day / 3600:.0f} hours, and today the fortress and every build are gone when the world is left. This has to come before anything else on this page.",
+           f"2. **Length.** Even with saving, {w['goal_waves'] * day / 3600:.0f} hours is long. Halving day and dusk would make it {w['goal_waves'] * (day - (DAY['Day'] + DAY['Dusk']) / 2) / 3600:.0f} hours, but also leaves half the time to gather.",
            f"3. **Numbers stop counting.** At most {alive} monsters are alive at a time. In the last stretches that many arrive within seconds, so more of them change nothing, and strength stops at x{w['max_strength']:.6g}. From about wave 30 on, new kinds of monsters and bosses have to make the waves harder, or strength has to grow further.",
            "4. **Players have to keep growing.** Weapons end at level 5 to 7 and towers at level 3, long before wave 100; only common and rare skills go on stacking. That needs more levels, more cards, or a second round of upgrades.",
            "5. **The Butcher Mole.** " + "It grows by " + show({"kind": "percent"}, e["rules"]["ambush"]["growth_per_ambush"]) + " every time it comes, without a limit: " + ", ".join(f"x{(1 + e['rules']['ambush']['growth_per_ambush']) ** n:.1f} after {n} visits" for n in (10, 25, 50, 100)) + ".", "",
@@ -866,7 +872,7 @@ def game_rules(box, d, counts, start):
     return "\n".join(["# Game rules", "", "<!-- GENERATED by Tools/build_defs.py. Do not edit. -->", "",
         "How a run works: the day, the waves, and where experience, gold and materials come from and go. The numbers come from the manifests; each part links to the page where you can change them.", "",
         "## In short", "",
-        f"You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). **You win at the dawn after wave {waves['waves_to_win']}.**", "",
+        f"You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). **You win at the dawn after wave {waves['waves_to_win']}**" + (f", for now, to test the balance. The end goal is {waves['goal_waves']} nights." if waves['goal_waves'] > waves['waves_to_win'] else ".") + f"", "",
         "## One day", "", *table(["Part", "Length in autumn", "Monsters", "What you can do"], [
             ["Day", minutes(DAY["Day"]), f"Spiders, one every {spawn['interval']}s, up to {spawn['day_cap']} at a time. They leave you alone within {fr['safe_radius']} units of the Keep", "Gather, build, craft"],
             ["Dusk", minutes(DAY["Dusk"]), f"The same, up to {spawn['dusk_cap']} at a time", "Last chance to build"],
@@ -881,7 +887,7 @@ def game_rules(box, d, counts, start):
         "4. **When it falls after that, the game is over,** whatever the treasury holds. The screen turns black with *Game Over* in the middle, the number of nights the fortress stood and the team's level. The Menu button or Esc leads to the menu, to leave the world.", "",
         f"What the repair costs: {L('fortress', 'fortress')}.", "",
         "## Winning", "",
-        f"The team wins when the fortress gets through wave {waves['waves_to_win']}: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of {sum(DAY.values()) // 60} minutes that is {waves['waves_to_win'] * sum(DAY.values()) / 3600:.0f} hours of play, and so far nothing is saved. What the later waves could bring: {L('wave plan', 'wave_plan')}.", "",
+        f"The team wins when the fortress gets through wave {waves['waves_to_win']}: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of {sum(DAY.values()) // 60} minutes that is {waves['waves_to_win'] * sum(DAY.values()) / 3600:.1f} hours of play, and so far nothing is saved." + (f" This is a test: the end goal is {waves['goal_waves']} nights." if waves['goal_waves'] > waves['waves_to_win'] else "") + f" What the later waves could bring: {L('wave plan', 'wave_plan')}.", "",
         "## Waves", "",
         f"- **Numbers:** a group starts at {spawn['night_group']} monsters and grows by {spawn['night_group_per_wave']} every day, without a limit.",
         f"- **Strength:** health and bite damage grow by {pct(waves['growth_per_wave'])} a day, up to x{waves['max_strength']}.",

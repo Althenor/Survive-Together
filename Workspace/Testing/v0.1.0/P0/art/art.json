@@ -325,6 +325,7 @@
   "st_worn_shoes": { "icon": "worn_shoes.png" },
   "st_hearth": { "icon": "hearth.png" },
   "st_flame_wall": { "icon": "flame_wall.png" },
+  "st_ember": { "icon": "ember.png" },
   "st_torch_bomb": { "icon": "torch_bomb.png" },
   "st_torch": {
     "scale": 2,

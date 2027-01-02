@@ -1552,6 +1552,20 @@ function steps.new_weapons()
     procs.DealDamage = Deal
     check("extra bullets make guns weaker against the Butcher Mole", math.abs(hits[1] / hits[2] - 0.9) < 0.001, string.format("%.1f instead of %.1f", hits[1], hits[2]))
     mole:Remove()
+    procs:AddPowerup("bonus_bullets", 2)
+    local volley, loud = {}, TheWorld.QueueBastionAttack
+    for _, roll in ipairs({ 0.5, 0.05 }) do
+        local n, k = 0, 0
+        procs.DealDamage = function() n = n + 1 end
+        attacker.random = function() k = k + 1; return k == 1 and 0.99 or k == 2 and roll or 0 end
+        local aim = attacker.Shoot
+        attacker.Shoot = function(...) volley[#volley] = volley[#volley] + 1; return aim(...) end
+        volley[#volley + 1] = 0
+        attacker:FireWeapon(attacker.slots[1])
+        attacker.Shoot = aim
+    end
+    procs.DealDamage, TheWorld.QueueBastionAttack = Deal, loud
+    check("with three copies one of five bullets can miss", volley[1] == 5 and volley[2] == 4, volley[1] .. " and " .. volley[2] .. " real bullets")
     shots = {}
     attacker.random = function() return 0 end
     local hp, _, lost = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
@@ -1952,12 +1966,12 @@ function steps.new_skills()
     front.Transform:SetPosition(ax + 9, 0, az); back.Transform:SetPosition(ax + 9, 0, az + 5)
     Sleep(0.3)
     before = lost(back)
-    attacker:FireWeapon(attacker.slots[3])
+    attacker:FireWeapon(attacker.slots[1])
     local without = lost(back) - before
     procs:AddPowerup("commitment_issues")
     front.Transform:SetPosition(ax + 9, 0, az); back.Transform:SetPosition(ax + 9, 0, az + 5)
     Sleep(0.3)
-    attacker:FireWeapon(attacker.slots[3])
+    attacker:FireWeapon(attacker.slots[1])
     check("Arrow with Commitment Issues: jumps to an enemy beside the line", without == 0 and lost(back) - before > 0, lost(back) - before)
     health:DoDelta(-10000)
     check("without a beard a deadly hit kills", health:IsDead())
@@ -2684,14 +2698,18 @@ end
 function steps.win()
     local GameOver, state = require("game_over"), world.net.components.bastion_state
     world.st_stage = nil
-    world.bastion_wave = require("defs/enemies").WAVES.waves_to_win
+    local last = require("defs/enemies").WAVES.waves_to_win
+    world.bastion_wave = last - 1
+    world:PushEvent("ms_setphase", "night"); Sleep(0.5)
+    world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    check("the night before the last does not win yet", state:GetStage() == GameOver.FINE and world.bastion_wave == last, "wave " .. world.bastion_wave)
     world:PushEvent("ms_setphase", "night"); Sleep(4)
     local function monsters() return #TheSim:FindEntities(ax, 0, az, 100, { "horde_enemy" }) end
     local most, cap = monsters(), world.components.spatial_grid:GetActiveCount()
     world:PushEvent("ms_setphase", "day"); Sleep(0.5)
-    check("surviving wave 100 wins the game", state:GetStage() == GameOver.WON and monsters() == 0 and bot.components.health:IsInvincible(), "stage " .. state:GetStage())
+    check("surviving wave " .. last .. " wins the game", state:GetStage() == GameOver.WON and monsters() == 0 and bot.components.health:IsInvincible(), "stage " .. state:GetStage())
     Sleep(3)
-    check("and nothing comes after it", monsters() == 0 and world.bastion_wave == 100)
+    check("and nothing comes after it", monsters() == 0 and world.bastion_wave == last)
     check("the last wave keeps to the limit of monsters at a time", most > 0 and cap <= 250, cap .. " alive")
 end
 

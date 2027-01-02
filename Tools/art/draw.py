@@ -27,7 +27,7 @@ DRAWINGS = {  # name: (function, scale)
     "black_powder_revolver": (weapons2.revolver, SMALLER), "fire_brigade_whistle": (weapons2.whistle, 1), "claw_marks": (weapons2.claws, 1),
     "studded_collar": (forge_items.collar, 1), "cleaning_oil": (forge_items.oil, 1), "torch_icon": (forge_items.torch, 1), "torch_bomb": (forge_items.torch_bomb, 1),
     "magnifying_glass": (forge_items.magnifier, 1), "maxwell_dice": (forge_items.dice, 1), "bee_jar": (forge_items.bee_jar, 1),
-    "worn_shoes": (forge_items.worn_shoes, 1), "hearth": (forge_items.hearth, 1), "flame_wall": (forge_items.flame_wall, 1),
+    "worn_shoes": (forge_items.worn_shoes, 1), "hearth": (forge_items.hearth, 1), "flame_wall": (forge_items.flame_wall, 1), "ember": (forge_items.ember, 1),
     "aura_emblem": (auras.emblem, 1), "aura_mark": (auras.mark, 1), "aura_shield": (auras.shield, 1), "aura_heal": (auras.plus, 1), "aura_blessing": (auras.blessing, 1),
     "kiss_heart": (effects.heart_, 1), "kiss_star": (effects.star_, 1), "wall_spikes": (effects.spikes, 1),
 }

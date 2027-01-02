@@ -15,8 +15,8 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | Beefalo Boot of Yeeting | Comically Large Magnifying Glass (ours) | Loaded Maxwell Dice (ours) | Volt Goat Static Socks | Spontaneous Combustion Muffin | Angry Bee in a Mason Jar (ours) |
 | <img src="https://dontstarve.wiki.gg/images/Mandrake.png?c94a2f" alt="mandrake" height="64"> | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64"> | <img src="../art/worn_shoes.png" alt="st_worn_shoes" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jet_Feather.png?447c3b" alt="feather_crow" height="64"> | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Jellybeans.png?fc2068" alt="jellybean" height="64"> |
 | Screaming Mandrake in a Pocket | Weaponized Wet Goop | Coward's Running Shoes (ours) | Light-Fingered Magpie | Matching Best-Friend Bracelets | Overcaffeinated Jellybeans |
-| <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> |
-| Impatient War Horn | Buy One Bullet, Get Two Free | Echoing Fire Alarm | Unlicensed Firewall (ours) | Unnecessary Spin | Arrow with Commitment Issues |
+| <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="64"> | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64"> | <img src="../art/ember.png" alt="st_ember" height="64"> | <img src="../art/flame_wall.png" alt="st_flame_wall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="64"> | <img src="https://dontstarve.wiki.gg/images/Boomerang.png?6a121e" alt="boomerang" height="64"> |
+| Impatient War Horn | Buy One Bullet, Get Two Free | Echoing Fire Alarm (ours) | Unlicensed Firewall (ours) | Unnecessary Spin | Arrow with Commitment Issues |
 | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="64"> | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="64"> | <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="64"> | <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="64"> |
 | Beard Insurance | Friendly Fire Department | Full Moon Subscription | Anger Mismanagement | Overdue Manicure | Who's a Good Boy? |
 | <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="64"> | <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="64"> | <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="64"> | <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="64"> | <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="64"> |
@@ -78,7 +78,7 @@ Hits have up to a 14% chance to zap 3 nearby enemies for 18.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Chance per hit `base_proc_chance` | 14% | 28% | 56% |  | Times the weapon's trigger share |
+| Chance per hit `base_proc_chance` | 14% | 28% | 56% |  | Times the trigger share of the weapon. Hits that a skill makes have a quarter of that share |
 | Zap damage `chain_damage` | 18 |  |  |  | Per enemy, before bonuses. Copies do not add to it |
 | Enemies zapped `chain_count` | 3 |  |  |  | Besides the one you hit |
 | Zap range `chain_range` | 6.5 units |  |  |  | From the enemy you hit |
@@ -95,7 +95,7 @@ Hits have up to a 16% chance to explode for 28 damage.
 |---|---|---|---|---|---|
 | Blast radius `blast_radius` | 3 units |  |  |  | Around the enemy |
 | Blast damage `blast_damage` | 28 |  |  |  | Before bonuses. Copies do not add to it |
-| Chance per hit `base_proc_chance` | 16% | 32% | 64% |  | Times the weapon's trigger share |
+| Chance per hit `base_proc_chance` | 16% | 32% | 64% |  | Times the trigger share of the weapon. Hits that a skill makes have a quarter of that share |
 | Blast knockback `blast_knockback` | 4 |  |  |  | Push strength |
 | Gather to unlock `unlock` | 3 twigs, 4 berries |  |  |  | The card appears only after gathering these |
 
@@ -111,7 +111,7 @@ Hits have up to a 12% chance to sting for 24 and slow the enemy.
 |---|---|---|---|---|---|
 | Enemy speed `slow_mult` | x0.75 |  |  |  | Movement speed while slowed |
 | Sting damage `sting_damage` | 24 |  |  |  | Before bonuses. Copies do not add to it |
-| Chance per hit `base_proc_chance` | 12% | 24% | 48% |  | Times the weapon's trigger share |
+| Chance per hit `base_proc_chance` | 12% | 24% | 48% |  | Times the trigger share of the weapon. Hits that a skill makes have a quarter of that share |
 | Slow lasts `slow_duration` | 2.5s |  |  |  | Restarts with every trigger |
 
 ### Screaming Mandrake in a Pocket
@@ -126,7 +126,7 @@ When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s.
 |---|---|---|---|
 | Stun lasts `stun_duration` | 1.5s |  | Enemies stand still |
 | Stun radius `shriek_radius` | 7.5 units |  | Around you |
-| Recharge time `cooldown` | 14s |  | With one copy |
+| Recharge time `cooldown` | 14s |  | Before it can happen again |
 | Gather to unlock `unlock` | 2 carrot, 4 petals |  | The card appears only after gathering these |
 
 ### Weaponized Wet Goop
@@ -135,14 +135,14 @@ When you are hurt, stuns nearby enemies for 1.5s. Recharges in 14s.
 
 <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="64">
 
-Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, for 4s.
+Hits have up to a 15% chance to slow an enemy and make it take 25% more damage for 4s, up to 100% if it happens again.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Enemy speed `slow_mult` | x0.7 |  |  |  | Movement speed while slowed |
-| Chance per hit `base_proc_chance` | 15% | 30% | 60% |  | Times the weapon's trigger share |
+| Chance per hit `base_proc_chance` | 15% | 30% | 60% |  | Times the trigger share of the weapon. Hits that a skill makes have a quarter of that share |
 | Effect lasts `duration` | 4s |  |  |  | Slow and extra damage; restarts with every trigger |
-| Extra damage taken `vuln_bonus` | 25% |  |  |  | By the enemy; each trigger adds this again |
+| Extra damage taken `vuln_bonus` | 25% |  |  |  | By the enemy, from everything. Each trigger adds this again |
 | Most extra damage taken `vuln_max` | 100% |  |  |  | However often it triggers |
 | Gather to unlock `unlock` | 2 rocks, 5 cutgrass, 4 berries |  |  |  | The card appears only after gathering these |
 
@@ -168,8 +168,8 @@ Experience gems come to you from 3.4 units away instead of 2.2.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Further reach `gem_range_per_stack` | 50% | 100% | 150% |  | For experience gems |
-| Most copies `max_copies` | 5 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Further reach `gem_range_per_stack` | 50% | 100% | 150% |  | Of the normal reach, for each copy |
+| Most copies `max_copies` | 5 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Matching Best-Friend Bracelets
 
@@ -220,29 +220,31 @@ Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Extra shots `extra_shots` | 2 |  | Added by the first copy |
+| Extra shots `extra_shots` | 2 |  | On top of the normal one, with the first copy |
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
-| Damage of an extra shot `extra_damage` | 20% |  | Share of the weapon's damage. The first shot always deals all of it |
-| Jams more per extra shot `extra_jam` | 1% |  | Added to the chance that a gun jams, for each extra shot |
-| Weaker against bosses, per extra shot `extra_boss_less` | 5% |  | Taken off every shot that hits a boss, the first one too. Bosses are the monsters marked as one on the enemies page, and DST's own giants |
-| Spread `spread_deg` | 12 |  | Degrees between two shots of a gun. Extra fireballs fly to other enemies instead |
-| Most copies `max_copies` | 4 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Damage of an extra shot `extra_damage` | 20% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills |
+| Jams more per extra shot `extra_jam` | 1% |  | Added to the chance that the gun jams, for each extra shot. A jam stops all of them |
+| Weaker against bosses, per extra shot `extra_boss_less` | 5% |  | Off the damage to bosses, of every shot, the first one too. Bosses are marked on the enemies page; DST's own giants count as well |
+| Can miss from copy `miss_from_copy` | 3 |  | With fewer copies no shot misses by itself |
+| Chance that one misses `miss_chance` | 10% |  | Each time the gun fires, one of the extra shots may fly past everything and deal nothing. Never the first one |
+| Spread `spread_deg` | 12 |  | Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few |
+| Most copies `max_copies` | 4 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Echoing Fire Alarm
 
 `powerups.echoing_fire_alarm` (Rare)
 
-<img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="64">
+<img src="../art/ember.png" alt="st_ember" height="110">
 
 Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Extra shots `extra_shots` | 1 |  | Added by the first copy |
+| Extra shots `extra_shots` | 1 |  | On top of the normal one, with the first copy |
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
-| Damage of an extra shot `extra_damage` | 40% |  | Share of the weapon's damage. The first shot always deals all of it |
-| Spread `spread_deg` | 14 |  | Degrees between two shots of a gun. Extra fireballs fly to other enemies instead |
-| Most copies `max_copies` | 5 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Damage of an extra shot `extra_damage` | 40% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills |
+| Spread `spread_deg` | 14 |  | Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few |
+| Most copies `max_copies` | 5 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Unlicensed Firewall
 
@@ -254,13 +256,13 @@ Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It a
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Chance per attack `cast_chance` | 5% | 10% | 15% |  | With a magic weapon |
-| Fire damage per second `fire_damage` | 25 | 50 | 75 |  | To each enemy standing in it, before bonuses |
+| Chance per attack `cast_chance` | 5% | 10% | 15% |  | With a magic weapon, for each copy |
+| Fire damage per second `fire_damage` | 25 | 50 | 75 |  | To each enemy standing in it, before bonuses, for each copy |
 | Burning time `fire_seconds` | 5s |  |  |  |  |
 | Length `fire_length` | 9 units |  |  |  | Across the direction of the attack |
-| Damage to teammates `player_damage` | 6 |  |  |  | Claws: per hit. Fire: per second. 0 switches it off |
-| Damage to the fortress `fort_damage` | 20 |  |  |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Fortress. 0 switches it off |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Damage to teammates `player_damage` | 6 |  |  |  | Per hit of the claws, per explosion, or per second in the fire. Before armour and resistance |
+| Damage to the fortress `fort_damage` | 20 |  |  |  | Per hit of the claws, per explosion, or per second in the fire, to each wall, gate, tower and box, and to the Keep |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Unnecessary Spin
 
@@ -276,7 +278,7 @@ Every 5th attack with a sword-type weapon also hits everything around you for 60
 | Damage of the spin `spin_damage` | 60% |  | Share of the weapon's damage, with one copy |
 | More damage per further copy `spin_per_copy` | 20% |  | Added by each copy after the first |
 | Reach of the spin `spin_radius` | 5 units |  | Around the player |
-| Most copies `max_copies` | 4 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Arrow with Commitment Issues
 
@@ -291,7 +293,7 @@ After its last hit, your arrow jumps to 1 more enemy for 50% of the damage.
 | Jumps `jumps_per_copy` | 1 | 2 | 3 |  | To enemies that this arrow has not hit yet |
 | Damage of a jump `jump_damage` | 50% |  |  |  | Share of the weapon's damage |
 | Reach of a jump `jump_range` | 8 units |  |  |  | From the last enemy it hit |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Beard Insurance
 
@@ -303,7 +305,7 @@ A deadly hit costs you your beard, not your life: you survive with 30% health. T
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health left `survive_health` | 30% |  | Of maximum health, after the beard took the blow |
+| Health left `survive_health` | 30% |  | Of maximum health without the beard, after it took the blow |
 
 ### Friendly Fire Department
 
@@ -340,7 +342,7 @@ Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Chance to transform `chance_per_stack` | 25% | 50% | 75% |  | Added to the chance for each hit |
-| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Overdue Manicure
 
@@ -367,7 +369,7 @@ Every kill as a werewolf gives +4% damage until you change back, up to +100%, an
 | Damage per kill `frenzy_per_kill` | 4% | 8% | 12% |  | For each kill as a werewolf, until he changes back |
 | Most kills that count `frenzy_most_kills` | 25 |  |  |  |  |
 | Health per kill `frenzy_heal` | 1 | 2 | 3 |  | Only as a werewolf |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Paws for Applause
 
@@ -381,7 +383,7 @@ Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than t
 |---|---|---|---|---|---|
 | More swipes in a row `extra_swipes` | 1 | 2 | 3 |  |  |
 | Each swipe in a row `row_damage` | 30% | 60% | 90% |  | More damage than the swipe before it. Starts again after the rest |
-| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Off the Leash
 
@@ -394,7 +396,7 @@ Your werewolf rests 0.85s between rows of swipes instead of 1s.
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Shorter rest `claw_rest_less_per_stack` | 0.15s | 0.3s | 0.45s |  | Between two rows of swipes, before attack speed |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Moonlight Savings Time
 
@@ -407,7 +409,7 @@ You stay a werewolf for 40 seconds instead of 30.
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Longer transformation `seconds_per_stack` | 10s | 20s | 30s |  |  |
-| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Holy Smackdown
 
@@ -419,7 +421,7 @@ When your oath heals, golden light deals 50 damage to enemies close to you.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Damage `smite_damage` | 50 | 100 | 200 |  | To each enemy in reach, every time the oath heals |
+| Damage `smite_damage` | 50 | 100 | 200 |  | To each enemy in reach, every time the oath heals, before bonuses. For each copy |
 | Reach `smite_radius` | 5 units |  |  |  | Around Wurt |
 
 ### Aura of Personal Space
@@ -433,7 +435,7 @@ In the paladin set (helm, plate, Halberd), you and teammates nearby take 8% less
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
 | Less damage taken `aura_guard_per_stack` | 8% | 16% | 24% |  | For Wurt and for teammates inside the reach of the Paladin's Oath. Two paladins do not add up |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### The More the Mermier
 
@@ -448,7 +450,7 @@ In the paladin set (helm, plate, Halberd), you take 1% less damage for every ene
 | Less damage taken per enemy close by `guard_per_enemy` | 1% | 2% | 3% |  | Only for Wurt |
 | Most enemies that count `guard_most_enemies` | 10 |  |  |  |  |
 | Close by means `guard_radius` | 6 units |  |  |  |  |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Lay on Fins
 
@@ -462,7 +464,7 @@ In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you fo
 |---|---|---|---|---|---|
 | Health per enemy hit `leech_per_hit` | 0.5 | 1.0 | 1.5 |  | By a swing of the Halberd |
 | Most enemies that count `leech_most_hits` | 6 |  |  |  | Per swing |
-| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 4 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Generous Tithe
 
@@ -506,11 +508,11 @@ It has no settings of its own.
 
 <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="64">
 
-All towers fire 15% faster.
+All towers and the Keep fire 15% faster.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Tower attack speed `turret_rof_per_stack` | 15% | 30% | 60% |  | Counts the copies of the whole team |
+| Tower attack speed `turret_rof_per_stack` | 15% | 30% | 60% |  | All towers, and the arrows of the Keep. Copies of the whole team count |
 
 ### Illegal Gate Spikes
 
@@ -518,11 +520,11 @@ All towers fire 15% faster.
 
 <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="64">
 
-Gates and walls deal 30 damage to enemies that hit them.
+Gates and walls deal 30 more damage to enemies that hit them.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Damage to attackers `gate_thorns_per_stack` | 30 | 60 | 120 |  | Per bite on a gate or wall; counts the copies of the whole team |
+| Damage to attackers `gate_thorns_per_stack` | 30 | 60 | 120 |  | Per bite on a gate or wall, on top of what wood and stone do by themselves. Copies of the whole team count |
 | Gather to unlock `unlock` | 3 flint, 6 twigs |  |  |  | The card appears only after gathering these |
 
 ### Trampoline Battlements
@@ -535,7 +537,7 @@ Gates and walls kick back every enemy that hits them. More copies kick harder.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Kick `wall_kick_per_stack` | 9 | 18 | 36 |  | Push strength; 22 is the most the game applies |
+| Kick `wall_kick_per_stack` | 9 | 18 | 36 |  | Push strength, for each copy; 22 is the most the game applies, so more copies than that add nothing |
 
 ### Beefalo-Wool Insulation
 
@@ -547,7 +549,7 @@ The Keep, walls, gates, towers and both boxes have 15% more health.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Most copies `max_copies` | 10 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 10 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 | Health `fort_health_per_stack` | 15% | 30% | 45% |  | The Keep, walls, gates, towers and both boxes |
 
 ### Night-Shift Masons
@@ -568,11 +570,11 @@ Walls, gates and towers that still stand repair 0.5% of their health every secon
 
 <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64">
 
-All towers deal 20% more damage.
+All towers and the Keep deal 20% more damage.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Tower damage `turret_damage_per_stack` | 20% | 40% | 80% |  | All towers |
+| Tower damage `turret_damage_per_stack` | 20% | 40% | 80% |  | All towers, and the arrows of the Keep |
 
 ### Nosy Lookout
 
@@ -580,11 +582,11 @@ All towers deal 20% more damage.
 
 <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64">
 
-All towers reach 15% further.
+All towers and the Keep reach 15% further.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Tower range `turret_range_per_stack` | 15% | 30% | 60% |  | All towers |
+| Tower range `turret_range_per_stack` | 15% | 30% | 60% |  | All towers, and the arrows of the Keep |
 
 ### Frozen Cannon Grease
 
@@ -592,11 +594,12 @@ All towers reach 15% further.
 
 <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64">
 
-Enemies hit by a tower are 20% slower for 2s.
+Enemies hit by a tower or the Keep are 20% slower for 2s.
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Slows by `chill_per_stack` | 20% | 40% | 80% |  | Enemies keep at least 40% of their speed |
+| Slows by `chill_per_stack` | 20% | 40% | 80% |  | For each copy, down to the limit below. Arrows of the Keep do it too |
+| Slowest `slowest` | 40% |  |  |  | Enemies keep at least this much of their speed, however many copies |
 | Slow lasts `slow_duration` | 2s |  |  |  | Restarts with every trigger |
 
 ### Explosive Rubble
@@ -609,7 +612,7 @@ A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearb
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Blast damage `rubble_damage` | 180 |  | To every enemy close by |
+| Blast damage `rubble_damage` | 180 |  | To every enemy close by, for each copy the team has |
 | Blast radius `rubble_radius` | 5 units |  | Around the middle of the piece |
 
 ### Gunpowder-Filled Torches
@@ -622,7 +625,7 @@ A Torch Stand that monsters destroy explodes: 150 damage to every enemy up to 3 
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 | Blast damage `torch_blast_damage` | 150 | 300 | 450 |  | To every enemy in the blast, for each copy the team has |
 | Blast squares `torch_blast_squares` | 3 |  |  |  | How far the blast reaches beyond the torch's own square, in each direction. A square is 1 unit, as wide as a piece of wall in the base game |
 
@@ -648,7 +651,7 @@ At dawn, 50% of the experience gems on the ground fly in and count for the team,
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most copies `max_copies` | 3 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 3 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 | Needs the Keep at level `needs_keep_level` | 4 |  | The card only comes up from this level of the Keep. Level 4 is the Stone Keep |
 | Gems collected `dawn_gems` | 50% |  | Share of the experience on the ground that flies in at dawn, if the Keep did not fall that night |
 | More for each further copy `dawn_gems_per_copy` | 25% |  | Added to the share of experience collected at dawn |
@@ -663,7 +666,7 @@ Plans for a stall in the fort: build it for 50 gold. It sells logs, rocks, hay a
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Bombard Cannon Plans
 
@@ -675,7 +678,7 @@ The team can rebuild any stone Ballista as a Bombard Cannon: 42 damage to everyt
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Arcane Moon Pylon Plans
 
@@ -687,7 +690,7 @@ The team can rebuild any stone Ballista as an Arcane Moon Pylon: 28 damage that 
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Blade-Whirl Bastion Plans
 
@@ -695,11 +698,11 @@ The team can rebuild any stone Ballista as an Arcane Moon Pylon: 28 damage that 
 
 <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="110">
 
-The team can rebuild any stone Ballista as a Blade-Whirl Bastion: 30 damage to everything close to it, very fast. Stand at a tower and press U.
+The team can rebuild any stone Ballista as a Blade-Whirl Bastion: 30 damage to everything near its target, very fast. Stand at a tower and press U.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. These never count double |
+| Most copies `max_copies` | 1 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Pop-Up Spikes
 
@@ -711,6 +714,6 @@ Every 4 seconds, spikes shoot out of gates and walls and deal 13.5 damage to ene
 
 | Setting | Value | 2 copies | 3 copies | Change to | What it does |
 |---|---|---|---|---|---|
-| Spike damage `spike_damage` | 13.5 | 27.0 | 54.0 |  | To every enemy close to a standing wall or gate |
+| Spike damage `spike_damage` | 13.5 | 27.0 | 54.0 |  | To every enemy close to a standing wall or gate, for each copy the team has |
 | Time between spikes `spike_seconds` | 4s |  |  |  | Whole seconds |
 | Time with 2 copies or more `spike_seconds_more` | 5s |  |  |  | Whole seconds |

@@ -170,7 +170,7 @@ end)
 test("winning: at the dawn after the last wave, unless the game is already lost", function()
     local GameOver, LAST = require("game_over"), require("defs/enemies").WAVES.waves_to_win
     TheWorld.DoTaskInTime = function() end
-    eq(LAST, 100)
+    eq(LAST <= require("defs/enemies").WAVES.goal_waves, true)
     TheWorld.st_stage = nil
     eq(GameOver.OnNightSurvived(LAST - 1), false); eq(GameOver.IsOver(), false)
     eq(GameOver.OnNightSurvived(LAST), true); eq(GameOver.Stage(), GameOver.WON); eq(GameOver.IsOver(), true)

@@ -60,6 +60,9 @@
 11. **[11 — Damage types and effects](11-damage-types-and-effects.md)** (proposal)
    - Five types of damage with resistances, and one set of rules for burning and knockback
 
+12. **[12 — Marksmen](12-marksmen.md)** (proposal)
+   - The crossbow against bosses, Winona, and a scoped Flintlock as the first epic card
+
 ---
 
 ## Core Design Pillars at a Glance

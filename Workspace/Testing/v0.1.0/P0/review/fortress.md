@@ -101,8 +101,8 @@ Gold for one destroyed element. From the dawn after night 11 on; before that, da
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Tower damage per level `tower_damage_per_level` | 35% |  | Added for each level after the first |
-| Tower attack speed per level `tower_speed_per_level` | 25% |  | Added for each level after the first |
+| Tower damage per level `tower_damage_per_level` | 35% |  | Added for each level after the first, for the Keep too |
+| Tower attack speed per level `tower_speed_per_level` | 25% |  | Added for each level after the first, for the Keep too |
 | Damage to attackers `thorns` | 10 |  | Per bite on a gate or wall, without any powerup |
 | From level `thorns_from_level` | 2 |  | Gates and walls below this level do not hurt attackers |
 | Safe distance by day `safe_radius` | 17 units |  | Enemies ignore players this close to the Fortress until night |

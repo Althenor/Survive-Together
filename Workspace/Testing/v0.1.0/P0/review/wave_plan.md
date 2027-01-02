@@ -43,20 +43,31 @@ The number behind a name is its first wave. The last four columns are worked out
 
 ## Bosses at a glance
 
-One boss at nightfall of every tenth wave, besides the usual monsters.
+One boss at nightfall of every tenth wave, besides the usual monsters. Health is for one player; each further one adds 85%.
 
-| Monster | Look | From wave | Health | Damage | What makes it different |
+| Boss | Look | Wave | Health | Damage | What makes him unique | How to beat it |
+|---|---|---|---|---|---|---|
+| **Spider Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="56"> | 10 | 4,000 | 60 | **Web volley** (the owner's idea): spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep. | Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits. |
+| **Varg** | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="56"> | 20 | 8,000 | 50 | **The hunt:** his howl calls hounds and marks one player. For 8 seconds every hound goes only for that player, and faster. | The marked player runs behind a wall or leads the pack past the towers, while the others hit the Varg: during a hunt he stands still. |
+| **Bee Queen** | <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="56"> | 30 | 12,000 | 40 | **Royal decree:** her guards form a ring around one tower and it stops shooting until they are dead. Honey on the ground slows players. | Blades and hammers reach the guards, arrows reach her. A split team wins. |
+| **Deerclops** | <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="56"> | 40 | 20,000 | 90 | **Deep freeze:** his stamp freezes players and towers close to him for 3 seconds. | Keep your distance when he raises his arm. Players next to a fire do not freeze. |
+| **Bearger** | <img src="https://dontstarve.wiki.gg/images/thumb/Bearger.png/63px-Bearger.png?a53273" alt="bearger" height="56"> | 50 | 30,000 | 110 | **Raid:** he eats stored materials, and heals with every bite. What he ate falls out when he dies. | Lure him away with rotten food, or upgrade the storage in time. |
+| **Ancient Guardian** | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Guardian.png/64px-Ancient_Guardian.png?effcb6" alt="minotaur" height="56"> | 60 | 45,000 | 120 | **Battering ram:** charges in a straight line through hay and wood. A stone wall stops him and dazes him for 6 seconds, and then he takes double damage. | Stand in front of a stone wall and step aside at the last moment. |
+| **Dragonfly** | <img src="https://dontstarve.wiki.gg/images/thumb/Dragonfly.png/54px-Dragonfly.png?fc0b9b" alt="dragonfly" height="56"> | 70 | 65,000 | 130 | **Scorched earth:** leaves a burning trail where she walks, and becomes faster with every fire that burns. | Stone walls, rain, and putting your own campfires out before she comes. |
+| **Klaus** | <img src="https://dontstarve.wiki.gg/images/thumb/Klaus.png/68px-Klaus.png?7e8696" alt="klaus" height="56"> | 80 | 90,000 | 120 | **Naughty list:** steals the best skill of the player who dealt the most damage and uses it himself until he falls. | Share the damage, or keep the strongest player back until the theft. |
+| **Nightmare Werepig** | <img src="https://dontstarve.wiki.gg/images/thumb/Nightmare_Werepig.png/75px-Nightmare_Werepig.png?4a1f1f" alt="daywalker" height="56"> | 90 | 120,000 | 150 | **Leap:** jumps at whoever stands furthest away, over the walls too, and pins them down until the others hurt him enough. | Stay together. Nobody survives this alone in a corner. |
+| **Ancient Fuelweaver** | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Fuelweaver.png/52px-Ancient_Fuelweaver.png?f7074f" alt="stalker_atrium" height="56"> | 100 | 200,000 | 160 | **Cage of bones:** locks each player into a cage of their own, away from the others, and sends his minions to the Keep. | Break the cages, a teammate's first: from outside they break three times as fast. |
+
+### Why these numbers
+
+Measured on 2027-01-02 in the damage simulation: twelve random builds for each character, with the character's own weapon at its top level and everything from the Forge, against one enemy that is always in reach.
+
+| Skill cards | About wave | Damage per second of one player | Spider Queen, 1 player | Varg, 1 player | Spider Queen with today's fixed health, 4 players |
 |---|---|---|---|---|---|
-| Spider Queen | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="56"> | 10 | 4,000 | 60 | Slow. Lays spiders as long as she lives. |
-| Varg | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="56"> | 20 | 8,000 | 50 | Howls for hounds of every kind that has appeared so far. |
-| Bee Queen | <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="56"> | 30 | 12,000 | 40 | Flies over the walls with a guard of bees, and slows with honey. |
-| Deerclops | <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="56"> | 40 | 20,000 | 90 | Walks straight to the Keep and breaks a wall with each blow. Freezes players nearby. |
-| Bearger | <img src="https://dontstarve.wiki.gg/images/thumb/Bearger.png/63px-Bearger.png?a53273" alt="bearger" height="56"> | 50 | 30,000 | 110 | Goes for the storage box first. Rotten food holds even him up. |
-| Ancient Guardian | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Guardian.png/64px-Ancient_Guardian.png?effcb6" alt="minotaur" height="56"> | 60 | 45,000 | 120 | Charges through walls and is dazed when he hits a stone one. |
-| Dragonfly | <img src="https://dontstarve.wiki.gg/images/thumb/Dragonfly.png/54px-Dragonfly.png?fc0b9b" alt="dragonfly" height="56"> | 70 | 65,000 | 130 | Sets everything of wood on fire. Rain helps a lot. |
-| Klaus | <img src="https://dontstarve.wiki.gg/images/thumb/Klaus.png/68px-Klaus.png?7e8696" alt="klaus" height="56"> | 80 | 90,000 | 120 | Gets up a second time, stronger. His two deer cast ice and fire. |
-| Nightmare Werepig | <img src="https://dontstarve.wiki.gg/images/thumb/Nightmare_Werepig.png/75px-Nightmare_Werepig.png?4a1f1f" alt="daywalker" height="56"> | 90 | 120,000 | 150 | Leaps at whoever stands furthest away and hunts one player at a time. |
-| Ancient Fuelweaver | <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Fuelweaver.png/52px-Ancient_Fuelweaver.png?f7074f" alt="stalker_atrium" height="56"> | 100 | 200,000 | 160 | The last night. Heals from his minions, and builds cages of bone around players. |
+| 10 | 10 | 170 to 400 | 10 to 24 s | 20 to 47 s | 3 to 6 s |
+| 20 | 20 | 390 to 710 | 6 to 10 s | 11 to 21 s | 1 to 3 s |
+
+In a real fight the crowd catches most shots and webs cost attacks, so expect two to three times as long. That fits a night of a minute for one player. Without health for each further player, a team of four kills either boss before he reaches the wall.
 
 ## What has to be solved first
 
@@ -262,13 +273,26 @@ Comes up under towers and swallows one player until the others hurt it enough.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="110">
 
-Slow. Lays spiders as long as she lives.
+Walks slowly towards the Keep and lays spiders as long as she lives.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `appears_wave` | 10 |  | Comes at night from this wave on |
 | Health `health` | 4000 |  |  |
 | Bite damage `attack_damage` | 60 |  | Before the player's armour |
+| Webs at once `web_shots` | 5 |  | Each one flies on its own |
+| Spread `web_spread` | 12 |  | Degrees between two webs |
+| Speed of a web `web_speed` | 12 units |  | Per second. Players run at 6 |
+| Reach of the webs `web_range` | 18 units |  | One side of the fortress is 24 long |
+| Time between volleys `web_every` | 6s |  | Half of it below half health |
+| Warning `web_windup` | 0.8s |  | She rears up before she spits |
+| Webbed players move slower `web_slow` | 50% |  | More webs start the time over but do not add up |
+| Webbed players attack slower `web_attack_slow` | 50% |  | Werewolf claws too |
+| A web lasts `web_seconds` | 5s |  | Unless fire removes it |
+| Fire removes it within `web_fire_range` | 3 units |  | Of a Torch Stand, a Campfire or any of Willow's fire. Burning yourself works too |
+| Time between broods `brood_every` | 10s |  |  |
+| Spiders in a brood `brood_size` | 3 |  | One more for each further player |
+| Most of her spiders alive `brood_most` | 12 |  |  |
 
 ### Varg
 
@@ -276,13 +300,17 @@ Slow. Lays spiders as long as she lives.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="110">
 
-Howls for hounds of every kind that has appeared so far.
+Fast, and never alone.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `appears_wave` | 20 |  | Comes at night from this wave on |
 | Health `health` | 8000 |  |  |
 | Bite damage `attack_damage` | 50 |  | Before the player's armour |
+| Time between howls `howl_every` | 15s |  |  |
+| Hounds that come `howl_hounds` | 6 |  | Two more for each further player |
+| A hunt lasts `hunt_seconds` | 8s |  |  |
+| Hounds run faster `hunt_speed` | 30% |  | During the hunt |
 
 ### Bee Queen
 
@@ -290,7 +318,7 @@ Howls for hounds of every kind that has appeared so far.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Bee_Queen.png/44px-Bee_Queen.png?ab87be" alt="beequeen" height="110">
 
-Flies over the walls with a guard of bees, and slows with honey.
+Flies over the walls with a guard of bees.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -304,7 +332,7 @@ Flies over the walls with a guard of bees, and slows with honey.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Deerclops.png/51px-Deerclops.png?177299" alt="deerclops" height="110">
 
-Walks straight to the Keep and breaks a wall with each blow. Freezes players nearby.
+Walks straight to the Keep and breaks a wall with each blow.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -332,7 +360,7 @@ Goes for the storage box first. Rotten food holds even him up.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Guardian.png/64px-Ancient_Guardian.png?effcb6" alt="minotaur" height="110">
 
-Charges through walls and is dazed when he hits a stone one.
+Charges through walls.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -346,7 +374,7 @@ Charges through walls and is dazed when he hits a stone one.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Dragonfly.png/54px-Dragonfly.png?fc0b9b" alt="dragonfly" height="110">
 
-Sets everything of wood on fire. Rain helps a lot.
+Sets everything of wood on fire.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -374,7 +402,7 @@ Gets up a second time, stronger. His two deer cast ice and fire.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Nightmare_Werepig.png/75px-Nightmare_Werepig.png?4a1f1f" alt="daywalker" height="110">
 
-Leaps at whoever stands furthest away and hunts one player at a time.
+Hunts one player at a time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -388,10 +416,23 @@ Leaps at whoever stands furthest away and hunts one player at a time.
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Ancient_Fuelweaver.png/52px-Ancient_Fuelweaver.png?f7074f" alt="stalker_atrium" height="110">
 
-The last night. Heals from his minions, and builds cages of bone around players.
+The last night. Heals from his minions.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `appears_wave` | 100 |  | Comes at night from this wave on |
 | Health `health` | 200000 |  |  |
 | Bite damage `attack_damage` | 160 |  | Before the player's armour |
+
+### Rules for every boss
+
+`rules.boss_rules`
+
+What keeps a boss a boss, whatever the team has become by then. He comes at nightfall, stays after dawn until he or the Keep has fallen, and is as wild by day as by night. He is not counted against the limit of monsters alive.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health for each further player `boss_health_more` | 85% |  | Of the health on this page, which is meant for one player |
+| Other monsters while he lives `boss_others` | 50% |  | Of the usual number |
+| Slows and stuns count `boss_control` | 50% |  | How much of a slow or a stun works on a boss. Nothing pushes him |
+| Most rotten meals `wave_boss_meals` | 3 |  | Then he ignores rotten food. The Butcher Mole keeps its own number |

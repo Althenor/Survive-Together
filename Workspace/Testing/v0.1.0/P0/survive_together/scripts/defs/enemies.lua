@@ -90,7 +90,8 @@ return {
     WAVES = {
         growth_per_wave = 0.01,
         max_strength = 1.3,
-        waves_to_win = 100,
+        waves_to_win = 20,
+        goal_waves = 100,
         new_share = 0.05,
         new_share_per_wave = 0.0125,
         new_share_max = 0.15,

@@ -6,7 +6,7 @@ How a run works: the day, the waves, and where experience, gold and materials co
 
 ## In short
 
-You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). **You win at the dawn after wave 100.**
+You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). **You win at the dawn after wave 20**, for now, to test the balance. The end goal is 100 nights.
 
 ## One day
 
@@ -32,7 +32,7 @@ What the repair costs: [fortress](fortress.md).
 
 ## Winning
 
-The team wins when the fortress gets through wave 100: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of 8 minutes that is 13 hours of play, and so far nothing is saved. What the later waves could bring: [wave plan](wave_plan.md).
+The team wins when the fortress gets through wave 20: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of 8 minutes that is 2.7 hours of play, and so far nothing is saved. This is a test: the end goal is 100 nights. What the later waves could bring: [wave plan](wave_plan.md).
 
 ## Waves
 

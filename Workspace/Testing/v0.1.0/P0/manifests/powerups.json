@@ -118,12 +118,14 @@
       "extra_damage": 0.2,
       "extra_jam": 0.01,
       "extra_boss_less": 0.05,
+      "miss_from_copy": 3,
+      "miss_chance": 0.1,
       "spread_deg": 12,
       "max_copies": 4
     },
     "echoing_fire_alarm": {
       "name": "Echoing Fire Alarm",
-      "icon": "willow_ember",
+      "icon": "st_ember",
       "flavor": "This is not a drill. Well, twice not a drill.",
       "needs": "Magic",
       "extra_shots": 1,
@@ -363,6 +365,7 @@
       "group": "fortress",
       "flavor": "Best before: the next ice age.",
       "chill_per_stack": 0.2,
+      "slowest": 0.4,
       "slow_duration": 2
     },
     "explosive_rubble": {

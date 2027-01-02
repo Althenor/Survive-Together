@@ -11,7 +11,6 @@ local WALL_LINE = FORTRESS.wall
 local MAX_KICK = require("defs/effects").most_push
 local SPIKE_REACH = 2.5 -- from the line of the walls; enemies bite from 1.6 away
 local HALF_PIECE = 3      -- half the length of a wall piece
-local SLOWEST = 0.4   -- however many copies, enemies keep this share of their speed
 
 local M = {}
 
@@ -46,7 +45,7 @@ function M.Thorns() return Bonus("illegal_gate_spikes", "gate_thorns_per_stack")
 function M.OnTowerHit(enemy)
     local stacks, def = M.Power("frozen_cannon_grease"), POWERUPS.frozen_cannon_grease
     if stacks > 0 and enemy.components.horde_unit then
-        enemy.components.horde_unit:ApplySlow(math.max(SLOWEST, 1 - stacks * def.chill_per_stack), def.slow_duration)
+        enemy.components.horde_unit:ApplySlow(math.max(def.slowest, 1 - stacks * def.chill_per_stack), def.slow_duration)
     end
 end
 

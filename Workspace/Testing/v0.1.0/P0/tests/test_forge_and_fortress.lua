@@ -469,7 +469,7 @@ test("extra bullets: from the third copy on, one of them can miss, more often wi
     eq(text(1), nil); eq(text(2), "14"); eq(text(3), "15")
 end)
 
-test("extra bullets trigger on-hit skills half as often as the first one; a gun's extra blasts too, and fireballs fully", function()
+test("extra bullets trigger on-hit skills half as often as the first one; a gun's extra blasts and fireballs too", function()
     local function shares(id, card)
         local _, _, _, attacker, procs = Range(id, { { 5, 0 } })
         local base, out = require("defs/weapons").WEAPONS[id].proc_coeff, {}
@@ -481,7 +481,18 @@ test("extra bullets trigger on-hit skills half as often as the first one; a gun'
         return table.concat(out, " ")
     end
     eq(shares("flintlock_repeater", "bonus_bullets"), "1 0.5 0.5"); eq(shares("black_powder_revolver", "bonus_bullets"), "1 0.5 0.5")
-    eq(shares("hook_gun", "bonus_bullets"), "1 0.5 0.5"); eq(shares("fire_brigade_whistle", "echoing_fire_alarm"), "1 1")
+    eq(shares("hook_gun", "bonus_bullets"), "1 0.5 0.5"); eq(shares("fire_brigade_whistle", "echoing_fire_alarm"), "1 0.5")
+end)
+
+test("no fireball flies through an enemy: one behind another is left alone, and the extra one goes to a free one", function()
+    local _, mobs, _, attacker, procs = Range("fire_brigade_whistle", { { 4, 0 }, { 8, 0.5 }, { 0, 10 } })
+    procs:AddPowerup("echoing_fire_alarm")
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[1].hits, 1); eq(#mobs[2].hits, 0); eq(#mobs[3].hits, 1) -- the second stands behind the first
+    _, mobs, _, attacker, procs = Range("fire_brigade_whistle", { { 4, 0 }, { 8, 0.5 } })
+    procs:AddPowerup("echoing_fire_alarm", 5)
+    attacker:FireWeapon(attacker.slots[1])
+    eq(#mobs[2].hits, 0); eq(#mobs[1].hits > 1, true) -- nobody else is free: next to the first one
 end)
 
 test("extra fireballs: two at first, up to six, each to another enemy; alone, next to the same one", function()

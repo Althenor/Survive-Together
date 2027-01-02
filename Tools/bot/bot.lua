@@ -1622,6 +1622,28 @@ function steps.new_weapons()
             check("one bullet goes through two enemies and stops", hit[line[1]] and hit[line[2]] and not hit[line[3]] and not hit[line[4]])
             for _, mob in ipairs(line) do mob:Remove() end
         end
+        if who == "willow" then -- one enemy behind another, and one that nobody stands in front of
+            local attacker, procs, hit, mobs = w.components.auto_attacker, w.components.proc_engine, {}, {}
+            w:StopUpdatingComponent(attacker)
+            procs:AddPowerup("echoing_fire_alarm")
+            local x, _, z = w.Transform:GetWorldPosition()
+            local spots = { { 3.5, 0 }, { 7, 0.3 }, { 0, 7.5 } }
+            for i in ipairs(spots) do
+                mobs[i] = SpawnPrefab("horde_swarmer")
+                mobs[i].entity:SetCanSleep(false)
+                mobs[i]:StopUpdatingComponent(mobs[i].components.horde_unit)
+                mobs[i].components.health:SetMaxHealth(100000)
+                mobs[i].Transform:SetPosition(x + spots[i][1], 0, z + spots[i][2])
+            end
+            Sleep(0.2)
+            local Deal = procs.DealDamage
+            function procs:DealDamage(mob, ...) hit[mob] = true; return Deal(self, mob, ...) end
+            for i, at in ipairs(spots) do mobs[i].Transform:SetPosition(x + at[1], 0, z + at[2]) end
+            attacker:FireWeapon(attacker.slots[1])
+            check("no fireball flies through an enemy", hit[mobs[1]] and not hit[mobs[2]] and hit[mobs[3]],
+                string.format("first %s, behind it %s, free %s", tostring(hit[mobs[1]]), tostring(hit[mobs[2]]), tostring(hit[mobs[3]])))
+            for _, mob in ipairs(mobs) do mob:Remove() end
+        end
         w:Remove()
     end
     local w = SpawnPrefab("wilson")

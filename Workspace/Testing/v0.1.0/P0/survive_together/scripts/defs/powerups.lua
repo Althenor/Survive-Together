@@ -155,6 +155,7 @@ return {
         extra_shots = 1,
         extra_per_copy = 1,
         extra_damage = 0.4,
+        extra_trigger = 0.5,
         spread_deg = 14,
         max_copies = 5,
     },

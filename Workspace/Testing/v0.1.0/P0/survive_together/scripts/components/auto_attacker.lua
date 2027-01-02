@@ -225,23 +225,35 @@ function AutoAttacker:Blast(def, damage, x, z, origin, reach, trigger)
     for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius, reach)) do self:Hit(e, def, damage, origin, trigger) end
 end
 
--- Where the extra shots of a gun or staff go: a gun fans them out, magic looks for other enemies first
+-- The first of these enemies that a fireball from (px, pz) to (x, z) would fly into, nearest first
+local FIREBALL_WIDTH = 1 -- to each side: half a fireball and half a monster
+local function InTheWay(enemies, px, pz, x, z)
+    local ux, uz, dist = Length(x - px, z - pz)
+    for _, e in ipairs(enemies) do
+        local along = (e.x - px) * ux + (e.z - pz) * uz
+        if along >= 0 and along < dist - 0.01 and math.abs((e.z - pz) * ux - (e.x - px) * uz) <= FIREBALL_WIDTH then return e end
+    end
+end
+
+-- Where the extra shots of a gun or staff go: a gun fans them out, magic looks for other enemies first. No fireball
+-- flies through an enemy: only those with a free way to them count, and on the way to nobody it explodes at the first one
 function AutoAttacker:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest)
-    local out = {}
+    local out, enemies = {}, {}
     if def.school == "Magic" then
-        local others = {}
         for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px, pz, def.range)) do
-            if e ~= nearest then
-                local x, _, z = e.Transform:GetWorldPosition()
-                others[#others + 1] = { x = x, z = z, d = (x - px) ^ 2 + (z - pz) ^ 2 }
-            end
+            local x, _, z = e.Transform:GetWorldPosition()
+            enemies[#enemies + 1] = { x = x, z = z, d = (x - px) ^ 2 + (z - pz) ^ 2, ent = e }
         end
-        table.sort(others, function(a, b) return a.d < b.d end)
-        for i = 1, math.min(n, #others) do out[i] = others[i] end
+        table.sort(enemies, function(a, b) return a.d < b.d end)
+        for _, e in ipairs(enemies) do
+            if #out < n and e.ent ~= nearest and not InTheWay(enemies, px, pz, e.x, e.z) then out[#out + 1] = e end
+        end
     end
     for i = #out + 1, n do -- to both sides in turn
         local sx, sz = Turn(ux, uz, math.ceil(i / 2) * spread * (i % 2 == 1 and 1 or -1))
-        out[i] = { x = px + sx * dist, z = pz + sz * dist, ux = sx, uz = sz }
+        local x, z = px + sx * dist, pz + sz * dist
+        local hit = InTheWay(enemies, px, pz, x, z)
+        out[i] = { x = hit and hit.x or x, z = hit and hit.z or z, ux = sx, uz = sz }
     end
     return out
 end

@@ -272,7 +272,7 @@
   "extra_trigger": {"label": "Trigger share of an extra shot", "kind": "percent", "text": "Its chance to trigger on-hit skills, as a share of the first shot's. What it triggers has its full effect", "min": 0, "max": 1},
   "extra_slow": {"label": "Slower per extra shot", "kind": "percent", "text": "Longer wait between attacks, for each extra shot. A gun with a setting of its own for that uses its own instead", "min": 0, "max": 2},
   "extra_miss": {"label": "Misses more per extra shot", "kind": "percent", "text": "Added to the chance that one misses, for each extra shot", "min": 0, "max": 0.2},
-  "spread_deg": {"label": "Spread", "kind": "number", "text": "Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few", "min": 0, "max": 90},
+  "spread_deg": {"label": "Spread", "kind": "number", "text": "Degrees between two shots. Extra fireballs go for other enemies that nobody stands in front of, and spread out when there are too few. None flies through an enemy", "min": 0, "max": 90},
   "cast_chance": {"label": "Chance per attack", "kind": "percent", "text": "With a magic weapon, for each copy", "min": 0, "max": 1, "stacks": true},
   "fire_damage": {"label": "Fire damage per second", "kind": "number", "text": "To each enemy standing in it, before bonuses, for each copy", "min": 0, "max": 1000, "stacks": true},
   "fire_seconds": {"label": "Burning time", "kind": "seconds", "text": "", "min": 0.5, "max": 60},

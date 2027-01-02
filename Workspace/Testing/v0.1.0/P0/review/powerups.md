@@ -245,7 +245,7 @@ Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 
 | Can miss from copy `miss_from_copy` | 3 |  | With fewer copies no shot misses by itself |
 | Chance that one misses `miss_chance` | 10% |  | Each time the gun fires, one of the extra shots may fly past everything and deal nothing. Never the first one |
 | Misses more per extra shot `extra_miss` | 1% |  | Added to the chance that one misses, for each extra shot |
-| Spread `spread_deg` | 12 |  | Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few |
+| Spread `spread_deg` | 12 |  | Degrees between two shots. Extra fireballs go for other enemies that nobody stands in front of, and spread out when there are too few. None flies through an enemy |
 | Most copies `max_copies` | 4 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Echoing Fire Alarm
@@ -261,7 +261,8 @@ Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 | Extra shots `extra_shots` | 1 |  | On top of the normal one, with the first copy |
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
 | Damage of an extra shot `extra_damage` | 40% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills (see the trigger share, if there is one) |
-| Spread `spread_deg` | 14 |  | Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few |
+| Trigger share of an extra shot `extra_trigger` | 50% |  | Its chance to trigger on-hit skills, as a share of the first shot's. What it triggers has its full effect |
+| Spread `spread_deg` | 14 |  | Degrees between two shots. Extra fireballs go for other enemies that nobody stands in front of, and spread out when there are too few. None flies through an enemy |
 | Most copies `max_copies` | 5 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Unlicensed Firewall

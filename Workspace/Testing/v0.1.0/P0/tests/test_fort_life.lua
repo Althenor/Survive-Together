@@ -600,3 +600,22 @@ test("burning walls: fire runs along more than a whole side of hay, only to the 
     local late = piece(100, 0, "WALL", 1); WallFire.Ignite(late); pads[3].tick(); late:OnDawn(); eq(pads[3].tick, nil); eq(late.hp, late.max_hp)
     WallFire.Draw = draw
 end)
+
+test("ballista: turns 270 degrees, and never shoots at the inside of the fortress", function()
+    local TOWERS, old_x, old_z = require("defs/fortress").TOWERS, TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 100, 50
+    eq(TOWERS.ballista.fire_arc, 270)
+    for _, def in ipairs(require("defs/pads").FORTRESS.pads) do
+        if def.type == "TOWER" then
+            local e = NewEntity(100 + def.dx, 50 + def.dz)
+            local pad = require("components/bastion_pad")(e)
+            local sx, sz = def.dx / 11, def.dz / 11 -- outwards
+            local aims = pad:InArc(TOWERS.ballista, 100 + def.dx, 50 + def.dz)
+            local function at(x, z) return aims(NewEntity(100 + x, 50 + z)) end
+            eq(at(0, 0), false); eq(at(5 * sx, 9 * sz), false); eq(at(10 * sx, -5 * sz), false) -- inside, close to a wall too
+            eq(at(16 * sx, 16 * sz), true); eq(at(13 * sx, 0), true); eq(at(0, 13 * sz), true); eq(at(12.5 * sx, -4 * sz), true) -- along the outside of both walls
+            eq(pad:InArc(TOWERS.bombard, 0, 0), nil); eq(pad:InArc(TOWERS.keep, 0, 0), nil)
+        end
+    end
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = old_x, old_z
+end)

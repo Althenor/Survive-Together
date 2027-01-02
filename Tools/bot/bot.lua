@@ -2500,6 +2500,24 @@ function steps.towers()
         if bp.pad_type == "TOWER" and (bp.branch_id ~= "ballista" or bp.tier ~= 1) then wrong[#wrong + 1] = bp:GetName() end
     end
     check("all towers start as a hay Ballista", #wrong == 0 and tower:GetName() == "Hay Ballista Spire" and tower.pieces[1].AnimState:GetBuild() == "st_tower_ballista_hay", table.concat(wrong, ", "))
+    -- What the Ballistas shoot at, and whether the Keep does
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    local Queue, shots = world.QueueBastionAttack, {}
+    world.QueueBastionAttack = function(self, id, ...) shots[id] = (shots[id] or 0) + 1; return Queue(self, id, ...) end
+    local function Shots(x, z, seconds)
+        local mob = dummy("horde_swarmer", ax + x, az + z, 30)
+        shots = {}
+        Sleep(seconds)
+        mob:Remove()
+        return shots.ballista or 0, shots.keep or 0
+    end
+    local inside, keep = Shots(7, 7, 4)
+    local outside = Shots(15, 15, 4)
+    local beside = Shots(14, 0, 4)
+    world.QueueBastionAttack = Queue
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
+    check("Ballistas do not shoot at the inside, but the Keep does", inside == 0 and keep > 0, string.format("%d from Ballistas, %d from the Keep", inside, keep))
+    check("and they cover the corner and the walls outside", outside >= 2 and beside >= 4, string.format("%d and %d shots in 4 seconds", outside, beside))
     for _, item in ipairs({ "log", "rocks", "goldnugget", "marble", "moonrocknugget" }) do stock(item, 100) end
     bot.Transform:SetPosition(ax + 9, 0, az + 9)
     procs:AddPowerup("pylon_plans", 1)

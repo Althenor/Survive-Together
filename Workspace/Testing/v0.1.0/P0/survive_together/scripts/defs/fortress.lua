@@ -85,6 +85,7 @@ return {
             base_damage = 55,
             base_cd = 1.6,
             range = 18,
+            fire_arc = 270,
             plan_cost = { goldnugget = 2, log = 6 },
         },
         bombard = {

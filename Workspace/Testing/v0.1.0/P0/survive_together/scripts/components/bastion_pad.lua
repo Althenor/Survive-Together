@@ -345,6 +345,18 @@ function BastionPad:Jump(spec, attack, damage, first, x, z)
     end
 end
 
+-- A tower that does not turn all the way round is blind towards the middle of the fortress. Returns a filter for its targets.
+function BastionPad:InArc(spec, px, pz)
+    local cx, cz = TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z
+    if spec.fire_arc == nil or spec.fire_arc >= 360 or cx == nil then return end
+    local inward, blind = math.atan2(cz - pz, cx - px), math.rad(360 - spec.fire_arc) / 2
+    return function(enemy)
+        local x, _, z = enemy.Transform:GetWorldPosition()
+        local off = math.atan2(z - pz, x - px) - inward
+        return math.abs(math.atan2(math.sin(off), math.cos(off))) >= blind
+    end
+end
+
 function BastionPad:OnUpdate(dt)
     if self.pad_type == "GATE" then return self:UpdateGate(dt) end
     if self.pad_type ~= "TOWER" and self.pad_type ~= "CITADEL" or self.tier == 0 or self.is_destroyed then return end
@@ -358,7 +370,7 @@ function BastionPad:OnUpdate(dt)
         local px, _, pz = self.inst.Transform:GetWorldPosition()
         local more_range, more_damage = 1, 1
         if attack == "keep" then more_range, more_damage = Lookout.KeepBonus() end
-        local target = grid:FindNearest(px, pz, spec.range * FortUpgrades.TowerRange() * more_range)
+        local target = grid:FindNearest(px, pz, spec.range * FortUpgrades.TowerRange() * more_range, self:InArc(spec, px, pz))
         if target ~= nil then
             local rof_mult = 1.0 + RULES.tower_speed_per_level * (self.tier - 1) + FortUpgrades.TowerSpeed()
             self.attack_timer = spec.base_cd / rof_mult

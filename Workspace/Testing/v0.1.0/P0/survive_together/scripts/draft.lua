@@ -55,6 +55,7 @@ end
 -- Whether a powerup is of any use to this player. schools: { [school] = true } for the weapons they have.
 function M.Suits(def, character, schools, copies)
     return (def.only == nil or def.only == character) and (def.needs == nil or schools[def.needs] == true) and (def.after == nil or copies(def.after) > 0)
+        and (def.needs_keep_level == nil or FortUpgrades.KeepLevel() >= def.needs_keep_level)
 end
 
 -- One more copy would do nothing: the skill only gets likelier, and already happens on every hit with each of these weapons

@@ -376,6 +376,41 @@ test("gems: they come from half as far as before, further with the magpie, and a
     eq(xp, 6); eq(#manager.gems, 0); eq(far:IsValid(), false); eq(near() < 2, true)
 end)
 
+test("clean-up crew: brings in half, three quarters or all of the experience at dawn, but not when the Keep fell", function()
+    local FortUpgrades, xp, told = require("fort_upgrades"), 0, 0
+    TheWorld.AddBastionXP = function(_, n) xp = xp + n end
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 0, 0
+    TheNet.Announce = function() told = told + 1 end
+    local player = NewEntity(0, 0)
+    player.components.health = NewHealth()
+    AllPlayers = { player }
+    local function dawn(copies, values, held)
+        local manager = require("components/xp_manager")(NewEntity(0, 0))
+        player.components.proc_engine = { GetStacks = function(_, id) return id == "morning_cleanup_crew" and copies or 0 end, GetPower = function() return 0 end }
+        TheWorld.components.xp_manager, xp, told = manager, 0, 0
+        for i, value in ipairs(values) do
+            local e, x, gone = NewEntity(0, 0), 30 + i, false
+            e.xp_value = value
+            e.Transform = { GetWorldPosition = function() return x, 0, 0 end, SetPosition = function(_, nx) x = nx end }
+            e.IsValid = function() return not gone end; e.Remove = function() gone = true end
+            manager.gems[i] = e
+        end
+        FortUpgrades.OnDawn(held)
+        player.IsValid = function() return false end -- nobody has to be alive for it
+        for _ = 1, 60 do manager:OnUpdate(0.05) end
+        player.IsValid = function() return true end
+        return xp .. " " .. #manager.gems .. " " .. told
+    end
+    local eight = { 3, 3, 3, 3, 3, 3, 3, 3 }
+    eq(dawn(0, eight, true), "0 8 0")
+    eq(dawn(1, eight, true), "12 4 1"); eq(dawn(2, eight, true), "18 2 1"); eq(dawn(3, eight, true), "24 0 1")
+    eq(dawn(5, eight, true), "24 0 1") -- picked by two players at once: never more than everything
+    eq(dawn(3, eight, false), "0 8 0") -- the Keep fell
+    eq(dawn(1, { 36, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3 }, true):match("^%d+"), "36") -- by experience: a merged gem counts for all it holds
+    eq(dawn(3, {}, true), "0 0 0")
+    for n, share in ipairs({ "50%", "75%", "100%" }) do eq(require("draft_card_text").Describe("powerup", "morning_cleanup_crew", n - 1).body:find(share, 1, true) ~= nil, true) end
+end)
+
 test("crawling horror: players close to it are 5% slower, however many there are", function()
     local Dread, stats = require("dread"), require("defs/enemies").ENEMIES.crawling_horror
     local player = GivePack(NewEntity(0, 0), {})

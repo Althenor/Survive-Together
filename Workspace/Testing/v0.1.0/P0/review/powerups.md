@@ -25,10 +25,10 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | Lay on Fins | Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes |
 | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> |
 | Trampoline Battlements | Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease |
-| <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> | <img src="../art/bombard_icon.png" alt="st_bombard" height="64"> | <img src="../art/pylon_icon.png" alt="st_pylon" height="64"> |
-| Explosive Rubble | Gunpowder-Filled Torches (ours) | Cosy Hearth (ours) | Sales Stall (ours) | Bombard Cannon Plans (ours) | Arcane Moon Pylon Plans (ours) |
-| <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |  |
-| Blade-Whirl Bastion Plans (ours) | Pop-Up Spikes |  |  |  |  |
+| <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="https://dontstarve.wiki.gg/images/Clean_Sweeper.png?18cf81" alt="reskin_tool" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> | <img src="../art/bombard_icon.png" alt="st_bombard" height="64"> |
+| Explosive Rubble | Gunpowder-Filled Torches (ours) | Cosy Hearth (ours) | Morning Clean-Up Crew | Sales Stall (ours) | Bombard Cannon Plans (ours) |
+| <img src="../art/pylon_icon.png" alt="st_pylon" height="64"> | <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |
+| Arcane Moon Pylon Plans (ours) | Blade-Whirl Bastion Plans (ours) | Pop-Up Spikes |  |  |  |
 
 ### Beefalo Boot of Yeeting
 
@@ -635,6 +635,21 @@ Builds a hearth in the fort. Players inside the walls heal 1.0 health every seco
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Healing per second `hearth_heal_per_stack` | 1 |  | Health, for players inside the walls |
+
+### Morning Clean-Up Crew
+
+`powerups.morning_cleanup_crew` (Rare, fortress)
+
+<img src="https://dontstarve.wiki.gg/images/Clean_Sweeper.png?18cf81" alt="reskin_tool" height="64">
+
+At dawn, 50% of the experience gems on the ground fly in and count for the team, unless the Keep fell that night.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Most copies `max_copies` | 3 |  | How many copies one player can have. These never count double |
+| Needs the Keep at level `needs_keep_level` | 4 |  | The card only comes up from this level of the Keep. Level 4 is the Stone Keep |
+| Gems collected `dawn_gems` | 50% |  | Share of the experience on the ground that flies in at dawn, if the Keep did not fall that night |
+| More for each further copy `dawn_gems_per_copy` | 25% |  | Added to the share of experience collected at dawn |
 
 ### Sales Stall
 

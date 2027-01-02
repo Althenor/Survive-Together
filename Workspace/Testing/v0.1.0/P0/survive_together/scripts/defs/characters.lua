@@ -6,7 +6,7 @@ return {
         name = "Beard of Preparation",
         armor_per_level = 2.5,
         max_health_per_level = 10,
-        jam_less_per_team_level = 0.001,
+        jam_less_per_team_level = 0.005,
         icon = "beardhair",
         colour = { 0.72, 0.56, 0.38, 1 },
         skin = "wilson_victorian",

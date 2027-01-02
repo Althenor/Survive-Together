@@ -72,6 +72,9 @@ local POWERUP_TEXT = {
     bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press U.", FORT.TOWERS.bombard.base_damage) end,
     pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press U.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
     sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press U.", FORT.TOWERS.sawkeep.base_damage) end,
+    morning_cleanup_crew = function(d, n)
+        return string.format("At dawn, %s of the experience gems on the ground fly in and count for the team, unless the Keep fell that night.", Pct(math.min(1, d.dawn_gems + d.dawn_gems_per_copy * (n - 1))))
+    end,
     sales_stall = function() return string.format("Opens a stall in the fort that sells %s for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.", StallGoods(1)) end,
     light_fingered_magpie = function(d, n) return string.format("Experience gems come to you from %.1f units away instead of %.1f.", GEM_RANGE * (1 + d.gem_range_per_stack * n), GEM_RANGE * (1 + d.gem_range_per_stack * (n - 1))) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,

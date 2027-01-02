@@ -593,6 +593,11 @@ function steps.siege()
         if dry and gx == nil then gx, gz = side[1], side[2] end
     end
     if gx == nil then return say("INFO", "siege", "the sea is behind every gate in this world, so this was not tested") end
+    -- Nothing solid on their way, such as a boulder or a pond
+    for _, e in ipairs(TheSim:FindEntities(ax + gx * 18, 0, az + gz * 18, 9, nil, { "INLIMBO", "player" })) do
+        local x, _, z = e.Transform:GetWorldPosition()
+        if e.Physics and e.components.bastion_pad == nil and e.components.horde_unit == nil and math.max(math.abs(x - ax), math.abs(z - az)) > 13 then e:Remove() end
+    end
     local mobs = {}
     for i = 1, 6 do
         mobs[i] = SpawnPrefab("horde_swarmer")
@@ -610,8 +615,14 @@ function steps.siege()
     end
     local gate, citadel = find_pad("GATE", gx * 12, gz * 12), find_pad("CITADEL")
     Sleep(5)
-    check("an intact gate holds enemies back and takes the damage", inside() == 0 and gate.hp < gate.max_hp,
-        string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp))
+    local bitten = wait_until(function() return gate.hp < gate.max_hp end, 5)
+    local where = {}
+    for i, m in ipairs(mobs) do
+        local x, _, z = m.Transform:GetWorldPosition()
+        where[i] = string.format("%.0f,%.0f", x - ax, z - az)
+    end
+    check("an intact gate holds enemies back and takes the damage", inside() == 0 and bitten,
+        string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp) .. (bitten and "" or ", gate at " .. gx * 12 .. "," .. gz * 12 .. ", monsters at " .. table.concat(where, " ")))
     gate:TakeDamage(1000000)
     local box, store = find_pad("TREASURY"), find_pad("STORAGE")
     citadel.hp, box.hp, store.hp = citadel.max_hp, box.max_hp, store.max_hp
@@ -1051,6 +1062,15 @@ function steps.dawn()
         paid = paid + math.max(0, -n)
         return AddGold(w, n)
     end
+    local procs, gems, mine = bot.components.proc_engine, world.components.xp_manager, {}
+    local function scatter() -- eight gems far from everyone
+        for _, g in ipairs(gems.gems) do if g:IsValid() then g:Remove() end end
+        gems.gems, mine = {}, {}
+        for i = 1, 8 do mine[i] = gems:SpawnGem(ax - 40 - i, az, 1) end
+    end
+    local function lying() local n = 0; for _, g in ipairs(mine) do if g:IsValid() then n = n + 1 end end return n end
+    procs.powerups.morning_cleanup_crew = 2
+    scatter()
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
     world.AddBastionGold = AddGold
@@ -1062,6 +1082,21 @@ function steps.dawn()
     check("dawn rebuilds the fortress and ends the weakness", not keep.is_destroyed and bot.components.proc_engine.fallen_mult == 1)
     check("Wilson's beard grows", bot.components.bastion_beard.level == 1, bot.components.health.maxhealth .. " maximum health")
     check("dawn starts the next wave", world.bastion_wave == wave + 1, "wave " .. world.bastion_wave)
+    Sleep(2)
+    check("no gems are swept up after a night in which the Keep fell", lying() == 8, lying() .. " of 8 left")
+    world:PushEvent("ms_setphase", "night")
+    Sleep(1)
+    scatter()
+    keep.hp = keep.max_hp
+    world:PushEvent("ms_setphase", "day")
+    check("after a good night the crew brings in three quarters of them", wait_until(function() return lying() == 2 end, 5), lying() .. " of 8 left")
+    Sleep(1)
+    check("and leaves the rest", lying() == 2, lying() .. " of 8 left")
+    procs.powerups.morning_cleanup_crew = nil
+    local Draft, DEFS, tier = require("draft"), require("defs/powerups"), keep.tier
+    local function offered(level) keep.tier = level; return Draft.Suits(DEFS.morning_cleanup_crew, bot.prefab, {}, function() return 0 end) end
+    check("its card waits for a stone Keep", not offered(3) and offered(4) and offered(5))
+    keep.tier = tier
 end
 
 -- Ends the run, so it has to be the last step of its part

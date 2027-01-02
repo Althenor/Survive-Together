@@ -181,6 +181,7 @@
     "explosive_rubble": { "tier": "unique" },
     "gunpowder_torches": { "tier": "rare" },
     "cosy_hearth": { "tier": "unique" },
+    "morning_cleanup_crew": { "tier": "rare", "note": "Up to 3 copies for the team. Only offered once the Keep is stone" },
     "sales_stall": { "tier": "rare" },
     "pop_up_spikes": { "tier": "rare" },
     "courier_pigeons": { "tier": "unique" }

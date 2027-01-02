@@ -16,6 +16,13 @@ local M = {}
 
 function M.Is(id) return POWERUPS[id] ~= nil and POWERUPS[id].group == "fortress" end
 
+function M.KeepLevel()
+    for _, pad in ipairs(TheWorld.bastion_pads or {}) do
+        if pad:IsValid() and pad.components.bastion_pad.pad_type == "CITADEL" then return pad.components.bastion_pad.tier end
+    end
+    return 0
+end
+
 -- Copies of the whole team
 function M.Stacks(id)
     local total = 0
@@ -82,6 +89,20 @@ function M.OnTorchBreak(torch)
         if math.abs(ex - x) <= reach and math.abs(ez - z) <= reach then Damage.HitEnemy(enemy, damage, "gunpowder_torches", torch, "bastion_tower") end
     end
     if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("gunpowder_torches", x, z, x, z) end
+end
+
+-- The share of the gems on the ground that comes in at dawn with this many copies
+function M.DawnGems(copies)
+    local def = POWERUPS.morning_cleanup_crew
+    return copies > 0 and math.min(1, def.dawn_gems + def.dawn_gems_per_copy * (copies - 1)) or 0
+end
+
+-- At dawn. held: the Keep did not fall that night
+function M.OnDawn(held)
+    local share = held and M.DawnGems(M.Stacks("morning_cleanup_crew")) or 0
+    if share > 0 and TheWorld.components.xp_manager:BringIn(share) > 0 then
+        TheNet:Announce("The Morning Clean-Up Crew sweeps up the gems!")
+    end
 end
 
 -- Spikes shoot out of every standing wall and gate that has an enemy close to it, on either side

@@ -14,14 +14,14 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="64">
 
-Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.1% less per team level.
+Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.5% less per team level.
 
 | Setting | Value | At level 2 | At level 3 | Change to | What it does |
 |---|---|---|---|---|---|
 | Levels `levels` | 10 |  |  |  | One for each night. DST draws three beard sizes, so he looks different about every third night. He loses them all when he dies |
 | Armour `armor_per_level` | 2.5 | 5.0 | 7.5 |  | Damage taken is multiplied by 100 / (100 + armour) |
 | Maximum health `max_health_per_level` | 10 | 20 | 30 |  |  |
-| Guns jam less `jam_less_per_team_level` | 0.1% |  |  |  | Taken off the chance to jam, for each team level |
+| Guns jam less `jam_less_per_team_level` | 0.5% |  |  |  | Taken off the chance to jam, for each team level |
 
 ### Firestarter
 

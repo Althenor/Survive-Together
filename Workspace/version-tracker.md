@@ -38,4 +38,5 @@ Each round passed G0 and G1 when it was pushed. Numbers as they were then; the c
 | `002df4e` | The game can be lost: a fallen Keep is patched up without gold only once, then "Game Over" on a black screen. 128 tests, 335 bot steps |
 | `30dc572` | Sixth playtest: surviving wave 100 wins; destroyed walls, gates and towers can be rebuilt at once; Ballistas need no card up to stone; treasure chests removed; U instead of E; pierogi fill the stomach; rotten food holds monsters up; the mole grows; the Crawling Horror disappears after lighting a fire; more room on the character screen; a wave plan to review. 132 tests, 343 bot steps |
 | `c35d6f4` | Sales stall: levels 2 to 6 for gold, berries from level 1, key B, a table of what each level sells. 133 tests, 344 bot steps |
-| `NEXT` | Sales stall: watermelon from level 2, carrots from level 4. Extra bullets deal 20% instead of 35% and make guns jam more. 134 tests, 344 bot steps |
+| `681c1b7` | Sales stall: watermelon from level 2, carrots from level 4. Extra bullets deal 20% instead of 35% and make guns jam more. 134 tests, 344 bot steps |
+| `NEXT` | Wilson's guns jam 0.5% less per team level; Morning Clean-Up Crew brings in gems at dawn. 135 tests, 348 bot steps |

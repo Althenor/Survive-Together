@@ -621,15 +621,16 @@ test("fire: Willow takes a tenth of the damage from a teammate's wall of fire, b
     end
 end)
 
-test("wilson: his guns jam a tenth of a percent less for every team level, others' do not", function()
+test("wilson: his guns jam half a percent less for every team level, others' do not", function()
     local p, _, _, attacker, procs = Range("black_powder_revolver", { { 5, 0 } })
     local function chance(gun) return string.format("%.3f", attacker:JamChance(require("defs/weapons").WEAPONS[gun or "flintlock_repeater"])) end
     TheWorld.bastion_level = 10
     p.prefab = "willow"; eq(chance(), "0.100")
     eq(chance("black_powder_revolver"), "0.200"); eq(chance("hook_gun"), "0.100")
-    p.prefab = "wilson"; eq(chance(), "0.090"); eq(chance("black_powder_revolver"), "0.190")
-    procs.jam_less = 0.03; eq(chance(), "0.060")
-    TheWorld.bastion_level = 1; eq(chance(), "0.069")
+    p.prefab = "wilson"; eq(chance(), "0.050"); eq(chance("black_powder_revolver"), "0.150")
+    procs.jam_less = 0.03; eq(chance(), "0.020")
+    TheWorld.bastion_level = 1; eq(chance(), "0.065")
+    TheWorld.bastion_level = 50; eq(chance(), "0.000"); eq(chance("black_powder_revolver"), "0.000") -- never below nothing
 end)
 
 test("werewolf cards: more chance, damage and time, and a full moon that comes sooner and lasts longer with kills", function()
@@ -818,6 +819,10 @@ test("cards: nobody is offered a skill they cannot use", function()
     eq(suits("unnecessary_spin", "wilson", { Gun = true }), false); eq(suits("unnecessary_spin", "wilson", { Gun = true, Sword = true }), true)
     eq(suits("friendly_fire_department", "willow", { Magic = true }), false); eq(suits("friendly_fire_department", "willow", { Magic = true }, { unlicensed_firewall = 1 }), true)
     eq(suits("courier_pigeons", "wilson"), true)
+    local keep = NewEntity(0, 0); keep.components.bastion_pad = { pad_type = "CITADEL", tier = 3 }
+    TheWorld.bastion_pads = { keep }
+    eq(suits("morning_cleanup_crew", "wilson"), false) -- still a wooden Keep
+    for tier = 4, 5 do keep.components.bastion_pad.tier = tier; eq(suits("morning_cleanup_crew", "wilson"), true) end
 end)
 
 test("limited skills: never more than their copies, none counts double, and only with a weapon they work with", function()

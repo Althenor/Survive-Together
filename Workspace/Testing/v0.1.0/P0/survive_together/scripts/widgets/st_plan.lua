@@ -14,7 +14,7 @@ local WEAPON_DATA = require("defs/weapons")
 local ARMOUR = require("defs/equipment").ARMOUR
 local POWERUPS = require("defs/powerups")
 
-local COLUMNS, TILE, STEP = 17, 27, 30
+local COLUMNS, TILE, STEP = 19, 25, 27 -- as wide as the two cards; all fortress upgrades have to fit in one line
 local BELOW_TITLE, AFTER_ROW = 30, 22 -- from a title to the middle of its first tiles, and from the last tiles to the next title
 local START_Y, TOP = 50, 18 -- below the two cards: what the character starts with, then the first title
 local WIDTH = 2 * Card.W + Card.GAP

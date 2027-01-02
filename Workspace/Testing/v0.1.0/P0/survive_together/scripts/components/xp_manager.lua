@@ -36,6 +36,19 @@ function XPManager:CallAll(player)
     for _, g in ipairs(self.gems) do g.called_by = player end
 end
 
+-- This share of all the experience on the ground flies to the middle of the fortress. Returns how many gems that is.
+function XPManager:BringIn(share)
+    local due, taken, count = 0, 0, 0
+    for _, g in ipairs(self.gems) do
+        if g:IsValid() then
+            local xp = g.xp_value or 3
+            due = due + share * xp
+            if due - taken >= xp / 2 then taken, count, g.flies_home = taken + xp, count + 1, true end
+        end
+    end
+    return count
+end
+
 function XPManager:ConsolidateOldest()
     -- Compact invalid entries first
     local live = {}
@@ -83,7 +96,7 @@ function XPManager:OnUpdate(dt)
     if self.update_timer < 0.05 then return end
     self.update_timer = 0
 
-    if #self.gems == 0 or #AllPlayers == 0 then return end
+    if #self.gems == 0 then return end
 
     -- Snapshot live players once per tick
     local players = {}
@@ -93,7 +106,6 @@ function XPManager:OnUpdate(dt)
             players[#players + 1] = { x = px, z = pz, range2 = self:Range(p) ^ 2, who = p }
         end
     end
-    if #players == 0 then return end
 
     local i = 1
     while i <= #self.gems do
@@ -103,7 +115,11 @@ function XPManager:OnUpdate(dt)
         else
             local gx, _, gz = g.Transform:GetWorldPosition()
             local best_px, best_pz, best_d2, step = nil, nil, 1e12, PULL_STEP
-            for j = 1, #players do
+            if g.flies_home then -- also when nobody is alive
+                best_px, best_pz, step = TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z, FLY_STEP
+                best_d2 = (best_px - gx) ^ 2 + (best_pz - gz) ^ 2
+            end
+            for j = 1, g.flies_home and 0 or #players do
                 local dx = players[j].x - gx
                 local dz = players[j].z - gz
                 local d2 = dx * dx + dz * dz

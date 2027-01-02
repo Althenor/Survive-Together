@@ -846,6 +846,7 @@ local function InitializeBastionArena(world)
                     pad.components.bastion_pad:OnDawn()
                 end
             end
+            FortUpgrades.OnDawn(not citadel.components.bastion_pad.is_destroyed)
             local paid, health, free = citadel.components.bastion_pad:Restore(world.bastion_wave - 1)
             world:PushEvent("bastion_dawn")
             world.st_today = nil -- what the Forge does a limited number of times a day

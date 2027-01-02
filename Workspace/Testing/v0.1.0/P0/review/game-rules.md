@@ -51,7 +51,7 @@ Night by night: [enemies](enemies.md). Who is weak to what: [damage types](damag
 
 ## Experience and cards
 
-Killed monsters drop gems. They fly to whoever comes within 2.25 units and count for the whole team. The Light-Fingered Magpie skill widens that. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. There are 15 seconds to choose (a setting of the mod), then one is picked at random.
+Killed monsters drop gems. They fly to whoever comes within 2.25 units and count for the whole team. The Light-Fingered Magpie skill widens that. With a stone Keep, the Morning Clean-Up Crew can come up: each dawn after a night in which the Keep did not fall, it brings in 50% of what still lies there, and 25% more with each further copy. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. There are 15 seconds to choose (a setting of the mod), then one is picked at random.
 
 | Team level | 1 | 2 | 5 | 10 | 15 | 20 |
 |---|---|---|---|---|---|---|

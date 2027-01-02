@@ -73,6 +73,7 @@ return {
             explosive_rubble = "unique",
             gunpowder_torches = "rare",
             cosy_hearth = "unique",
+            morning_cleanup_crew = "rare",
             sales_stall = "rare",
             pop_up_spikes = "rare",
             courier_pigeons = "unique",

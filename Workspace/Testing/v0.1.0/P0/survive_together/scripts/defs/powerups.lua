@@ -431,6 +431,17 @@ return {
         flavor = "Home is where the healing is.",
         hearth_heal_per_stack = 1,
     },
+    morning_cleanup_crew = {
+        id = "morning_cleanup_crew",
+        name = "Morning Clean-Up Crew",
+        icon = "reskin_tool",
+        group = "fortress",
+        flavor = "They saw nothing. They swept everything.",
+        max_copies = 3,
+        needs_keep_level = 4,
+        dawn_gems = 0.5,
+        dawn_gems_per_copy = 0.25,
+    },
     sales_stall = {
         id = "sales_stall",
         name = "Sales Stall",

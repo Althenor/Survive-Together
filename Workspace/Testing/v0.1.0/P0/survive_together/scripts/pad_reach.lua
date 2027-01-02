@@ -1,5 +1,5 @@
 -- scripts/pad_reach.lua
--- The piece of the fortress that E works on: the nearest within reach. Used by the HUD's hint and by the server.
+-- The piece of the fortress that U works on: the nearest within reach. Used by the HUD's hint and by the server.
 
 local REACH = 3
 local HALF_SIZE = { CITADEL = 2.2 } -- solid, so it is measured from its side

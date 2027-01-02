@@ -1,12 +1,14 @@
 -- scripts/game_over.lua
--- How a run ends. Dawn puts a fallen Keep back up. Without the gold for that it is patched up for free, but only once:
+-- How a run ends. The team wins when the Keep has stood through the last night (defs/enemies.lua, waves_to_win). Dawn puts a fallen Keep back up. Without the gold for that it is patched up for free, but only once:
 -- when it falls again after that, the game is over.
 
-local M = { FINE = 0, LAST_STAND = 1, OVER = 2 }
+local WAVES = require("defs/enemies").WAVES
+
+local M = { FINE = 0, LAST_STAND = 1, OVER = 2, WON = 3 }
 
 -- On the server. Clients read the same number from bastion_state.
 function M.Stage() return TheWorld.st_stage or M.FINE end
-function M.IsOver() return M.Stage() == M.OVER end
+function M.IsOver() return M.Stage() >= M.OVER end -- lost or won
 
 local function Set(stage)
     TheWorld.st_stage = stage
@@ -30,6 +32,14 @@ function M.OnFall()
     if M.Stage() ~= M.LAST_STAND then return false end
     Set(M.OVER)
     TheWorld:DoTaskInTime(0, Quiet) -- not now: a monster is in the middle of its bite
+    return true
+end
+
+-- Dawn after this wave. Returns true when it was the last one.
+function M.OnNightSurvived(wave)
+    if wave < WAVES.waves_to_win or M.IsOver() then return false end
+    Set(M.WON)
+    TheWorld:DoTaskInTime(0, Quiet)
     return true
 end
 

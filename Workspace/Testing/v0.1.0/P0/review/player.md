@@ -90,6 +90,7 @@ A card that heals at once, sometimes offered at a level-up or from a gift box.
 |---|---|---|---|
 | Chance `heal_card_chance` | 5% |  | Per level-up or gift box. It takes the place of a random one of the three cards |
 | Heals `heal_card_share` | 100% |  | Of maximum health, right away |
+| Fills the stomach `heal_card_hunger` | 100% |  | Of maximum hunger, right away |
 
 ### Gem Vacuum
 

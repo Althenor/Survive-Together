@@ -66,14 +66,51 @@ test("build: takes the materials, and is refused at night or when too poor", fun
     eq(stored.log, 50)
 end)
 
-test("dawn: surviving economy pays, destroyed economy rebuilds without paying", function()
-    local bp = pad("ECONOMY", 1)
+test("dawn: what was destroyed comes back for free, and no gold comes with it", function()
+    local bp = pad("WALL", 2)
+    local gold = TheWorld.bastion_gold
+    bp:TakeDamage(99999); eq(bp.is_destroyed, true)
     bp:OnDawn()
-    eq(TheWorld.bastion_gold, 102)
-    bp:TakeDamage(99999)
-    bp:OnDawn()
-    eq(TheWorld.bastion_gold, 102)
-    eq(bp.hp, bp.max_hp)
+    eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp); eq(bp.tier, 2); eq(TheWorld.bastion_gold, gold)
+end)
+
+test("rebuilding: a destroyed wall, gate or tower costs its last upgrade, also at night", function()
+    for _, kind in ipairs({ { "WALL", 2, nil, { log = 4 } }, { "GATE", 3, nil, { rocks = 10 } }, { "TOWER", 2, "ballista", { log = 12, goldnugget = 2 } },
+        { "TOWER", 3, "bombard", require("defs/fortress").TOWERS.bombard.plan_cost } }) do
+        local player = GivePack(NewEntity(0, 0), { log = 50, rocks = 50, goldnugget = 50, marble = 50, moonrocknugget = 50, gears = 50 })
+        local stored = TheWorld.components.bastion_storage.counts
+        local had = {}
+        for k, n in pairs(stored) do had[k] = n end
+        local bp = pad(kind[1], kind[2], kind[3])
+        TheWorld.bastion_gold, TheWorld.state.isnight = 100, true
+        eq((bp:TryBuildOrUpgrade(player)), false) -- it still stands: no upgrade at night
+        bp:TakeDamage(99999)
+        eq(bp:GetHint(player, 100):find("^%[U%] Rebuild .*Free at dawn%.$") ~= nil, true)
+        eq((bp:TryBuildOrUpgrade(player)), true)
+        eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp); eq(bp.tier, kind[2])
+        for item, n in pairs(kind[4]) do eq(had[item] - stored[item], n) end
+    end
+    TheWorld.state.isnight = false
+    local wall, poor = pad("WALL", 3), GivePack(NewEntity(0, 0), {})
+    TheWorld.bastion_gold = 0
+    wall:TakeDamage(99999)
+    eq((wall:TryBuildOrUpgrade(poor)), false); eq(wall.is_destroyed, true)
+    local box = pad("STORAGE", 2)
+    TheWorld.components.bastion_storage.Clear = function() return 0 end
+    box:TakeDamage(99999)
+    eq(box:GetRebuildCost(), nil); eq(box:GetHint(poor, 0):find("rebuilt at dawn") ~= nil, true)
+end)
+
+test("winning: at the dawn after the last wave, unless the game is already lost", function()
+    local GameOver, LAST = require("game_over"), require("defs/enemies").WAVES.waves_to_win
+    TheWorld.DoTaskInTime = function() end
+    eq(LAST, 100)
+    TheWorld.st_stage = nil
+    eq(GameOver.OnNightSurvived(LAST - 1), false); eq(GameOver.IsOver(), false)
+    eq(GameOver.OnNightSurvived(LAST), true); eq(GameOver.Stage(), GameOver.WON); eq(GameOver.IsOver(), true)
+    TheWorld.st_stage = GameOver.LAST_STAND; eq(GameOver.OnNightSurvived(LAST), true)
+    TheWorld.st_stage = GameOver.OVER; eq(GameOver.OnNightSurvived(LAST), false); eq(GameOver.Stage(), GameOver.OVER)
+    TheWorld.st_stage = nil
 end)
 
 test("dawn: damaged walls, gates and towers are repaired for free; the Keep costs gold", function()

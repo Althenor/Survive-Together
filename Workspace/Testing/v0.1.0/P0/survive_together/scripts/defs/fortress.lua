@@ -6,7 +6,6 @@ return {
         thorns = 15,
         thorns_from_level = 2,
         safe_radius = 17,
-        chest_rob_range = 6,
         gate_opens_at = 3,
         dawn_repair = 1,
         treasury_rob_range = 10,
@@ -43,12 +42,6 @@ return {
                 { log = 12, goldnugget = 2 },
                 { rocks = 20, goldnugget = 4, marble = 2 },
             },
-        },
-        ECONOMY = {
-            name = "treasure chest",
-            hp = { 300, 600, 900 },
-            gold_per_dawn = { 2, 4, 7 },
-            costs = { { gold = 3 }, { gold = 5 }, { gold = 8 } },
         },
         TREASURY = {
             name = "treasure box",

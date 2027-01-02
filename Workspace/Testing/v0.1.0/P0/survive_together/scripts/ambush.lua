@@ -43,7 +43,10 @@ function M.FindLand(x, z, min, max, inside_too)
     end
 end
 
--- strength: of the current wave
+-- How much stronger the next one is than the first: every one that came before adds to it
+function M.Growth(before) return (1 + RULES.growth_per_ambush) ^ (before or 0) end
+
+-- strength: of the current wave, times Growth
 function M.Start(player, strength)
     local x, _, z = player.Transform:GetWorldPosition()
     local sx, sz = M.FindLand(x, z, 14, 18)

@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image, ImageChops
 
 sys.path.insert(0, str(Path(__file__).parent))
-import auras, bascinet, effects, forge_items, ground, halberd, knight, pen, sword, weapons, weapons2
+import auras, bascinet, effects, forge_items, halberd, knight, pen, sword, weapons, weapons2
 
 BOX = sorted((Path(__file__).resolve().parents[2] / "Workspace/Testing").glob("v*/P*"))[-1]
 SMALLER = 0.85  # long guns are drawn larger than they are held
@@ -30,7 +30,6 @@ DRAWINGS = {  # name: (function, scale)
     "worn_shoes": (forge_items.worn_shoes, 1), "hearth": (forge_items.hearth, 1), "flame_wall": (forge_items.flame_wall, 1),
     "aura_emblem": (auras.emblem, 1), "aura_mark": (auras.mark, 1), "aura_shield": (auras.shield, 1), "aura_heal": (auras.plus, 1), "aura_blessing": (auras.blessing, 1),
     "kiss_heart": (effects.heart_, 1), "kiss_star": (effects.star_, 1), "wall_spikes": (effects.spikes, 1),
-    "plot_sign": (ground.plot, 1), "plaza": (ground.plaza, 1),
 }
 
 

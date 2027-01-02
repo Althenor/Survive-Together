@@ -24,7 +24,7 @@ function M.Hit(source, Inside, player_damage, fort_damage, cause, reach)
     end
     for _, pad in ipairs(TheWorld.bastion_pads or {}) do
         local bp = pad:IsValid() and pad.components.bastion_pad
-        if bp and bp.tier > 0 and not bp.is_destroyed and bp.pad_type ~= "ECONOMY" then
+        if bp and bp.tier > 0 and not bp.is_destroyed then
             local x, _, z = pad.Transform:GetWorldPosition()
             local hit = Inside(x, z)
             bp:ForEachPiece(function(piece) -- a wall is several steps long

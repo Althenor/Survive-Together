@@ -9,7 +9,6 @@
       "thorns": 15,
       "thorns_from_level": 2,
       "safe_radius": 17,
-      "chest_rob_range": 6,
       "gate_opens_at": 3,
       "dawn_repair": 1,
       "treasury_rob_range": 10,
@@ -51,18 +50,10 @@
     },
     "TOWER": {
       "name": "tower",
-      "active": "Attacks by itself; how depends on the type of tower. All four start as a hay Ballista Spire, which can become wooden and then stone. Each of these steps needs its level-up card first. Only a stone Ballista Spire can be rebuilt as another type, and each type needs its own card.",
+      "active": "Attacks by itself; how depends on the type of tower. All four start as a hay Ballista Spire, which can become wooden and then stone. Only a stone one can be rebuilt as another type, and each type needs its plans, from a level-up card or a gift box.",
       "passive": "Enemies and players cannot pass until it breaks.",
       "hp": [ 200, 450, 900 ],
       "costs": [{ "cutgrass": 8, "log": 4 }, { "log": 12, "goldnugget": 2 }, { "rocks": 20, "goldnugget": 4, "marble": 2 }]
-    },
-    "ECONOMY": {
-      "name": "treasure chest",
-      "active": "None",
-      "passive": "Pays {gold} gold at dawn (level 1, 2, 3) if it survived the night. Besiegers who come within {chest_rob_range} units turn aside to rob it.",
-      "hp": [ 300, 600, 900 ],
-      "gold_per_dawn": [ 2, 4, 7 ],
-      "costs": [{ "gold": 3 }, { "gold": 5 }, { "gold": 8 }]
     },
     "TREASURY": {
       "name": "treasure box",

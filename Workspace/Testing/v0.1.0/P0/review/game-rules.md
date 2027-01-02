@@ -6,7 +6,7 @@ How a run works: the day, the waves, and where experience, gold and materials co
 
 ## In short
 
-You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). Nobody can win yet.
+You defend the Fortress together. Weapons attack by themselves. By day you gather, build and craft; at night the monsters come. Kills bring **experience** for cards and **gold** for the fortress, and gathering brings **materials** for the fortress and the Forge. The game is over when the Keep has used up its one free repair and falls again: see [Game over](#game-over). **You win at the dawn after wave 100.**
 
 ## One day
 
@@ -14,8 +14,8 @@ You defend the Fortress together. Weapons attack by themselves. By day you gathe
 |---|---|---|---|
 | Day | 4 min | Spiders, one every 1.8s, up to 14 at a time. They leave you alone within 17 units of the Keep | Gather, build, craft |
 | Dusk | 3 min | The same, up to 28 at a time | Last chance to build |
-| Night | 1 min | The wave: a group every 1.8s, up to 250 monsters at a time (a setting of the mod) | Fight and use the Forge. Nothing can be built |
-| Dawn | A moment | The next wave number begins | The fortress is repaired, treasure chests pay, and every player can [kiss a frog](player.md) again |
+| Night | 1 min | The wave: a group every 1.8s, up to 250 monsters at a time (a setting of the mod) | Fight, use the Forge, and rebuild what has been destroyed. Nothing new can be built |
+| Dawn | A moment | The next wave number begins | The fortress is repaired, and every player can [kiss a frog](player.md) again |
 
 The lengths are DST's own and change with the season: winter nights last three times as long.
 
@@ -30,16 +30,21 @@ The run ends with the Keep:
 
 What the repair costs: [fortress](fortress.md).
 
+## Winning
+
+The team wins when the fortress gets through wave 100: at the dawn after that night the screen shows *Victory!* and the run is over. The bar at the top counts the waves. With days of 8 minutes that is 13 hours of play, and so far nothing is saved. What the later waves could bring: [wave plan](wave_plan.md).
+
 ## Waves
 
 - **Numbers:** a group starts at 3.3 monsters and grows by 2 every day, without a limit.
 - **Strength:** health and bite damage grow by 1% a day, up to x1.3.
 - **New monsters:** Spider Warrior from wave 3, Crawling Horror from wave 4, Hound from wave 5, Clockwork Knight from wave 7. Together they are 5% of a night at first and 15% at most.
-- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box, the storage box and treasure chests. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave 2, a few go for torches and campfires first.
-- **The Butcher Mole** ambushes one player, day or night, from wave 2. It also digs into the fortress: every wall, gate or tower it digs under falls down until dawn. The Keep and those on top of it are safe from it.
-- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after 5 seconds, a wooden one after 12.5, and its neighbours are badly damaged. Stone does not burn.
+- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and the storage box. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave 2, a few go for torches and campfires first.
+- **The Butcher Mole** ambushes one player, day or night, from wave 2. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for the price of its last upgrade, or comes back for free at dawn. Every time a mole comes it is 2.5% stronger than the one before. The Keep and those on top of it are safe from it.
+- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after 5 seconds, a wooden one after 12.5, and its neighbours are badly damaged. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.
 - **Rain** multiplies all fire damage by 0.5, yours and the monsters': fire weapons and skills, the Bombard, burning, campfires and burning walls.
 - **Suspicious Marble** put down outside the walls keeps monsters 7 units away: they run from it, attack nothing near it, and go around it. Inside the walls it does nothing. The Butcher Mole is not afraid of it.
+- **Rotten food** on the ground holds monsters up. Those on their way past within 5 units stop and eat for 5 seconds, up to 3 at one piece; with 3 of them it is gone after 3. Each piece of a stack is a meal of its own, and a monster eats only once. The Butcher Mole does not stop for it.
 - **Wild creatures** that attack a player, such as bees or a Treeguard, are fought like monsters: weapons, skills and towers hit them for as long as they do. They keep their usual loot, and give no experience or gold. Creatures that leave you alone are never hit.
 
 Night by night: [enemies](enemies.md). Who is weak to what: [damage types](damage_types.md).
@@ -69,7 +74,6 @@ The team shares one treasury, which starts with 12 gold.
 | Killing a Clockwork Knight | 1, always |
 | Killing a Crawling Horror | 1, in 25% of kills |
 | Killing a Butcher Mole | 1, always |
-| Treasure chest, at dawn | 2, 4, 7 at level 1, 2, 3, if it survived the night |
 | Loaded Maxwell Dice | 1, in 15% of double critical hits for each copy |
 
 ### What it pays for
@@ -78,11 +82,10 @@ The team shares one treasury, which starts with 12 gold.
 |---|---|---|---|
 | Wall | 8 | 0, then 2 | 16 |
 | Gate | 4 | 0, then 3 | 12 |
-| Treasure chest | 4 | 3, then 5, then 8 | 64 |
 | Treasure box | 1 | 5, then 12, then 25 | 42 |
 | Storage box | 1 | 5, then 12, then 25 | 42 |
 | Fortress Keep | 1 | 10, then 20, then 30, then 50 | 110 |
-| **Together** |  |  | **286** |
+| **Together** |  |  | **222** |
 
 Most steps also need materials: [fortress](fortress.md). The Forge takes no gold.
 
@@ -108,8 +111,6 @@ If the team killed every monster of a wave and collected every gem. Real runs st
 | 9 | 706 | 23 | 87 | 32 |
 | 10 | 773 | 23 | 97 | 34 |
 
-Treasure chests earn back their price like this: level 1 costs 3 and pays 2 more each dawn (2 nights), level 2 costs 5 and pays 2 more each dawn (3 nights), level 3 costs 8 and pays 3 more each dawn (3 nights).
-
 ## Materials
 
 1. **Gather.** A backpack holds 30 pieces, for Wolfgang 60. The heavier it is, the slower you walk: [materials](materials.md).
@@ -127,7 +128,7 @@ Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.
 
 ## Not settled yet
 
-- **Nobody can win yet,** and nothing is saved: the fortress and your build are gone when the world is left.
+- **Nothing is saved:** the fortress and your build are gone when the world is left.
 
 ## All pages
 
@@ -140,6 +141,7 @@ Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.
 - [Materials](materials.md)
 - [Equipment](equipment.md)
 - [Enemies](enemies.md)
+- [Wave plan](wave_plan.md)
 - [Player rules](player.md)
 - [Rarity](rarity.md)
 - [Damage types and resistances](damage_types.md)

@@ -26,11 +26,11 @@ PARTS = {
     "gather": "climb towers gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
     "waves": "waves mole",
-    "crowd": "crowd keep_weapons",
+    "crowd": "crowd keep_weapons win",
     "characters": "cards firestarter berserk paladin damage_types",
     "new": "new_weapons firewall werewolf knockback",
     "skills": "new_skills fort_upgrades",
-    "screens": "dst_skills interface frog fires marble wall_fire wild respawn",
+    "screens": "dst_skills interface frog fires marble bait wall_fire wild respawn",
 }
 
 

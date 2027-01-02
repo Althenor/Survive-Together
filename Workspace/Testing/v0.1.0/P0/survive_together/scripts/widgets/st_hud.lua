@@ -16,6 +16,7 @@ local Lookout = require("lookout")
 local GameOver = require("game_over")
 local WEAPONS = require("defs/weapons").WEAPONS
 local PadReach = require("pad_reach")
+local WAVES_TO_WIN = require("defs/enemies").WAVES.waves_to_win
 local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
 
 local BAR_W = 380
@@ -41,7 +42,7 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     Widget._ctor(self, "SurviveTogetherHUD")
     self.owner = owner
 
-    self.title = Card.Label(self, HEADERFONT, 26, "", Card.CREAM, 0, -20, 760, 30)
+    self.title = Card.Label(self, HEADERFONT, 26, "", Card.CREAM, 0, -20, 860, 30)
     self.set_xp = Bar(self, -42, 8, XP_COLOUR)
     self.set_citadel = Bar(self, -62, 14, CITADEL_COLOUR)
     self.citadel_text = Card.Label(self, CHATFONT, 16, "", Card.CREAM, 0, -62, BAR_W, 18)
@@ -247,14 +248,15 @@ function HUD:OnUpdate(dt)
     if state == nil or not self.owner:IsValid() then return end
 
     local stage = state:GetStage()
-    if stage == GameOver.OVER and not self.over then
+    if stage >= GameOver.OVER and not self.over then
         self.over = true
-        require("widgets/st_game_over").Open(state:GetWave() - 1, state:GetLevel())
+        local won = stage == GameOver.WON
+        require("widgets/st_game_over").Open(won and state:GetWave() or state:GetWave() - 1, state:GetLevel(), won)
     end
 
     local progress = Waves.Progress(state:GetWave())
-    self.title:SetString(string.format("Level %d     Gold %d     Wave %d     Monsters: strength x%.2f, numbers x%.2f",
-        state:GetLevel(), state:GetGold(), state:GetWave(), Waves.Strength(progress), Waves.Numbers(progress)))
+    self.title:SetString(string.format("Level %d     Gold %d     Wave %d of %d     Monsters: strength x%.2f, numbers x%.2f",
+        state:GetLevel(), state:GetGold(), state:GetWave(), WAVES_TO_WIN, Waves.Strength(progress), Waves.Numbers(progress)))
     self.set_xp(state:GetXP() / math.max(1, state:GetXPNext()))
     local hp, max_hp = state:GetCitadelHP()
     self.set_citadel(hp / math.max(1, max_hp))
@@ -271,7 +273,7 @@ function HUD:GetHint(gold, stage)
         return ""
     end
     if Lookout.IsUp(owner) then return self:LookoutHint() end
-    if Market.Find(owner) then return "[E] Sales stall: buy materials for gold" end
+    if Market.Find(owner) then return "[U] Sales stall: buy materials for gold" end
     local x, _, z = owner.Transform:GetWorldPosition()
     if #TheSim:FindEntities(x, 0, z, 3, { "st_hearth" }) > 0 then return string.format("Cosy Hearth: smoke raw food here. It keeps %d times as long as cooked food.", SMOKED_KEEPS) end
     local pad = PadReach.Find(owner)

@@ -1,5 +1,5 @@
 -- scripts/defs/pad_art.lua
--- How every part of the fortress looks. Everything but the treasure chest is our own drawing: art/README.md.
+-- How every part of the fortress looks. Everything is our own drawing: art/README.md.
 -- The builds also drive the prefab's asset list.
 
 local WALLS = { "st_wall_hay", "st_wall_wood", "st_wall_stone" } -- levels 1, 2 and 3
@@ -28,19 +28,10 @@ local M = {
     WALL_VIEWS = 4, -- a wall looks the same from both sides
     TOWER_VIEWS = 8,
     ANIM_FILES = { "st_wall_hay", "st_wall_wood", "st_wall_stone", "st_tower_ballista", "st_tower_ballista_hay", "st_tower_ballista_wood", "st_tower_bombard", "st_tower_pylon",
-        "st_tower_sawkeep", "st_tower_ruins", "st_plot", "st_plaza", "st_keep_hay", "st_keep_mixed", "st_keep_wood", "st_keep_stone", "st_keep_gold", "st_treasury", "st_treasury_hut", "st_treasury_stone", "st_treasury_gold", "st_storage", "st_storage_barn",
-        "st_storage_stone", "st_storage_gold", "treasure_chest" },
+        "st_tower_sawkeep", "st_tower_ruins", "st_keep_ring", "st_keep_hay", "st_keep_mixed", "st_keep_wood", "st_keep_stone", "st_keep_gold", "st_treasury", "st_treasury_hut", "st_treasury_stone", "st_treasury_gold", "st_storage", "st_storage_barn",
+        "st_storage_stone", "st_storage_gold" },
+    FALLEN_TINT = { 0.60, 0.25, 0.22, 1 }, -- the ring of cobbles around a fallen Keep
 }
-
--- What is drawn on the spot of the pad itself: the Keep's ring of cobbles, or a treasure plot
-function M.Get(kind, tier, destroyed)
-    if kind == "CITADEL" then -- a ring on the ground around the Keep
-        return { bank = "st_plaza", build = "st_plaza", anim = "idle", ground = true, scale = 1.3, tint = destroyed and { 0.60, 0.25, 0.22, 1 } or nil }
-    elseif tier <= 0 then
-        return { bank = "st_plot", build = "st_plot", anim = "sign" }
-    end
-    return { bank = "chest", build = "treasure_chest", anim = "closed", scale = 1.2, tint = destroyed and { 0.35, 0.20, 0.20, 0.9 } or nil }
-end
 
 -- One piece of a wall, gate or tower: build, anim (without the number of the view), number of views, tint.
 -- hurt: it still stands, but has lost more than half of its health

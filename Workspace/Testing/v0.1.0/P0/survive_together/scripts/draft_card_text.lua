@@ -61,10 +61,9 @@ local POWERUP_TEXT = {
         return string.format("A Torch Stand that monsters destroy explodes: %d damage to every enemy up to %d squares away in each direction.", d.torch_blast_damage * Rarity.Power(d.id, n), d.torch_blast_squares)
     end,
     cosy_hearth = function(d) return string.format("Builds a hearth in the fort. Players inside the walls heal %.1f health every second, and food smoked on it keeps %d times as long as cooked food.", d.hearth_heal_per_stack, SMOKED_KEEPS) end,
-    tower_blueprints = function(_, n) return string.format("The team can upgrade every Ballista Spire to %s. Stand at a tower and press E. It costs %s.", n > 1 and "stone" or "wood", Materials.Text(FORT.STRUCTURES.TOWER.costs[n + 1] or FORT.STRUCTURES.TOWER.costs[2])) end,
-    bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press E.", FORT.TOWERS.bombard.base_damage) end,
-    pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press E.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
-    sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press E.", FORT.TOWERS.sawkeep.base_damage) end,
+    bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press U.", FORT.TOWERS.bombard.base_damage) end,
+    pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press U.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
+    sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press U.", FORT.TOWERS.sawkeep.base_damage) end,
     sales_stall = function(_, n)
         local goods = {}
         for _, id in ipairs(STALL_ORDER) do
@@ -241,7 +240,8 @@ function M.Describe(kind, id, owned, slots_full, current)
     end
     if kind == "heal" then
         return { icon = HEAL.icon, title = HEAL.name, tag = "Healing, right now", colour = HEAL_COLOUR,
-            body = HEAL.heal_card_share >= 1 and "Brings you back to full health." or string.format("Restores %s of your maximum health.", Pct(HEAL.heal_card_share)), status = "Used at once" }
+            body = (HEAL.heal_card_share >= 1 and "Brings you back to full health" or string.format("Restores %s of your maximum health", Pct(HEAL.heal_card_share)))
+                .. (HEAL.heal_card_hunger >= 1 and " and fills your stomach." or string.format(" and %s of your hunger.", Pct(HEAL.heal_card_hunger))), status = "Used at once" }
     end
     if kind == "gems" then
         return { icon = GEMS.icon, title = GEMS.name, tag = "Experience, right now", colour = GEM_COLOUR, body = "Every experience gem on the ground flies to you.", status = "Used at once" }

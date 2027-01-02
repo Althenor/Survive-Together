@@ -10,7 +10,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 Pictures marked (ours) were drawn for this mod. The others are DST's own art, shown from the [Don't Starve Wiki](https://dontstarve.wiki.gg/); art by Klei Entertainment.
 
-| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> |  | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> |
+| <img src="https://dontstarve.wiki.gg/images/Spider.png?71804f" alt="spider" height="64"> | <img src="https://dontstarve.wiki.gg/images/Spider_Warrior.png?ef1b34" alt="spider_warrior" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="64"> | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="64"> | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="64"> |
 |:-:|:-:|:-:|:-:|:-:|:-:|
 | Spider | Spider Warrior | Hound | Clockwork Knight | Crawling Horror | Butcher Mole |
 
@@ -115,7 +115,9 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 
 `enemies.crawling_horror`
 
-Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up. Its bite sets hay and wood on fire: see Burning walls.
+<img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="110">
+
+Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up. Its bite sets hay and wood on fire, and then it disappears: see Burning walls.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -166,7 +168,7 @@ Every monster except the Butcher Mole rolls once, when it arrives. If it goes fo
 
 `rules.wall_fire`
 
-The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nothing puts that out before dawn. When such a piece has burned down, both of its neighbours take heavy damage, by their own material, but do not catch fire. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.
+The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nothing puts that out before dawn. The Horror that lit it disappears and brings no experience, gold or drops. At stone, and at a piece that already burns, it stays and bites. When such a piece has burned down, both of its neighbours take heavy damage, by their own material, but do not catch fire. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -187,6 +189,7 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 |---|---|---|---|
 | Growth per wave `growth_per_wave` | 1% |  | Added bit by bit over each day and night |
 | Strongest `max_strength` | 130% |  | Waves stop growing here |
+| Nights to win `waves_to_win` | 100 |  | The team wins at the dawn after this night |
 | New monsters at first `new_share` | 5% |  | Of all monsters at night, in the first wave that has any; spiders are the rest |
 | New monsters, added per wave `new_share_per_wave` | 1.25% |  |  |
 | New monsters at most `new_share_max` | 15% |  | Of all monsters at night |
@@ -209,11 +212,12 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `ambush_from_wave` | 2 |  | Never comes before this wave |
+| Stronger every time `growth_per_ambush` | 2.5% |  | Health and damage, on top of the time before |
 | Time between rolls `check_every` | 30s |  | How often the chance below is rolled |
 | Chance per roll `ambush_chance` | 15% |  | That one comes |
 | Quiet time `quiet_time` | 120s |  | At least this long between two of them |
@@ -226,6 +230,19 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 | Enraged below `rage_below` | 50% |  | Of its health. 0 switches it off |
 | Enraged speed `rage_speed` | x1.3 |  | Digs, strikes and bursts out this much faster |
 | Gives up after `wait_alone` | 15s |  | When there is nobody it can reach: everyone is dead or on top of the Keep |
+
+### Rotten food
+
+`rules.bait`
+
+Rotten food on the ground holds monsters up: those on their way past stop and eat. Each piece of a stack is one meal, and a monster eats only once. They do not smell it through a standing wall or close to Suspicious Marble, and the Butcher Mole does not care for it. Rotten eggs and fish work too.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| A meal takes `bait_seconds` | 5s |  | With one or two monsters at it |
+| Most eaters `bait_eaters` | 3 |  | Monsters that share one meal |
+| With all places taken `bait_seconds_full` | 3s |  | More mouths, shorter meal |
+| Smelled from `bait_range` | 5 units |  | One side of the fortress is 24 long |
 
 ### Loot
 

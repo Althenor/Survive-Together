@@ -140,7 +140,7 @@ All resistances of a target to one type are added up first, for example from the
 | Hound `monster_types.hound.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | Piercing |  |  |
 | Clockwork Knight `monster_types.clockwork_knight.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | Blunt |  |  |
 | Butcher Mole `monster_types.butcher_mole.type` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | Blade |  |  |
-| Crawling Horror `monster_types.crawling_horror.type` |  | Arcane |  |  |
+| Crawling Horror `monster_types.crawling_horror.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="48"> | Arcane |  |  |
 
 ## Characters: what they resist
 
@@ -171,7 +171,7 @@ All resistances of a target to one type are added up first, for example from the
 | Hound `monster_resists.hound.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | None |  | Fast instead of tough |
 | Clockwork Knight `monster_resists.clockwork_knight.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 30% blade, 30% piercing, 30% fire, -30% blunt, -30% arcane |  | Metal: smash it or shock it |
 | Butcher Mole `monster_resists.butcher_mole.resists` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | 25% blunt, -20% fire |  | Thick fat under dry fur |
-| Crawling Horror `monster_resists.crawling_horror.resists` |  | 20% blade, -25% arcane |  | Hardly solid, and afraid of magic |
+| Crawling Horror `monster_resists.crawling_horror.resists` | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="48"> | 20% blade, -25% arcane |  | Hardly solid, and afraid of magic |
 
 ## Walls, gates and towers: what they resist
 

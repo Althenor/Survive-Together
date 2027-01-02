@@ -63,7 +63,7 @@ Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_torch_bomb", "st_ballista", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_torch_bomb", "st_ballista", "st_ballista_hay", "st_ballista_wood", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -260,6 +260,7 @@ local function ApplyDraftChoice(player, choice, was_auto)
         player.components.proc_engine:AddPowerup(choice.id, 1)
     elseif choice.kind == "heal" and not player.components.health:IsDead() then
         player.components.health:DoDelta(player.components.health.maxhealth * PLAYER_DEFS.HEAL_CARD.heal_card_share, nil, "heal_card")
+        player.components.hunger:DoDelta(player.components.hunger.max * PLAYER_DEFS.HEAL_CARD.heal_card_hunger)
     elseif choice.kind == "gems" then
         GLOBAL.TheWorld.components.xp_manager:CallAll(player)
     elseif choice.kind == "supply" then
@@ -499,7 +500,7 @@ AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
         if player.components.talker then
             if ok then
                 local bp = best_pad.components.bastion_pad
-                player.components.talker:Say(bp.tier == 1 and "Good as new!" or "Now it is a " .. bp:GetName() .. "!")
+                player.components.talker:Say((msg or bp.tier == 1) and "Good as new!" or "Now it is a " .. bp:GetName() .. "!")
             elseif msg then
                 player.components.talker:Say(msg)
             end
@@ -581,6 +582,10 @@ if not TheNet:IsDedicated() then
                     return true
                 end
             end
+            -- U builds here. In DST it opens the whisper chat, unless the player has put that on another key.
+            if control == GLOBAL.CONTROL_TOGGLE_WHISPER and GLOBAL.TheInput:GetLocalizedControl(0, control) == GLOBAL.STRINGS.UI.CONTROLSSCREEN.INPUTS[1][GLOBAL.KEY_U] then
+                return true
+            end
             return OldOnControl(self, control, down)
         end
     end)
@@ -598,7 +603,7 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
         end)
     end
 
-    GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_E, function()
+    GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_U, function() -- E and Q turn the camera
         local player = GLOBAL.ThePlayer
         local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
         if player ~= nil and screen ~= nil and screen.name == "HUD" then
@@ -796,26 +801,28 @@ local function InitializeBastionArena(world)
     -- Spawn the ruined fortress
     for id, def in ipairs(FORTRESS.pads) do
         local px, pz = cx + def.dx, cz + def.dz
-        if def.type ~= "ECONOMY" or world.Map:IsPassableAtPoint(px, 0, pz) then -- treasure plots outside may fall into the sea
-            local pad = SpawnPrefab("bastion_pad")
-            if pad then
-                pad.Transform:SetPosition(px, 0, pz)
-                pad.Transform:SetRotation(def.rot or 0)
-                pad.components.bastion_pad:Setup(id, def.type, def.branch, def.type ~= "ECONOMY" and FORTRESS.start_tier or 0)
-                table.insert(world.bastion_pads, pad)
-            end
+        local pad = SpawnPrefab("bastion_pad")
+        if pad then
+            pad.Transform:SetPosition(px, 0, pz)
+            pad.Transform:SetRotation(def.rot or 0)
+            pad.components.bastion_pad:Setup(id, def.type, def.branch, FORTRESS.start_tier)
+            table.insert(world.bastion_pads, pad)
         end
     end
 
     SyncState()
 
-    -- Phase Announcements + Thronefall Dawn Rebuilds & Economy Payouts
+    -- Phase Announcements + Thronefall Dawn Rebuilds
     local last_phase = world.state.phase
     world:ListenForEvent("phasechanged", function(_, phase)
         if GameOver.IsOver() then return end
         local after_night = last_phase == "night"
         last_phase = phase
         if phase == "day" and after_night then -- the first day of a run is not a dawn
+            if GameOver.OnNightSurvived(world.bastion_wave) then
+                TheNet:Announce(string.format("The fortress has stood for %d nights. You have won!", world.bastion_wave))
+                return
+            end
             world.bastion_wave = world.bastion_wave + 1
             Market.Reset()
             for _, pad in ipairs(world.bastion_pads) do
@@ -823,7 +830,7 @@ local function InitializeBastionArena(world)
                     pad.components.bastion_pad:OnDawn()
                 end
             end
-            local paid, health, free = citadel.components.bastion_pad:Restore(world.bastion_wave - 1) -- after the treasure chests have paid
+            local paid, health, free = citadel.components.bastion_pad:Restore(world.bastion_wave - 1)
             world:PushEvent("bastion_dawn")
             world.st_today = nil -- what the Forge does a limited number of times a day
             for _, p in ipairs(AllPlayers) do Frog.Ready(p) end
@@ -854,7 +861,7 @@ local function InitializeBastionArena(world)
 
         local progress = Waves.Progress(world.bastion_wave)
         local count = is_night and Waves.Count(progress) or 1
-        for i = 1, count do
+        for i = 1, math.min(count, target_cap - active) do
             local sx, sz = FindPassableSpawnNear(world, cx, cz, SPAWNING.min_distance, SPAWNING.max_distance)
             if sx and sz then
                 local id = is_night and Waves.Pick(world.bastion_wave) or "swarmer" -- days stay calm
@@ -887,8 +894,17 @@ local function InitializeBastionArena(world)
         if #players == 0 or GameOver.IsOver() then return end
         calm = calm + AMBUSH.check_every
         if Ambush.Comes(world.bastion_wave, calm) then
-            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)))
+            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)) * Ambush.Growth(world.st_ambushes))
+            if world._ambusher then world.st_ambushes = (world.st_ambushes or 0) + 1 end
         end
+    end)
+end
+
+-- Rotten food on the ground holds monsters up
+local Bait = require("bait")
+for _, id in ipairs(Bait.IDS) do
+    AddPrefabPostInit(id, function(inst)
+        if GLOBAL.TheWorld.ismastersim then Bait.Add(inst) end
     end)
 end
 

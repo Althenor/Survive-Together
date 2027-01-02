@@ -1033,6 +1033,17 @@ def storage_stone_ruin(s, rich=False):
     s.box((.2, .22, -.2), (1.3, .1, .8), GOLD if rich else RED, .4, .25); s.beam((-.9, .2, -.6), (.6, .9, .6), .15, WOOD); crate(s, .9, .2, .3, .42, .5)
 
 
+def keep_ring(s):
+    """Two rings of worn cobbles around the Keep. A drawing of its own, under everybody's feet, seen exactly like the Keep."""
+    for radius, n, deep in ((3.22, 26, .5), (2.6, 21, .54)):
+        for i in range(n):
+            gone, top, wob = s.r.random() < .14, s.r.choice((STONE, SLAB, STONE, ((156, 148, 136), (130, 124, 115), (90, 86, 82)))), [s.r.uniform(-.05, .05) for _ in range(6)]
+            if gone: continue
+            a, b = 2 * math.pi * (i + .06) / n, 2 * math.pi * (i + .94) / n
+            outline = [(t, radius + k * deep / 2 + w) for (t, k), w in zip(((a, -1), ((a + b) / 2, -1), (b, -1), (b, 1), ((a + b) / 2, 1.1), (a, 1)), wob)]
+            s.plate([(r * math.cos(t), 0, r * math.sin(t)) for t, r in outline], (0, .05, 0), top, 3.2)
+
+
 def stall(s, turned=0):
     """The sales stall: a counter with goods under a striped awning. Sells to the south."""
     s.a += turned
@@ -1091,13 +1102,14 @@ JOBS["torch"] = (torch, (), (-1.05, -2.25, 1.05, .8), 8, 50)
 KEEP_BOX, BOX_BOX, STALL_BOX = (-4.7, -8.2, 4.7, 3.6), (-1.55, -1.6, 1.55, 1.1), (-2.3, -3.3, 2.3, 1.6)
 for m in KEEPS: JOBS["keep_" + m] = (keep, (m,), KEEP_BOX, 8, 60)
 for m in ("hay", "wood", "stone"): JOBS["keep_ruin_" + m] = (keep_ruin, (m,), KEEP_BOX, 8, 61)
+JOBS["keep_ring"] = (keep_ring, (), (-3.9, -2.7, 3.9, 2.9), 8, 59)
 JOBS["treasury"], JOBS["treasury_ruin"] = (treasury, (), BOX_BOX, 8, 62), (treasury_ruin, (), BOX_BOX, 8, 63)
 HUT_BOX = (-2.4, -3.2, 2.8, 1.6) # wider on the right, for the shadow
 for k, fn in enumerate((treasury_hut, treasury_stone, treasury_hut_ruin, treasury_stone_ruin, storage_barn, storage_stone, storage_barn_ruin, storage_stone_ruin)): JOBS[fn.__name__] = (fn, (), HUT_BOX, 8, 80 + k)
 for k, (name, fn) in enumerate({"treasury_gold": treasury_stone, "treasury_gold_ruin": treasury_stone_ruin, "storage_gold": storage_stone, "storage_gold_ruin": storage_stone_ruin}.items()): JOBS[name] = (fn, (True,), HUT_BOX, 8, 88 + k)
 JOBS["storage"], JOBS["storage_ruin"] = (storage, (), BOX_BOX, 8, 88), (storage_ruin, (), BOX_BOX, 8, 89)
 JOBS["stall"], JOBS["stall_icon"] = (stall, (), STALL_BOX, 8, 64), (stall, (math.radians(35),), (-2.1, -3.1, 2.1, 1.1), 1, 64)
-for k, fn in enumerate((ballista, bombard, pylon, sawkeep)): JOBS[fn.__name__ + "_icon"] = (fn, (), TOWER_BOX, 1, 40 + k) # for the cards
+for k, fn in enumerate((ballista, bombard, pylon, sawkeep, ballista_hay, ballista_wood)): JOBS[fn.__name__ + "_icon"] = (fn, (), TOWER_BOX, 1, 40 + k) # for the cards
 SHRINK = {n: .75 for n in JOBS if n.startswith("keep")} # so that all eight sides fit on one sheet of 2048
 JOBS["smoker"] = (smoker, (), (-1.6, -2.4, 1.6, 1.0), 1, 65)
 

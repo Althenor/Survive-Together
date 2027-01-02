@@ -1,5 +1,5 @@
 -- scripts/prefabs/bastion_citadel.lua
-local assets = { Asset("ANIM", "anim/st_plaza.zip") }
+local assets = { Asset("ANIM", "anim/st_keep_ring.zip") }
 
 local function fn()
     local inst = CreateEntity()

@@ -179,24 +179,28 @@ test("wild: a creature is fought while it goes for a player, and left alone othe
     GetTime = RealTime
 end)
 
-test("towers: all four start as a Ballista; levels and other types need their card and rare materials", function()
+test("towers: hay, then wood, then stone without any card; only then the other types, with their plans", function()
     local Plans, FORT = require("tower_plans"), require("defs/fortress")
     for _, def in ipairs(require("defs/pads").FORTRESS.pads) do if def.type == "TOWER" then eq(def.branch, "ballista") end end
+    eq(require("defs/powerups").tower_blueprints, nil)
     local player, copies = GivePack(NewEntity(0, 0), { goldnugget = 50, marble = 50, moonrocknugget = 50, gears = 50, rocks = 99, log = 99 }), {}
     player.components.proc_engine = { GetStacks = function(_, id) return copies[id] or 0 end }
     AllPlayers = { player }
     local tower = require("components/bastion_pad")(NewEntity(0, 0))
     tower:Setup(1, "TOWER", "ballista", 1)
+    copies.bombard_plans = 1 -- of no use yet
+    for level, name in ipairs({ "Hay Ballista Spire", "Wooden Ballista Spire" }) do
+        eq(tower:GetName(), name)
+        local options = Plans.Options(tower, player)
+        eq(#options, 1); eq(options[1].id, "level"); eq(options[1].needs, nil)
+        eq(Plans.Icon(options[1].branch, options[1].level), level == 1 and "st_ballista_wood" or "st_ballista")
+        eq((tower:UpgradeTower(player, "bombard")), false)
+        eq(tower:UpgradeTower(player, "level"), true); eq(tower.tier, level + 1)
+    end
+    eq(tower:GetName(), "Stone Ballista Spire")
     local options = Plans.Options(tower, player)
-    eq(#options, 4); eq(options[1].id, "level"); for i = 1, 4 do eq(options[i].needs ~= nil, true); eq(options[i].weak == true, i > 1) end
-    eq(tower:GetName(), "Hay Ballista Spire")
-    eq((tower:UpgradeTower(player, "level")), false); eq((tower:UpgradeTower(player, "bombard")), false); eq(tower.tier, 1)
-    copies.tower_blueprints = 1
-    eq(tower:UpgradeTower(player, "level"), true); eq(tower.tier, 2); eq(tower:GetName(), "Wooden Ballista Spire")
-    eq((tower:UpgradeTower(player, "level")), false) -- level 3 needs the second copy
-    copies.bombard_plans = 1
-    eq((tower:UpgradeTower(player, "bombard")), false) -- a wooden one cannot carry a cannon
-    copies.tower_blueprints = 2; eq(tower:UpgradeTower(player, "level"), true); eq(tower.tier, 3); eq(tower:GetName(), "Stone Ballista Spire")
+    eq(#options, 3)
+    for _, o in ipairs(options) do eq(o.id ~= "level" and o.id ~= "ballista", true); eq(o.needs ~= nil, o.id ~= "bombard") end
     local nuggets = TheWorld.components.bastion_storage.counts.goldnugget
     eq(tower:UpgradeTower(player, "bombard"), true); eq(tower.branch_id, "bombard"); eq(tower.tier, 3); eq(tower:GetName(), "Bombard Cannon")
     eq(nuggets - TheWorld.components.bastion_storage.counts.goldnugget, FORT.TOWERS.bombard.plan_cost.goldnugget)
@@ -205,6 +209,58 @@ test("towers: all four start as a Ballista; levels and other types need their ca
     eq((tower:UpgradeTower(player, "keep")), false); eq((tower:UpgradeTower(player, "nonsense")), false)
     eq(tower.tier, 3); eq((tower:UpgradeTower(player, "level")), false)
     TheWorld.state.isnight = true; eq((tower:UpgradeTower(player, "bombard")), false)
+end)
+
+test("mole: every time it comes it is 2.5% stronger than the last time", function()
+    local Ambush = require("ambush")
+    eq(Ambush.Growth(nil), 1); eq(Ambush.Growth(0), 1)
+    eq(math.abs(Ambush.Growth(1) - 1.025) < 1e-9, true); eq(math.abs(Ambush.Growth(10) - 1.025 ^ 10) < 1e-9, true)
+end)
+
+test("rotten food: two monsters eat for five seconds, three for three, a fourth walks on, and nobody eats twice", function()
+    local Bait, clock, real = require("bait"), 100, GetTime
+    GetTime = function() return clock end
+    local function Food(x, n)
+        local e = NewEntity(x, 0)
+        e.IsInLimbo = function() return e.held or false end
+        e.ListenForEvent = function(_, _, fn) e.gone = fn end
+        e.valid = true
+        e.IsValid = function() return e.valid end
+        e.Remove = function() e.valid = false e.gone() end
+        e.components.stackable = { Get = function() n = n - 1 return n > 0 and { Remove = function() end } or e end }
+        Bait.Add(e)
+        return e
+    end
+    local function Mob()
+        local u = { inst = NewEntity(2, 0), moving_forward = true }
+        u.inst.components.health = NewHealth()
+        return u
+    end
+    local function Meal(food, n)
+        local mobs, start = {}, clock
+        for i = 1, n do mobs[i] = Mob(); eq((Bait.Find(mobs[i], 2, 0)), food) end
+        while mobs[1].meal and clock - start < 20 do
+            for _, u in ipairs(mobs) do if u.meal then eq(Bait.Eat(u, 1), true) end end
+            clock = clock + 0.1
+        end
+        return clock - start, mobs
+    end
+    local food = Food(0, 3)
+    local took, mobs = Meal(food, 1); eq(math.abs(took - 5) < 0.35, true); eq(food.valid, true)
+    eq(mobs[1].fed, true); eq((Bait.Find(mobs[1], 2, 0)), nil)
+    took = Meal(food, 2); eq(math.abs(took - 5) < 0.35, true)
+    local a, b, c, d = Mob(), Mob(), Mob(), Mob()
+    for _, u in ipairs({ a, b, c }) do eq((Bait.Find(u, 2, 0)), food) end
+    eq((Bait.Find(d, 2, 0)), nil) -- all places are taken
+    a.inst.components.health.IsDead = function() return true end; eq((Bait.Find(d, 2, 0)), food)
+    for _, u in ipairs({ b, c, d }) do u.meal = nil end
+    took = Meal(food, 3); eq(math.abs(took - 3) < 0.35, true); eq(food.valid, false)
+    local other, standing, far = Food(0, 1), Mob(), Mob()
+    standing.moving_forward = false; eq((Bait.Find(standing, 2, 0)), nil); eq((Bait.Find(far, 30, 0)), nil)
+    eq(Bait.Eat({ meal = other }, 3), false)
+    other.held = true; eq((Bait.Find(far, 2, 0)), nil)
+    other:Remove()
+    GetTime = real
 end)
 
 test("towers: the moon pylon jumps to three enemies, each of them once", function()

@@ -1,11 +1,10 @@
 -- scripts/tower_plans.lua
--- What can be done with a standing tower: the next level, or another type. Both need their level-up card first, and cost
--- gold nuggets and rare materials (defs/fortress.lua). Used by the tower panel and, for the real thing, by bastion_pad.lua.
+-- What can be done with a standing tower: the next level of a Ballista, or another type for a stone one.
+-- Only the other types need a card, the plans. Everything costs gold nuggets and materials (defs/fortress.lua). Used by the tower panel and, for the real thing, by bastion_pad.lua.
 
 local FORT = require("defs/fortress")
 local FortUpgrades = require("fort_upgrades")
 
-local LEVELS = "tower_blueprints" -- this card allows one more level for each copy
 local M = { ORDER = { "ballista", "bombard", "pylon", "sawkeep" } }
 
 -- Copies of a card in the whole team. Works on server and client.
@@ -17,22 +16,24 @@ local function Team(player, id)
     return 0
 end
 
--- Each: id ("level" or a type), branch, level, cost, needs: the id of a card the team does not have yet,
--- and weak: only a tower at its highest level, which is stone, can be rebuilt.
--- cost is nil when the tower is at its highest level.
+-- Each: id ("level" or a type), branch, level, cost, and needs: the id of a card the team does not have yet.
+-- A hay or wooden Ballista can only become the next one. Only a tower of stone can be rebuilt as another type.
 function M.Options(pad, player)
     local tier, _, _, branch = pad:GetState()
-    local top = #FORT.STRUCTURES.TOWER.costs
-    local out = { { id = "level", branch = branch, level = tier + 1, cost = FORT.STRUCTURES.TOWER.costs[tier + 1] } }
-    if out[1].cost == nil then out[1].level = tier elseif Team(player, LEVELS) < tier then out[1].needs = LEVELS end
+    local costs = FORT.STRUCTURES.TOWER.costs
+    if costs[tier + 1] then return { { id = "level", branch = branch, level = tier + 1, cost = costs[tier + 1] } } end
+    local out = {}
     for _, id in ipairs(M.ORDER) do
         if id ~= branch then
             local card = id .. "_plans"
-            out[#out + 1] = { id = id, branch = id, level = top, weak = tier < top, cost = FORT.TOWERS[id].plan_cost, needs = id ~= "ballista" and Team(player, card) == 0 and card or nil }
+            out[#out + 1] = { id = id, branch = id, level = #costs, cost = FORT.TOWERS[id].plan_cost, needs = id ~= "ballista" and Team(player, card) == 0 and card or nil }
         end
     end
     return out
 end
+
+local BALLISTAS = { "st_ballista_hay", "st_ballista_wood" }
+function M.Icon(branch, level) return branch == "ballista" and BALLISTAS[level] or "st_" .. branch end
 
 -- "Wooden Ballista Spire", "Bombard Cannon"
 function M.Name(branch, level)

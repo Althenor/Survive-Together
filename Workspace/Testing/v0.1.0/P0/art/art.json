@@ -189,18 +189,6 @@
       "ruins": { "image": "tower_ruins.png", "foot": [176.25, 390], "views": 8 }
     }
   },
-  "st_plot": {
-    "scale": 2,
-    "anims": {
-      "sign": { "image": "plot_sign.png", "foot": [80, 190] }
-    }
-  },
-  "st_plaza": {
-    "scale": 2,
-    "anims": {
-      "idle": { "image": "plaza.png", "foot": [210, 210] }
-    }
-  },
   "st_kiss": {
     "scale": 1,
     "anims": {
@@ -216,6 +204,12 @@
   },
   "st_cleaning_oil": { "icon": "cleaning_oil.png" },
   "st_studded_collar": { "icon": "studded_collar.png" },
+  "st_keep_ring": {
+    "scale": 2.6666667,
+    "anims": {
+      "keep_ring": {"image": "keep_ring.png", "foot": [219.375, 151.875], "views": 8}
+    }
+  },
   "st_keep_hay": {
     "scale": 2.6666667,
     "anims": {
@@ -319,6 +313,8 @@
   },
   "st_stall": { "icon": "stall_icon.png" },
   "st_ballista": { "icon": "ballista_icon.png" },
+  "st_ballista_hay": { "icon": "ballista_hay_icon.png" },
+  "st_ballista_wood": { "icon": "ballista_wood_icon.png" },
   "st_bombard": { "icon": "bombard_icon.png" },
   "st_pylon": { "icon": "pylon_icon.png" },
   "st_sawkeep": { "icon": "sawkeep_icon.png" },

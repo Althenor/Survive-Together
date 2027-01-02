@@ -51,7 +51,8 @@
       "icon": "perogies",
       "about": "A card that heals at once, sometimes offered at a level-up or from a gift box.",
       "heal_card_chance": 0.05,
-      "heal_card_share": 1
+      "heal_card_share": 1,
+      "heal_card_hunger": 1
     },
     "gem_card": {
       "name": "Gem Vacuum",

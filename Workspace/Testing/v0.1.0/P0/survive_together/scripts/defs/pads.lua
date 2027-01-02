@@ -31,11 +31,6 @@ local FORTRESS = {
         { type = "TOWER",   dx = -11, dz = 11,  rot = 270, branch = "ballista" },
         { type = "TREASURY", dx = -5, dz = 5 },
         { type = "STORAGE", dx = 5, dz = -5 },
-        { type = "ECONOMY", dx = 4,   dz = 8.5 },
-        { type = "ECONOMY", dx = -4,  dz = -8.5 },
-        -- Outside the walls: more risk, more income
-        { type = "ECONOMY", dx = 22,  dz = 7 },
-        { type = "ECONOMY", dx = -22, dz = -7 },
     },
 }
 

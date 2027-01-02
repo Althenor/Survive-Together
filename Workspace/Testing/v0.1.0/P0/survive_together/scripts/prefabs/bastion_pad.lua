@@ -17,7 +17,7 @@ local function fn()
 
     -- bastion_pad:RefreshVisuals picks the art once the pad knows its type and tier
     inst:AddTag("bastion_pad")
-    inst:AddTag("NOCLICK") -- built with [E], so it must not block click-to-move
+    inst:AddTag("NOCLICK") -- built with [U], so it must not block click-to-move
     inst:AddComponent("bastion_pad")
 
     inst.entity:SetPristine()

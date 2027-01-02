@@ -394,13 +394,6 @@
       "flavor": "Supply, demand, and a very smug pig.",
       "max_copies": 6
     },
-    "tower_blueprints": {
-      "name": "Second-Storey Permit",
-      "icon": "blueprint",
-      "group": "fortress",
-      "flavor": "Stamped twice, read never.",
-      "max_copies": 2
-    },
     "bombard_plans": {
       "name": "Bombard Cannon Plans",
       "icon": "st_bombard",

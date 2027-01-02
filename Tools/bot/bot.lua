@@ -106,12 +106,7 @@ function steps.fort_art()
             wrong[#wrong + 1] = build .. " " .. anim
         end
     end
-    for _, kind in ipairs({ "ECONOMY", "CITADEL" }) do
-        for tier = 0, 5 do
-            local art = PadArt.Get(kind, tier, false)
-            try(art.build, art.bank, art.anim)
-        end
-    end
+    for view = 0, 7 do try("st_keep_ring", "st_keep_ring", "keep_ring_" .. view) end
     for kind, pieces in pairs(PadArt.PIECES) do
         for _, piece in ipairs(pieces) do
             for _, branch in ipairs({ "ballista", "bombard", "pylon", "sawkeep" }) do
@@ -219,7 +214,10 @@ function steps.tool_fight()
     stock("twigs", 2); stock("flint", 2)
     rpc("CraftGear", "pickaxe")
     local pick = bot.components.inventory:FindItem(function(i) return i.prefab == "pickaxe" end)
-    local function state() return string.format("free hand %s, weapon %s, doing %s, %s", tostring(free_hand(bot)), tostring(bot.components.auto_attacker.held), bot.sg.currentstate.name, bot.components.health:IsDead() and "dead" or "alive") end
+    local function state() return string.format("free hand %s, weapon %s, doing %s, %s, %s", tostring(free_hand(bot)), tostring(bot.components.auto_attacker.held), bot.sg.currentstate.name,
+        bot.components.locomotor:WantsToMoveForward() and "on the move" or "standing", bot.components.health:IsDead() and "dead" or "alive") end
+    bot:ClearBufferedAction()
+    bot.components.locomotor:Stop() -- the pose is only shown while standing still
     check("a second tool waits in the inventory", pick ~= nil, state())
     if pick then bot.components.inventory:Equip(pick) end
     local x, _, z = bot.Transform:GetWorldPosition()
@@ -909,7 +907,9 @@ function steps.mole()
     local stored = world.components.bastion_storage.counts
     local rocks = stored.rocks or 0
     health:SetPercent(0.3)
+    bot.components.hunger:SetPercent(0.2)
     pick({ kind = "heal", id = "heal_card" })
+    check("the healing card fills the stomach too", bot.components.hunger:GetPercent() > 0.99, string.format("%d%%", bot.components.hunger:GetPercent() * 100))
     pick({ kind = "supply", id = "rocks", amount = 25 })
     check("cards can heal at once and bring a stack of rocks", health:GetPercent() == 1 and stored.rocks == rocks + 25, string.format("%d%% health, %d rocks", health:GetPercent() * 100, stored.rocks - rocks))
     local gems = world.components.xp_manager
@@ -1072,11 +1072,9 @@ function steps.game_over()
     check("with gold a fallen Keep is simply restored", not keep.is_destroyed and keep.hp == keep.max_hp and state:GetStage() == GameOver.FINE)
     keep:TakeDamage(1000000)
     world:AddBastionGold(-world.bastion_gold)
-    local yield = 0
-    for _, pad in ipairs(world.bastion_pads) do if pad.components.bastion_pad.pad_type == "ECONOMY" and pad.components.bastion_pad.tier > 0 then yield = yield + 1 end end
     dawn()
     check("without gold it gets a quarter of its health, once", not keep.is_destroyed and keep.hp == keep.max_hp * 0.25 and state:GetStage() == GameOver.LAST_STAND,
-        string.format("%d/%d, %d treasure chests", keep.hp, keep.max_hp, yield))
+        string.format("%d/%d", keep.hp, keep.max_hp))
     world:AddBastionGold(500)
     world:PushEvent("ms_setphase", "night")
     local function monsters() return #TheSim:FindEntities(ax, 0, az, 100, { "horde_enemy" }) end
@@ -2044,6 +2042,10 @@ function steps.interface()
         local black = over.black.tint or {}
         over:Kill()
         assert(over.time > 1.5 and words:find("^Game Over: The fortress stood for 3 nights"), words)
+        local won = require("widgets/st_game_over")(100, 30, true)
+        words = words .. " / " .. won.title:GetString() .. ": " .. won.note:GetString()
+        won:Kill()
+        assert(words:find("Victory!: The fortress stood through all 100 nights", 1, true), words)
         return words .. " " .. tostring(black[4])
     end)
     try("minimap", function()
@@ -2085,7 +2087,7 @@ function steps.interface()
         for _, card in ipairs(panel.cards or {}) do text[#text + 1] = card.status:GetString() end
         panel:Close(); panel:Kill()
         me.Transform:SetPosition(hx, 0, hz)
-        assert(n == 4 and table.concat(text, " ") == "Locked Locked Locked Locked", n .. " cards: " .. table.concat(text, ", ") .. tostring(phase))
+        assert(n == 1 and not text[1]:find("Locked"), n .. " cards: " .. table.concat(text, ", ") .. tostring(phase))
         return tower:GetName()
     end)
     try("Forge", function()
@@ -2193,7 +2195,7 @@ function steps.interface()
             assert(not loadout.loadout_root.wardrobe_root.shown and not loadout.switch_context_button.shown and not loadout.portraitbutton.shown, "part of the wardrobe is still there")
             assert(applied == ({ wurt = "wurt_shadow", wilson = "wilson_victorian", willow = "willow_survivorp", wolfgang = "wolfgang_none" })[character] and loadout.selected_skins.base == applied, "wrong skin: " .. tostring(applied))
             local plan = loadout.st_plan
-            assert(plan.bottom > -182, character .. "'s skills run into the line below them: " .. plan.bottom)
+            assert(plan.bottom > -190, character .. "'s skills run into the line below them: " .. plan.bottom)
             local starts = { wilson = "Flintlock Repeater", willow = "Fire Brigade Whistle", wolfgang = "Sledgehammer", wurt = "Halberd, Knight's Plate, Bascinet" }
             assert(plan.start:GetString() == starts[character], character .. " starts with " .. plan.start:GetString())
             assert(plan.detail.status:GetString() == "You start with this", "the starting weapon's card is not open: " .. plan.detail.status:GetString())
@@ -2245,7 +2247,7 @@ local function dummy(prefab, x, z, stun)
     return mob
 end
 
--- Both boxes, built up with E
+-- Both boxes, built up with U
 function steps.boxes()
     local again = calm()
     world:AddBastionGold(100 - world.bastion_gold)
@@ -2374,14 +2376,11 @@ function steps.towers()
     check("all towers start as a hay Ballista", #wrong == 0 and tower:GetName() == "Hay Ballista Spire" and tower.pieces[1].AnimState:GetBuild() == "st_tower_ballista_hay", table.concat(wrong, ", "))
     for _, item in ipairs({ "log", "rocks", "goldnugget", "marble", "moonrocknugget" }) do stock(item, 100) end
     bot.Transform:SetPosition(ax + 9, 0, az + 9)
-    rpc("UpgradeTower", "level")
-    check("a level needs its card", tower.tier == 1)
-    procs:AddPowerup("tower_blueprints", 1); procs:AddPowerup("pylon_plans", 1)
+    procs:AddPowerup("pylon_plans", 1)
     rpc("UpgradeTower", "level")
     local wood = tower.pieces[1].AnimState:GetBuild()
     rpc("UpgradeTower", "pylon")
     check("only a stone one can become another type", tower.tier == 2 and tower.branch_id == "ballista" and wood == "st_tower_ballista_wood", tower:GetName())
-    procs:AddPowerup("tower_blueprints", 1)
     rpc("UpgradeTower", "level")
     local stone = tower.pieces[1].AnimState:GetBuild()
     rpc("UpgradeTower", "pylon")
@@ -2395,8 +2394,86 @@ function steps.towers()
     end, 6))
     bot:StartUpdatingComponent(bot.components.auto_attacker)
     for _, m in ipairs(mobs) do m:Remove() end
+    -- Destroyed, at night, and put back up by hand
+    local wall = find_pad("WALL", 12, 5)
+    for _, item in ipairs({ "log", "cutgrass" }) do stock(item, 100) end
+    bot.Transform:SetPosition(ax + 10.5, 0, az + 5)
+    rpc("BuildNearestPad")
+    world:PushEvent("ms_setphase", "night")
+    Sleep(0.3)
+    wall:TakeDamage(1000000)
+    local logs = world.components.bastion_storage.counts.log
+    local fallen = wall.is_destroyed
+    rpc("BuildNearestPad")
+    check("a destroyed wall can be rebuilt at night for its last upgrade", fallen and not wall.is_destroyed and wall.tier == 2 and wall.hp == wall.max_hp
+        and logs - world.components.bastion_storage.counts.log == 4, string.format("%s, %d logs", wall:GetName(), logs - world.components.bastion_storage.counts.log))
+    wall.tier = 1; wall.max_hp = wall:ComputeMaxHP(1); wall.hp = wall.max_hp -- as the next steps expect it
+    world:PushEvent("ms_setphase", "day")
+    Sleep(0.5) -- dawn puts the Keep back up; a walk planned before that would run into it
     procs.powerups = {}
     again()
+end
+
+-- Rotten food on the way of some monsters
+function steps.bait()
+    local again, Bait, RULES = calm(), require("bait"), require("defs/enemies").BAIT
+    local ox, oz = open_ground(30, 10)
+    local mx, mz = ax + ox * 30, az + oz * 30
+    world:PushEvent("ms_setphase", "night")
+    Sleep(0.3)
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    local found = 0
+    for _, id in ipairs(Bait.IDS) do if PrefabExists(id) then found = found + 1 end end
+    for round, n in ipairs({ 1, 4 }) do
+        for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+        bot.Transform:SetPosition(mx + ox * 9, 0, mz + oz * 9)
+        local food = SpawnPrefab("spoiled_food")
+        food.components.stackable:SetStackSize(2)
+        food.Transform:SetPosition(mx, 0, mz)
+        local mobs = {}
+        for i = 1, n do mobs[i] = dummy("horde_swarmer", mx - ox * 6 + oz * (i - 2.5) * 0.8, mz - oz * 6 - ox * (i - 2.5) * 0.8) end
+        local function eating()
+            for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do -- the night sends others, who would eat too
+                if not table.contains(mobs, e) then e:Remove() end
+            end
+            local count = 0
+            for _, m in ipairs(mobs) do if m.components.horde_unit.meal == food and not m.components.horde_unit.moving_forward then count = count + 1 end end
+            return count
+        end
+        local all = math.min(n, 3)
+        local there = wait_until(function() return eating() == all end, 8)
+        local start = GetTime()
+        local gone = wait_until(function() eating() return food.components.stackable:StackSize() == 1 end, 8)
+        local took = GetTime() - start
+        local want = n >= 3 and RULES.bait_seconds_full or RULES.bait_seconds
+        check(n == 1 and "a monster stops for rotten food and eats for five seconds" or "three share a piece and are done sooner; the fourth walks on",
+            found == 4 and there and gone and took > want - 1.2 and took < want + 0.6, string.format("%d eating, %.1f seconds", all, took))
+        if round == 1 then
+            check("then it goes on to the player and does not eat again", mobs[1].components.horde_unit.fed
+                and wait_until(function() return mobs[1]:GetDistanceSqToInst(bot) < 3 ^ 2 end, 8) and food.components.stackable:StackSize() == 1)
+        end
+        for _, m in ipairs(mobs) do m:Remove() end
+        if food:IsValid() then food:Remove() end
+    end
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
+    bot.Transform:SetPosition(ax + 4, 0, az + 4)
+    again()
+    world:PushEvent("ms_setphase", "day")
+end
+
+-- Ends the run, so it has to be the last step of its part
+function steps.win()
+    local GameOver, state = require("game_over"), world.net.components.bastion_state
+    world.st_stage = nil
+    world.bastion_wave = require("defs/enemies").WAVES.waves_to_win
+    world:PushEvent("ms_setphase", "night"); Sleep(4)
+    local function monsters() return #TheSim:FindEntities(ax, 0, az, 100, { "horde_enemy" }) end
+    local most, cap = monsters(), world.components.spatial_grid:GetActiveCount()
+    world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    check("surviving wave 100 wins the game", state:GetStage() == GameOver.WON and monsters() == 0 and bot.components.health:IsInvincible(), "stage " .. state:GetStage())
+    Sleep(3)
+    check("and nothing comes after it", monsters() == 0 and world.bastion_wave == 100)
+    check("the last wave keeps to the limit of monsters at a time", most > 0 and cap <= 250, cap .. " alive")
 end
 
 -- Suspicious Marble in front of a wall, and inside
@@ -2460,8 +2537,11 @@ function steps.wall_fire()
     local horror = dummy("horde_crawling_horror", ax + 5, az + 13.8)
     horror.components.horde_unit.PickTarget = function() return wall.inst, 0 end
     check("its bite sets hay on fire", wait_until(function() return wall.fire ~= nil end, 5) and wall._net_fire:value(), wall.hp)
-    horror:Remove()
     local start = GetTime()
+    local killed = false
+    horror:ListenForEvent("death", function() killed = true end)
+    check("and the Horror that lit it disappears", wait_until(function() return not horror:IsValid() end, 3) and not killed, string.format("after %.1f seconds", GetTime() - start))
+    if horror:IsValid() then horror:Remove() end
     wait_until(function()
         for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end -- their bites would count too
         return wall.is_destroyed

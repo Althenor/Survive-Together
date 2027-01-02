@@ -52,7 +52,7 @@ end)
 test("pads: no pad uses the giant range ring, and every anim file it needs is loaded", function()
     local files = {}
     for _, f in ipairs(PadArt.ANIM_FILES) do files[f] = true end
-    for _, kind in ipairs({ "CITADEL", "TREASURY", "STORAGE", "GATE", "WALL", "TOWER", "ECONOMY" }) do
+    for _, kind in ipairs({ "CITADEL", "TREASURY", "STORAGE", "GATE", "WALL", "TOWER" }) do
         for tier = 0, kind == "CITADEL" and 5 or 3 do
             for _, branch in ipairs({ "ballista", "bombard", "pylon", "sawkeep" }) do
                 local e = NewEntity(0, 0)
@@ -253,7 +253,7 @@ test("extra cards: one in twenty heals, one in ten brings materials, in the plac
     eq(Draft.SupplySize(1, 0), 10); eq(Draft.SupplySize(1, 0.999), 50)
     local card = CardText.Describe(CardText.Unpack(CardText.Pack({ { kind = "supply", id = "rocks", owned = 25 } }))[1].kind, "rocks", 25)
     eq(card.title, "25 rocks"); eq(card.icon, "rocks")
-    eq(CardText.Describe("heal", "heal_card", 0).body, "Brings you back to full health.")
+    eq(CardText.Describe("heal", "heal_card", 0).body, "Brings you back to full health and fills your stomach.")
 end)
 
 test("spikes: 13.5 damage every 4 seconds; from the second copy on every 5 seconds", function()

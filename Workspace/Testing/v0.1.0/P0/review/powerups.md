@@ -25,10 +25,10 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | Lay on Fins | Generous Tithe | Divine Snooze Button | Courier Pigeons | Unionized Catapult Wrench | Illegal Gate Spikes |
 | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="64"> | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="64"> | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="64"> | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="64"> | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="64"> | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="64"> |
 | Trampoline Battlements | Beefalo-Wool Insulation | Night-Shift Masons | Pointier Ammunition | Nosy Lookout | Frozen Cannon Grease |
-| <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> | <img src="https://dontstarve.wiki.gg/images/Blueprint.png?80b6b5" alt="blueprint" height="64"> | <img src="../art/bombard_icon.png" alt="st_bombard" height="64"> |
-| Explosive Rubble | Gunpowder-Filled Torches (ours) | Cosy Hearth (ours) | Sales Stall (ours) | Second-Storey Permit | Bombard Cannon Plans (ours) |
-| <img src="../art/pylon_icon.png" alt="st_pylon" height="64"> | <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |
-| Arcane Moon Pylon Plans (ours) | Blade-Whirl Bastion Plans (ours) | Pop-Up Spikes |  |  |  |
+| <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="64"> | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="64"> | <img src="../art/hearth.png" alt="st_hearth" height="64"> | <img src="../art/stall_icon.png" alt="st_stall" height="64"> | <img src="../art/bombard_icon.png" alt="st_bombard" height="64"> | <img src="../art/pylon_icon.png" alt="st_pylon" height="64"> |
+| Explosive Rubble | Gunpowder-Filled Torches (ours) | Cosy Hearth (ours) | Sales Stall (ours) | Bombard Cannon Plans (ours) | Arcane Moon Pylon Plans (ours) |
+| <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="64"> | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="64"> |  |  |  |  |
+| Blade-Whirl Bastion Plans (ours) | Pop-Up Spikes |  |  |  |  |
 
 ### Beefalo Boot of Yeeting
 
@@ -647,25 +647,13 @@ Opens a stall in the fort that sells logs, rocks and hay for gold. Every purchas
 |---|---|---|---|
 | Most copies `max_copies` | 6 |  | How many copies one player can have. These never count double |
 
-### Second-Storey Permit
-
-`powerups.tower_blueprints` (Common, fortress)
-
-<img src="https://dontstarve.wiki.gg/images/Blueprint.png?80b6b5" alt="blueprint" height="64">
-
-The team can upgrade every Ballista Spire to wood. Stand at a tower and press E. It costs 12 logs, 2 gold nuggets.
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| Most copies `max_copies` | 2 |  | How many copies one player can have. These never count double |
-
 ### Bombard Cannon Plans
 
 `powerups.bombard_plans` (Rare, fortress)
 
 <img src="../art/bombard_icon.png" alt="st_bombard" height="110">
 
-The team can rebuild any stone Ballista as a Bombard Cannon: 42 damage to everything near its target. Stand at a tower and press E.
+The team can rebuild any stone Ballista as a Bombard Cannon: 42 damage to everything near its target. Stand at a tower and press U.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -677,7 +665,7 @@ The team can rebuild any stone Ballista as a Bombard Cannon: 42 damage to everyt
 
 <img src="../art/pylon_icon.png" alt="st_pylon" height="110">
 
-The team can rebuild any stone Ballista as an Arcane Moon Pylon: 28 damage that jumps to 3 enemies. Stand at a tower and press E.
+The team can rebuild any stone Ballista as an Arcane Moon Pylon: 28 damage that jumps to 3 enemies. Stand at a tower and press U.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -689,7 +677,7 @@ The team can rebuild any stone Ballista as an Arcane Moon Pylon: 28 damage that 
 
 <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="110">
 
-The team can rebuild any stone Ballista as a Blade-Whirl Bastion: 30 damage to everything close to it, very fast. Stand at a tower and press E.
+The team can rebuild any stone Ballista as a Blade-Whirl Bastion: 30 damage to everything close to it, very fast. Stand at a tower and press U.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

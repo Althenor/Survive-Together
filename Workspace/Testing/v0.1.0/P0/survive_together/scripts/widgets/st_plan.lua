@@ -14,9 +14,9 @@ local WEAPON_DATA = require("defs/weapons")
 local ARMOUR = require("defs/equipment").ARMOUR
 local POWERUPS = require("defs/powerups")
 
-local COLUMNS, TILE, STEP = 15, 29, 31
-local BELOW_TITLE, AFTER_ROW = 26, 8 -- from a title to the middle of its first tiles, and from the last tiles to the next title
-local START_Y, TOP = 50, 20 -- below the two cards: what the character starts with, then the first title
+local COLUMNS, TILE, STEP = 17, 27, 30
+local BELOW_TITLE, AFTER_ROW = 30, 22 -- from a title to the middle of its first tiles, and from the last tiles to the next title
+local START_Y, TOP = 50, 18 -- below the two cards: what the character starts with, then the first title
 local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
 local Rarity = require("rarity")
@@ -48,7 +48,7 @@ local Plan = Class(Widget, function(self, character)
     y = self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function(d) return Rarity.Rank("weapon", d.id) end), y)
     y = self:AddRow("powerup", "Skills: the second card", Sorted(POWERUPS, character, ByRarity), y)
     self.bottom = self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), y) + AFTER_ROW
-    self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -206, WIDTH, 48)
+    self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, self.bottom - 24, WIDTH, 24)
     self:LinkTiles()
     self:ShowSummary()
     local first = self.tiles[1]

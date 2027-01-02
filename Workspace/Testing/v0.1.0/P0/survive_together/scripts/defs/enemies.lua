@@ -89,6 +89,7 @@ return {
     WAVES = {
         growth_per_wave = 0.01,
         max_strength = 1.3,
+        waves_to_win = 100,
         new_share = 0.05,
         new_share_per_wave = 0.0125,
         new_share_max = 0.15,
@@ -104,6 +105,7 @@ return {
     },
     AMBUSH = {
         ambush_from_wave = 2,
+        growth_per_ambush = 0.025,
         check_every = 30,
         ambush_chance = 0.15,
         quiet_time = 120,
@@ -118,6 +120,7 @@ return {
         wait_alone = 15,
     },
     FIRES = { fire_aggro_from_wave = 2, fire_aggro_per_wave = 0.01, fire_aggro_max = 0.1 },
+    BAIT = { bait_seconds = 5, bait_eaters = 3, bait_seconds_full = 3, bait_range = 5 },
     WALL_FIRE = {
         hay_burn = 0.2,
         wood_burn = 0.08,

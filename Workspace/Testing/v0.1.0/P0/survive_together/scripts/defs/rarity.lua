@@ -59,7 +59,6 @@ return {
             whos_a_good_boy = "rare",
             paws_for_applause = "rare",
             off_the_leash = "common",
-            tower_blueprints = "common",
             bombard_plans = "rare",
             pylon_plans = "rare",
             sawkeep_plans = "rare",

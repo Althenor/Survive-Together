@@ -13,7 +13,13 @@ return {
     LEVELLING = { xp_base = 25, xp_per_level = 15, xp_curve = 3.2, xp_power = 1.65 },
     ECONOMY = { start_gold = 12 },
     FROG = { frog_heal = 0.5, frog_run_seconds = 4, frog_run_speed = 1.5 },
-    HEAL_CARD = { name = "Emergency Pierogi", icon = "perogies", heal_card_chance = 0.05, heal_card_share = 1 },
+    HEAL_CARD = {
+        name = "Emergency Pierogi",
+        icon = "perogies",
+        heal_card_chance = 0.05,
+        heal_card_share = 1,
+        heal_card_hunger = 1,
+    },
     GEM_CARD = { name = "Gem Vacuum", icon = "greengem", gem_card_chance = 0.05, gem_card_least = 10 },
     SUPPLY_CARD = {
         supply_chance = 0.1,

@@ -3,6 +3,7 @@
 -- MOVING:    Only the motor velocity moves an enemy; DST ignores Physics:SetVel on them (measured 2027-01-01, finding R13).
 -- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
 -- FEAR:      They run from Suspicious Marble outside the walls, attack nothing near it, and walk around it (scarecrow.lua).
+-- BAIT:      On the way they stop for rotten food on the ground, once each (bait.lua).
 -- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way. Nor does a bite reach through it.
 
 local NEXT_UNIT_ID = 0
@@ -13,12 +14,13 @@ local Fires = require("fires")
 local Walls = require("walls")
 local Lookout = require("lookout")
 local Scarecrow = require("scarecrow")
+local Bait = require("bait")
 local WallFire = require("wall_fire")
 local MOST_PUSH = require("defs/effects").most_push
 local DAY_AGGRO = 16      -- by day enemies only notice what is this close
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
-local ROB_RANGE = { CITADEL = 1e6, TREASURY = RULES.treasury_rob_range, STORAGE = RULES.treasury_rob_range, ECONOMY = RULES.chest_rob_range }
+local ROB_RANGE = { CITADEL = 1e6, TREASURY = RULES.treasury_rob_range, STORAGE = RULES.treasury_rob_range }
 -- Half the size of what stands there: a bite reaches its side, not its middle
 local function HalfSize(bp)
     if bp.pad_type == "CITADEL" then return 2.8 end
@@ -90,6 +92,17 @@ function HordeUnit:PlayDeath()
     self.current_anim = self.anims.death or "death"
     self.inst.AnimState:SetDeltaTimeMultiplier(1)
     self.inst.AnimState:PlayAnimation(self.current_anim)
+end
+
+-- Gone without having been killed: nothing can hit it any more, and it brings no experience, gold or drops
+function HordeUnit:Vanish()
+    if self.vanishing then return end
+    self.vanishing = true
+    self:Halt()
+    self.inst.components.health:SetInvincible(true)
+    if TheWorld.components.spatial_grid then TheWorld.components.spatial_grid:Unregister(self.inst) end
+    self.inst:DoTaskInTime(BITE_LENGTH, function() self:PlayDeath() end)
+    self.inst:DoTaskInTime(BITE_LENGTH + 0.9, self.inst.Remove) -- 0.9: length of the death animation
 end
 
 -- Clearing the override alone leaves the last speed running (measured)
@@ -179,7 +192,7 @@ function HordeUnit:PickTarget()
         if fire and not Scarecrow.Near(fx, fz) then return fire, dist end
     end
 
-    -- Besiegers head for the Keep, and turn aside for both boxes and treasure chests on the way
+    -- Besiegers head for the Keep, and turn aside for both boxes on the way
     if self.role == "SIEGER" and TheWorld and TheWorld.bastion_pads then
         local best_pad, best_d2 = nil, 1e12
         for _, pad in ipairs(TheWorld.bastion_pads) do
@@ -302,6 +315,7 @@ function HordeUnit:OnUpdate(dt)
         if self.inst.Physics then self:Halt() end
         return
     end
+    if self.vanishing then return end
 
     if self.slow_timer > 0 then
         self.slow_timer = self.slow_timer - dt
@@ -335,11 +349,22 @@ function HordeUnit:OnUpdate(dt)
         local ux, _, uz = self.inst.Transform:GetWorldPosition()
         local away_x, away_z = self:Flee(ux, uz)
         local target, dist
-        if away_x == nil then target, dist = self:PickTarget() end
+        local meal, meal_dist
+        if away_x == nil then meal, meal_dist = Bait.Find(self, ux, uz) end
+        if away_x == nil and meal == nil then target, dist = self:PickTarget() end
         if away_x then
             self.inst:FacePoint(away_x, 0, away_z)
             self.moving_forward = true
             self.current_speed = self.move_speed * self.slow_mult
+        elseif meal then
+            local bx, _, bz = meal.Transform:GetWorldPosition()
+            self.inst:FacePoint(bx, 0, bz)
+            self.moving_forward = not Bait.Eat(self, meal_dist)
+            self.current_speed = self.moving_forward and self.move_speed * speed_scale or 0
+            if not self.moving_forward and self.attack_timer <= 0 then
+                self.attack_timer = self.attack_cd
+                self:PlayBite()
+            end
         elseif target ~= nil then
             local tx, _, tz = target.Transform:GetWorldPosition()
 
@@ -377,7 +402,7 @@ function HordeUnit:OnUpdate(dt)
                     if target.components.bastion_pad then
                         local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst, self.id)
-                        if WallFire.STARTS[self.id] then WallFire.Ignite(target.components.bastion_pad) end
+                        if WallFire.STARTS[self.id] and WallFire.Ignite(target.components.bastion_pad) then return self:Vanish() end
                     elseif target.components.bastion_fire then
                         target.components.bastion_fire:TakeDamage(self.attack_damage)
                     elseif target.components.health then

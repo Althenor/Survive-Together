@@ -1,7 +1,7 @@
 -- scripts/components/bastion_pad.lua
 -- Thronefall / Castle Story-inspired socketed build pad:
 -- Supports pre-built starter defenses (Gates, Walls, Watchtowers), Night build lockout,
--- Dawn free rebuilds, Economy payouts, Illegal Gate Spikes thorns, & Unionized Wrench RoF.
+-- Dawn free rebuilds, rebuilding by hand, Illegal Gate Spikes thorns, & Unionized Wrench RoF.
 
 local Damage = require("damage")
 local FortUpgrades = require("fort_upgrades")
@@ -17,10 +17,12 @@ local GameOver = require("game_over")
 
 local FORT = require("defs/fortress")
 local TOWER_BRANCHES, STRUCTURES, RULES = FORT.TOWERS, FORT.STRUCTURES, FORT.RULES
-local REPAIRED = { WALL = true, GATE = true, TOWER = true } -- at dawn, when damaged but still standing
+local REPAIRED = { WALL = true, GATE = true, TOWER = true } -- at dawn, when damaged; a destroyed one can also be rebuilt by hand
 local BOXES = { TREASURY = true, STORAGE = true } -- what they hold is lost when they break
 local GATE_CHECK = 0.15 -- seconds between looks for players
 local HURT_BELOW = 0.5   -- share of its health at which a piece starts to look damaged
+
+local function Cap(text) return text:sub(1, 1):upper() .. text:sub(2) end
 
 local function OnTierDirty(inst)
     local bp = inst.components.bastion_pad
@@ -37,7 +39,7 @@ end
 local BastionPad = Class(function(self, inst)
     self.inst = inst
     self.pad_id = 0
-    self.pad_type = "TOWER" -- CITADEL (the Keep) | TREASURY | STORAGE | GATE | WALL | TOWER | ECONOMY
+    self.pad_type = "TOWER" -- CITADEL (the Keep) | TREASURY | STORAGE | GATE | WALL | TOWER
     self.branch_id = "ballista"
     self.tier = 0
     self.is_destroyed = false
@@ -136,6 +138,13 @@ function BastionPad:GetUpgradeCost()
     return STRUCTURES[pad_type].costs[tier + 1]
 end
 
+-- What putting a destroyed wall, gate or tower back up costs: the same as its last step. nil for everything else
+function BastionPad:GetRebuildCost()
+    local tier, destroyed, pad_type, branch = self:GetState()
+    if not destroyed or not REPAIRED[pad_type] or tier == 0 then return end
+    return pad_type == "TOWER" and branch ~= "ballista" and TOWER_BRANCHES[branch].plan_cost or STRUCTURES[pad_type].costs[tier]
+end
+
 -- level: by default the present one. Walls and gates are named after their material: hay, wood, stone.
 function BastionPad:GetName(level)
     local tier, _, pad_type, branch = self:GetState()
@@ -143,20 +152,26 @@ function BastionPad:GetName(level)
     return def.level_names and def.level_names[math.max(1, level or tier)] or def.name
 end
 
--- One line for the HUD, e.g. "[E] Repair wall: 2 logs"
+-- One line for the HUD, e.g. "[U] Repair wall: 2 logs"
 function BastionPad:GetHint(player, gold)
     local tier, destroyed, pad_type = self:GetState()
     local name, cost = self:GetName(), self:GetUpgradeCost()
-    if destroyed then return name .. " was destroyed. It is rebuilt at dawn." end
+    local function Price(price)
+        local missing = Materials.Missing(price, player, gold)
+        return Materials.Text(price) .. (missing and " (missing " .. missing .. ")" or "")
+    end
+    if destroyed then
+        local again = self:GetRebuildCost()
+        return again and string.format("[U] Rebuild %s: %s. Free at dawn.", name, Price(again)) or Cap(name) .. " was destroyed. It is rebuilt at dawn."
+    end
     local climb = pad_type == "CITADEL" and " Click it to climb." or ""
-    if cost == nil and pad_type ~= "TOWER" then return name .. " is fully upgraded." .. climb end
+    if cost == nil and pad_type ~= "TOWER" then return Cap(name) .. " is fully upgraded." .. climb end
     if TheWorld.state.isnight then return "No building during the night siege." .. climb end
-    if pad_type == "TOWER" and tier > 0 then return string.format("[E] %s: upgrade it, or build another type", name) end
+    if pad_type == "TOWER" and tier > 0 then return string.format(cost and "[U] %s: upgrade it" or "[U] %s: build another type", name) end
     local names = STRUCTURES[pad_type].level_names
     if names and tier > 0 then name = "to " .. names[tier + 1] end
     local verb = tier > 0 and "Upgrade" or ((pad_type == "WALL" or pad_type == "GATE") and "Repair" or "Build")
-    local missing = Materials.Missing(cost, player, gold)
-    return string.format("[E] %s %s: %s%s", verb, name, Materials.Text(cost), missing and (" (missing " .. missing .. ")") or "") .. (climb ~= "" and "." .. climb or "")
+    return string.format("[U] %s %s: %s", verb, name, Price(cost)) .. (climb ~= "" and "." .. climb or "")
 end
 
 -- choice: an id from tower_plans.lua
@@ -165,8 +180,6 @@ function BastionPad:UpgradeTower(player, choice)
     if TheWorld.state.isnight then return false, "I cannot build during the night siege!" end
     for _, option in ipairs(TowerPlans.Options(self, player)) do
         if option.id == choice then
-            if option.cost == nil then return false, "That is fully upgraded." end
-            if option.weak then return false, "Only a stone Ballista Spire can become that." end
             if option.needs then return false, string.format("We need the card %s first.", POWERUPS[option.needs].name) end
             local paid, msg = Materials.Pay(option.cost, player)
             if not paid then return false, msg end
@@ -181,8 +194,22 @@ function BastionPad:UpgradeTower(player, choice)
     return false
 end
 
+-- Also at night: a hole in the wall cannot wait until dawn
+function BastionPad:Rebuild(player)
+    local paid, msg = Materials.Pay(self:GetRebuildCost(), player)
+    if not paid then return false, msg end
+    WallFire.Stop(self)
+    self.is_destroyed = false
+    self.max_hp = self:ComputeMaxHP(self.tier)
+    self.hp = self.max_hp
+    self:SyncNetVars()
+    self:RefreshVisuals()
+    return true, "Good as new!"
+end
+
 function BastionPad:TryBuildOrUpgrade(player)
     if not TheWorld.ismastersim then return false end
+    if self:GetRebuildCost() then return self:Rebuild(player) end
     if self.pad_type == "TOWER" and self.tier > 0 then return self:UpgradeTower(player, "level") end
     if TheWorld.state.isnight then
         return false, "I cannot build during the night siege!"
@@ -263,7 +290,7 @@ function BastionPad:Restore(night)
     return paid, self.hp / self.max_hp, free
 end
 
--- Thronefall Dawn Rule: Free rebuild of destroyed pads; surviving Economy pads pay Gold! The Keep: Restore
+-- Thronefall Dawn Rule: Free rebuild of destroyed pads. The Keep: Restore
 function BastionPad:OnDawn()
     if not TheWorld.ismastersim then return end
     WallFire.Stop(self)
@@ -278,11 +305,6 @@ function BastionPad:OnDawn()
         self.hp = self.hp + (self.max_hp - self.hp) * RULES.dawn_repair
         self:SyncNetVars()
         self:RefreshVisuals()
-    elseif self.pad_type == "ECONOMY" then
-        local yield = STRUCTURES.ECONOMY.gold_per_dawn[self.tier]
-        if TheWorld.AddBastionGold then
-            TheWorld:AddBastionGold(yield)
-        end
     end
 end
 
@@ -370,7 +392,7 @@ function BastionPad:IsOpen()
     return self._net_open:value()
 end
 
--- Everything but treasure chests is made of pieces, which are local children of this entity: see defs/pad_art.lua
+-- Everything is made of pieces, which are local children of this entity: see defs/pad_art.lua
 function BastionPad:RefreshPieces(tier, destroyed, kind, branch, hurt, open)
     if self.pieces == nil then
         self.pieces = {}
@@ -415,19 +437,15 @@ function BastionPad:ForEachPiece(fn)
     end
 end
 
--- The Keep's cobbles: an entity of their own, so that a click on the ground does not climb the Keep
-function BastionPad:GetRing()
+-- The Keep's cobbles turn with the camera just like the Keep, so that the two never shift against each other.
+-- An entity of their own: a click on the ground does not climb the Keep.
+function BastionPad:ShowRing(destroyed)
     if self.ring == nil then
-        local ring = CreateEntity()
-        ring.entity:AddTransform()
-        ring.entity:AddAnimState()
-        ring:AddTag("FX")
-        ring:AddTag("NOCLICK")
-        ring.persists = false
-        ring.entity:SetParent(self.inst.entity)
-        self.ring = ring
+        self.ring = FortView.Attach(self.inst, "st_keep_ring", "keep_ring", PadArt.TOWER_VIEWS)
+        self.ring.AnimState:SetLayer(LAYER_BACKGROUND)
+        self.ring.AnimState:SetSortOrder(1)
     end
-    return self.ring
+    self.ring.AnimState:SetMultColour(unpack(destroyed and PadArt.FALLEN_TINT or { 1, 1, 1, 1 }))
 end
 
 function BastionPad:RefreshVisuals()
@@ -443,20 +461,8 @@ function BastionPad:RefreshVisuals()
         self.inst.MiniMapEntity:SetIcon(ptype == "STORAGE" and "dragonflychest.png" or "treasurechest.png")
         self.inst.MiniMapEntity:SetEnabled(true)
     end
-    if PadArt.PIECES[ptype] then self:RefreshPieces(tier, destroyed, ptype, branch, hurt, open) end
-    if PadArt.PIECES[ptype] and ptype ~= "CITADEL" then return end -- the Keep also has its ring of cobbles
-
-    local drawn = ptype == "CITADEL" and self:GetRing() or self.inst
-    local art, anim = PadArt.Get(ptype, tier, destroyed), drawn.AnimState
-    anim:SetBank(art.bank)
-    anim:SetBuild(art.build)
-    anim:PlayAnimation(art.anim, true)
-    anim:SetOrientation(art.ground and ANIM_ORIENTATION.OnGround or ANIM_ORIENTATION.Default)
-    anim:SetLayer(art.ground and LAYER_BACKGROUND or LAYER_WORLD)
-    anim:SetSortOrder(art.ground and 1 or 0)
-    anim:SetMultColour(unpack(art.tint or { 1, 1, 1, 1 }))
-    local s = (art.scale or 1) * (ptype == "ECONOMY" and 1 + 0.08 * math.max(0, tier - 1) or 1)
-    drawn.Transform:SetScale(s, s, s)
+    self:RefreshPieces(tier, destroyed, ptype, branch, hurt, open)
+    if ptype == "CITADEL" then self:ShowRing(destroyed) end
 end
 
 return BastionPad

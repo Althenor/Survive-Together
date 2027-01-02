@@ -18,7 +18,7 @@ from bench_lua import active_sandbox
 API = "https://dontstarve.wiki.gg/api.php?"
 # Where the wiki's picture has another name than the item
 TITLES = {"hermithouse_laundry_socks": "Stockings", "wateringcan": "Watering Can", "winona_catapult_item": "Winona's Catapult",
-          "treasurechest": "Chest", "dragonflychest": "Scaled Chest", "head_wilson": "Wilson Head", "head_willow": "Willow Head", "head_wolfgang": "Wolfgang Head", "head_wurt": "Wurt Head", "spider": "Spider", "spider_warrior": "Spider Warrior", "hound": "Hound", "knight": "Clockwork Knight", "mole": "Moleworm"}
+          "treasurechest": "Chest", "dragonflychest": "Scaled Chest", "head_wilson": "Wilson Head", "head_willow": "Willow Head", "head_wolfgang": "Wolfgang Head", "head_wurt": "Wurt Head", "spider": "Spider", "crawling_horror": "Crawling Horror", "spider_warrior": "Spider Warrior", "hound": "Hound", "knight": "Clockwork Knight", "mole": "Moleworm"}
 
 
 def game_names(dst):
@@ -36,7 +36,7 @@ def wanted(box):
     ids = {}
     for name, group in (("powerups", "powerups"), ("forge", "gear"), ("weapons", "weapons"), ("weapons", "tools"), ("characters", "passives"), ("characters", "forms")):
         ids.update({x["icon"]: None for x in load(name)[group].values() if "icon" in x})
-    for name, group in (("materials", "materials"), ("equipment", "armour"), ("equipment", "candidates"), ("market", "goods")):
+    for name, group in (("materials", "materials"), ("equipment", "armour"), ("equipment", "candidates"), ("market", "goods"), ("wave_plan", "new_monsters"), ("wave_plan", "bosses")):
         ids.update({k: x["name"] for k, x in load(name)[group].items()})
     ids.update({k: None for k in TITLES})
     return {k: v for k, v in ids.items() if not k.startswith("st_")}  # st_: our own drawings

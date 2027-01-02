@@ -1,0 +1,169 @@
+{
+  "title": "Wave plan",
+  "about": "**A proposal: apart from the monsters marked \"in the game\", nothing on this page exists yet.** The goal is to survive 100 waves. This is which monsters and bosses could come when, so that every stretch asks for something new. All of them are in Don't Starve Together already, so their art and sounds can be used.",
+  "new_monsters": {
+    "spider_spitter": {
+      "name": "Spitter",
+      "appears_wave": 12,
+      "health": 110,
+      "attack_damage": 10,
+      "about": "Spits from a distance, over the walls. The first monster that walls alone do not stop."
+    },
+    "spider_hider": {
+      "name": "Cave Spider",
+      "appears_wave": 15,
+      "health": 160,
+      "attack_damage": 12,
+      "about": "Hides in its shell when it is hit and then takes far less damage for a moment. Slow, heavy weapons beat it."
+    },
+    "firehound": {
+      "name": "Red Hound",
+      "appears_wave": 18,
+      "health": 120,
+      "attack_damage": 16,
+      "about": "Leaves fire behind when it dies. Dangerous next to walls of hay and wood."
+    },
+    "spider_healer": {
+      "name": "Nurse Spider",
+      "appears_wave": 23,
+      "health": 200,
+      "attack_damage": 8,
+      "about": "Heals the monsters around it. Has to be picked out of the crowd first."
+    },
+    "icehound": {
+      "name": "Blue Hound",
+      "appears_wave": 27,
+      "health": 180,
+      "attack_damage": 18,
+      "about": "Its bite slows players down and makes towers shoot slower for a moment."
+    },
+    "bat": {
+      "name": "Batilisk",
+      "appears_wave": 32,
+      "health": 140,
+      "attack_damage": 20,
+      "about": "Flies over the walls and goes for the boxes. Towers and bows matter more than walls."
+    },
+    "slurtle": {
+      "name": "Slurtle",
+      "appears_wave": 37,
+      "health": 500,
+      "attack_damage": 5,
+      "about": "A walking bomb: explodes at the wall and tears a hole. Kill it from afar."
+    },
+    "bishop": {
+      "name": "Clockwork Bishop",
+      "appears_wave": 43,
+      "health": 700,
+      "attack_damage": 40,
+      "about": "Shoots lightning at towers from outside their shortest range."
+    },
+    "terrorbeak": {
+      "name": "Terrorbeak",
+      "appears_wave": 48,
+      "health": 600,
+      "attack_damage": 45,
+      "about": "The fast relative of the Crawling Horror. Vanishes and comes back behind a player."
+    },
+    "rook": {
+      "name": "Clockwork Rook",
+      "appears_wave": 54,
+      "health": 1800,
+      "attack_damage": 80,
+      "about": "Charges in a straight line and rams walls and gates. Breaks wood at once."
+    },
+    "spider_dropper": {
+      "name": "Dangling Depth Dweller",
+      "appears_wave": 62,
+      "health": 400,
+      "attack_damage": 30,
+      "about": "Drops from above, inside the walls, a few at a time."
+    },
+    "mutatedhound": {
+      "name": "Horror Hound",
+      "appears_wave": 72,
+      "health": 900,
+      "attack_damage": 50,
+      "about": "Gets up once more after it has died, unless it was killed with fire."
+    },
+    "worm": {
+      "name": "Depths Worm",
+      "appears_wave": 83,
+      "health": 3000,
+      "attack_damage": 90,
+      "about": "Comes up under towers and swallows one player until the others hurt it enough."
+    }
+  },
+  "bosses": {
+    "spiderqueen": {
+      "name": "Spider Queen",
+      "appears_wave": 10,
+      "health": 4000,
+      "attack_damage": 60,
+      "about": "Slow. Lays spiders as long as she lives."
+    },
+    "warg": {
+      "name": "Varg",
+      "appears_wave": 20,
+      "health": 8000,
+      "attack_damage": 50,
+      "about": "Howls for hounds of every kind that has appeared so far."
+    },
+    "beequeen": {
+      "name": "Bee Queen",
+      "appears_wave": 30,
+      "health": 12000,
+      "attack_damage": 40,
+      "about": "Flies over the walls with a guard of bees, and slows with honey."
+    },
+    "deerclops": {
+      "name": "Deerclops",
+      "appears_wave": 40,
+      "health": 20000,
+      "attack_damage": 90,
+      "about": "Walks straight to the Keep and breaks a wall with each blow. Freezes players nearby."
+    },
+    "bearger": {
+      "name": "Bearger",
+      "appears_wave": 50,
+      "health": 30000,
+      "attack_damage": 110,
+      "about": "Goes for the storage box first. Rotten food holds even him up."
+    },
+    "minotaur": {
+      "name": "Ancient Guardian",
+      "appears_wave": 60,
+      "health": 45000,
+      "attack_damage": 120,
+      "about": "Charges through walls and is dazed when he hits a stone one."
+    },
+    "dragonfly": {
+      "name": "Dragonfly",
+      "appears_wave": 70,
+      "health": 65000,
+      "attack_damage": 130,
+      "about": "Sets everything of wood on fire. Rain helps a lot."
+    },
+    "klaus": {
+      "name": "Klaus",
+      "appears_wave": 80,
+      "health": 90000,
+      "attack_damage": 120,
+      "about": "Gets up a second time, stronger. His two deer cast ice and fire."
+    },
+    "daywalker": {
+      "name": "Nightmare Werepig",
+      "appears_wave": 90,
+      "health": 120000,
+      "attack_damage": 150,
+      "about": "Leaps at whoever stands furthest away and hunts one player at a time."
+    },
+    "stalker_atrium": {
+      "name": "Ancient Fuelweaver",
+      "appears_wave": 100,
+      "health": 200000,
+      "attack_damage": 160,
+      "about": "The last night. Heals from his minions, and builds cages of bone around players."
+    }
+  }
+}

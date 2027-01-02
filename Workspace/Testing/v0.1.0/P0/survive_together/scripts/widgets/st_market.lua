@@ -1,5 +1,5 @@
 -- scripts/widgets/st_market.lua
--- What the sales stall sells, as cards. Opened with E at the stall; closes when the player walks away.
+-- What the sales stall sells, as cards. Opened with U at the stall; closes when the player walks away.
 
 local Widget = require("widgets/widget")
 local Card = require("widgets/st_card")
@@ -42,7 +42,7 @@ function Panel:Open()
     self.root:SetScale(SCALE)
     Card.Box(self.root, PANEL_W, PANEL_H, { 0.05, 0.04, 0.03, 0.88 })
     Card.Label(self.root, HEADERFONT, 32, "SALES STALL", Card.CREAM, 0, PANEL_H / 2 - 24, PANEL_W, 36)
-    Card.Label(self.root, CHATFONT, 20, "Every purchase raises the price until dawn. E closes.", Card.CREAM, 0, PANEL_H / 2 - 48, PANEL_W, 22)
+    Card.Label(self.root, CHATFONT, 20, "Every purchase raises the price until dawn. U closes.", Card.CREAM, 0, PANEL_H / 2 - 48, PANEL_W, 22)
     local bought = Market.Bought(stall)
     self.cards = {}
     for i, id in ipairs(Market.ORDER) do

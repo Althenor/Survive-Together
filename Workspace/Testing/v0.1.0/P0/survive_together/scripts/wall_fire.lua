@@ -1,5 +1,5 @@
 -- scripts/wall_fire.lua
--- The bite of a Crawling Horror sets hay and wood on fire. A burning wall, gate or tower is lost, and when it falls its neighbours
+-- The bite of a Crawling Horror sets hay and wood on fire, and the Horror disappears. A burning wall, gate or tower is lost, and when it falls its neighbours
 -- take heavy damage. On the Keep the fire is weaker and goes out. Stone does not burn, and rain slows it all down. The numbers are in defs/enemies.lua.
 
 local F = require("defs/enemies").WALL_FIRE

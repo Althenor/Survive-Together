@@ -86,4 +86,4 @@ Burning lasts shorter and pushes are weaker by this much; 100% is immune, below 
 | Hound `effect_resists.hound.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Hound.png/61px-Hound.png?40f531" alt="hound" height="48"> | -25% knockback |  | Light |
 | Clockwork Knight `effect_resists.clockwork_knight.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Knight.png/29px-Clockwork_Knight.png?221a81" alt="knight" height="48"> | 100% burning, 60% knockback |  | Metal does not burn, and it is heavy |
 | Butcher Mole `effect_resists.butcher_mole.withstands` | <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="48"> | 50% burning, 50% knockback |  | Diving into wet soil puts the fire out |
-| Crawling Horror `effect_resists.crawling_horror.withstands` |  | 50% burning |  | A shadow does not burn well |
+| Crawling Horror `effect_resists.crawling_horror.withstands` | <img src="https://dontstarve.wiki.gg/images/thumb/Crawling_Horror.png/70px-Crawling_Horror.png?27cbf7" alt="crawling_horror" height="48"> | 50% burning |  | A shadow does not burn well |

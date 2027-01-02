@@ -167,7 +167,6 @@
     "off_the_leash": { "tier": "common", "note": "Wolfgang only. Up to 4 copies" }
   },
   "fortress_tiers": {
-    "tower_blueprints": { "tier": "common" },
     "bombard_plans": { "tier": "rare" },
     "pylon_plans": { "tier": "rare" },
     "sawkeep_plans": { "tier": "rare" },

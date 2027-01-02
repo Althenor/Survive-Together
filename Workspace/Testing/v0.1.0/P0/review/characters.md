@@ -2,9 +2,104 @@
 
 <!-- GENERATED from manifests/characters.json. Only the "Change to" column is yours to edit. -->
 
-Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
+Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these four are balanced (TODO-11).
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
+
+## Everything by character
+
+The names lead to the numbers. "What it does" is the text on the card, for the first copy or level. Each character can also get everything that isn't tied to somebody: see [Powerups](powerups.md), [Weapons](weapons.md) and [Forge](forge.md).
+
+### Wilson
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="64">
+
+**Only Wilson:**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | [Beard of Preparation](#beard-of-preparation) |  | Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.5% less per team level. | Trait, from the start |
+| <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | [Flintlock Repeater](weapons.md#flintlock-repeater) | Unique | Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s. | Starting weapon |
+| <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="48"> | [Beard Insurance](powerups.md#beard-insurance) | Unique | A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night. | Level-up card, once |
+
+**For anyone, but they need the same kind of weapon as the Flintlock Repeater (Gun):**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | [Buy One Bullet, Get Two Free](powerups.md#buy-one-bullet-get-two-free) | Rare | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. | Level-up card, up to 4 copies |
+| <img src="../art/cleaning_oil.png" alt="st_cleaning_oil" height="48"> | [Weapon Cleaning Oil](forge.md#weapon-cleaning-oil) | Common | Takes 1% off the chance that a gun jams: most guns on 9% of shots instead of 10%. | Forge: 1 flint, 3 cutgrass, then 2 flint, 6 cutgrass, then 4 flint, 10 cutgrass |
+
+### Willow
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="64">
+
+**Only Willow:**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | [Firestarter](#firestarter) |  | Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 90% less. | Trait, from the start |
+| <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> | [Fire Brigade Whistle](weapons.md#fire-brigade-whistle) | Unique | A fireball that hits everything near its target. 27 damage every 1.10s. | Starting weapon |
+| <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="48"> | [Friendly Fire Department](powerups.md#friendly-fire-department) | Unique | Your walls of fire no longer burn teammates or the fort. | Level-up card, once, after Unlicensed Firewall |
+
+**For anyone, but they need the same kind of weapon as the Fire Brigade Whistle (Magic):**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="48"> | [Echoing Fire Alarm](powerups.md#echoing-fire-alarm) | Rare | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Level-up card, up to 5 copies |
+| <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | [Unlicensed Firewall](powerups.md#unlicensed-firewall) | Rare | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Level-up card, up to 4 copies |
+
+### Wolfgang
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="64">
+
+**Only Wolfgang:**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | [Berserk](#berserk) |  | Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt. | Trait, from the start |
+| <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | [Werewolf](#werewolf) |  | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort. | Trait, from the start |
+| <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | [Sledgehammer](weapons.md#sledgehammer) | Unique | Smashes the ground and hits everything near the target. 54 damage every 2.00s. It also mines rocks, 100% faster with a pickaxe. | Starting weapon |
+| <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="48"> | [Full Moon Subscription](powerups.md#full-moon-subscription) | Unique | You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s. | Level-up card, once |
+| <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="48"> | [Anger Mismanagement](powerups.md#anger-mismanagement) | Rare | Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%. | Level-up card, up to 3 copies |
+| <img src="https://dontstarve.wiki.gg/images/Back_Scratcher.png?163f0c" alt="trinket_20" height="48"> | [Overdue Manicure](powerups.md#overdue-manicure) | Common | As a werewolf you deal 100% more damage to enemies, on-hit skills too. | Level-up card, any number of copies |
+| <img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="48"> | [Who's a Good Boy?](powerups.md#whos-a-good-boy) | Rare | Every kill as a werewolf gives +4% damage until you change back, up to +100%, and heals you for 1. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Walrus_Tusk.png?c4f71d" alt="walrus_tusk" height="48"> | [Paws for Applause](powerups.md#paws-for-applause) | Rare | Your werewolf swipes 4 times in a row instead of 3, each one 30% stronger than the last. | Level-up card, up to 3 copies |
+| <img src="https://dontstarve.wiki.gg/images/Cat_Tail.png?cdaf67" alt="coontail" height="48"> | [Off the Leash](powerups.md#off-the-leash) | Common | Your werewolf rests 0.85s between rows of swipes instead of 1s. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Ageless_Watch.png?bfdc67" alt="pocketwatch_heal" height="48"> | [Moonlight Savings Time](powerups.md#moonlight-savings-time) | Rare | You stay a werewolf for 40 seconds instead of 30. | Level-up card, up to 3 copies |
+| <img src="../art/studded_collar.png" alt="st_studded_collar" height="48"> | [Studded Collar](forge.md#studded-collar) | Common | As a werewolf you deal 75% more damage and rest 0.05s less. | Forge: 2 flint, 4 cutgrass, then 4 flint, 6 cutgrass, then 8 flint, 8 cutgrass |
+
+**For anyone, but they need the same kind of weapon as the Sledgehammer (Sword):**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="48"> | [Unnecessary Spin](powerups.md#unnecessary-spin) | Rare | Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage. | Level-up card, up to 4 copies |
+
+### Wurt
+
+<img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="64">
+
+**Only Wurt:**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | [Paladin's Oath](#paladins-oath) |  | Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire. | Trait, from the start |
+| <img src="../art/halberd.png" alt="st_halberd" height="48"> | [Halberd](weapons.md#halberd) | Unique | Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees, 100% faster with an axe. | Starting weapon |
+| <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | [Knight's Plate](equipment.md) | Unique | 17% less damage taken, worn alone. | Worn from the start |
+| <img src="../art/bascinet_front.png" alt="st_bascinet" height="48"> | [Bascinet](equipment.md) | Unique | 12% less damage taken, worn alone. | Worn from the start |
+| <img src="https://dontstarve.wiki.gg/images/Yellow_Gem.png?933935" alt="yellowgem" height="48"> | [Holy Smackdown](powerups.md#holy-smackdown) | Rare | When your oath heals, golden light deals 50 damage to enemies close to you. | Level-up card, any number of copies |
+| <img src="https://dontstarve.wiki.gg/images/Magiluminescence.png?c5999c" alt="yellowamulet" height="48"> | [Aura of Personal Space](powerups.md#aura-of-personal-space) | Rare | In the paladin set (helm, plate, Halberd), you and teammates nearby take 8% less damage. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Battle_R%C3%B6nd.png?b26d90" alt="wathgrithr_shield" height="48"> | [The More the Mermier](powerups.md#the-more-the-mermier) | Rare | In the paladin set (helm, plate, Halberd), you take 1% less damage for every enemy close to you, up to 10%. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Honey_Poultice.png?2d75f8" alt="bandage" height="48"> | [Lay on Fins](powerups.md#lay-on-fins) | Rare | In the paladin set (helm, plate, Halberd), every enemy a swing hits heals you for 1, up to 6 a swing. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Royal_Jelly.png?7b823e" alt="royal_jelly" height="48"> | [Generous Tithe](powerups.md#generous-tithe) | Common | In the paladin set (helm, plate, Halberd), your oath heals you and teammates nearby for 3 more. | Level-up card, any number of copies |
+| <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="48"> | [Divine Snooze Button](powerups.md#divine-snooze-button) | Unique | In the paladin set, a hit below 30% health: nothing hurts you or teammates nearby for 4s. Once every 60s. | Level-up card, once |
+
+**For anyone, but they need the same kind of weapon as the Halberd (Sword):**
+
+| Look | Name | Tier | What it does | How you get it |
+|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="48"> | [Unnecessary Spin](powerups.md#unnecessary-spin) | Rare | Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage. | Level-up card, up to 4 copies |
+
+The sections below hold the numbers of the traits and the transformation.
 
 ## Passives
 

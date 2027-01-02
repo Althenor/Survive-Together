@@ -1,6 +1,6 @@
 {
   "title": "Characters",
-  "about": "Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).",
+  "about": "Everything that belongs to one character: traits, starting weapon and armour, their own skill cards and Forge items, and the numbers behind the traits. The other characters keep DST's abilities until these four are balanced (TODO-11).",
   "passives": {
     "wilson": {
       "component": "bastion_beard",

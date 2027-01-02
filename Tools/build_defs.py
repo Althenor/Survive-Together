@@ -471,6 +471,41 @@ def equipment_lists(d):
     }
 
 
+def jump(page, name):
+    """A link to an item's own section on another review page, spelled the way GitHub and VS Code name headings."""
+    return f"[{cap(name)}]({page}.md#{re.sub(r'[^a-z0-9 _-]', '', name.lower()).replace(' ', '-')})"
+
+
+def character_lists(d, body):
+    """Opens the characters page: everything that belongs to each character, and what else fits their starting weapon."""
+    c, r, weapons, skills, gear = d["characters"], d["rarity"], d["weapons"]["weapons"], d["powerups"]["powerups"], d["forge"]["gear"]
+    tier = lambda group, id_: r["tiers"][r[group][id_]["tier"]]["name"]
+    def skill(id_, x):
+        unique = r["skill_tiers"][id_]["tier"] == "unique"
+        count = "once" if unique else f"up to {x['max_copies']} copies" if "max_copies" in x else "any number of copies"
+        first = ([f"after {skills[x['after']]['name']}"] if "after" in x else []) + ([f"gather {show({'kind': 'cost'}, x['unlock'])} first"] if "unlock" in x else [])
+        return [look(id_, x), jump("powerups", x["name"]), tier("skill_tiers", id_), body("powerup", id_), "Level-up card, " + ", ".join([count, *first])]
+    def item(id_, x):
+        return [look(id_, x), jump("forge", x["name"]), tier("forge_tiers", id_), body("gear", id_), "Forge: " + ", then ".join(show({"kind": "cost"}, cost) for cost in x["costs"])]
+    out = ["## Everything by character", "", "The names lead to the numbers. \"What it does\" is the text on the card, for the first copy or level. Each character can also get everything that isn't tied to somebody: see [Powerups](powerups.md), [Weapons](weapons.md) and [Forge](forge.md).", ""]
+    for who, trait in c["passives"].items():
+        start = c["starters"]["starters"][who]
+        school = weapons[start]["school"]
+        own = [[look(who, trait), f"[{trait['name']}](#{jump('', trait['name']).split('#')[1]}", "", body("passive", who), "Trait, from the start"]]
+        own += [[look(k, x), f"[{x['name']}](#{jump('', x['name']).split('#')[1]}", "", body("passive", k), "Trait, from the start"] for k, x in c["forms"].items() if x["who"] == who]
+        own += [[look(k, x), jump("weapons", x["name"]), tier("weapon_tiers", k), body("weapon", k), "Starting weapon" if k == start else "Level-up card"] for k, x in weapons.items() if x.get("only") == who]
+        for piece in trait.get("outfit", []):
+            x = d["equipment"]["armour"][piece]
+            own.append([look(piece), f"[{cap(x['name'])}](equipment.md)", tier("armour_tiers", piece), f"{100 - 10000 / (100 + x['worn_armor']):.0f}% less damage taken, worn alone.", "Worn from the start"])
+        own += [skill(k, x) for k, x in skills.items() if x.get("only") == who] + [item(k, x) for k, x in gear.items() if x.get("only") == who]
+        fits = [skill(k, x) for k, x in skills.items() if x.get("needs") == school and "only" not in x]
+        fits += [item(k, x) for k, x in gear.items() if "jam_less_per_level" in x and school == "Gun"]
+        head = ["Look", "Name", "Tier", "What it does", "How you get it"]
+        out += [f"### {cap(who)}", "", look("head_" + who, height=64), "", f"**Only {cap(who)}:**", ""] + table(head, own)
+        out += [f"**For anyone, but they need the same kind of weapon as the {weapons[start]['name']} ({school}):**", ""] + table(head, fits)
+    return {"characters": out + ["The sections below hold the numbers of the traits and the transformation.", ""]}
+
+
 def tier_lists(d, body):
     """The summary of the rarity page, and one table per kind of item, sorted by tier."""
     r, kinds = d["rarity"], tier_groups(d)
@@ -671,7 +706,7 @@ GROUP_TITLE = {"new_monsters": "New monsters", "bosses": "Bosses", "tools": "Too
 
 
 GALLERY = {"weapons": ["weapons", "tools"], "powerups": ["powerups"], "forge": ["gear"], "enemies": ["enemies"]}  # pages that open with all their pictures
-INTRO = {"market": "stall levels", "wave_plan": "wave plan", "rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects"}  # lists that open a page
+INTRO = {"market": "stall levels", "wave_plan": "wave plan", "rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects", "characters": "characters"}  # lists that open a page
 
 
 def page(name, manifest, fields, body, lists, every=0):
@@ -868,7 +903,7 @@ def outputs(box, data, fields):
     read_pictures(box)
     SAME_LOOK.update({k: w["icon"] for k, w in data["weapons"]["weapons"].items()})
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **character_lists(data, body), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
     files["review/README.md"] = overview(data, body)
     files["review/game-rules.md"] = game_rules(box, data, counts, start)
     for name, manifest in data.items():

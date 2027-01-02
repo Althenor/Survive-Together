@@ -390,7 +390,13 @@ function steps.fort_upgrades()
     rpc("BuildNearestPad")
     check("the hearth's card brings a plan, and gold builds it", plan ~= nil and poor and world.bastion_hearth ~= nil and world.bastion_gold == 5 and not plan:IsValid(), price .. " gold")
     bot.Transform:SetPosition(ax, 0, az + 4)
-    check("insulation: more health", math.abs(wall.max_hp - 250 * 1.25) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
+    check("insulation: more health", math.abs(wall.max_hp - 250 * 1.15) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
+    local whole = true
+    for _, kind in ipairs({ "CITADEL", "TREASURY", "STORAGE" }) do
+        local part = find_pad(kind)
+        whole = whole and math.abs(part.max_hp - require("defs/fortress").STRUCTURES[kind].hp[part.tier] * 1.15) < 0.1
+    end
+    check("also for the Keep and both boxes", whole, find_pad("CITADEL").max_hp .. " for the Keep")
     bot:StopUpdatingComponent(bot.components.auto_attacker) -- a hit from the bot's gun would replace the kick with its weaker push
     local mob = monster(5, 14)
     wall:TakeDamage(200, mob)
@@ -1122,6 +1128,35 @@ function steps.dawn()
     Sleep(1)
     check("and leaves the rest", lying() == 2, lying() .. " of 8 left")
     procs.powerups.morning_cleanup_crew = nil
+    -- After night 10, dawn takes gold for what was destroyed
+    local other, real = find_pad("WALL", 5, -12), world.bastion_wave
+    local function night_of(n, gold)
+        world:PushEvent("ms_setphase", "night")
+        Sleep(0.5)
+        world.bastion_wave = n
+        keep.hp = keep.max_hp
+        for _, w in ipairs({ wall, other }) do w:TakeDamage(1000000) end
+        world:AddBastionGold(gold - world.bastion_gold)
+        paid = 0
+        world.AddBastionGold = function(w, g) paid = paid + math.max(0, -g); return AddGold(w, g) end
+        world:PushEvent("ms_setphase", "day")
+        Sleep(0.6)
+        world.AddBastionGold = AddGold
+        return (wall.is_destroyed and 0 or 1) + (other.is_destroyed and 0 or 1)
+    end
+    local cost = require("defs/fortress").STRUCTURES.WALL.rebuild_gold[wall.tier]
+    local up = night_of(10, 0)
+    check("the dawn after night 10 still rebuilds for free", up == 2 and paid == 0, up .. " of 2 walls")
+    up = night_of(11, cost)
+    check("the next one only as far as the gold goes", up == 1 and paid == cost, string.format("%d of 2 walls for %d gold", up, paid))
+    local ruin = wall.is_destroyed and wall or other
+    local rx, _, rz = ruin.inst.Transform:GetWorldPosition()
+    bot.Transform:SetPosition(rx, 0, rz + 1.5)
+    world:AddBastionGold(-world.bastion_gold)
+    stock("cutgrass", 20); stock("log", 20); stock("rocks", 20)
+    rpc("BuildNearestPad")
+    check("and the ruin can be rebuilt with materials alone", not ruin.is_destroyed and ruin.hp == ruin.max_hp and world.bastion_gold == 0, ruin:GetName())
+    world.bastion_wave = real
     local Draft, DEFS, tier = require("draft"), require("defs/powerups"), keep.tier
     local function offered(level) keep.tier = level; return Draft.Suits(DEFS.morning_cleanup_crew, bot.prefab, {}, function() return 0 end) end
     check("its card waits for a stone Keep", not offered(3) and offered(4) and offered(5))

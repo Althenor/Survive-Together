@@ -11,7 +11,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Tier | Colour | What it is | Stacks? |
 |---|---|---|---|
 | Common | Grey | Small bonuses that always help. The base of every build | Yes, without a limit |
-| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes. A few stop at 3 to 5 copies |
+| Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes. A few stop at 3 to 10 copies |
 | Unique | Gold | Changes how you play. Strong at once, but never grows | No, one copy only |
 | Epic | Turquoise | Changes a core rule of the game, and how you play. Incredibly rare | No. Every character starts with their own: the trait. No cards yet, see the proposal |
 
@@ -257,7 +257,7 @@ Weapons stack by levelling up. Common ones go further.
 |---|---|---|---|---|---|
 | Unionized Catapult Wrench `fortress_tiers.unionized_wrench.tier` | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="48"> | Common |  | All towers fire 15% faster. |  |
 | Trampoline Battlements `fortress_tiers.trampoline_battlements.tier` | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="48"> | Common |  | Gates and walls kick back every enemy that hits them. More copies kick harder. |  |
-| Beefalo-Wool Insulation `fortress_tiers.beefalo_wool_insulation.tier` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="48"> | Common |  | Walls, gates and towers have 25% more health. |  |
+| Beefalo-Wool Insulation `fortress_tiers.beefalo_wool_insulation.tier` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="48"> | Common |  | The Keep, walls, gates, towers and both boxes have 15% more health. | Up to 10 copies for the team |
 | Pointier Ammunition `fortress_tiers.pointier_ammunition.tier` | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="48"> | Common |  | All towers deal 20% more damage. |  |
 | Nosy Lookout `fortress_tiers.nosy_lookout.tier` | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="48"> | Common |  | All towers reach 15% further. |  |
 | Bombard Cannon Plans `fortress_tiers.bombard_plans.tier` | <img src="../art/bombard_icon.png" alt="st_bombard" height="48"> | Rare |  | The team can rebuild any stone Ballista as a Bombard Cannon: 42 damage to everything near its target. Stand at a tower and press U. |  |

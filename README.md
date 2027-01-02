@@ -7,7 +7,7 @@ A co-op mod for **Don't Starve Together** that turns survival into horde defence
 ## The idea
 
 - **Automatic combat:** pick your position and your build; swords, bows, guns and staves do the attacking.
-- **A keep to defend:** build and upgrade gates, walls and towers on fixed plots. Whatever falls is rebuilt at dawn, or at once for a price, the Keep for gold, and while the Fortress is down everyone is weaker, slower and hungrier.
+- **A keep to defend:** build and upgrade gates, walls and towers on fixed plots. Whatever falls is rebuilt at dawn, or at once for a price. The Keep always costs gold, most other parts only after night 10. While the Fortress is down, everyone is weaker, slower and hungrier.
 - **Level-up choices:** the team shares XP, and each player picks one of three cards per level: a weapon, a skill or a fortress upgrade. Or they right-click one to never see it again.
 - **Silly, stackable powerups:** Beefalo Boot of Yeeting, Weaponized Wet Goop, Screaming Mandrake in a Pocket.
 - **Solo or co-op:** designed for up to 6 players.

@@ -75,7 +75,7 @@ test("dawn: what was destroyed comes back for free, and no gold comes with it", 
 end)
 
 test("rebuilding: a destroyed wall, gate or tower costs its last upgrade, also at night", function()
-    for _, kind in ipairs({ { "WALL", 2, nil, { log = 4 } }, { "GATE", 3, nil, { rocks = 10 } }, { "TOWER", 2, "ballista", { log = 12, goldnugget = 2 } },
+    for _, kind in ipairs({ { "WALL", 2, nil, { log = 4 } }, { "GATE", 3, nil, { rocks = 10, gold = 0 } }, { "TOWER", 2, "ballista", { log = 12, goldnugget = 2 } },
         { "TOWER", 3, "bombard", require("defs/fortress").TOWERS.bombard.plan_cost } }) do
         local player = GivePack(NewEntity(0, 0), { log = 50, rocks = 50, goldnugget = 50, marble = 50, moonrocknugget = 50, gears = 50 })
         local stored = TheWorld.components.bastion_storage.counts
@@ -88,7 +88,8 @@ test("rebuilding: a destroyed wall, gate or tower costs its last upgrade, also a
         eq(bp:GetHint(player, 100):find("^%[U%] Rebuild .*Free at dawn%.$") ~= nil, true)
         eq((bp:TryBuildOrUpgrade(player)), true)
         eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp); eq(bp.tier, kind[2])
-        for item, n in pairs(kind[4]) do eq(had[item] - stored[item], n) end
+        for item, n in pairs(kind[4]) do eq((had[item] or 0) - (stored[item] or 0), n) end
+        eq(TheWorld.bastion_gold, 100) -- materials are enough
     end
     TheWorld.state.isnight = false
     local wall, poor = pad("WALL", 3), GivePack(NewEntity(0, 0), {})
@@ -99,6 +100,71 @@ test("rebuilding: a destroyed wall, gate or tower costs its last upgrade, also a
     TheWorld.components.bastion_storage.Clear = function() return 0 end
     box:TakeDamage(99999)
     eq(box:GetRebuildCost(), nil); eq(box:GetHint(poor, 0):find("rebuilt at dawn") ~= nil, true)
+    local price = select(2, wall:GetRebuildCost())
+    TheWorld.bastion_gold = price -- gold instead of the materials
+    eq((wall:TryBuildOrUpgrade(poor)), true); eq(wall.is_destroyed, false); eq(TheWorld.bastion_gold, 0)
+end)
+
+test("dawn: from night 11 on, destroyed pieces come back for gold, in order, and the rest stays in ruins", function()
+    local RULES, S = require("defs/fortress").RULES, require("defs/fortress").STRUCTURES
+    eq(RULES.free_dawns, 10)
+    GivePack(NewEntity(0, 0), {})
+    TheWorld.components.bastion_storage.Clear = function() return 0 end
+    local function ruins()
+        local list = {}
+        for i, k in ipairs({ { "TOWER", 1, "ballista" }, { "WALL", 3 }, { "GATE", 2 }, { "TREASURY", 3 }, { "STORAGE", 2 } }) do
+            local bp = pad(k[1], k[2], k[3]); bp:TakeDamage(99999); eq(bp.is_destroyed, true)
+            list[i] = { IsValid = function() return true end, components = { bastion_pad = bp } }
+        end
+        return list
+    end
+    local function standing(list) local t = {}; for i, p in ipairs(list) do t[i] = p.components.bastion_pad.is_destroyed and "-" or "+" end return table.concat(t) end
+    local Pad = require("components/bastion_pad")
+    TheWorld.bastion_gold, TheWorld.bastion_wave = 0, 11 -- the dawn after night 10
+    local list = ruins(); local gold, back, left = Pad.DawnForAll(list)
+    eq(standing(list), "+++++"); eq(gold, 0); eq(back, 0); eq(left, 0)
+    TheWorld.bastion_wave = 12
+    local all = S.TOWER.rebuild_gold[1] + S.WALL.rebuild_gold[3] + S.GATE.rebuild_gold[2] + S.STORAGE.rebuild_gold[2]
+    list = ruins(); TheWorld.bastion_gold = all + 1 -- a broken treasure box has emptied it
+    gold, back, left = Pad.DawnForAll(list)
+    eq(standing(list), "+++++"); eq(gold, all); eq(back, 4); eq(left, 0); eq(TheWorld.bastion_gold, 1)
+    list = ruins(); TheWorld.bastion_gold = S.STORAGE.rebuild_gold[2] + S.GATE.rebuild_gold[2] + 1
+    gold, back, left = Pad.DawnForAll(list)
+    eq(standing(list), "--+++"); eq(back, 2); eq(left, 2) -- the treasure box is always free
+    local wall, player = list[2].components.bastion_pad, GivePack(NewEntity(0, 0), { rocks = 50 })
+    eq(wall:GetHint(player, 0):find("Dawn does it for the gold%.$") ~= nil, true)
+    TheWorld.components.bastion_storage.counts.rocks = 0
+    TheWorld.bastion_gold = 0
+    eq((wall:TryBuildOrUpgrade(GivePack(NewEntity(0, 0), {}))), false)
+    for level = 1, 4 do -- boxes by hand, now that dawn is not free
+        local box = pad("STORAGE", level)
+        TheWorld.components.bastion_storage.Clear = function() return 0 end
+        box:TakeDamage(99999); eq(box:GetRebuildCost() ~= nil, level > 1)
+        box = pad("TREASURY", level); box:TakeDamage(99999); eq(box:GetRebuildCost(), nil)
+    end
+    for _, k in ipairs({ "WALL", "GATE", "TOWER", "TREASURY", "STORAGE" }) do
+        eq(#S[k].rebuild_gold, #S[k].hp)
+        for i = 2, #S[k].hp do eq(k == "TREASURY" or S[k].rebuild_gold[i] > S[k].rebuild_gold[i - 1], true) end
+    end
+    TheWorld.bastion_wave = nil
+end)
+
+test("insulation: every part of the fortress gets 15% more health a copy, up to 10; masons only repair walls, gates and towers", function()
+    local Fort, S = require("fort_upgrades"), require("defs/fortress").STRUCTURES
+    local function near(a, b) if math.abs(a - b) > 1e-6 then error("got " .. tostring(a) .. ", want " .. tostring(b), 2) end end
+    local had, copies = AllPlayers, 0
+    local mult = function() AllPlayers = { { IsValid = function() return true end, components = { proc_engine = { GetStacks = function(_, id) return id == "beefalo_wool_insulation" and copies or 0 end } } } }; return Fort.HealthMult() end
+    for _, c in ipairs({ { 0, 1 }, { 1, 1.15 }, { 3, 1.45 }, { 10, 2.5 }, { 14, 2.5 } }) do copies = c[1]; near(mult(), c[2]) end
+    for _, kind in ipairs({ "CITADEL", "TREASURY", "STORAGE", "WALL", "GATE", "TOWER" }) do
+        copies = 0
+        local bp = pad(kind, 1); local base = S[kind].hp[1]
+        eq(bp.max_hp, base); bp:TakeDamage(100)
+        copies = 2; bp:Maintain(0)
+        near(bp.max_hp, base * 1.3); near(bp.hp, base * 1.3 - 100)
+        bp:Maintain(0.1)
+        near(bp.hp, (kind == "WALL" or kind == "GATE" or kind == "TOWER") and math.min(base * 1.3, base * 1.43 - 100) or base * 1.3 - 100)
+    end
+    AllPlayers = had
 end)
 
 test("winning: at the dawn after the last wave, unless the game is already lost", function()

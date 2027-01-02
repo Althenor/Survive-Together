@@ -369,7 +369,8 @@ return {
         icon = "beefalowool",
         group = "fortress",
         flavor = "Warm in winter, chewy all year.",
-        fort_health_per_stack = 0.25,
+        max_copies = 10,
+        fort_health_per_stack = 0.15,
     },
     night_shift_masons = {
         id = "night_shift_masons",

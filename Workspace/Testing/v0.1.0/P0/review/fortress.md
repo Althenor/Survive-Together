@@ -32,8 +32,8 @@ Worked out from the settings further down; change the numbers there.
 | Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies and players cannot pass until it breaks. |
 | Arcane Moon Pylon | Hits the nearest enemy within 12 units and jumps on from enemy to enemy, 3 in all: 28 damage to each every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
 | Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies and players cannot pass until it breaks. |
-| Treasure box | None | Holds the team's gold. If monsters break it, all of it is lost. It is rebuilt at dawn, empty. Besiegers who come within 10 units turn aside for it. |
-| Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have. If monsters break it, all of it is lost. It is rebuilt at dawn, empty; until then, backpacks are not emptied. Besiegers who come within 10 units turn aside for it. |
+| Treasure box | None | Holds the team's gold. If monsters break it, all of it is lost. It always comes back for free at dawn, but empty. Besiegers who come within 10 units turn aside for it. |
+| Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have. If monsters break it, all of it is lost. It comes back empty; until then, backpacks are not emptied. Besiegers who come within 10 units turn aside for it. |
 | Fortress Keep | Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage). Up to 4 players can climb it: each makes its arrows 15% stronger and lets them fly 5% further, and their own bows, guns and staffs deal 25% more damage and reach 30% further. Meanwhile every monster goes for the treasure box. | Enemies and players cannot walk through it. Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. At dawn its health is restored with the team's gold: 10 gold for all of it after the first night, and 5 more every night. Without enough gold it is patched up for free, but only once; when it falls again after that, the game is over. |
 | Cosy hearth | Food cooked on it is smoked: it heals like cooked food, and keeps 10 times as long. | Heals everyone inside the walls. Its card brings the plan; stand at it by day and press U to build it. |
 | Sales stall | Sells materials for gold: see [Sales stall](market.md). | Its card brings the plan; stand at it by day and press U to build it. Built up at the stall itself for gold, to level 6. Each level adds more goods. |
@@ -70,11 +70,24 @@ All four towers start as a hay Ballista Spire, which becomes wooden and then sto
 | Arcane Moon Pylon | Arcane Moon Pylon Plans | 4 goldnugget, 2 moonrocknugget |
 | Blade-Whirl Bastion | Blade-Whirl Bastion Plans | 4 goldnugget, 1 gears |
 
+### Rebuilding for gold
+
+Gold for one destroyed element. From the dawn after night 11 on; before that, dawn is free. By hand, the materials of the last upgrade do as well.
+
+| Element | In the fortress | Level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|---|
+| Wall | 8 | 2 | 3 | 5 |  |
+| Gate | 4 | 2 | 4 | 6 |  |
+| Tower | 4 | 4 | 7 | 12 |  |
+| Treasure box | 1 | Free at dawn | Free at dawn | Free at dawn | Free at dawn |
+| Storage box | 1 | Free at dawn | 6 | 12 | 18 |
+| **All of them together** | 18 | **40** | **74** | **124** |  |
+
 ### Rules for every element
 
 - Nothing can be built or upgraded at night. Only what is destroyed can be rebuilt then.
-- **A destroyed wall, gate or tower** can be rebuilt at any time, day or night: stand at it and press U. It costs as much as its last upgrade and comes back at the level it had, with full health.
-- At dawn, every destroyed element comes back for free, at the level it had.
+- **A destroyed wall, gate or tower** can be rebuilt at any time, day or night: stand at it and press U. It costs the materials of its last upgrade or, if you do not have them, gold (see below). It comes back at the level it had, with full health.
+- **At dawn, destroyed elements come back for free up to night 10,** at the level they had. After that, dawn pays for each of them with the team's gold: first the Keep, then the storage box, gates, walls and towers, as long as the gold lasts. What is left stays in ruins until somebody rebuilds it, or a later dawn can pay. The treasure box always comes back for free, because its gold is already lost. From then on, the storage box can be rebuilt by hand too.
 - Damaged walls, gates and towers get back 100% of their lost health at dawn. This is free for now; later it will cost half of what building them from scratch costs.
 - The Keep's health is restored at dawn for gold: 10 gold for all of it after the first night, and 5 more every night. Less damage costs less. If the gold runs out, only part of it is restored, and a fallen Keep comes back with at least 25% of its health for free, but only once in a game. When it falls again after that, the game is over.
 - Level-up cards bring [fortress upgrades](powerups.md) for the whole team, such as more health, walls that kick and towers that slow.
@@ -95,6 +108,7 @@ All four towers start as a hay Ballista Spire, which becomes wooden and then sto
 | Safe distance by day `safe_radius` | 17 units |  | Enemies ignore players this close to the Fortress until night |
 | Gate opens at `gate_opens_at` | 3 units |  | How close a player must be |
 | Repaired at dawn `dawn_repair` | 100% |  | Share of the lost health that damaged walls, gates and towers get back, for free for now |
+| Free rebuilding, until night `free_dawns` | 10 |  | The dawn after this night is the last one that brings destroyed pieces back for free |
 | Treasure box: besiegers come from `treasury_rob_range` | 10 units |  | Besiegers this close turn aside for it |
 | Restoring the Keep `restore_gold` | 10 |  | Gold for all of its health at the first dawn. Less damage costs less |
 | More every night `restore_gold_per_wave` | 5 |  | Gold |
@@ -142,6 +156,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Price, level 1 `costs.1` | 4 cutgrass |  |  |
 | Price, level 2 `costs.2` | 4 log |  |  |
 | Price, level 3 `costs.3` | 8 rocks, 2 gold |  |  |
+| Rebuilding for gold, level 1 `rebuild_gold.1` | 2 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 2 `rebuild_gold.2` | 3 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 3 `rebuild_gold.3` | 5 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
 
 ### Gate
 
@@ -159,6 +176,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Price, level 1 `costs.1` | 6 cutgrass |  |  |
 | Price, level 2 `costs.2` | 6 log |  |  |
 | Price, level 3 `costs.3` | 10 rocks, 3 gold |  |  |
+| Rebuilding for gold, level 1 `rebuild_gold.1` | 2 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 2 `rebuild_gold.2` | 4 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 3 `rebuild_gold.3` | 6 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
 
 ### Tower
 
@@ -174,6 +194,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Price, level 1 `costs.1` | 4 log, 8 cutgrass |  |  |
 | Price, level 2 `costs.2` | 12 log, 2 goldnugget |  |  |
 | Price, level 3 `costs.3` | 20 rocks, 4 goldnugget, 2 marble |  |  |
+| Rebuilding for gold, level 1 `rebuild_gold.1` | 4 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 2 `rebuild_gold.2` | 7 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 3 `rebuild_gold.3` | 12 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
 
 ### Treasure box
 
@@ -193,6 +216,10 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Price, level 2 `costs.2` | 16 log, 5 gold |  |  |
 | Price, level 3 `costs.3` | 30 rocks, 12 gold, 3 goldnugget |  |  |
 | Price, level 4 `costs.4` | 25 gold, 8 goldnugget, 4 marble |  |  |
+| Rebuilding for gold, level 1 `rebuild_gold.1` | 0 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 2 `rebuild_gold.2` | 0 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 3 `rebuild_gold.3` | 0 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 4 `rebuild_gold.4` | 0 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
 
 ### Storage box
 
@@ -212,6 +239,10 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Price, level 2 `costs.2` | 16 log, 5 gold |  |  |
 | Price, level 3 `costs.3` | 30 rocks, 12 gold, 3 goldnugget |  |  |
 | Price, level 4 `costs.4` | 25 gold, 8 goldnugget, 4 marble |  |  |
+| Rebuilding for gold, level 1 `rebuild_gold.1` | 0 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 2 `rebuild_gold.2` | 6 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 3 `rebuild_gold.3` | 12 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
+| Rebuilding for gold, level 4 `rebuild_gold.4` | 18 |  | At dawn once that is no longer free, or by hand instead of the materials. 0 is always free at dawn |
 
 ### Fortress Keep
 

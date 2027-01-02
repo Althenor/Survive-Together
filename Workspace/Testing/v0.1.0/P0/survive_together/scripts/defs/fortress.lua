@@ -8,6 +8,7 @@ return {
         safe_radius = 17,
         gate_opens_at = 3,
         dawn_repair = 1,
+        free_dawns = 10,
         treasury_rob_range = 10,
         restore_gold = 10,
         restore_gold_per_wave = 5,
@@ -27,12 +28,14 @@ return {
             hp = { 250, 600, 1100 },
             level_names = { "hay wall", "wooden wall", "stone wall" },
             costs = { { cutgrass = 4 }, { log = 4 }, { gold = 2, rocks = 8 } },
+            rebuild_gold = { 2, 3, 5 },
         },
         GATE = {
             name = "gate",
             hp = { 250, 600, 1100 },
             level_names = { "hay gate", "wooden gate", "stone gate" },
             costs = { { cutgrass = 6 }, { log = 6 }, { gold = 3, rocks = 10 } },
+            rebuild_gold = { 2, 4, 6 },
         },
         TOWER = {
             name = "tower",
@@ -42,6 +45,7 @@ return {
                 { log = 12, goldnugget = 2 },
                 { rocks = 20, goldnugget = 4, marble = 2 },
             },
+            rebuild_gold = { 4, 7, 12 },
         },
         TREASURY = {
             name = "treasure box",
@@ -53,6 +57,7 @@ return {
                 { gold = 12, rocks = 30, goldnugget = 3 },
                 { gold = 25, goldnugget = 8, marble = 4 },
             },
+            rebuild_gold = { 0, 0, 0, 0 },
         },
         STORAGE = {
             name = "storage box",
@@ -64,6 +69,7 @@ return {
                 { gold = 12, rocks = 30, goldnugget = 3 },
                 { gold = 25, goldnugget = 8, marble = 4 },
             },
+            rebuild_gold = { 0, 6, 12, 18 },
         },
         CITADEL = {
             name = "Fortress Keep",

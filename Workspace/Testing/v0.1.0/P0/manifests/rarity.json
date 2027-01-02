@@ -12,7 +12,7 @@
       "name": "Rare",
       "colour": "Violet",
       "role": "Stronger, but tied to a condition, such as a chance on hit",
-      "stacks": "Yes. A few stop at 3 to 5 copies"
+      "stacks": "Yes. A few stop at 3 to 10 copies"
     },
     "unique": {
       "name": "Unique",
@@ -179,7 +179,7 @@
     "unionized_wrench": { "tier": "common" },
     "illegal_gate_spikes": { "tier": "rare" },
     "trampoline_battlements": { "tier": "common" },
-    "beefalo_wool_insulation": { "tier": "common" },
+    "beefalo_wool_insulation": { "tier": "common", "note": "Up to 10 copies for the team" },
     "night_shift_masons": { "tier": "rare" },
     "pointier_ammunition": { "tier": "common" },
     "nosy_lookout": { "tier": "common" },

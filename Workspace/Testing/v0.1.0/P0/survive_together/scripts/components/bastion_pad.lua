@@ -73,12 +73,13 @@ end
 function BastionPad:ComputeMaxHP(tier)
     if tier <= 0 then return 0 end
     local def = STRUCTURES[self.pad_type]
-    return def.hp[math.min(tier, #def.hp)] * (REPAIRED[self.pad_type] and FortUpgrades.HealthMult() or 1)
+    return def.hp[math.min(tier, #def.hp)] * FortUpgrades.HealthMult()
 end
 
--- Once a second (fort_upgrades.lua). repair: share of the full health that comes back
+-- Once a second (fort_upgrades.lua). repair: share of the full health that comes back, for walls, gates and towers
 function BastionPad:Maintain(repair)
-    if not REPAIRED[self.pad_type] or self.tier == 0 then return end
+    if self.tier == 0 then return end
+    if not REPAIRED[self.pad_type] then repair = 0 end
     local max_hp, hp = self:ComputeMaxHP(self.tier), self.hp
     if not self.is_destroyed then
         hp = math.max(1, hp + max_hp - self.max_hp)
@@ -138,11 +139,24 @@ function BastionPad:GetUpgradeCost()
     return STRUCTURES[pad_type].costs[tier + 1]
 end
 
--- What putting a destroyed wall, gate or tower back up costs: the same as its last step. nil for everything else
+-- Whether the dawn after this night brings destroyed pieces back for free
+function BastionPad.FreeDawn(night) return night <= RULES.free_dawns end
+
+local function Wave()
+    return TheWorld.bastion_wave or TheWorld.net and TheWorld.net.components.bastion_state and TheWorld.net.components.bastion_state:GetWave() or 1
+end
+
+-- What putting a destroyed piece back up by hand costs: the materials of its last step, or this much gold instead.
+-- A box only once dawn is no longer free. nil for everything else, and for what always comes back for free (rebuild_gold 0).
 function BastionPad:GetRebuildCost()
     local tier, destroyed, pad_type, branch = self:GetState()
-    if not destroyed or not REPAIRED[pad_type] or tier == 0 then return end
-    return pad_type == "TOWER" and branch ~= "ballista" and TOWER_BRANCHES[branch].plan_cost or STRUCTURES[pad_type].costs[tier]
+    if not destroyed or tier == 0 or not (REPAIRED[pad_type] or BOXES[pad_type] and not BastionPad.FreeDawn(Wave())) then return end
+    local materials = {}
+    for item, n in pairs(pad_type == "TOWER" and branch ~= "ballista" and TOWER_BRANCHES[branch].plan_cost or STRUCTURES[pad_type].costs[tier]) do
+        if item ~= "gold" then materials[item] = n end
+    end
+    local or_gold = STRUCTURES[pad_type].rebuild_gold[tier]
+    if or_gold > 0 then return materials, or_gold end
 end
 
 -- level: by default the present one. Walls and gates are named after their material: hay, wood, stone.
@@ -161,8 +175,10 @@ function BastionPad:GetHint(player, gold)
         return Materials.Text(price) .. (missing and " (missing " .. missing .. ")" or "")
     end
     if destroyed then
-        local again = self:GetRebuildCost()
-        return again and string.format("[U] Rebuild %s: %s. Free at dawn.", name, Price(again)) or Cap(name) .. " was destroyed. It is rebuilt at dawn."
+        local again, or_gold = self:GetRebuildCost()
+        if again == nil then return Cap(name) .. " was destroyed. It is rebuilt at dawn." end
+        return string.format("[U] Rebuild %s: %s, or %d gold. %s", name, Materials.Text(again), or_gold,
+            Materials.Missing(again, player, 0) and gold < or_gold and "You have too little of both." or BastionPad.FreeDawn(Wave()) and "Free at dawn." or "Dawn does it for the gold.")
     end
     local climb = pad_type == "CITADEL" and " Click it to climb." or ""
     if cost == nil and pad_type ~= "TOWER" then return Cap(name) .. " is fully upgraded." .. climb end
@@ -196,8 +212,15 @@ end
 
 -- Also at night: a hole in the wall cannot wait until dawn
 function BastionPad:Rebuild(player)
-    local paid, msg = Materials.Pay(self:GetRebuildCost(), player)
-    if not paid then return false, msg end
+    local materials, or_gold = self:GetRebuildCost()
+    local missing = Materials.Missing(materials, player, 0)
+    if missing == nil then
+        Materials.Pay(materials, player)
+    elseif TheWorld.bastion_gold >= or_gold then
+        TheWorld:AddBastionGold(-or_gold)
+    else
+        return false, string.format("We still need %s, or %d gold in all.", missing, or_gold)
+    end
     WallFire.Stop(self)
     self.is_destroyed = false
     self.max_hp = self:ComputeMaxHP(self.tier)
@@ -290,12 +313,17 @@ function BastionPad:Restore(night)
     return paid, self.hp / self.max_hp, free
 end
 
--- Thronefall Dawn Rule: Free rebuild of destroyed pads. The Keep: Restore
+-- Brings a destroyed piece back: for free after the first nights, later for the team's gold. Without enough it stays a ruin.
+-- Also repairs what is only damaged. The Keep: Restore. Returns the gold paid, and whether it stays a ruin.
 function BastionPad:OnDawn()
-    if not TheWorld.ismastersim then return end
+    if not TheWorld.ismastersim then return 0, false end
     WallFire.Stop(self)
-    if self.tier == 0 or self.pad_type == "CITADEL" then return end
+    if self.tier == 0 or self.pad_type == "CITADEL" then return 0, false end
+    local price = 0
     if self.is_destroyed then
+        price = BastionPad.FreeDawn((TheWorld.bastion_wave or 1) - 1) and 0 or STRUCTURES[self.pad_type].rebuild_gold[self.tier]
+        if price > 0 and TheWorld.bastion_gold < price then return 0, true end
+        if price > 0 then TheWorld:AddBastionGold(-price) end
         self.is_destroyed = false
         self.hp = self.max_hp
         self:SyncNetVars()
@@ -306,6 +334,23 @@ function BastionPad:OnDawn()
         self:SyncNetVars()
         self:RefreshVisuals()
     end
+    return price, false
+end
+
+-- All of them, the most important first, as long as the gold lasts. Returns the gold paid, how many came back for it, and how many stay ruins.
+local DAWN_ORDER = { "TREASURY", "STORAGE", "GATE", "WALL", "TOWER" }
+function BastionPad.DawnForAll(pads)
+    local gold, back, ruins = 0, 0, 0
+    for _, kind in ipairs(DAWN_ORDER) do
+        for _, pad in ipairs(pads) do
+            local bp = pad:IsValid() and pad.components.bastion_pad
+            if bp and bp.pad_type == kind then
+                local paid, ruin = bp:OnDawn()
+                gold, back, ruins = gold + paid, back + (paid > 0 and 1 or 0), ruins + (ruin and 1 or 0)
+            end
+        end
+    end
+    return gold, back, ruins
 end
 
 -- A standing gate opens for living players. Enemies never use it: horde_unit stops them at the line either way.

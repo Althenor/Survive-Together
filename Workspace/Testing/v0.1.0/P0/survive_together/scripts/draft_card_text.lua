@@ -59,7 +59,7 @@ local POWERUP_TEXT = {
     pop_up_spikes = function(d, n)
         return string.format("Every %d seconds, spikes shoot out of gates and walls and deal %.4g damage to enemies close by.", n > 1 and d.spike_seconds_more or d.spike_seconds, d.spike_damage * Rarity.Power(d.id, n))
     end,
-    beefalo_wool_insulation = function(d) return string.format("Walls, gates and towers have %s more health.", Pct(d.fort_health_per_stack)) end,
+    beefalo_wool_insulation = function(d) return string.format("The Keep, walls, gates, towers and both boxes have %s more health.", Pct(d.fort_health_per_stack)) end,
     night_shift_masons = function(d) return string.format("Walls, gates and towers that still stand repair %.1f%% of their health every second.", d.fort_repair_per_stack * 100) end,
     pointier_ammunition = function(d) return string.format("All towers deal %s more damage.", Pct(d.turret_damage_per_stack)) end,
     nosy_lookout = function(d) return string.format("All towers reach %s further.", Pct(d.turret_range_per_stack)) end,

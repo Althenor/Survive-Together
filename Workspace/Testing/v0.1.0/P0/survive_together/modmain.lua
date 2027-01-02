@@ -849,19 +849,20 @@ local function InitializeBastionArena(world)
             end
             world.bastion_wave = world.bastion_wave + 1
             Market.Reset()
-            for _, pad in ipairs(world.bastion_pads) do
-                if pad:IsValid() and pad.components.bastion_pad then
-                    pad.components.bastion_pad:OnDawn()
-                end
-            end
-            FortUpgrades.OnDawn(not citadel.components.bastion_pad.is_destroyed)
-            local paid, health, free = citadel.components.bastion_pad:Restore(world.bastion_wave - 1)
+            local night, keep = world.bastion_wave - 1, citadel.components.bastion_pad
+            local held = not keep.is_destroyed
+            local paid, health, free = keep:Restore(night) -- first: without it the game can end
+            local spent, back, ruins = keep.DawnForAll(world.bastion_pads)
+            FortUpgrades.OnDawn(held)
             world:PushEvent("bastion_dawn")
             world.st_today = nil -- what the Forge does a limited number of times a day
             for _, p in ipairs(AllPlayers) do Frog.Ready(p) end
             SyncState()
             TheNet:Announce(string.format("Dawn (Day %d)! %s Treasury: %dg", world.bastion_wave,
-                paid == 0 and health >= 1 and "The fortress is repaired." or string.format("Restoring the Fortress cost %dg%s.", paid, health < 1 and string.format(", enough for %d%% of its health", math.floor(health * 100)) or ""), world.bastion_gold))
+                paid == 0 and health >= 1 and (ruins > 0 and "The Keep is whole." or "The fortress is repaired.") or string.format("Restoring the Keep cost %dg%s.", paid, health < 1 and string.format(", enough for %d%% of its health", math.floor(health * 100)) or ""), world.bastion_gold))
+            if back > 0 then TheNet:Announce(string.format("Rebuilding what was destroyed cost %dg, for %d of %d pieces.", spent, back, back + ruins)) end
+            if ruins > 0 then TheNet:Announce(string.format("Not enough gold: %s in ruins. Rebuild with U, for materials or gold.", ruins == 1 and "1 piece stays" or ruins .. " pieces stay")) end
+            if keep.FreeDawn(night) and not keep.FreeDawn(night + 1) then TheNet:Announce("From tomorrow on, dawn rebuilds destroyed walls, gates, towers and boxes only for gold!") end
             if free then TheNet:Announce("There was no gold to put the Keep back up. It was patched up, but only this once: if it falls again, the game is over!") end
         elseif phase == "dusk" then
             TheNet:Announce("Dusk falls! Finish upgrading Gates & Towers before Night Siege!")

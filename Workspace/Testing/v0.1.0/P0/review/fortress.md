@@ -21,13 +21,13 @@ Worked out from the settings further down; change the numbers there.
 | Treasure box | <img src="../art/preview/treasury.png" alt="treasury" height="64"> <img src="../art/preview/treasury_hut.png" alt="treasury_hut" height="64"> <img src="../art/preview/treasury_stone.png" alt="treasury_stone" height="64"> <img src="../art/preview/treasury_gold.png" alt="treasury_gold" height="64"> | 1, level 1 | 400 / 800 / 1600 / 2600 | Treasure Box: Already built | Treasure Hut: 16 log, 5 gold | Stone Treasury: 30 rocks, 12 gold, 3 goldnugget | Gilded Treasury: 25 gold, 8 goldnugget, 4 marble |
 | Storage box | <img src="../art/preview/storage.png" alt="storage" height="64"> <img src="../art/preview/storage_barn.png" alt="storage_barn" height="64"> <img src="../art/preview/storage_stone.png" alt="storage_stone" height="64"> <img src="../art/preview/storage_gold.png" alt="storage_gold" height="64"> | 1, level 1 | 400 / 800 / 1600 / 2600 | Storage Box: Already built | Storage Barn: 16 log, 5 gold | Stone Warehouse: 30 rocks, 12 gold, 3 goldnugget | Gilded Warehouse: 25 gold, 8 goldnugget, 4 marble |
 | Fortress Keep | <img src="../art/preview/keep_hay.png" alt="keep_hay" height="64"> <img src="../art/preview/keep_mixed.png" alt="keep_mixed" height="64"> <img src="../art/preview/keep_wood.png" alt="keep_wood" height="64"> <img src="../art/preview/keep_stone.png" alt="keep_stone" height="64"> <img src="../art/preview/keep_gold.png" alt="keep_gold" height="64"> | 1, level 1 | 500 / 1000 / 1500 / 2250 / 3000 | Hay Keep: Already built | Hay and Wood Keep: 20 log, 10 gold | Wooden Keep: 40 log, 20 gold | Stone Keep: 50 rocks, 30 gold, 6 goldnugget |
-| Cosy hearth | <img src="../art/smoker.png" alt="smoker" height="64"> | With its card | Cannot be damaged | Free |  |  |  |
-| Sales stall | <img src="../art/preview/stall.png" alt="stall" height="64"> | With its card | Cannot be damaged | Free |  |  |  |
+| Cosy hearth | <img src="../art/smoker.png" alt="smoker" height="64"> | Only its plan, once somebody picks the card | Cannot be damaged | 75 gold |  |  |  |
+| Sales stall | <img src="../art/preview/stall.png" alt="stall" height="64"> | Only its plan, once somebody picks the card | Cannot be damaged | 50 gold |  |  |  |
 
 | Element | Active effect | Passive effect |
 |---|---|---|
-| Wall | None | Enemies and players cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
-| Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
+| Wall | None | Enemies and players cannot pass until it breaks. From level 2, an enemy that bites it takes 10 damage. |
+| Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 10 damage. |
 | Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. It shoots within 270 degrees, never back into the fortress. | Enemies and players cannot pass until it breaks. |
 | Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies and players cannot pass until it breaks. |
 | Arcane Moon Pylon | Hits the nearest enemy within 12 units and jumps on from enemy to enemy, 3 in all: 28 damage to each every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
@@ -35,8 +35,8 @@ Worked out from the settings further down; change the numbers there.
 | Treasure box | None | Holds the team's gold. If monsters break it, all of it is lost. It is rebuilt at dawn, empty. Besiegers who come within 10 units turn aside for it. |
 | Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have. If monsters break it, all of it is lost. It is rebuilt at dawn, empty; until then, backpacks are not emptied. Besiegers who come within 10 units turn aside for it. |
 | Fortress Keep | Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage). Up to 4 players can climb it: each makes its arrows 15% stronger and lets them fly 5% further, and their own bows, guns and staffs deal 25% more damage and reach 30% further. Meanwhile every monster goes for the treasure box. | Enemies and players cannot walk through it. Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. At dawn its health is restored with the team's gold: 10 gold for all of it after the first night, and 5 more every night. Without enough gold it is patched up for free, but only once; when it falls again after that, the game is over. |
-| Cosy hearth | Food cooked on it is smoked: it heals like cooked food, and keeps 10 times as long. | Comes with the card of that name, which also heals everyone inside the walls. |
-| Sales stall | Sells materials for gold: see [Sales stall](market.md). | Comes with the card of that name. Built up at the stall itself for gold, to level 6. Each level adds more goods. |
+| Cosy hearth | Food cooked on it is smoked: it heals like cooked food, and keeps 10 times as long. | Heals everyone inside the walls. Its card brings the plan; stand at it by day and press U to build it. |
+| Sales stall | Sells materials for gold: see [Sales stall](market.md). | Its card brings the plan; stand at it by day and press U to build it. Built up at the stall itself for gold, to level 6. Each level adds more goods. |
 
 ### The Keep, level by level
 
@@ -90,7 +90,7 @@ All four towers start as a hay Ballista Spire, which becomes wooden and then sto
 |---|---|---|---|
 | Tower damage per level `tower_damage_per_level` | 35% |  | Added for each level after the first |
 | Tower attack speed per level `tower_speed_per_level` | 25% |  | Added for each level after the first |
-| Damage to attackers `thorns` | 15 |  | Per bite on a gate or wall, without any powerup |
+| Damage to attackers `thorns` | 10 |  | Per bite on a gate or wall, without any powerup |
 | From level `thorns_from_level` | 2 |  | Gates and walls below this level do not hurt attackers |
 | Safe distance by day `safe_radius` | 17 units |  | Enemies ignore players this close to the Fortress until night |
 | Gate opens at `gate_opens_at` | 3 units |  | How close a player must be |
@@ -323,7 +323,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 See [the list](#every-element-at-a-glance) for its effects.
 
-It has no settings of its own.
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Building it `build_cost` | 75 gold |  | Once somebody has picked its card |
 
 ### Sales stall
 
@@ -333,4 +335,6 @@ It has no settings of its own.
 
 See [the list](#every-element-at-a-glance) for its effects.
 
-It has no settings of its own.
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Building it `build_cost` | 50 gold |  | Once somebody has picked its card |

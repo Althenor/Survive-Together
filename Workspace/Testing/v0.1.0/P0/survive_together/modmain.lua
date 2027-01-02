@@ -22,6 +22,7 @@ PrefabFiles = {
     "st_fires",
     "st_stall",
     "st_hearth",
+    "st_site",
     "st_smoked",
 }
 
@@ -56,6 +57,7 @@ local Dread = require("dread")
 local Lookout = require("lookout")
 local Damage = require("damage")
 local PadReach = require("pad_reach")
+local Sites = require("building_sites")
 local Wild = require("wild")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
@@ -499,7 +501,13 @@ AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
     if world == nil or not world.ismastersim or world.bastion_pads == nil then return end
 
     local px, _, pz = player.Transform:GetWorldPosition()
-    local best_pad = PadReach.Nearest(px, pz, world.bastion_pads)
+    local best_pad, pad_distance = PadReach.Nearest(px, pz, world.bastion_pads)
+    local site = Sites.Find(player, best_pad and pad_distance)
+    if site ~= nil then -- the plan of a stall or hearth
+        local ok, msg = Sites.Build(site, player)
+        if player.components.talker and (ok or msg) then player.components.talker:Say(ok and "Worth every coin!" or msg) end
+        return
+    end
 
     if best_pad ~= nil then
         local ok, msg = best_pad.components.bastion_pad:TryBuildOrUpgrade(player)

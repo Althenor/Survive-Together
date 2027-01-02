@@ -3,7 +3,7 @@ return {
     RULES = {
         tower_damage_per_level = 0.35,
         tower_speed_per_level = 0.25,
-        thorns = 15,
+        thorns = 10,
         thorns_from_level = 2,
         safe_radius = 17,
         gate_opens_at = 3,
@@ -114,5 +114,9 @@ return {
             plan_cost = { goldnugget = 4, gears = 1 },
         },
         keep = { name = "Fortress Keep", base_damage = 30, base_cd = 1.2, range = 16 },
+    },
+    OTHER = {
+        cosy_hearth = { name = "cosy hearth", build_cost = { gold = 75 } },
+        sales_stall = { name = "sales stall", build_cost = { gold = 50 } },
     },
 }

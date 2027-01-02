@@ -17,14 +17,14 @@ function M.Nearest(x, z, pads)
             if d < best_d then best, best_d = pad, d end
         end
     end
-    return best
+    return best, best_d
 end
 
 -- Works on server and client
 function M.Find(player)
     local x, _, z = player.Transform:GetWorldPosition()
-    local pad = M.Nearest(x, z, TheSim:FindEntities(x, 0, z, M.FURTHEST, { "bastion_pad" }))
-    return pad and pad.components.bastion_pad
+    local pad, d = M.Nearest(x, z, TheSim:FindEntities(x, 0, z, M.FURTHEST, { "bastion_pad" }))
+    if pad then return pad.components.bastion_pad, d end
 end
 
 -- A standing tower, for the tower panel

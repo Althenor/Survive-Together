@@ -1,6 +1,6 @@
 {
   "title": "Sales stall",
-  "about": "What the stall in the fortress sells for gold. The fortress upgrade card Sales Stall opens it at level 1. After that the team raises its level at the stall itself, for gold alone, and each level adds more goods: more fruit at level 3, meat at level 6. Press B next to it. Materials go straight into storage, food to whoever buys it.",
+  "about": "What the stall in the fortress sells for gold. The fortress upgrade card Sales Stall brings the plan, and the team builds the stall for gold, at level 1. After that the team raises its level at the stall itself, for gold alone, and each level adds more goods: more fruit at level 3, meat at level 6. Press B next to it. Materials go straight into storage, food to whoever buys it.",
   "rules": {
     "rules": {
       "name": "Prices",

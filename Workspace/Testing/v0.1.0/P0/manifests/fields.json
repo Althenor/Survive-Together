@@ -319,5 +319,6 @@
   "keep_seconds": {"label": "On the Keep, goes out after", "kind": "seconds", "text": "Since the last bite", "min": 0, "max": 60},
   "fear_radius": {"label": "Keeps monsters away", "kind": "units", "text": "As far as this. One side of the fortress is 24 long", "min": 1, "max": 20},
   "jump_hits": {"label": "Enemies hit", "kind": "number", "text": "By one shot, the first one included", "min": 1, "max": 20},
+  "build_cost": {"label": "Building it", "kind": "cost", "text": "Once somebody has picked its card", "min": 0},
   "plan_cost": {"label": "Rebuilding a tower as this type", "kind": "cost", "text": "Only a stone Ballista Spire can be rebuilt", "min": 0}
 }

@@ -5,6 +5,7 @@
 local POWERUPS = require("defs/powerups")
 local Rarity = require("rarity")
 local Damage = require("damage")
+local Sites = require("building_sites")
 local FORTRESS = require("defs/pads").FORTRESS
 local WALL_LINE = FORTRESS.wall
 local MAX_KICK = require("defs/effects").most_push
@@ -134,29 +135,9 @@ end
 -- More copies hit harder but less often
 function M.SpikeSeconds() return POWERUPS.pop_up_spikes[M.Stacks("pop_up_spikes") > 1 and "spike_seconds_more" or "spike_seconds"] end
 
--- What some cards add to the fort. It stays, even when the player who picked the card leaves.
-local BUILDINGS = {
-    { card = "sales_stall", prefab = "st_stall", at = "stall", key = "bastion_stall", says = "A sales stall opens in the fortress!" },
-    { card = "cosy_hearth", prefab = "st_hearth", at = "hearth", key = "bastion_hearth", says = "A cosy hearth burns in the fortress!" },
-}
-
-function M.Build(world)
-    for _, b in ipairs(BUILDINGS) do
-        if world[b.key] == nil and M.Stacks(b.card) > 0 then
-            local spot, inst = FORTRESS[b.at], SpawnPrefab(b.prefab)
-            inst.Transform:SetPosition(world.bastion_anchor_x + spot.dx, 0, world.bastion_anchor_z + spot.dz)
-            if inst.st_level then inst.st_level:set(1) end -- the stall; market.lua raises it
-            world[b.key] = inst
-            local puff = SpawnPrefab("collapse_small")
-            if puff then puff.Transform:SetPosition(inst.Transform:GetWorldPosition()) end
-            TheNet:Announce(b.says)
-        end
-    end
-end
-
 -- Once a second: new health limits, repairs, and healing inside the walls
 function M.Tick(world)
-    M.Build(world)
+    Sites.Plan(world, function(card) return M.Stacks(card) > 0 end)
     local repair = Bonus("night_shift_masons", "fort_repair_per_stack")
     for _, pad in ipairs(world.bastion_pads or {}) do
         if pad:IsValid() then pad.components.bastion_pad:Maintain(repair) end
@@ -166,7 +147,7 @@ function M.Tick(world)
         world._spike_wait = 0
         M.Spikes(world)
     end
-    local heal = Bonus("cosy_hearth", "hearth_heal_per_stack")
+    local heal = world.bastion_hearth and Bonus("cosy_hearth", "hearth_heal_per_stack") or 0 -- only once it is built
     if heal <= 0 then return end
     for _, p in ipairs(AllPlayers) do
         local health = p:IsValid() and p.components.health

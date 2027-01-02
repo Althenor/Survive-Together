@@ -619,3 +619,40 @@ test("ballista: shoots within 270 degrees, never back into the fortress", functi
     end
     TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = old_x, old_z
 end)
+
+test("stall and hearth: a card only brings the plan, and building costs gold, by day", function()
+    local Sites, OTHER, real = require("building_sites"), require("defs/fortress").OTHER, SpawnPrefab
+    local spawned, world = {}, TheWorld
+    SpawnPrefab = function(name)
+        local e = NewEntity(0, 0)
+        e.prefab, spawned[name] = name, (spawned[name] or 0) + 1
+        e.Transform.SetPosition = function(_, x, _, z) e.Transform.GetWorldPosition = function() return x, 0, z end end
+        e.Remove = function() e.gone = true end
+        return e
+    end
+    world.bastion_anchor_x, world.bastion_anchor_z, world.bastion_stall, world.bastion_hearth = 0, 0, nil, nil
+    world.AddBastionGold = function(w, n) w.bastion_gold = w.bastion_gold + n end
+    local cards = {}
+    local function plan() Sites.Plan(world, function(card) return cards[card] end) end
+    plan(); eq(next(spawned), nil)
+    cards.cosy_hearth, cards.sales_stall = true, true
+    plan(); plan(); eq(spawned.st_hearth_site, 1); eq(spawned.st_stall_site, 1); eq(world.bastion_stall, nil)
+    for _, t in ipairs({ { "sales_stall", "bastion_stall", "st_stall" }, { "cosy_hearth", "bastion_hearth", "st_hearth" } }) do
+        local price, site = OTHER[t[1]].build_cost.gold, world[t[2] .. "_site"]
+        eq(price > 0, true)
+        TheSim = { FindEntities = function() return { site } end }
+        local x, _, z = site.Transform:GetWorldPosition()
+        local player = GivePack(NewEntity(x + 2, z), {})
+        eq(Sites.Find(player), site); eq(Sites.Find(player, 1.5), nil); eq(Sites.Find(NewEntity(x + 4, z)), nil)
+        world.bastion_gold = price - 1
+        local ok, why = Sites.Build(site, player); eq(ok, false); eq(why, "We still need 1 gold.")
+        eq(Sites.Hint(site, player, price - 1):match("%(missing 1 gold%)$") ~= nil, true)
+        world.bastion_gold, world.state.isnight = price + 7, true
+        eq((Sites.Build(site, player)), false); world.state.isnight = false
+        eq(Sites.Build(site, player), true); eq(world.bastion_gold, 7); eq(site.gone, true); eq(world[t[2]].prefab, t[3]); eq(world[t[2] .. "_site"], nil)
+        eq((Sites.Build(site, player)), false); eq(world.bastion_gold, 7)
+        eq(require("draft_card_text").Describe("powerup", t[1], 0).body:match(price .. " gold") ~= nil, true)
+    end
+    plan(); eq(spawned.st_stall_site, 1)
+    world.bastion_stall, world.bastion_hearth, SpawnPrefab = nil, nil, real
+end)

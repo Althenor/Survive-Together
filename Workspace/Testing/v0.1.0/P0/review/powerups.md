@@ -631,7 +631,7 @@ A Torch Stand that monsters destroy explodes: 150 damage to every enemy up to 3 
 
 <img src="../art/hearth.png" alt="st_hearth" height="110">
 
-Builds a hearth in the fort. Players inside the walls heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food.
+Plans for a hearth in the fort: build it for 75 gold. Players inside the walls then heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -658,7 +658,7 @@ At dawn, 50% of the experience gems on the ground fly in and count for the team,
 
 <img src="../art/stall_icon.png" alt="st_stall" height="110">
 
-Opens a stall in the fort that sells logs, rocks, hay and berries for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.
+Plans for a stall in the fort: build it for 50 gold. It sells logs, rocks, hay and berries for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

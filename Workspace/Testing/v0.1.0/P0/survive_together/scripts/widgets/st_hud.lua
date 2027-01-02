@@ -16,6 +16,7 @@ local Lookout = require("lookout")
 local GameOver = require("game_over")
 local WEAPONS = require("defs/weapons").WEAPONS
 local PadReach = require("pad_reach")
+local Sites = require("building_sites")
 local WAVES_TO_WIN = require("defs/enemies").WAVES.waves_to_win
 local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
 
@@ -277,7 +278,9 @@ function HUD:GetHint(gold, stage)
         return ""
     end
     if Lookout.IsUp(owner) then return self:LookoutHint() end
-    local pad = PadReach.Find(owner)
+    local pad, distance = PadReach.Find(owner)
+    local site = Sites.Find(owner, pad and distance)
+    if site then return Sites.Hint(site, owner, gold) end
     if Market.Find(owner) then return "[B] Sales stall: buy materials and food for gold" .. (pad and "      " .. pad:GetHint(owner, gold) or "") end
     local x, _, z = owner.Transform:GetWorldPosition()
     if #TheSim:FindEntities(x, 0, z, 3, { "st_hearth" }) > 0 then return string.format("Cosy Hearth: smoke raw food here. It keeps %d times as long as cooked food.", SMOKED_KEEPS) end

@@ -68,14 +68,14 @@ local POWERUP_TEXT = {
     gunpowder_torches = function(d, n)
         return string.format("A Torch Stand that monsters destroy explodes: %d damage to every enemy up to %d squares away in each direction.", d.torch_blast_damage * Rarity.Power(d.id, n), d.torch_blast_squares)
     end,
-    cosy_hearth = function(d) return string.format("Builds a hearth in the fort. Players inside the walls heal %.1f health every second, and food smoked on it keeps %d times as long as cooked food.", d.hearth_heal_per_stack, SMOKED_KEEPS) end,
+    cosy_hearth = function(d) return string.format("Plans for a hearth in the fort: build it for %s. Players inside the walls then heal %.1f health every second, and food smoked on it keeps %d times as long as cooked food.", Materials.Text(FORT.OTHER.cosy_hearth.build_cost), d.hearth_heal_per_stack, SMOKED_KEEPS) end,
     bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press U.", FORT.TOWERS.bombard.base_damage) end,
     pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press U.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
     sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press U.", FORT.TOWERS.sawkeep.base_damage) end,
     morning_cleanup_crew = function(d, n)
         return string.format("At dawn, %s of the experience gems on the ground fly in and count for the team, unless the Keep fell that night.", Pct(math.min(1, d.dawn_gems + d.dawn_gems_per_copy * (n - 1))))
     end,
-    sales_stall = function() return string.format("Opens a stall in the fort that sells %s for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.", StallGoods(1)) end,
+    sales_stall = function() return string.format("Plans for a stall in the fort: build it for %s. It sells %s for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.", Materials.Text(FORT.OTHER.sales_stall.build_cost), StallGoods(1)) end,
     light_fingered_magpie = function(d, n) return string.format("Experience gems come to you from %.1f units away instead of %.1f.", GEM_RANGE * (1 + d.gem_range_per_stack * n), GEM_RANGE * (1 + d.gem_range_per_stack * (n - 1))) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
     overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,

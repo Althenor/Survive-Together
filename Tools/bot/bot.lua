@@ -377,7 +377,19 @@ function steps.fort_upgrades()
     for _, id in ipairs({ "trampoline_battlements", "beefalo_wool_insulation", "night_shift_masons", "pointier_ammunition", "frozen_cannon_grease", "explosive_rubble", "cosy_hearth", "pop_up_spikes" }) do
         procs:AddPowerup(id, 1)
     end
+    world:PushEvent("ms_setphase", "day")
     Sleep(1.2)
+    -- The card only brings the plan of the hearth
+    local OTHER = require("defs/fortress").OTHER
+    local plan, price = world.bastion_hearth_site, OTHER.cosy_hearth.build_cost.gold
+    bot.Transform:SetPosition(ax - 7, 0, az - 2.5)
+    world:AddBastionGold(price - 1 - world.bastion_gold)
+    rpc("BuildNearestPad")
+    local poor = world.bastion_hearth == nil and world.bastion_gold == price - 1
+    world:AddBastionGold(6)
+    rpc("BuildNearestPad")
+    check("the hearth's card brings a plan, and gold builds it", plan ~= nil and poor and world.bastion_hearth ~= nil and world.bastion_gold == 5 and not plan:IsValid(), price .. " gold")
+    bot.Transform:SetPosition(ax, 0, az + 4)
     check("insulation: more health", math.abs(wall.max_hp - 250 * 1.25) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
     bot:StopUpdatingComponent(bot.components.auto_attacker) -- a hit from the bot's gun would replace the kick with its weaker push
     local mob = monster(5, 14)
@@ -449,6 +461,11 @@ function steps.fort_upgrades()
     local Market = require("market")
     procs:AddPowerup("sales_stall", 1)
     Sleep(1.2)
+    local blueprint, price = world.bastion_stall_site, OTHER.sales_stall.build_cost.gold
+    bot.Transform:SetPosition(ax + 7, 0, az + 2.5)
+    world:AddBastionGold(price + 3 - world.bastion_gold)
+    rpc("BuildNearestPad")
+    check("so does the stall's", blueprint ~= nil and world.bastion_gold == 3 and not blueprint:IsValid(), price .. " gold")
     local stall, counts = world.bastion_stall, world.components.bastion_storage.counts
     check("the sales stall opens", stall ~= nil and stall:GetDistanceSqToPoint(ax + 7, 0, az + 4.5) < 0.01 and stall.st_level:value() == 1 and stall.st_view.pieces[1].AnimState:GetBuild() == "st_stall_stand")
     world:AddBastionGold(200 - world.bastion_gold)

@@ -6,7 +6,7 @@
       "name": "All structures",
       "tower_damage_per_level": 0.35,
       "tower_speed_per_level": 0.25,
-      "thorns": 15,
+      "thorns": 10,
       "thorns_from_level": 2,
       "safe_radius": 17,
       "gate_opens_at": 3,
@@ -136,12 +136,14 @@
     "cosy_hearth": {
       "name": "cosy hearth",
       "active": "Food cooked on it is smoked: it heals like cooked food, and keeps {smoked_keeps} times as long.",
-      "passive": "Comes with the card of that name, which also heals everyone inside the walls."
+      "passive": "Heals everyone inside the walls. Its card brings the plan; stand at it by day and press U to build it.",
+      "build_cost": { "gold": 75 }
     },
     "sales_stall": {
       "name": "sales stall",
       "active": "Sells materials for gold: see [Sales stall](market.md).",
-      "passive": "Comes with the card of that name. Built up at the stall itself for gold, to level 6. Each level adds more goods."
+      "passive": "Its card brings the plan; stand at it by day and press U to build it. Built up at the stall itself for gold, to level 6. Each level adds more goods.",
+      "build_cost": { "gold": 50 }
     }
   }
 }

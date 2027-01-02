@@ -213,7 +213,7 @@ def lua_modules(d):
         "gear": {"GEAR": gear, "ORDER": list(gear)},
         "characters": clean(d["characters"]["passives"], False),
         "forms": clean(d["characters"]["forms"]),
-        "fortress": {"RULES": rules(fort["rules"]["rules"]), "LOOKOUT": rules(fort["rules"]["lookout"]), "MARBLE": rules(fort["rules"]["suspicious_marble"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
+        "fortress": {"RULES": rules(fort["rules"]["rules"]), "LOOKOUT": rules(fort["rules"]["lookout"]), "MARBLE": rules(fort["rules"]["suspicious_marble"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False), "OTHER": clean(fort["other"], False)},
         "market": {"RULES": rules(d["market"]["rules"]["rules"]), "GOODS": clean(d["market"]["goods"], False), "LEVEL_PRICES": [v["level_price"] for v in d["market"]["levels"].values()], "ORDER": list(d["market"]["goods"])},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"name": v["name"], "slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
@@ -406,7 +406,7 @@ def fortress_list(d, counts, start):
     out = ["## Every element at a glance", "", "Worked out from the settings further down; change the numbers there.", ""]
     out += table(["Element", "Look", "In a new fortress", "Health at each level", "Price, level 1", "Level 2", "Level 3", "Level 4"],
                  [[cap(x["name"]), looks(x), f"{n}, " + (f"level {lvl}" if lvl else "not built yet"), " / ".join(map(str, b["hp"])), *prices(x, b)] for x, b, n, lvl in parts]
-                 + [[cap(x["name"]), look(k, height=64), "With its card", "Cannot be damaged", "Free", "", "", ""] for k, x in other.items()])
+                 + [[cap(x["name"]), look(k, height=64), "Only its plan, once somebody picks the card", "Cannot be damaged", show(cost, x["build_cost"]), "", "", ""] for k, x in other.items()])
     out += table(["Element", "Active effect", "Passive effect"], [[cap(x["name"]), effect(d, x, "active"), effect(d, x, "passive")] for x in [p[0] for p in parts] + list(other.values())])
     k, arrows, rows = s["CITADEL"], f["towers"]["keep"], []
     for i, c in enumerate(k["costs"]):
@@ -724,11 +724,11 @@ def mole_growth(d):
 
 def stall_levels(d):
     m = d["market"]
-    prices = [0] + [v["level_price"] for v in m["levels"].values()]
+    prices = [d["fortress"]["other"]["sales_stall"]["build_cost"]["gold"]] + [v["level_price"] for v in m["levels"].values()]
     goods = lambda n: [(k, g) for k, g in m["goods"].items() if g["stall_level"] == n]
     return ["## What each level sells", "", "Every level also sells everything from the levels before it. The number in brackets is the price on the first day, in gold.", ""] \
         + table(["Level", "Costs", "New at this level", "Costs so far"],
-                [[f"**{n}**", f"{price} gold" if n > 1 else "Comes with the card",
+                [[f"**{n}**", f"{price} gold" + (", once somebody has the card" if n == 1 else ""),
                   "<br>".join(f"{look(k, height=28)} {g['pieces']} {g['name'].lower()} ({g['price']})" for k, g in goods(n)), f"{sum(prices[:n])} gold"]
                  for n, price in enumerate(prices, 1)])
 
@@ -900,7 +900,8 @@ def game_rules(box, d, counts, start):
         f"Most steps also need materials: {L('fortress', 'fortress')}. The Forge takes no gold.", "",
         f"- **Towers** cost gold nuggets and rare materials instead: {L('fortress', 'fortress')}.",
         f"- **Restoring the Keep:** up to {fr['restore_gold']} gold at the first dawn and {fr['restore_gold_per_wave']} more every day, depending on how much health it lost.",
-        f"- **The sales stall** sells materials and food for gold once somebody has picked its card. Its levels cost gold too, {sum(v['level_price'] for v in d['market']['levels'].values()):,} for all of them: {L('sales stall', 'market')}.",
+        f"- **The Cosy Hearth** costs {d['fortress']['other']['cosy_hearth']['build_cost']['gold']} gold to build once somebody has picked its card.",
+        f"- **The sales stall** costs {d['fortress']['other']['sales_stall']['build_cost']['gold']} gold to build once somebody has picked its card, and then sells materials and food for gold. Its levels cost gold too, {sum(v['level_price'] for v in d['market']['levels'].values()):,} for all of them: {L('sales stall', 'market')}.",
         "- **The treasure box** holds all of it. If monsters break the box, all the gold is gone. It can be built up to a hut, a stone treasury and a gilded one.", "",
         "### How much there can be", "", "If the team killed every monster of a wave and collected every gem. Real runs stay below this.", "",
         *table(["Wave", "Monsters at night", "Gold by day and dusk", "Gold at night", "Team level by dawn"], nights),

@@ -67,7 +67,9 @@ So from the roof he is for what is still on its way, not for what already stands
 - DST's own fight music should be silent meanwhile, or the two play over each other (ours).
 - Everyone hears DST's music on their own computer. We suggest that **only Wolfgang's player** hears this one (ours).
 - **How:** DST only plays sounds from its own kind of sound file. Klei's Mod Tools have the program that makes it, FMOD Designer. We have not tried it yet: `UNKNOWN`.
-- **The recording stays out of this public repository.** The piece is free to use, but this recording from 2020 belongs to its musicians. Before the mod is published, we need their permission or a recording with a free licence.
+- **Which recording:**
+  1. The one the owner picked, if its musicians allow it. It stays out of this public repository: the piece is free, but this recording from 2020 is theirs.
+  2. Otherwise **our own version**, which we may publish: [listen to the sample](concepts/music/no_way_back.ogg). It has the same bars at the same speed, played by free orchestra samples. One round is 2:35 and goes on to the final chord, so it starts over without a cut. [Sources, licences and how it is made](concepts/music/README.md).
 
 ## Wurt: Please Form a Queue
 

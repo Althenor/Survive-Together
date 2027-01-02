@@ -19,6 +19,7 @@ function M.Show(piece, rot)
     if anim == piece.st_shown then return end
     piece.st_shown = anim
     piece.AnimState:PlayAnimation(anim)
+    if piece.st_on_view then piece.st_on_view(anim) end
 end
 
 function M.ShowPad(pad)

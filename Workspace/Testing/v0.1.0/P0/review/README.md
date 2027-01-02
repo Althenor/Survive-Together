@@ -10,7 +10,7 @@ Every skill, effect and multiplier in the mod, one page per manifest, with a pic
 - [Forge](forge.md): Made with gathered materials, key C. The materials come from the team's storage. Fruits and mushrooms never go there, so they come from the inventory of whoever makes the item, raw ones only.
 - [Characters](characters.md): Passives, the transformation and starting weapons. The other characters keep DST's abilities until these four are balanced (TODO-11).
 - [Fortress](fortress.md): Every part of the fortress: materials, health, and what it does. The layout is in scripts/defs/pads.lua.
-- [Sales stall](market.md): What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy adds more goods. Materials go straight into storage, food to whoever buys it.
+- [Sales stall](market.md): What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy raises its level and adds more goods: fruit at level 3, meat at level 6. Materials go straight into storage, food to whoever buys it.
 - [Materials](materials.md): What each material weighs in the backpack, from 1 (light) to 10 (heaviest). A heavy backpack slows its owner down. How rare each one is, and what monsters drop, is under Rarity.
 - [Equipment](equipment.md): DST's own armour and weapons, checked against the installed game. The first list works in this mod: whoever wears a piece gets its armour.
 - [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
@@ -70,7 +70,3 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Ember Fire Staff | 21.8 | 25.7 | 29.7 | 12 | Everything near the target |
 | Bombard Cannon (tower) | 21.0 | 35.4 | 53.5 | 13 | Everything near the target |
 | Arcane Moon Pylon (tower) | 20.0 | 33.8 | 51.0 | 12 | 1 enemy |
-
-## Not working as designed
-
-- [Arcane Moon Pylon](fortress.md): It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.

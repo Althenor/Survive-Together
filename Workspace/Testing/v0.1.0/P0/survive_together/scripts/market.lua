@@ -6,7 +6,7 @@ local DATA = require("defs/market")
 local CardText = require("draft_card_text")
 local WEIGHTS = require("defs/materials").WEIGHTS
 
-local M = { ORDER = { "log", "rocks", "cutgrass", "twigs", "flint", "marble", "meat" }, REACH = 4 }
+local M = { ORDER = DATA.ORDER, REACH = 4 }
 
 -- bought: how many times today
 function M.Price(id, wave, bought)

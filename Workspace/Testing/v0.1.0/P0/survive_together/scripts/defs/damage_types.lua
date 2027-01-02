@@ -2,6 +2,7 @@
 return {
     most_resistance = 0.9,
     most_weakness = 0.5,
+    rain_fire = 0.5,
     TYPES = {
         iron_broadsword = { "blade" },
         halberd = { "blade" },
@@ -30,6 +31,7 @@ return {
         GATE = { "piercing" },
         pop_up_spikes = { "piercing" },
         explosive_rubble = { "blunt" },
+        gunpowder_torches = { "blunt", "fire" },
         keep = { "piercing" },
         swarmer = { "piercing" },
         spider_warrior = { "piercing" },

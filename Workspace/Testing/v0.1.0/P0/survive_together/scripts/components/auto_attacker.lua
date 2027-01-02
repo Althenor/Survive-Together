@@ -10,6 +10,7 @@ local WeaponPose = require("weapon_pose")
 local WeaponWork = require("weapon_work")
 local FriendlyFire = require("friendly_fire")
 local Walls = require("walls")
+local Lookout = require("lookout")
 local Firewall = require("firewall")
 local CHARACTERS = require("defs/characters")
 local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
@@ -247,6 +248,10 @@ function AutoAttacker:FireWeapon(slot, form)
     local proc = self.inst.components.proc_engine
     if def == nil or grid == nil or proc == nil then return false end
 
+    local power
+    def, power = Lookout.Weapon(self.inst, def)
+    if def == nil then return false end
+
     local px, _, pz = self.inst.Transform:GetWorldPosition()
     local reach = Reach(def, px, pz)
     local nearest = grid:FindNearest(px, pz, def.range, reach)
@@ -264,7 +269,7 @@ function AutoAttacker:FireWeapon(slot, form)
     end
 
     local tx, _, tz = nearest.Transform:GetWorldPosition()
-    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level)
+    local dmg = CardText.WeaponDamage(def, form and 1 or slot.level) * power
     local ux, uz, dist = Length(tx - px, tz - pz)
     local end_x, end_z = tx, tz
 

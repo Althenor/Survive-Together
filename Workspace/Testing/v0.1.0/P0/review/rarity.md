@@ -28,10 +28,10 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 |  | Common | Rare | Unique |
 |---|---|---|---|
-| Materials | Rocks, Cut Stone, Gold Nugget, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
+| Materials | Rocks, Cut Stone, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gold Nugget, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
 | Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |
 | Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |
-| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
+| Fortress upgrades | Second-Storey Permit, Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Bombard Cannon Plans, Arcane Moon Pylon Plans, Blade-Whirl Bastion Plans, Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Gunpowder-Filled Torches, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
 | Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe, Torch Stand, Campfire | Marble Suit, Curiosity Trade-In | Houndskull Helmet |
 | Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
 
@@ -43,6 +43,8 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 4. If nothing of that tier is left, the next lower tier is used.
 
 The first card stays a weapon, the second a skill and the third a fortress upgrade. The weapon card mostly offers the next level of a weapon you have; the tier matters when it offers a new one.
+
+**Turning a card down for good:** right-click a weapon, skill or fortress upgrade. You take nothing this time, and it is never offered to you again in this world; your teammates still get it. If you already have it, you keep what you have. Healing, gem and material cards can't be turned down. If you turn down so many that nothing is left, you get a stack of materials instead.
 
 ## How copies add up
 
@@ -143,13 +145,12 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Materials
 
-25 common, 6 rare, 4 unique. Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.
+24 common, 7 rare, 4 unique. Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.
 
 | Item | Look | Tier | Change to | Weight | Dropped by monsters | Note |
 |---|---|---|---|---|---|---|
 | Rocks `material_tiers.rocks.tier` | <img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="48"> | Common |  | 10 | Yes |  |
 | Cut Stone `material_tiers.cutstone.tier` | <img src="https://dontstarve.wiki.gg/images/Cut_Stone.png?c2eb47" alt="cutstone" height="48"> | Common |  | 10 |  |  |
-| Gold Nugget `material_tiers.goldnugget.tier` | <img src="https://dontstarve.wiki.gg/images/Gold_Nugget.png?f67236" alt="goldnugget" height="48"> | Common |  | 8 |  |  |
 | Nitre `material_tiers.nitre.tier` | <img src="https://dontstarve.wiki.gg/images/Nitre.png?3786a1" alt="nitre" height="48"> | Common |  | 7 |  |  |
 | Flint `material_tiers.flint.tier` | <img src="https://dontstarve.wiki.gg/images/Flint.png?aadd11" alt="flint" height="48"> | Common |  | 6 |  |  |
 | Boards `material_tiers.boards.tier` | <img src="https://dontstarve.wiki.gg/images/Boards.png?79a528" alt="boards" height="48"> | Common |  | 6 |  |  |
@@ -174,6 +175,7 @@ Weapons stack by levelling up. Common ones go further.
 | Ashes `material_tiers.ash.tier` | <img src="https://dontstarve.wiki.gg/images/Ashes.png?fa8e86" alt="ash" height="48"> | Common |  | 1 |  |  |
 | Marble `material_tiers.marble.tier` | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="48"> | Rare |  | 10 | Yes |  |
 | Moon Rock `material_tiers.moonrocknugget.tier` | <img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="48"> | Rare |  | 9 | Yes |  |
+| Gold Nugget `material_tiers.goldnugget.tier` | <img src="https://dontstarve.wiki.gg/images/Gold_Nugget.png?f67236" alt="goldnugget" height="48"> | Rare |  | 8 |  |  |
 | Gears `material_tiers.gears.tier` | <img src="https://dontstarve.wiki.gg/images/Gears.png?bb1d64" alt="gears" height="48"> | Rare |  | 7 | Yes |  |
 | Living Log `material_tiers.livinglog.tier` | <img src="https://dontstarve.wiki.gg/images/Living_Log.png?bdc25f" alt="livinglog" height="48"> | Rare |  | 5 |  |  |
 | Steel Wool `material_tiers.steelwool.tier` | <img src="https://dontstarve.wiki.gg/images/Steel_Wool.png?7ec401" alt="steelwool" height="48"> | Rare |  | 3 | Yes |  |
@@ -245,18 +247,23 @@ Weapons stack by levelling up. Common ones go further.
 
 ## Fortress upgrades
 
-5 common, 5 rare, 3 unique. They work for the whole team.
+6 common, 9 rare, 3 unique. They work for the whole team.
 
 | Item | Look | Tier | Change to | What one copy does | Note |
 |---|---|---|---|---|---|
+| Second-Storey Permit `fortress_tiers.tower_blueprints.tier` | <img src="https://dontstarve.wiki.gg/images/Blueprint.png?80b6b5" alt="blueprint" height="48"> | Common |  | The team can upgrade every Ballista Spire to wood. Stand at a tower and press E. It costs 12 logs, 2 gold nuggets. |  |
 | Unionized Catapult Wrench `fortress_tiers.unionized_wrench.tier` | <img src="https://dontstarve.wiki.gg/images/Winona%27s_Catapult.png?9264d6" alt="winona_catapult_item" height="48"> | Common |  | All towers fire 15% faster. |  |
 | Trampoline Battlements `fortress_tiers.trampoline_battlements.tier` | <img src="https://dontstarve.wiki.gg/images/Straw_Roll.png?79f3a2" alt="bedroll_straw" height="48"> | Common |  | Gates and walls kick back every enemy that hits them. More copies kick harder. |  |
 | Beefalo-Wool Insulation `fortress_tiers.beefalo_wool_insulation.tier` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Wool.png?a13eb8" alt="beefalowool" height="48"> | Common |  | Walls, gates and towers have 25% more health. |  |
 | Pointier Ammunition `fortress_tiers.pointier_ammunition.tier` | <img src="https://dontstarve.wiki.gg/images/Stinger.png?79372d" alt="stinger" height="48"> | Common |  | All towers deal 20% more damage. |  |
 | Nosy Lookout `fortress_tiers.nosy_lookout.tier` | <img src="https://dontstarve.wiki.gg/images/Compass.png?35630a" alt="compass" height="48"> | Common |  | All towers reach 15% further. |  |
+| Bombard Cannon Plans `fortress_tiers.bombard_plans.tier` | <img src="../art/bombard_icon.png" alt="st_bombard" height="48"> | Rare |  | The team can rebuild any stone Ballista as a Bombard Cannon: 42 damage to everything near its target. Stand at a tower and press E. |  |
+| Arcane Moon Pylon Plans `fortress_tiers.pylon_plans.tier` | <img src="../art/pylon_icon.png" alt="st_pylon" height="48"> | Rare |  | The team can rebuild any stone Ballista as an Arcane Moon Pylon: 28 damage that jumps to 3 enemies. Stand at a tower and press E. |  |
+| Blade-Whirl Bastion Plans `fortress_tiers.sawkeep_plans.tier` | <img src="../art/sawkeep_icon.png" alt="st_sawkeep" height="48"> | Rare |  | The team can rebuild any stone Ballista as a Blade-Whirl Bastion: 30 damage to everything close to it, very fast. Stand at a tower and press E. |  |
 | Illegal Gate Spikes `fortress_tiers.illegal_gate_spikes.tier` | <img src="https://dontstarve.wiki.gg/images/Tooth_Trap.png?1617ba" alt="trap_teeth" height="48"> | Rare |  | Gates and walls deal 30 damage to enemies that hit them. |  |
 | Night-Shift Masons `fortress_tiers.night_shift_masons.tier` | <img src="https://dontstarve.wiki.gg/images/Hammer.png?f51f0a" alt="hammer" height="48"> | Rare |  | Walls, gates and towers that still stand repair 0.5% of their health every second. |  |
 | Frozen Cannon Grease `fortress_tiers.frozen_cannon_grease.tier` | <img src="https://dontstarve.wiki.gg/images/Ice.png?8c6842" alt="ice" height="48"> | Rare |  | Enemies hit by a tower are 20% slower for 2s. |  |
+| Gunpowder-Filled Torches `fortress_tiers.gunpowder_torches.tier` | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="48"> | Rare |  | A Torch Stand that monsters destroy explodes: 150 damage to every enemy up to 3 squares away in each direction. |  |
 | Sales Stall `fortress_tiers.sales_stall.tier` | <img src="../art/stall_icon.png" alt="st_stall" height="48"> | Rare |  | Opens a stall in the fort that sells logs, rocks and hay for gold. Every purchase raises the price until the next day. |  |
 | Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="48"> | Rare |  | Every 4 seconds, spikes shoot out of gates and walls and deal 13.5 damage to enemies close by. |  |
 | Explosive Rubble `fortress_tiers.explosive_rubble.tier` | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="48"> | Unique |  | A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearby. |  |

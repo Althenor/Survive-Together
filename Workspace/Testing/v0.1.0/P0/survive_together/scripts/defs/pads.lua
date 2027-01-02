@@ -10,7 +10,6 @@ local FORTRESS = {
     tiles = 6,        -- tiles along each side
     floor = "DESERT_DIRT",
     clear = 13,       -- trees and boulders closer than this on both axes are removed
-    box = { dx = 5, dz = -5 }, -- the storage box; the treasure box stands opposite
     stall = { dx = 7, dz = 4.5 }, hearth = { dx = -7, dz = -4.5 }, -- built when somebody picks their card
     spawn = { dx = 0, dz = -5 }, -- where players arrive, in front of the Keep
     pads = {
@@ -27,10 +26,11 @@ local FORTRESS = {
         { type = "WALL",    dx = -12, dz = 5,   rot = 90 },
         { type = "WALL",    dx = -12, dz = -5,  rot = 90 },
         { type = "TOWER",   dx = 11,  dz = 11,  branch = "ballista" },
-        { type = "TOWER",   dx = -11, dz = -11, rot = 180, branch = "pylon" },
-        { type = "TOWER",   dx = 11,  dz = -11, rot = 90, branch = "bombard" },
-        { type = "TOWER",   dx = -11, dz = 11,  rot = 270, branch = "sawkeep" },
+        { type = "TOWER",   dx = -11, dz = -11, rot = 180, branch = "ballista" },
+        { type = "TOWER",   dx = 11,  dz = -11, rot = 90, branch = "ballista" },
+        { type = "TOWER",   dx = -11, dz = 11,  rot = 270, branch = "ballista" },
         { type = "TREASURY", dx = -5, dz = 5 },
+        { type = "STORAGE", dx = 5, dz = -5 },
         { type = "ECONOMY", dx = 4,   dz = 8.5 },
         { type = "ECONOMY", dx = -4,  dz = -8.5 },
         -- Outside the walls: more risk, more income

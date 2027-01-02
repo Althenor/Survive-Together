@@ -151,6 +151,20 @@
       "ballista": { "image": "tower_ballista.png", "foot": [176.25, 390], "views": 8 }
     }
   },
+  "st_tower_ballista_hay": {
+    "scale": 2,
+    "anims": {
+      "ballista": { "image": "tower_ballista_hay.png", "foot": [176.25, 390], "views": 8 },
+      "ruins": { "image": "tower_ruins_hay.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
+  "st_tower_ballista_wood": {
+    "scale": 2,
+    "anims": {
+      "ballista": { "image": "tower_ballista_wood.png", "foot": [176.25, 390], "views": 8 },
+      "ruins": { "image": "tower_ruins_wood.png", "foot": [176.25, 390], "views": 8 }
+    }
+  },
   "st_tower_bombard": {
     "scale": 2,
     "anims": {
@@ -202,11 +216,37 @@
   },
   "st_cleaning_oil": { "icon": "cleaning_oil.png" },
   "st_studded_collar": { "icon": "studded_collar.png" },
-  "st_keep": {
-    "scale": 2,
+  "st_keep_hay": {
+    "scale": 2.6666667,
     "anims": {
-      "keep": {"image": "keep.png", "foot": [255.0, 427.5], "views": 8},
-      "keep_ruin": {"image": "keep_ruin.png", "foot": [255.0, 427.5], "views": 8}
+      "keep": {"image": "keep_hay.png", "foot": [264.375, 461.25], "views": 8},
+      "keep_ruin": {"image": "keep_ruin_hay.png", "foot": [264.375, 461.25], "views": 8}
+    }
+  },
+  "st_keep_mixed": {
+    "scale": 2.6666667,
+    "anims": {
+      "keep": {"image": "keep_mixed.png", "foot": [264.375, 461.25], "views": 8}
+    }
+  },
+  "st_keep_wood": {
+    "scale": 2.6666667,
+    "anims": {
+      "keep": {"image": "keep_wood.png", "foot": [264.375, 461.25], "views": 8},
+      "keep_ruin": {"image": "keep_ruin_wood.png", "foot": [264.375, 461.25], "views": 8}
+    }
+  },
+  "st_keep_stone": {
+    "scale": 2.6666667,
+    "anims": {
+      "keep": {"image": "keep_stone.png", "foot": [264.375, 461.25], "views": 8},
+      "keep_ruin": {"image": "keep_ruin_stone.png", "foot": [264.375, 461.25], "views": 8}
+    }
+  },
+  "st_keep_gold": {
+    "scale": 2.6666667,
+    "anims": {
+      "keep": {"image": "keep_gold.png", "foot": [264.375, 461.25], "views": 8}
     }
   },
   "st_treasury": {
@@ -214,6 +254,55 @@
     "anims": {
       "treasury": {"image": "treasury.png", "foot": [116.25, 120.0], "views": 8},
       "treasury_ruin": {"image": "treasury_ruin.png", "foot": [116.25, 120.0], "views": 8}
+    }
+  },
+  "st_treasury_hut": {
+    "scale": 2,
+    "anims": {
+      "treasury_hut": {"image": "treasury_hut.png", "foot": [180, 240], "views": 8},
+      "treasury_hut_ruin": {"image": "treasury_hut_ruin.png", "foot": [180, 240], "views": 8}
+    }
+  },
+  "st_treasury_stone": {
+    "scale": 2,
+    "anims": {
+      "treasury_stone": {"image": "treasury_stone.png", "foot": [180, 240], "views": 8},
+      "treasury_stone_ruin": {"image": "treasury_stone_ruin.png", "foot": [180, 240], "views": 8}
+    }
+  },
+  "st_treasury_gold": {
+    "scale": 2,
+    "anims": {
+      "treasury_gold": {"image": "treasury_gold.png", "foot": [180, 240], "views": 8},
+      "treasury_gold_ruin": {"image": "treasury_gold_ruin.png", "foot": [180, 240], "views": 8}
+    }
+  },
+  "st_storage": {
+    "scale": 2,
+    "anims": {
+      "storage": {"image": "storage.png", "foot": [116.25, 120.0], "views": 8},
+      "storage_ruin": {"image": "storage_ruin.png", "foot": [116.25, 120.0], "views": 8}
+    }
+  },
+  "st_storage_barn": {
+    "scale": 2,
+    "anims": {
+      "storage_barn": {"image": "storage_barn.png", "foot": [180, 240], "views": 8},
+      "storage_barn_ruin": {"image": "storage_barn_ruin.png", "foot": [180, 240], "views": 8}
+    }
+  },
+  "st_storage_stone": {
+    "scale": 2,
+    "anims": {
+      "storage_stone": {"image": "storage_stone.png", "foot": [180, 240], "views": 8},
+      "storage_stone_ruin": {"image": "storage_stone_ruin.png", "foot": [180, 240], "views": 8}
+    }
+  },
+  "st_storage_gold": {
+    "scale": 2,
+    "anims": {
+      "storage_gold": {"image": "storage_gold.png", "foot": [180, 240], "views": 8},
+      "storage_gold_ruin": {"image": "storage_gold_ruin.png", "foot": [180, 240], "views": 8}
     }
   },
   "st_stall_stand": {
@@ -229,6 +318,10 @@
     }
   },
   "st_stall": { "icon": "stall_icon.png" },
+  "st_ballista": { "icon": "ballista_icon.png" },
+  "st_bombard": { "icon": "bombard_icon.png" },
+  "st_pylon": { "icon": "pylon_icon.png" },
+  "st_sawkeep": { "icon": "sawkeep_icon.png" },
   "st_torch_stand": { "icon": "torch_icon.png" },
   "st_magnifying_glass": { "icon": "magnifying_glass.png" },
   "st_maxwell_dice": { "icon": "maxwell_dice.png" },
@@ -236,6 +329,7 @@
   "st_worn_shoes": { "icon": "worn_shoes.png" },
   "st_hearth": { "icon": "hearth.png" },
   "st_flame_wall": { "icon": "flame_wall.png" },
+  "st_torch_bomb": { "icon": "torch_bomb.png" },
   "st_torch": {
     "scale": 2,
     "anims": {

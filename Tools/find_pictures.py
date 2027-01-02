@@ -36,7 +36,7 @@ def wanted(box):
     ids = {}
     for name, group in (("powerups", "powerups"), ("forge", "gear"), ("weapons", "weapons"), ("weapons", "tools"), ("characters", "passives"), ("characters", "forms")):
         ids.update({x["icon"]: None for x in load(name)[group].values() if "icon" in x})
-    for name, group in (("materials", "materials"), ("equipment", "armour"), ("equipment", "candidates")):
+    for name, group in (("materials", "materials"), ("equipment", "armour"), ("equipment", "candidates"), ("market", "goods")):
         ids.update({k: x["name"] for k, x in load(name)[group].items()})
     ids.update({k: None for k in TITLES})
     return {k: v for k, v in ids.items() if not k.startswith("st_")}  # st_: our own drawings

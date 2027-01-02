@@ -14,7 +14,8 @@ local WEAPON_DATA = require("defs/weapons")
 local ARMOUR = require("defs/equipment").ARMOUR
 local POWERUPS = require("defs/powerups")
 
-local COLUMNS, TILE, STEP = 13, 34, 37
+local COLUMNS, TILE, STEP = 15, 29, 31
+local BELOW_TITLE, AFTER_ROW = 26, 8 -- from a title to the middle of its first tiles, and from the last tiles to the next title
 local START_Y, TOP = 50, 20 -- below the two cards: what the character starts with, then the first title
 local WIDTH = 2 * Card.W + Card.GAP
 local CARD_Y = 160
@@ -46,7 +47,7 @@ local Plan = Class(Widget, function(self, character)
     local y = TOP
     y = self:AddRow("weapon", "Weapons: the first card", Sorted(WEAPON_DATA.WEAPONS, character, function(d) return Rarity.Rank("weapon", d.id) end), y)
     y = self:AddRow("powerup", "Skills: the second card", Sorted(POWERUPS, character, ByRarity), y)
-    self.bottom = self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), y) + 12
+    self.bottom = self:AddRow("powerup", "Fortress: the third card", Sorted(POWERUPS, character, ByRarity, "fortress"), y) + AFTER_ROW
     self.summary = Card.Label(self, CHATFONT, 20, "", Card.GOLD, 0, -206, WIDTH, 48)
     self:LinkTiles()
     self:ShowSummary()
@@ -98,10 +99,10 @@ function Plan:AddRow(kind, title, ids, y)
         local tile = { kind = kind, id = id }
         local info = CardText.Describe(kind, id, 0, false)
         tile.root = Card.Button(self, TILE, TILE, info.colour, function() self:Toggle(tile) end)
-        tile.root:SetPosition((column - (COLUMNS - 1) / 2) * STEP, y - 29 - row * STEP)
+        tile.root:SetPosition((column - (COLUMNS - 1) / 2) * STEP, y - BELOW_TITLE - row * STEP)
         Card.Icon(tile.root.button, info.icon, TILE - 4)
         tile.star = tile.root.button:AddChild(Image("images/global_redux.xml", "star_checked.tex"))
-        tile.star:SetSize(22, 22)
+        tile.star:SetSize(19, 19)
         tile.star:SetPosition(TILE / 2 - 5, TILE / 2 - 5)
         tile.star:SetClickable(false)
         local OnFocus = tile.root.button.ongainfocusfn
@@ -113,7 +114,7 @@ function Plan:AddRow(kind, title, ids, y)
         self.tiles[#self.tiles + 1] = tile
         self:ShowStar(tile)
     end
-    return y - 29 - math.floor((#ids - 1) / COLUMNS) * STEP - TILE / 2 - 12
+    return y - BELOW_TITLE - math.floor((#ids - 1) / COLUMNS) * STEP - TILE / 2 - AFTER_ROW
 end
 
 -- Lets a controller move between the tiles

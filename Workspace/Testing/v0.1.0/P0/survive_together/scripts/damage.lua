@@ -8,6 +8,12 @@ local Fires = require("fires")
 
 local M = {}
 
+-- Rain weakens everything that is fire, whoever it hits
+function M.Rain()
+    local state = TheWorld and TheWorld.state
+    return state and state.israining and TYPES.rain_fire or 1
+end
+
 -- 1 without resistances, 0.7 with 30%, 1.25 with a weakness of 25%. An attack of two types does half of its damage with each.
 local function Factor(id, lists)
     local types = id and TYPES.TYPES[id]
@@ -16,7 +22,7 @@ local function Factor(id, lists)
     for _, kind in ipairs(types) do
         local sum = 0
         for _, list in ipairs(lists) do sum = sum + (list[kind] or 0) end
-        total = total + 1 - math.max(-TYPES.most_weakness, math.min(TYPES.most_resistance, sum))
+        total = total + (1 - math.max(-TYPES.most_weakness, math.min(TYPES.most_resistance, sum))) * (kind == "fire" and M.Rain() or 1)
     end
     return total / #types
 end
@@ -35,8 +41,8 @@ end
 
 -- Walls, gates and towers are hay, wood or stone by their level. Nothing else in the fort resists anything.
 function M.FortFactor(pad_type, tier, id)
-    if pad_type ~= "WALL" and pad_type ~= "GATE" and pad_type ~= "TOWER" then return 1 end
-    return Factor(id, { TYPES.WALLS[tier] or {} })
+    local built = pad_type == "WALL" or pad_type == "GATE" or pad_type == "TOWER"
+    return Factor(id, { built and TYPES.WALLS[tier] or {} })
 end
 
 -- Extra damage an enemy takes from Weaponized Wet Goop, until it wears off

@@ -33,6 +33,7 @@ STEEL = ((214, 215, 212), (164, 165, 166), (112, 112, 117))
 GOLD = ((240, 200, 104), (208, 152, 54), (144, 98, 38))
 RED = ((178, 50, 44), (150, 38, 36), (98, 24, 28))
 BLUE = ((190, 228, 246), (98, 156, 212), (52, 88, 146))
+SLATE = ((126, 138, 152), (92, 103, 118), (60, 68, 82))
 LEATHER = ((126, 80, 56), (102, 64, 44), (68, 42, 32))
 BLACK = ((34, 28, 30),) * 3
 DARKWOOD = ((104, 74, 56), (76, 53, 42), (50, 35, 30))
@@ -386,20 +387,8 @@ def base(s, half=1.25, rows=2, h=.8):
     s.tufts(half, half, 20)
 
 
-def ballista(s):
-    shadow(s, 1.35); base(s)
-    low, high, y0, y1 = 1.0, .74, .9, 3.1
-    corner = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-    for (x, z), (u, w) in zip(corner, corner[1:] + corner[:1]):
-        s.beam((x * low, y0, z * low), (x * high, y1, z * high), .24, WOOD)
-        s.beam((x * low, y0 + .15, z * low), (u * high, y1 - .2, w * high), .13, PLANK, ink=3.4)
-        s.beam((u * low, y0 + .15, w * low), (x * high, y1 - .2, z * high), .13, PLANK, ink=3.4)
-    s.box((0, 3.08, 0), (2.3, .2, 2.3), PLANK)
-    for i in range(1, 6): s.line([(-1.15 + i * .383, 3.28, -1.15), (-1.15 + i * .383, 3.28, 1.15)], 2.2, 1.6)
-    for side in (-1, 1): # a parapet of boards
-        for i in range(5):
-            u, h = -.92 + i * .46, .46 + s.r.uniform(-.05, .05)
-            s.box((u, 3.27, side * 1.08), (.4, h, .13), WOOD if i % 2 else PLANK, ink=3.6); s.box((side * 1.08, 3.27, u), (.13, h, .4), PLANK if i % 2 else WOOD, ink=3.6)
+def crossbow(s):
+    """The weapon on every Ballista Spire: points along (D, D)."""
     s.round((0, 3.27, 0), (0, 3.95, 0), .2, .15, IRON, 8)
     s.beam(out(-1.0, 3.9), out(1.15, 4.25), .24, PLANK)
     arms = [(.55, -1.35), (.84, -.95), (1.0, -.45), (1.04, 0), (1.0, .45), (.84, .95), (.55, 1.35)]
@@ -407,6 +396,66 @@ def ballista(s):
     for side in (-1, 1): s.line([out(.55, 4.24, side * 1.35), out(-.55, 4.14, 0)], 3.4, 3.4)
     s.round(out(-.55, 4.14), out(1.5, 4.5), .06, .06, PALE, 6, ink=3)
     s.round(out(1.45, 4.49), out(1.95, 4.58), .17, .01, STEEL, 4, ink=3.8)
+
+
+def ballista_hay(s):
+    """Level 1: a stack of bales between four poles."""
+    shadow(s, 1.35)
+    block_hay(s, 1.12, 0, 1.75, 1.12); block_hay(s, .98, 1.73, 3.1, .98)
+    for x, z in ((-1, -1), (1, -1), (1, 1), (-1, 1)): s.beam((x * 1.2, 0, z * 1.2), (x * 1.02, 3.35, z * 1.02), .17, WOOD, ink=3.8)
+    s.box((0, 3.08, 0), (2.3, .2, 2.3), PLANK)
+    for i in range(1, 6): s.line([(-1.15 + i * .383, 3.28, -1.15), (-1.15 + i * .383, 3.28, 1.15)], 2.2, 1.6)
+    for side in (-1, 1): # a parapet of small bales
+        for u in (-.72, 0, .72):
+            bale(s, u, 3.27, side * 1.0, .68, .36, .3, 0, s.r.uniform(-.03, .03), STRAW)
+            if u == 0: bale(s, side * 1.0, 3.27, u, .68, .36, .3, math.pi / 2, 0, STRAW)
+    crossbow(s); s.tufts(1.2, 1.2, 26)
+
+
+def ballista_wood(s):
+    """Level 2: planks on a fence of stakes."""
+    shadow(s, 1.35)
+    for i in range(6):
+        u = -1.1 + i * .44
+        for side in (-1, 1):
+            stake(s, u, side * 1.1, .95 + s.r.uniform(-.06, .1), .2)
+            if 0 < i < 5: stake(s, side * 1.1, u, .95 + s.r.uniform(-.06, .1), .2)
+    block_wood(s, .9, 0, 3.1, .9)
+    s.box((0, 3.08, 0), (2.3, .2, 2.3), PLANK)
+    for i in range(1, 6): s.line([(-1.15 + i * .383, 3.28, -1.15), (-1.15 + i * .383, 3.28, 1.15)], 2.2, 1.6)
+    for side in (-1, 1):
+        for i in range(5):
+            u, h = -.92 + i * .46, .44 + s.r.uniform(-.05, .05)
+            s.box((u, 3.27, side * 1.08), (.4, h, .13), WOOD if i % 2 else PLANK, ink=3.6); s.box((side * 1.08, 3.27, u), (.13, h, .4), PLANK if i % 2 else WOOD, ink=3.6)
+    crossbow(s); s.tufts(1.3, 1.3, 18)
+
+
+def ruins_hay(s):
+    shadow(s, 1.2)
+    for x, y, z, t in ((-.5, 0, -.5, .1), (.5, 0, -.6, -.3), (-.6, 0, .5, .6), (.6, 0, .6, -.5), (-.45, .5, -.5, .3), (.15, .5, .1, -.4)): bale(s, x, y, z, .95, .5, .62, t, s.r.uniform(-.12, .12), STRAW)
+    for _ in range(40):
+        x, z = s.r.uniform(-1.4, 1.4), s.r.uniform(-1.4, 1.4); s.line([(x, .04, z), (x + s.r.uniform(-.3, .3), .06, z + s.r.uniform(-.25, .25))], 2, .6)
+    s.beam((1.3, .05, .1), (-.4, 1.7, -.2), .17, WOOD); s.beam((-1.3, .1, .6), (.3, .25, 1.3), .17, WOOD)
+
+
+def ruins_wood(s):
+    shadow(s, 1.2)
+    for x, z, h in ((-1, -1, .9), (-.5, -1, .5), (0, -1, .7), (1, -1, .35), (-1, -.4, .6), (-1, .3, .8), (1, .5, .5), (.3, 1, .4), (1, 1, .95)): stake(s, x, z, h, .2, (.04, 0), True)
+    for _ in range(9):
+        x, z, t, n = s.r.uniform(-.7, .7), s.r.uniform(-.7, .7), s.r.uniform(0, 6.3), s.r.uniform(.5, .85)
+        s.beam((x - n * math.cos(t), .1, z - n * math.sin(t)), (x + n * math.cos(t), s.r.uniform(.2, 1.1), z + n * math.sin(t)), .18, s.r.choice((WOOD, PLANK, DARKWOOD)))
+    s.beam((1.3, .05, .1), (-.4, 1.7, -.2), .2, WOOD); s.tufts(1.2, 1.2, 14)
+
+
+def ballista(s):
+    """Level 3: a stone tower."""
+    shadow(s, 1.35); base(s)
+    block_stone(s, .95, .9, 3.1, .95)
+    s.box((0, 3.06, 0), (2.36, .22, 2.36), SLAB)
+    for i in range(1, 4): u = -1.15 + i * .575; s.line([(u, 3.28, -1.1), (u, 3.28, 1.1)], 2); s.line([(-1.1, 3.28, u), (1.1, 3.28, u)], 2)
+    battlements(s, 1.17, 3.27, .36, 4, .42, STONE)
+    for put in faces(.97): s.line([put(0, 1.5), put(0, 2.15)], 9, 9, INK, .12)
+    crossbow(s)
     for x, z in ((1, 0), (0, 1)): # banners on the two outer sides
         p = [(x * 1.18 + z * u, y, z * 1.18 + x * u) for u, y in ((-.3, 3.2), (.3, 3.2), (.3, 2.45), (0, 2.25), (-.3, 2.45))]
         s.plate(p, (x * .03, 0, z * .03), RED, 3.4)
@@ -550,72 +599,180 @@ def torch(s):
 
 
 WALL_BOX, TOWER_BOX = (-1.3, -3.1, 1.3, .95), (-2.35, -5.2, 2.35, 1.75)
-def battlements(s, half, y, size=.3, n=4, h=.34):
+KEEP_HALF, KEEP_TOP = 2.25, 6.4 # the height of the roof players stand on is also in scripts/lookout.lua
+def battlements(s, half, y, size=.3, n=4, h=.34, colour=SLAB):
     """Merlons along the edge of a square platform."""
     for side in (-1, 1):
         for i in range(n):
             u = -half + size / 2 + i * (2 * half - size) / (n - 1)
-            s.box((u, y, side * (half - size / 2)), (size, h, size), SLAB, ink=3.4)
-            if 0 < i < n - 1: s.box((side * (half - size / 2), y, u), (size, h, size), SLAB, ink=3.4)
+            s.box((u, y, side * (half - size / 2)), (size, h, size), colour, ink=3.4)
+            if 0 < i < n - 1: s.box((side * (half - size / 2), y, u), (size, h, size), colour, ink=3.4)
 
 
-def keep(s):
-    """The Keep: a square tower with four round turrets, a smaller tower on top, and a door to the south."""
-    shadow(s, 2.15)
-    half, top = 1.5, 3.3
-    s.box((0, 0, 0), (3.3, .3, 3.3), SLAB)
-    s.box((0, .28, 0), (2 * half, top - .28, 2 * half), STONE)
-    for side in (-1, 1): # joints between the stones, on all four faces
-        for i in range(1, 8):
-            y = .28 + i * (top - .28) / 8
-            s.line([(-1.1, y, side * 1.5), (1.1, y, side * 1.5)], 2.6); s.line([(side * 1.5, y, -1.1), (side * 1.5, y, 1.1)], 2.6)
-            for k in range(5):
-                u = -1.0 + k * .5 + (.25 if i % 2 else 0); yy = y - (top - .28) / 8
-                if u < 1.1:
-                    s.line([(u, yy, side * 1.5), (u, y, side * 1.5)], 2.2); s.line([(side * 1.5, yy, u), (side * 1.5, y, u)], 2.2)
-    s.box((0, top, 0), (3.3, .2, 3.3), SLAB)
-    battlements(s, 1.62, top + .2, n=5)
-    for x in (-1, 1): # the turrets, with pointed roofs
+def faces(half):
+    """For each of the four sides of a square block: a function from (along, height) to a point on it."""
+    return [f for side in (-1, 1) for f in ((lambda u, y, k=side: (u, y, k * half)), (lambda u, y, k=side: (k * half, y, u)))]
+
+
+def block_hay(s, half, y0, y1, edge):
+    """Bales stacked like bricks, each tied with two ropes."""
+    s.box((0, y0, 0), (2 * half, y1 - y0, 2 * half), HAY, rough=.04)
+    rows = round((y1 - y0) / .58); step = (y1 - y0) / rows
+    for put in faces(half):
+        for i in range(rows):
+            y = y0 + i * step
+            if i: s.line([put(-edge, y), put(0, y + s.r.uniform(-.04, .04)), put(edge, y)], 3.6)
+            n = max(1, round(2 * edge / 1.15))
+            for k in range(-1, n + 1):
+                u, w = -edge + (k + (.5 if i % 2 else 0)) * 2 * edge / n, 2 * edge / n
+                if -edge < u < edge: s.line([put(u, y), put(u + s.r.uniform(-.03, .03), y + step)], 3.4)
+                for f in (.28, .72):
+                    if -edge < u + w * f < edge:
+                        for lift, width, c in ((.05, 4.6, INK), (.06, 2.5, LEATHER[1])): s.line([put(u + w * f, y + .03), put(u + w * f, y + step - .03)], width, width, c, lift)
+            for _ in range(int(edge * 13)): # straws
+                u, v = s.r.uniform(-edge, edge - .25), y + s.r.uniform(.08, .9) * step
+                s.line([put(u, v), put(u + s.r.uniform(.1, .24), v + s.r.uniform(-.05, .05))], 1.6, .5)
+
+
+def block_wood(s, half, y0, y1, edge):
+    """Upright planks held by two beams."""
+    s.box((0, y0, 0), (2 * half, y1 - y0, 2 * half), WOOD)
+    n = round(2 * edge / .34)
+    for put in faces(half):
+        for i in range(1, n):
+            u = -edge + i * 2 * edge / n; s.line([put(u, y0), put(u + s.r.uniform(-.015, .015), y1)], 2.6)
+        for _ in range(n * 2): # grain
+            u, v, h = s.r.uniform(-edge, edge), s.r.uniform(y0 + .1, y1 - .7), s.r.uniform(.25, .6)
+            s.line([put(u, v), put(u + .02, v + h)], 1.6, .5)
+    for y in (y0 + (y1 - y0) * .16, y0 + (y1 - y0) * .78):
+        s.box((0, y, 0), (2 * half + .14, .24, 2 * half + .14), PLANK, ink=4)
+        for put in faces(half + .08):
+            for i in range(0, n, 2): s.line([put(-edge + (i + .5) * 2 * edge / n, y + .12)] * 2, 5, 5)
+
+
+def block_stone(s, half, y0, y1, edge):
+    s.box((0, y0, 0), (2 * half, y1 - y0, 2 * half), STONE)
+    rows = round((y1 - y0) / .38); step = (y1 - y0) / rows
+    for put in faces(half):
+        for i in range(1, rows + 1):
+            y = y0 + i * step
+            if i < rows: s.line([put(-edge, y), put(edge, y)], 2.6)
+            u = -edge + (.26 if i % 2 else 0)
+            while u < edge: s.line([put(u, y - step), put(u, y)], 2.2); u += .52
+
+
+def turret(s, x, z, r, h, kind):
+    """A round corner tower with a pointed roof. Its top is at h + 1.6."""
+    c = lambda y: (x, y, z)
+    ring = lambda y, k, **q: s.line([(x + k * math.cos(t), y, z + k * math.sin(t)) for t in (i * math.pi / 12 for i in range(25))], **q)
+    around = lambda y, k, t: (x + k * math.cos(t), y, z + k * math.sin(t))
+    if kind == "hay":
+        s.round(c(0), c(h), r * 1.06, r, STRAW, 16, rough=.02)
+        for i in range(1, 9):
+            y = i * h / 9
+            for lift, width, col in ((.05, 5, INK), (.07, 2.8, LEATHER[1])): ring(y, r * 1.06 - .04 * y / h, w0=width, w1=width, colour=col, lift=lift)
+        for _ in range(110):
+            t, y = s.r.uniform(0, 6.3), s.r.uniform(.1, h - .3); s.line([around(y, r * 1.05, t), around(y + s.r.uniform(.12, .3), r * 1.04, t + .04)], 1.6, .5)
+        s.round(c(h - .06), c(h + 1.35), r * 1.5, .05, HAY, 16, rough=.03)
+        for i in range(44): # thatch
+            t, f = s.r.uniform(0, 6.3), s.r.uniform(0, .6); k = lambda g: r * 1.5 * (1 - g) + .05 * g
+            s.line([around(h - .06 + 1.41 * f, k(f) * 1.01, t), around(h - .06 + 1.41 * (f + .22), k(f + .22) * 1.01, t)], 2, .7)
+        for i in range(26):
+            t = i * .2417; s.line([around(h - .06, r * 1.5, t), around(h - .06 - s.r.uniform(.07, .17), r * 1.52, t + .02)], 2.2, .6)
+        s.round(c(h + 1.15), c(h + 1.3), .17, .14, LEATHER, 10, ink=2.6)
+    elif kind == "wood":
+        s.round(c(0), c(h), r, r * .96, WOOD, 16)
+        for i in range(16): t = math.pi * i / 8; s.line([around(.05, r * 1.005, t), around(h, r * .97, t)], 2.3)
+        for y in (.5, h * .5, h - .45): s.round(c(y), c(y + .2), r * 1.07, r * 1.06, PLANK, 16, ink=3.4)
+        s.round(c(h - .05), c(h + .12), r * 1.24, r * 1.24, PLANK, 16); s.round(c(h + .1), c(h + 1.4), r * 1.36, .04, DARKWOOD, 16)
+        for i in range(1, 5): # shingles
+            f = i / 5; k = r * 1.36 * (1 - f) + .04 * f; ring(h + .1 + 1.3 * f, k * 1.01, w0=2.6)
+            for j in range(16 - i * 2): t = 2 * math.pi * (j + i * .5) / (16 - i * 2); s.line([around(h + .1 + 1.3 * f, k * 1.01, t), around(h + .1 + 1.3 * (f - .2), (k + r * .264) * 1.01, t)], 2)
+        s.round(c(h + 1.35), c(h + 1.6), .06, .05, PALE, 8, ink=2.4)
+    else:
+        gold = kind == "gold"
+        s.round(c(0), c(.34), .78, .73, SLAB, 16); s.round(c(.3), c(h), .64, .61, STONE, 16)
+        for i in range(1, 12): ring(.3 + i * .39, .635, w0=2.4)
+        if gold: s.round(c(h * .5), c(h * .5 + .2), .7, .7, GOLD, 16, ink=3.4)
+        s.round(c(h - .04), c(h + .2), .78, .78, GOLD if gold else SLAB, 16); s.round(c(h + .18), c(h + 1.4), .84, .03, GOLD if gold else RED, 16)
+        if gold: # tiles on the golden roof
+            for i in range(1, 5): f = i / 5; ring(h + .18 + 1.22 * f, .84 * (1 - f) + .03, w0=2.4)
+        s.round(c(h + 1.35), c(h + 1.57), .06, .06, GOLD, 8, ink=2.4)
+        if gold: s.round(c(h + 1.5), c(h + 1.72), .13, .03, RED, 8, ink=2.4)
+
+
+# What each level of the Keep is made of: the lower block, the turrets, the upper tower, merlons, ledges, and their colours
+KEEPS = {
+    "hay": (block_hay, "hay", block_hay, HAY, PLANK), "mixed": (block_hay, "wood", block_wood, PLANK, PLANK),
+    "wood": (block_wood, "wood", block_wood, PLANK, PALE), "stone": (block_stone, "stone", block_stone, SLAB, SLAB), "gold": (block_stone, "gold", block_stone, SLAB, GOLD),
+}
+
+
+def keep(s, mat):
+    """The Keep: a big square tower with four round turrets, and a broad tower on top whose roof has room for four players. Door to the south."""
+    shadow(s, 3.1)
+    lower, towers, upper, merlon, ledge = KEEPS[mat]
+    half, top, roof, rich = KEEP_HALF, 4.1, KEEP_TOP, mat in ("stone", "gold")
+    s.box((0, 0, 0), (2 * half + .4, .34, 2 * half + .4), SLAB if rich else PLANK if mat == "wood" else DARKWOOD)
+    lower(s, half, .3, top, half - .62)
+    s.box((0, top, 0), (2 * half + .36, .22, 2 * half + .36), ledge)
+    battlements(s, half + .17, top + .22, .34, 7, .38, merlon)
+    for x in (-1, 1):
         for z in (-1, 1):
-            c = lambda y: (x * 1.5, y, z * 1.5)
-            s.round(c(0), c(.3), .56, .52, SLAB, 14); s.round(c(.28), c(3.75), .46, .44, STONE, 14)
-            for i in range(1, 9):
-                y = .28 + i * .385
-                s.line([(x * 1.5 + .455 * math.cos(t), y, z * 1.5 + .455 * math.sin(t)) for t in (k * math.pi / 10 for k in range(21))], 2.4)
-            s.round(c(3.72), c(3.92), .56, .56, SLAB, 14); s.round(c(3.9), c(4.95), .6, .03, RED, 14)
-            s.round(c(4.9), c(5.1), .05, .05, GOLD, 8, ink=2.4)
-            s.line([(x * 1.5 + x * .47, 2.2, z * 1.5), (x * 1.5 + x * .47, 2.75, z * 1.5)], 8, 8, INK, .1)
-            s.line([(x * 1.5, 2.2, z * 1.5 + z * .47), (x * 1.5, 2.75, z * 1.5 + z * .47)], 8, 8, INK, .1)
-    s.box((0, top + .2, 0), (1.75, 1.5, 1.75), STONE) # the upper tower: archers stand here
-    for side in (-1, 1):
-        for i in range(1, 4):
-            y = top + .2 + i * .375
-            s.line([(-.87, y, side * .875), (.87, y, side * .875)], 2.4); s.line([(side * .875, y, -.87), (side * .875, y, .87)], 2.4)
-        for u in (-.38, .38): # arrow slits
-            s.line([(u, top + .55, side * .89), (u, top + 1.15, side * .89)], 9, 9, INK, .1); s.line([(side * .89, top + .55, u), (side * .89, top + 1.15, u)], 9, 9, INK, .1)
-    s.box((0, top + 1.7, 0), (2.05, .18, 2.05), SLAB); battlements(s, 1.02, top + 1.88, .28, 4, .3)
-    s.flag(0, top + 1.88, 0, 1.25)
-    s.plate([(-.5, .3, -1.52), (-.5, 1.3, -1.52), (-.32, 1.62, -1.52), (0, 1.76, -1.52), (.32, 1.62, -1.52), (.5, 1.3, -1.52), (.5, .3, -1.52)], (0, 0, -.07), WOOD, 4.4)
-    for u in (-.25, 0, .25): s.line([(u, .32, -1.6), (u, 1.62, -1.6)], 2.4, 2.4, INK, .1)
-    for y in (.6, 1.15): s.line([(-.47, y, -1.61), (.47, y, -1.61)], 7, 7, IRON[1], .12)
-    s.box((0, .0, -1.85), (1.3, .16, .5), SLAB, ink=3.6)
+            turret(s, x * half, z * half, .64, 4.7, towers)
+            for y in (1.5, 3.2): # arrow slits
+                k = .655 if rich else .69
+                s.line([(x * (half + k), y, z * half), (x * (half + k), y + .6, z * half)], 9, 9, INK, .12); s.line([(x * half, y, z * (half + k)), (x * half, y + .6, z * (half + k))], 9, 9, INK, .12)
+    b = 1.55 # half of the upper tower
+    upper(s, b, top + .22, roof - .2, b)
+    for put in faces(b + (.02 if rich else .1)):
+        for u in (-.85, 0, .85): s.line([put(u, top + .8), put(u, top + 1.4)], 9, 9, INK, .12)
+    s.box((0, roof - .2, 0), (2 * b + .4, .2, 2 * b + .4), ledge)
+    for i in range(1, 5): # the floor the players stand on
+        u = -b - .1 + i * .66; s.line([(u, roof, -b), (u, roof, b)], 1.8)
+        if rich: s.line([(-b, roof, u), (b, roof, u)], 1.8)
+    battlements(s, b + .19, roof, .32, 6, .34, merlon)
+    if mat == "gold": # a gilded cap on every corner of both platforms
+        for h, y in ((half + .02, top + .6), (b + .04, roof + .34)):
+            for x in (-1, 1):
+                for z in (-1, 1): s.round((x * h, y, z * h), (x * h, y + .3, z * h), .17, .03, GOLD, 8, ink=2.8)
+    s.flag(0, roof, 0, 1.7)
+    d = -half - (.02 if rich else .1)
+    s.plate([(-.72, .34, d), (-.72, 1.7, d), (-.46, 2.14, d), (0, 2.32, d), (.46, 2.14, d), (.72, 1.7, d), (.72, .34, d)], (0, 0, -.08), DARKWOOD if mat == "wood" else WOOD, 4.4)
+    for u in (-.45, -.15, .15, .45): s.line([(u, .36, d - .09), (u, 2.1 - abs(u) * .5, d - .09)], 2.4, 2.4, INK, .1)
+    for y in (.75, 1.5): s.line([(-.68, y, d - .1), (.68, y, d - .1)], 8, 8, (GOLD if mat == "gold" else IRON if rich or mat == "wood" else LEATHER)[1], .12)
+    s.round((.5, 1.1, d - .1), (.5, 1.1, d - .16), .08, .08, GOLD, 10, ink=2.4)
+    step = SLAB if rich else PLANK
+    s.box((0, 0, d - .5), (1.9, .18, .7), step, ink=3.6); s.box((0, .16, d - .36), (1.6, .16, .42), step, ink=3.4)
+    if mat == "hay": return s.tufts(half + .2, half + .2, 26)
     for x, z in ((0, 1), (1, 0), (-1, 0)): # long banners on the other sides
-        p = [(x * 1.53 + z * u, y, z * 1.53 + x * u) for u, y in ((-.36, 2.95), (.36, 2.95), (.36, 1.35), (0, 1.05), (-.36, 1.35))]
-        s.plate(p, (x * .04, 0, z * .04), RED, 3.6)
-        m = lambda u, y: (x * 1.6 + z * u, y, z * 1.6 + x * u)
-        s.line([m(0, 2.65), m(0, 1.6)], 7, 7, GOLD[1], .12); s.line([m(-.22, 2.3), m(.22, 2.3)], 7, 7, GOLD[1], .12)
+        e, low = half + (.03 if rich else .12), 0 if rich else .75
+        p = [(x * e + z * u, y, z * e + x * u) for u, y in ((-.52, 3.75), (.52, 3.75), (.52, 1.65 + low), (0, 1.2 + low), (-.52, 1.65 + low))]
+        s.plate(p, (x * .05, 0, z * .05), RED, 3.8)
+        m = lambda u, y: (x * (e + .07) + z * u, y, z * (e + .07) + x * u)
+        s.line([m(0, 3.35), m(0, 1.95 + low)], 9, 9, GOLD[1], .12); s.line([m(-.32, 2.9 + low * .25), m(.32, 2.9 + low * .25)], 9, 9, GOLD[1], .12)
+        if mat == "gold": s.line([m(-.45, 3.68), m(-.45, 1.72), m(0, 1.34), m(.45, 1.72), m(.45, 3.68)], 6, 6, GOLD[1], .12)
 
 
-def keep_ruin(s):
-    shadow(s, 2.1)
-    s.box((0, 0, 0), (3.3, .3, 3.3), SLAB)
-    for x, z, w, d, h in ((-1.25, 0, .5, 2.4, 1.1), (0, 1.25, 2.2, .5, .7), (1.25, .5, .5, 1.3, 1.5), (.7, -1.25, .9, .5, .6)):
-        s.box((x, .28, z), (w, h, d), STONE, rough=.09); s.box((x, .28 + h * .8, z * .9), (w * .8, h * .5, d * .45), STONE, rough=.1)
-    for x, z, h in ((-1, -1, 1.0), (1, -1, .6), (1, 1, 2.1), (-1, 1, 1.5)):
-        s.round((x * 1.5, 0, z * 1.5), (x * 1.5, h, z * 1.5), .52, .44, STONE, 12, rough=.05)
-    rubble(s, [(s.r.uniform(-1.9, 1.9), 0, s.r.uniform(-1.9, 1.9), s.r.uniform(.3, .6), s.r.uniform(.2, .42), s.r.uniform(.3, .5)) for _ in range(24)])
-    s.beam((-.9, .35, -.6), (.9, .9, .5), .2, WOOD); s.beam((.2, .3, 1.0), (1.3, .6, -.9), .16, DARKWOOD)
-    s.round((-.3, .3, .3), (.35, .62, .75), .5, .05, RED, 12)
+def keep_ruin(s, mat):
+    shadow(s, 3.1)
+    wall, slab, roof = {"hay": (HAY, DARKWOOD, STRAW), "wood": (WOOD, PLANK, DARKWOOD), "stone": (STONE, SLAB, RED)}[mat]
+    s.box((0, 0, 0), (4.9, .34, 4.9), slab)
+    for x, z, w, d, h in ((-1.95, 0, .6, 3.4, 1.5), (0, 1.95, 3.2, .6, .9), (1.95, .7, .6, 1.8, 2.1), (1.0, -1.95, 1.3, .6, .8), (-.3, -.2, 1.5, .5, 1.1)):
+        s.box((x, .3, z), (w, h, d), wall, rough=.11); s.box((x, .3 + h * .8, z * .92), (w * .8, h * .5, d * .45), wall, rough=.12)
+    for x, z, h in ((-1, -1, 1.4), (1, -1, .8), (1, 1, 2.9), (-1, 1, 2.0)):
+        s.round((x * 2.25, 0, z * 2.25), (x * 2.25, h, z * 2.25), .73, .62, STRAW if mat == "hay" else wall, 14, rough=.06, colours={1: PALE} if mat == "wood" else {})
+    if mat == "stone": rubble(s, [(s.r.uniform(-2.9, 2.9), 0, s.r.uniform(-2.9, 2.9), s.r.uniform(.35, .7), s.r.uniform(.22, .48), s.r.uniform(.35, .6)) for _ in range(38)])
+    elif mat == "hay":
+        for _ in range(9): bale(s, s.r.uniform(-2.6, 2.6), 0, s.r.uniform(-2.6, 2.6), s.r.uniform(.6, .95), .4, .55, s.r.uniform(-1.5, 1.5), s.r.uniform(-.15, .15), STRAW)
+        for _ in range(60):
+            x, z = s.r.uniform(-3, 3), s.r.uniform(-3, 3); s.line([(x, .04, z), (x + s.r.uniform(-.35, .35), .06, z + s.r.uniform(-.3, .3))], 2, .6)
+    else:
+        for _ in range(17):
+            x, z, t, n = s.r.uniform(-2.3, 2.3), s.r.uniform(-2.3, 2.3), s.r.uniform(0, 6.3), s.r.uniform(.5, .95)
+            s.beam((x - n * math.cos(t), .1, z - n * math.sin(t)), (x + n * math.cos(t), s.r.uniform(.15, .9), z + n * math.sin(t)), .2, s.r.choice((WOOD, PLANK, DARKWOOD)))
+    s.beam((-1.4, .4, -.9), (1.3, 1.3, .8), .24, WOOD); s.beam((.3, .34, 1.5), (2.0, .8, -1.3), .2, DARKWOOD); s.beam((-1.6, .34, 1.2), (.2, .7, 1.5), .17, WOOD)
+    s.round((-.5, .34, .5), (.5, .8, 1.1), .72, .06, roof, 14)
 
 
 def coins(s, spots):
@@ -647,6 +804,233 @@ def treasury_ruin(s):
     s.box((-.2, .2, 0), (.9, .24, .9), DARKWOOD, .2, rough=.06)
     s.beam((-.8, .25, -.4), (.5, .6, .3), .15, WOOD); s.beam((.1, .22, .6), (.85, .35, -.5), .14, PLANK); s.beam((-.6, .24, .55), (.2, .3, .65), .12, WOOD)
     s.box((.55, .2, .1), (.5, .1, .7), PLANK, .7, .5); s.round((.3, .24, -.5), (.62, .26, -.55), .05, .05, IRON, 6)
+
+
+def palisade(s, half, h, gap=0, left=1.0):
+    """A square of short stakes, with an opening to the south. left: the share that still stands."""
+    n = round(2 * half / .3)
+    for i in range(n + 1):
+        u = -half + i * 2 * half / n
+        for x, z in ((u, -half), (u, half), (-half, u), (half, u)):
+            if (abs(x) == half and z == u and abs(u) == half) or (z == -half and abs(x) < gap) or s.r.random() > left: continue # a corner only once
+            stake(s, x, z, h * s.r.uniform(.92, 1.06) * (1 if left == 1 else s.r.uniform(.4, 1)), .125, cut=left < 1)
+    if left == 1:
+        for x in (-half, half): s.box((x, h * .55, 0), (.09, .12, 2 * half), PLANK, ink=2.8)
+        s.box((0, h * .55, half), (2 * half, .12, .09), PLANK, ink=2.8)
+        for x in (-1, 1): s.box((x * (half + gap) / 2, h * .55, -half), (half - gap, .12, .09), PLANK, ink=2.8)
+
+
+def coin_sign(s, x, y, z):
+    s.round((x, y, z), (x, y, z - .07), .2, .2, GOLD, 16, ink=3); s.line([(x, y + .09, z - .08), (x, y - .09, z - .08)], 5, 5, INK, .1)
+
+
+def treasury_hut(s):
+    """Level 2 of the treasure box: a small wooden hut inside a palisade. Door to the south."""
+    shadow(s, 1.65)
+    w, d, low, top = .92, .78, 1.3, 2.25
+    s.box((0, 0, .12), (2 * w + .2, .14, 2 * d + .2), DARKWOOD)
+    s.box((0, .12, .12), (2 * w, low - .12, 2 * d), WOOD)
+    for side in (-1, 1): # planks, and a gable at both ends
+        for i in range(1, 7): x = -w + i * 2 * w / 7; s.line([(x, .14, .12 + side * d), (x, low, .12 + side * d)], 2.4)
+        for i in range(1, 6): z = .12 - d + i * 2 * d / 6; s.line([(side * w, .14, z), (side * w, low, z)], 2.4)
+        for z in (-1, 1): s.box((side * w, .1, .12 + z * d), (.17, low - .05, .17), PLANK, ink=3.2)
+    s.prism([(-w, low, .12 - d), (-w, top, .12), (-w, low, .12 + d)], [(w, low, .12 - d), (w, top, .12), (w, low, .12 + d)], PLANK)
+    for z in (-1, 1): # the roof, as in gable()
+        at = lambda x, f, up=0: (x, top + .1 + up - f * (top - low + .22), .12 + z * f * (d + .24))
+        s.prism([at(-w - .22, 0), at(-w - .22, 1), at(w + .22, 1), at(w + .22, 0)], [at(-w - .22, 0, .1), at(-w - .22, 1, .1), at(w + .22, 1, .1), at(w + .22, 0, .1)], DARKWOOD)
+        for i in range(1, 5):
+            s.line([at(-w - .22, i / 5, .1), at(w + .22, i / 5, .1)], 2.6)
+            for j in range(9): x = -w - .1 + (j + .5 * (i % 2)) * .25; s.line([at(x, i / 5, .1), at(x, (i + 1) / 5, .1)], 1.9)
+    s.box((0, top + .1, .12), (2 * w + .5, .13, .16), PLANK, ink=3)
+    f = .12 - d
+    s.box((0, .12, f - .03), (.62, .95, .07), DARKWOOD, ink=3.6)
+    for y in (.38, .82): s.box((0, y, f - .05), (.64, .09, .08), IRON, ink=2.6)
+    s.box((.17, .55, f - .09), (.15, .17, .07), GOLD, ink=2.6)
+    coin_sign(s, 0, 1.53, f - .01)
+    s.box((1.08, 0, -.55), (.42, .34, .34), WOOD, .3, ink=3.2); s.box((1.08, .33, -.55), (.44, .1, .36), PLANK, .3, ink=3)
+    coins(s, [(s.r.uniform(-.6, .6), .02, s.r.uniform(-1.2, -.85)) for _ in range(7)] + [(1.05, .43, -.55), (1.14, .43, -.5)])
+    palisade(s, 1.45, .95, .55)
+    s.tufts(1.55, 1.55, 14)
+
+
+def gilding(s, w, d, top, pins):
+    """Golden caps on the corner pillars of a building, and with pins small spires above them."""
+    for x in (-1, 1):
+        for z in (-1, 1):
+            s.box((x * w, .2, z * d), (.42, .16, .42), GOLD, ink=3); s.box((x * w, top - .22, z * d), (.42, .16, .42), GOLD, ink=3)
+            if pins: s.round((x * (w + .06), top, z * (d + .06)), (x * (w + .06), top + .2, z * (d + .06)), .13, .11, GOLD, 10, ink=2.6); s.round((x * (w + .06), top + .18, z * (d + .06)), (x * (w + .06), top + .5, z * (d + .06)), .1, .02, GOLD, 10, ink=2.6)
+
+
+def treasury_stone(s, rich=False):
+    """Level 3: a stone strongroom with an iron door, barred windows and a tiled roof. rich, level 4: gilded, like the last level of the Keep."""
+    shadow(s, 1.65)
+    half, low, top = 1.14, 1.95, 3.0
+    s.box((0, 0, 0), (2.9, .22, 2.9), SLAB)
+    block_stone(s, half, .2, low, half)
+    for x in (-1, 1):
+        for z in (-1, 1): s.box((x * half, .2, z * half), (.36, low - .1, .36), SLAB, ink=3.8)
+    s.box((0, low, 0), (2 * half + .42, .17, 2 * half + .42), SLAB)
+    e, y0 = half + .16, low + .16
+    ring = lambda k, y: [(-k, y, -k), (k, y, -k), (k, y, k), (-k, y, k)]
+    s.prism(ring(e, y0), ring(.1, top), GOLD if rich else RED)
+    for i in range(1, 6): # tiles
+        g, k = i / 6, lambda g: e + (.1 - e) * g
+        s.line([(x, y0 + (top - y0) * g, z) for x, _, z in ring(k(g), 0) + ring(k(g), 0)[:1]], 2.4)
+        for j in range(7 - i):
+            u, b = ((j + .5) / (7 - i) * 2 - 1), (i - 1) / 6
+            for x, z in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                p = lambda h: ((x or u) * k(h), y0 + (top - y0) * h, (z or u) * k(h)); s.line([p(b), p(g)], 1.9)
+    s.round((0, top - .06, 0), (0, top + .12, 0), .13, .1, GOLD, 10, ink=2.8); s.round((0, top + .1, 0), (0, top + .34, 0), .1, .02, RED if rich else GOLD, 10, ink=2.6)
+    if rich: gilding(s, half + .1, half + .1, low + .14, half)
+    d = -half
+    s.plate([(-.4, .22, d - .02), (-.4, 1.2, d - .02), (-.22, 1.43, d - .02), (0, 1.5, d - .02), (.22, 1.43, d - .02), (.4, 1.2, d - .02), (.4, .22, d - .02)], (0, 0, -.08), IRON, 4.2)
+    for y in (.5, .95): s.box((0, y, d - .09), (.78, .1, .05), GOLD if rich else STEEL, ink=2.4)
+    for x in (-.3, .3):
+        for y in (.35, .75, 1.18): s.line([(x, y, d - .11)] * 2, 5, 5, INK, .1)
+    s.box((.12, .66, d - .11), (.2, .22, .07), GOLD, ink=2.8); s.line([(.12, .8, d - .2), (.12, .72, d - .2)], 5, 3, INK, .1)
+    coin_sign(s, 0, 1.72, d - .01)
+    for x, z in ((1, 0), (-1, 0), (0, 1)): # barred windows
+        at = lambda u, y, o: (x * (half + o) + z * u, y, z * (half + o) + x * u)
+        s.plate([at(-.3, .95, .01), at(.3, .95, .01), at(.3, 1.45, .01), at(-.3, 1.45, .01)], (x * .03, 0, z * .03), (INK,) * 3, 3.6)
+        for u in (-.15, 0, .15): s.line([at(u, .95, .05), at(u, 1.45, .05)], 5, 5, (GOLD if rich else IRON)[0], .12)
+    s.box((0, 0, d - .5), (1.1, .12, .5), SLAB, ink=3.4)
+    coins(s, [(s.r.uniform(-.9, .9), .22, s.r.choice((-1, 1)) * s.r.uniform(1.25, 1.38)) for _ in range(9)])
+    s.tufts(1.5, 1.5, 12)
+
+
+def treasury_hut_ruin(s):
+    shadow(s, 1.6)
+    s.box((0, 0, .12), (2.0, .14, 1.75), DARKWOOD)
+    for x, z, w, d, h in ((-.85, .1, .14, 1.3, .55), (.1, .88, 1.4, .14, .8), (.88, .5, .14, .6, .35)): s.box((x, .12, z), (w, h, d), WOOD, rough=.08)
+    for a, b, k, c in (((-.9, .15, -.5), (.6, .7, .5), .16, PLANK), ((.9, .15, -.6), (-.3, .5, .6), .15, WOOD), ((-.5, .14, .9), (1.0, .3, .1), .14, DARKWOOD), ((-1.1, .1, .8), (-.1, .9, .3), .13, PLANK)): s.beam(a, b, k, c)
+    palisade(s, 1.45, .8, .55, .55)
+    s.beam((-1.5, .1, -1.0), (-.6, .14, -1.45), .18, WOOD); s.tufts(1.5, 1.5, 12)
+
+
+def treasury_stone_ruin(s, rich=False):
+    shadow(s, 1.6)
+    s.box((0, 0, 0), (2.9, .22, 2.9), SLAB)
+    for x, z, w, d, h in ((-1.0, .2, .4, 1.7, 1.0), (.2, 1.0, 2.0, .4, .7), (1.0, .2, .4, 1.0, .45), (-.8, -1.0, .8, .4, .5)): s.box((x, .2, z), (w, h, d), STONE, rough=.1)
+    rubble(s, [(s.r.uniform(-1.3, 1.3), .2, s.r.uniform(-1.3, 1.3), s.r.uniform(.3, .5), s.r.uniform(.2, .36), s.r.uniform(.3, .45)) for _ in range(16)])
+    s.box((.35, .2, -.55), (.8, .1, 1.1), IRON, .5, .3); s.round((-.3, .3, .3), (.3, .75, .1), .55, .06, GOLD if rich else RED, 4)
+
+
+def gable(s, w, d, low, top, colour, over=.22):
+    """A roof on walls of half width w and half depth d, with rows of shingles. The ridge runs along x."""
+    for z in (-1, 1):
+        at = lambda x, f, up=0: (x, top + .1 + up - f * (top - low + .22), z * f * (d + .24))
+        s.prism([at(-w - over, 0), at(-w - over, 1), at(w + over, 1), at(w + over, 0)], [at(-w - over, 0, .1), at(-w - over, 1, .1), at(w + over, 1, .1), at(w + over, 0, .1)], colour)
+        n = round((2 * w + 2 * over) / .25)
+        for i in range(1, 5):
+            s.line([at(-w - over, i / 5, .1), at(w + over, i / 5, .1)], 2.6)
+            for j in range(n): x = -w - over + (j + .5 * (i % 2)) * .25; s.line([at(x, i / 5, .1), at(x, (i + 1) / 5, .1)], 1.9)
+    s.box((0, top + .1, 0), (2 * w + 2 * over + .06, .13, .16), PLANK, ink=3)
+
+
+def crate(s, x, y, z, size, turn=0, colour=PLANK):
+    at = s.box((x, y, z), (size, size * .9, size), colour, turn, ink=3.6)
+    h, e = size * .9, size / 2 - .05
+    for side in (-1, 1): # a frame and a diagonal board on every side
+        for put in (lambda u, v: at(u, v, side * size / 2), lambda u, v: at(side * size / 2, v, u)):
+            s.line([put(-e, .06), put(e, .06), put(e, h - .06), put(-e, h - .06), put(-e, .06)], 2.4); s.line([put(-e, .06), put(e, h - .06)], 3)
+
+
+def barrel(s, x, z, r=.24, h=.62, y=0):
+    s.round((x, y, z), (x, y + h / 2, z), r * .86, r, WOOD, 12, ink=3); s.round((x, y + h / 2, z), (x, y + h, z), r, r * .86, WOOD, 12, ink=3, colours={1: PALE})
+    for v in (.16, h - .2): s.round((x, y + v, z), (x, y + v + .06, z), r * 1.0, r * 1.0, IRON, 12, ink=2.2)
+
+
+def logs(s, x, y, z, long, rows=2, r=.11):
+    """A stack of logs that lie along x."""
+    for i in range(rows):
+        for j in range(rows - i + 1):
+            c = (y + r + i * r * 1.75, z + (j - (rows - i) / 2) * r * 2.05); s.round((x - long / 2, *c), (x + long / 2, *c), r, r, WOOD, 9, ink=2.8, colours={0: PALE, 1: PALE})
+
+
+def storage(s):
+    """The storage box: crates, a barrel and a stack of logs on a pallet."""
+    shadow(s, .95)
+    s.box((0, 0, 0), (1.7, .14, 1.4), DARKWOOD)
+    crate(s, -.38, .14, .2, .72, .06); crate(s, .42, .14, .26, .6, -.1, WOOD); crate(s, -.3, .79, .2, .5, .3, PALE)
+    barrel(s, .5, -.36, y=.14); logs(s, -.34, .14, -.42, .8)
+    s.tufts(.85, .72, 7)
+
+
+def storage_ruin(s):
+    shadow(s, .95)
+    s.box((0, 0, 0), (1.7, .14, 1.4), DARKWOOD, rough=.05)
+    for a, b, k, c in (((-.7, .18, .3), (.4, .5, .5), .14, PLANK), ((.7, .18, -.4), (-.2, .36, .4), .12, PALE), ((-.6, .17, -.5), (.3, .24, -.3), .13, WOOD)): s.beam(a, b, k, c)
+    s.box((-.45, .14, -.1), (.5, .2, .45), PLANK, .4, rough=.06); s.round((.35, .24, .45), (.72, .26, .2), .2, .22, WOOD, 10, ink=3)
+    s.tufts(.85, .72, 7)
+
+
+def storage_barn(s):
+    """Level 2: a wooden barn, open to the south, with everything stacked inside and a fence of rails."""
+    shadow(s, 1.5)
+    w, d, low, top = 1.2, .85, 1.3, 2.15
+    s.box((0, 0, 0), (2 * w + .1, .12, 2 * d + .1), DARKWOOD)
+    s.box((0, .1, d - .05), (2 * w, low - .1, .1), WOOD)
+    for x in (-1, 1): s.box((x * (w - .05), .1, 0), (.1, low - .1, 2 * d), WOOD)
+    for i in range(1, 9): x = -w + i * 2 * w / 9; s.line([(x, .12, d + .01), (x, low, d + .01)], 2.4)
+    for i in range(1, 6):
+        for x in (-1, 1): z = -d + i * 2 * d / 6; s.line([(x * (w + .005), .12, z), (x * (w + .005), low, z)], 2.4)
+    for x in (-1, 0, 1):
+        s.box((x * w, .08, -d), (.16, low, .16), PLANK, ink=3.2)
+        if x: s.box((x * w, .08, d), (.16, low, .16), PLANK, ink=3.2)
+    s.box((0, low - .12, -d), (2 * w, .15, .14), PLANK, ink=3.2)
+    logs(s, -.62, .12, -.3, .95, 4, .12); crate(s, .35, .12, -.25, .5, .1, PALE); crate(s, .82, .12, -.1, .55, -.1)
+    bale(s, .6, .12, .45, .9, .5, .5)
+    for x in (-w, w): s.prism([(x - .04, low, -d), (x - .04, top, 0), (x - .04, low, d)], [(x + .04, low, -d), (x + .04, top, 0), (x + .04, low, d)], PLANK)
+    gable(s, w, d, low, top, HAY)
+    for x in (-1.5, 1.5): # a fence of rails at both ends
+        for z in (-1.25, 0, 1.25): s.round((x, 0, z), (x, .62, z), .075, .07, WOOD, 8, ink=3, colours={1: PALE})
+        for y in (.24, .46): s.box((x, y, 0), (.07, .1, 2.6), PLANK, ink=2.8)
+    barrel(s, .95, -1.25); barrel(s, -1.0, -1.25, .2, .5)
+    s.tufts(1.5, 1.35, 14)
+
+
+def storage_barn_ruin(s):
+    shadow(s, 1.5)
+    s.box((0, 0, 0), (2.5, .12, 1.8), DARKWOOD)
+    s.box((-.5, .1, .8), (1.3, .7, .1), WOOD, rough=.08); s.box((1.15, .1, .2), (.1, .5, .9), WOOD, rough=.08)
+    for a, b, k, c in (((-1.1, .12, -.7), (.5, .6, .6), .15, PLANK), ((1.1, .12, -.8), (-.2, .4, .3), .14, WOOD), ((-.9, .1, .4), (.9, .3, -.2), .13, DARKWOOD)): s.beam(a, b, k, c)
+    bale(s, .3, .12, .35, .8, .36, .5, .5, .1, STRAW); logs(s, -.5, .12, -.6, .8, 1)
+    for x, z, h in ((-1.5, -1.25, .5), (-1.5, 1.25, .3), (1.5, 0, .6), (1.5, 1.25, .25)): s.round((x, 0, z), (x, h, z), .075, .07, WOOD, 8, ink=3, colours={1: PALE})
+    s.tufts(1.5, 1.35, 14)
+
+
+def storage_stone(s, rich=False):
+    """Level 3: a stone warehouse with a tiled roof and big double doors. rich, level 4: gilded, like the last level of the Keep."""
+    shadow(s, 1.65)
+    w, d, low, top = 1.3, 1.0, 1.55, 2.6
+    s.box((0, 0, 0), (2 * w + .36, .2, 2 * d + .5), SLAB)
+    courses(s, 0, .2, 0, 2 * w, low - .2, 2 * d, 4, 2)
+    for x in (-1, 1):
+        for z in (-1, 1): s.box((x * w, .2, z * d), (.3, low - .2, .3), SLAB, ink=3.6)
+    s.prism([(-w, low, -d), (-w, top, 0), (-w, low, d)], [(w, low, -d), (w, top, 0), (w, low, d)], STONE)
+    gable(s, w, d, low, top, GOLD if rich else RED, .16)
+    if rich:
+        gilding(s, w, d, .2 + low - .2, None)
+        for x in (-1, 1): s.round((x * (w + .1), top - .02, 0), (x * (w + .1), top + .16, 0), .13, .1, GOLD, 10, ink=2.8); s.round((x * (w + .1), top + .14, 0), (x * (w + .1), top + .4, 0), .1, .02, RED, 10, ink=2.6)
+    f = -d
+    s.box((0, .2, f - .02), (1.16, 1.08, .09), DARKWOOD, ink=3.8)
+    for x in (-.29, .29):
+        for u in (-.14, .0, .14): s.line([(x + u, .24, f - .075), (x + u, 1.24, f - .075)], 2)
+        for y in (.42, .98): s.box((x, y, f - .05), (.5, .09, .08), GOLD if rich else IRON, ink=2.4)
+    s.line([(0, .2, f - .08), (0, 1.28, f - .08)], 4.4, 4.4, INK, .1); s.box((0, 1.28, f - .03), (1.4, .16, .14), GOLD if rich else SLAB, ink=3.4)
+    for x in (-1, 1): # crates and a barrel by the doors, loopholes in the gables
+        s.line([(x * (w + .01), low + .25, 0), (x * (w + .01), low + .6, 0)], 9, 9, INK, .12); s.line([(x * (w + .01), .8, 0), (x * (w + .01), 1.2, 0)], 9, 9, INK, .12)
+    crate(s, 1.0, .2, -1.18, .42, .15); barrel(s, -1.0, -1.18, .2, .5, .2)
+    for x in (-.7, 0, .7): s.line([(x, .85, d + .01), (x, 1.2, d + .01)], 9, 9, INK, .12)
+    s.tufts(1.5, 1.3, 12)
+
+
+def storage_stone_ruin(s, rich=False):
+    shadow(s, 1.65)
+    s.box((0, 0, 0), (2.96, .2, 2.5), SLAB)
+    for x, z, a, b, h in ((-1.2, .1, .35, 1.6, .9), (.3, .9, 2.0, .35, 1.2), (1.2, -.3, .35, .9, .5), (-.8, -.95, .7, .35, .4)): s.box((x, .2, z), (a, h, b), STONE, rough=.1)
+    rubble(s, [(s.r.uniform(-1.3, 1.3), .2, s.r.uniform(-1.1, 1.1), s.r.uniform(.3, .5), s.r.uniform(.2, .36), s.r.uniform(.3, .45)) for _ in range(13)])
+    s.box((.2, .22, -.2), (1.3, .1, .8), GOLD if rich else RED, .4, .25); s.beam((-.9, .2, -.6), (.6, .9, .6), .15, WOOD); crate(s, .9, .2, .3, .42, .5)
 
 
 def stall(s, turned=0):
@@ -701,12 +1085,20 @@ for m, (mat, fn) in enumerate((("hay", wall_hay), ("wood", wall_wood), ("stone",
     for k, kind in enumerate(("full", "hurt", "broken", "post", "gate", "open")):
         JOBS[f"wall_{mat}_{kind}"] = (fn, (kind,), WALL_BOX, 4, 10 * m + k + 1) # the same from both sides: 4 views are enough
 for k, fn in enumerate((ballista, bombard, pylon, sawkeep, ruins)): JOBS["tower_" + fn.__name__] = (fn, (), TOWER_BOX, 8, 40 + k)
+for k, fn in enumerate((ballista_hay, ballista_wood, ruins_hay, ruins_wood)): JOBS["tower_" + fn.__name__] = (fn, (), TOWER_BOX, 8, 70 + k)
 
 JOBS["torch"] = (torch, (), (-1.05, -2.25, 1.05, .8), 8, 50)
-KEEP_BOX, BOX_BOX, STALL_BOX = (-3.4, -5.7, 3.4, 2.3), (-1.55, -1.6, 1.55, 1.1), (-2.3, -3.3, 2.3, 1.6)
-JOBS["keep"], JOBS["keep_ruin"] = (keep, (), KEEP_BOX, 8, 60), (keep_ruin, (), KEEP_BOX, 8, 61)
+KEEP_BOX, BOX_BOX, STALL_BOX = (-4.7, -8.2, 4.7, 3.6), (-1.55, -1.6, 1.55, 1.1), (-2.3, -3.3, 2.3, 1.6)
+for m in KEEPS: JOBS["keep_" + m] = (keep, (m,), KEEP_BOX, 8, 60)
+for m in ("hay", "wood", "stone"): JOBS["keep_ruin_" + m] = (keep_ruin, (m,), KEEP_BOX, 8, 61)
 JOBS["treasury"], JOBS["treasury_ruin"] = (treasury, (), BOX_BOX, 8, 62), (treasury_ruin, (), BOX_BOX, 8, 63)
+HUT_BOX = (-2.4, -3.2, 2.8, 1.6) # wider on the right, for the shadow
+for k, fn in enumerate((treasury_hut, treasury_stone, treasury_hut_ruin, treasury_stone_ruin, storage_barn, storage_stone, storage_barn_ruin, storage_stone_ruin)): JOBS[fn.__name__] = (fn, (), HUT_BOX, 8, 80 + k)
+for k, (name, fn) in enumerate({"treasury_gold": treasury_stone, "treasury_gold_ruin": treasury_stone_ruin, "storage_gold": storage_stone, "storage_gold_ruin": storage_stone_ruin}.items()): JOBS[name] = (fn, (True,), HUT_BOX, 8, 88 + k)
+JOBS["storage"], JOBS["storage_ruin"] = (storage, (), BOX_BOX, 8, 88), (storage_ruin, (), BOX_BOX, 8, 89)
 JOBS["stall"], JOBS["stall_icon"] = (stall, (), STALL_BOX, 8, 64), (stall, (math.radians(35),), (-2.1, -3.1, 2.1, 1.1), 1, 64)
+for k, fn in enumerate((ballista, bombard, pylon, sawkeep)): JOBS[fn.__name__ + "_icon"] = (fn, (), TOWER_BOX, 1, 40 + k) # for the cards
+SHRINK = {n: .75 for n in JOBS if n.startswith("keep")} # so that all eight sides fit on one sheet of 2048
 JOBS["smoker"] = (smoker, (), (-1.6, -2.4, 1.6, 1.0), 1, 65)
 
 
@@ -726,5 +1118,7 @@ if __name__ == "__main__":
         views = [images[n, v] for v in range(JOBS[n][3])]
         strip = Image.new("RGBA", (views[0].width * len(views), views[0].height))
         for i, im in enumerate(views): strip.paste(im, (i * im.width, 0))
+        k = SHRINK.get(n, 1)
+        if k < 1: strip = strip.resize((round(views[0].width * k) * len(views), round(views[0].height * k)), Image.LANCZOS)
         strip.save(OUT / f"{n}.png")
     print(f"drew {len(wanted)} pieces, {len(jobs)} views")

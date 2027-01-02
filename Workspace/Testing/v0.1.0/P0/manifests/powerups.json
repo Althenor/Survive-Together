@@ -371,6 +371,15 @@
       "rubble_damage": 180,
       "rubble_radius": 5
     },
+    "gunpowder_torches": {
+      "name": "Gunpowder-Filled Torches",
+      "icon": "st_torch_bomb",
+      "group": "fortress",
+      "flavor": "Light the top. Only the top.",
+      "max_copies": 3,
+      "torch_blast_damage": 150,
+      "torch_blast_squares": 3
+    },
     "cosy_hearth": {
       "name": "Cosy Hearth",
       "icon": "st_hearth",
@@ -383,7 +392,35 @@
       "icon": "st_stall",
       "group": "fortress",
       "flavor": "Supply, demand, and a very smug pig.",
-      "max_copies": 3
+      "max_copies": 6
+    },
+    "tower_blueprints": {
+      "name": "Second-Storey Permit",
+      "icon": "blueprint",
+      "group": "fortress",
+      "flavor": "Stamped twice, read never.",
+      "max_copies": 2
+    },
+    "bombard_plans": {
+      "name": "Bombard Cannon Plans",
+      "icon": "st_bombard",
+      "group": "fortress",
+      "flavor": "Step one: stand back.",
+      "max_copies": 1
+    },
+    "pylon_plans": {
+      "name": "Arcane Moon Pylon Plans",
+      "icon": "st_pylon",
+      "group": "fortress",
+      "flavor": "The moon signed it in invisible ink.",
+      "max_copies": 1
+    },
+    "sawkeep_plans": {
+      "name": "Blade-Whirl Bastion Plans",
+      "icon": "st_sawkeep",
+      "group": "fortress",
+      "flavor": "Please keep your sleeves rolled up.",
+      "max_copies": 1
     },
     "pop_up_spikes": {
       "name": "Pop-Up Spikes",

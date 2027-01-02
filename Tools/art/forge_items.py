@@ -36,6 +36,24 @@ def torch():
     b=[(-36,-38),(36,-39),(27,-16),(15,-8),(-15,-8),(-27,-16)]; s.fill(b,IROND); s.fill([(-32,-36),(-12,-36),(-12,-10),(-25,-17)],IRON); s.outline(b,5.6)
     for x,y in((-24,-26),(-12,-25),(0,-25),(12,-25),(24,-26),(-15,-15),(-3,-15),(9,-15)): s.dot(x,y,2.9,(240,154,48,255))
     s.shape([(-40,-44),(40,-45),(39,-36),(-39,-35)],IRON,4.6); s.stroke([(-34,-41),(8,-42)],2,1,IRONL); return s
+def torch_bomb():
+    """Gunpowder-Filled Torches: the Torch Stand in the middle of its own explosion."""
+    import math
+    s=Pen((-92,-100,92,84),29); R,O,Y=(196,66,34,255),(240,150,48,255),(252,226,136,255)
+    def burst(n,out,inn,cy,turn=0): return [(math.cos(math.pi*k/n+turn)*(out if k%2==0 else inn)*(1+.13*math.sin(k*2.3)),cy+math.sin(math.pi*k/n+turn)*(out if k%2==0 else inn)*(.92+.1*math.cos(k*1.7))) for k in range(2*n)]
+    s.shape(burst(11,84,54,-8),R,6.4); s.fill(burst(11,66,43,-8,.1),O); s.fill(burst(10,48,31,-10,.2),Y)
+    CL=(214,196,158,255)
+    for a,b in(((-36,62),(18,-12)),((40,58),(-17,-14)),((3,68),(2,-12))): s.stroke([a,b],12.5,11,jit=.5); s.stroke([a,b],6.6,5.6,DWOOD,jit=.3); s.stroke([(a[0]-1.4,a[1]-2),(b[0]-1.4,b[1]-2)],2,1.4,DWOODL,jit=.3)
+    s.shape([(-13,4),(14,3),(13,16),(-12,17)],CL,4.6); s.stroke([(-11,10),(12,9)],2.4,2)
+    b=[(-32,-34),(32,-35),(24,-14),(13,-5),(-13,-5),(-24,-14)]; s.fill(b,IROND); s.fill([(-28,-32),(-10,-32),(-10,-7),(-22,-15)],IRON); s.outline(b,5.6)
+    s.shape([(-36,-40),(36,-41),(35,-32),(-35,-31)],IRON,4.6)
+    s.fill(curve([(-25,-40),(-18,-56),(-3,-62),(13,-58),(25,-41)],8),(60,54,56,255)); s.outline(curve([(-25,-40),(-18,-56),(-3,-62),(13,-58),(25,-41)],8),5)      # a heap of gunpowder
+    for x,y in((-12,-50),(-2,-54),(8,-49),(-5,-46),(14,-47)): s.dot(x,y,1.9,(128,120,118,255))
+    s.stroke(curve([(4,-60),(10,-72),(22,-74),(28,-84)],6),6.4,5.6); s.stroke(curve([(4,-60),(10,-72),(22,-74),(28,-84)],6),2.6,2.2,CL)                          # the fuse
+    for k in range(8): s.stroke([(30+math.cos(k*.785)*5,-86+math.sin(k*.785)*5),(30+math.cos(k*.785)*11,-86+math.sin(k*.785)*11)],2.8,1.6,jit=.3)
+    s.dot(30,-86,4.6,Y)
+    for x,y in((-78,-62),(74,-44),(-82,30),(80,34),(-52,-88)): s.fill([(x-5,y-3),(x+4,y-5),(x+6,y+3),(x-3,y+5)],INK); s.fill([(x-2,y-1),(x+2,y-2),(x+3,y+1),(x-1,y+2)],O)
+    return s
 def magnifier():
     """Comically Large Magnifying Glass."""
     s=Pen((-76,-77,82,82),61); G,GD,GW=(170,204,206,255),(118,158,166,255),(232,244,240,255)

@@ -28,14 +28,16 @@ local function Pools() return { common = {}, rare = {}, unique = {} } end
 
 -- Mostly the next level of a weapon the player has, sometimes a new one of a rolled tier.
 -- Once nothing is left: more damage with everything (full = true).
-function M.Weapon(levels, character, random, odds)
+-- rejected: { [weapon id] = true } for those the player never wants to see again.
+function M.Weapon(levels, character, random, odds, rejected)
+    rejected = rejected or {}
     local upgrades, new, pools, owned = {}, {}, Pools(), 0
     for _, id in ipairs(WEAPON_IDS) do
         local level, def = levels[id] or 0, WEAPON_DATA.WEAPONS[id]
         if level > 0 then
             owned = owned + 1
-            if level < def.max_level then upgrades[#upgrades + 1] = id end
-        elseif def.only == nil or def.only == character then
+            if level < def.max_level and not rejected[id] then upgrades[#upgrades + 1] = id end
+        elseif not rejected[id] and (def.only == nil or def.only == character) then
             new[#new + 1] = id
             table.insert(pools[Rarity.Of("weapon", id)], id)
         end
@@ -83,10 +85,16 @@ function M.Powerup(fortress, unlocked, random, odds, copies)
 end
 
 -- levels: { [weapon id] = level }. unlocked, copies: function(powerup id). odds: an entry of ODDS in defs/rarity.lua.
--- random: 0 to 1, math.random unless given
-function M.Roll(levels, character, unlocked, copies, odds, random)
+-- random: 0 to 1, math.random unless given. rejected: see M.Weapon. Where no skill or upgrade is left, there is a stack of materials.
+function M.Roll(levels, character, unlocked, copies, odds, random, rejected)
     random = random or math.random
-    return { M.Weapon(levels, character, random, odds), M.Powerup(false, unlocked, random, odds, copies), M.Powerup(true, unlocked, random, odds, copies) }
+    local function Powerup(fortress) return M.Powerup(fortress, unlocked, random, odds, copies) or { kind = "supply", id = Any(M.SUPPLIES, random), amount = M.SupplySize(1, random()) } end
+    return { M.Weapon(levels, character, random, odds, rejected), Powerup(false), Powerup(true) }
+end
+
+-- Whether a player may turn this card down for good: weapons, skills and fortress upgrades, but not healing, gems, materials or plain damage
+function M.CanReject(card)
+    return (card.kind == "weapon" or card.kind == "powerup") and not card.full and not card.slots_full
 end
 
 M.SUPPLIES = { "log", "rocks", "flint", "twigs", "cutgrass" }

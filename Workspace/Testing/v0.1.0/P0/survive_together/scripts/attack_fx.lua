@@ -1,6 +1,7 @@
 -- scripts/attack_fx.lua
 -- Client-only attack visuals: a shot that flies from attacker to target, or a slash. Damage is already dealt by the server.
 
+local Lookout = require("lookout")
 local FIREWALL = require("defs/powerups").unlicensed_firewall
 local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
 local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
@@ -33,9 +34,10 @@ local FX = {
     morning_star       = { sweep = "st_morning_star", arc = 360 },
 
     ballista = With(DART, { scale = 1.8 }),
-    keep     = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.4, from = 4.6 }, -- from: it leaves from the top
+    keep     = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.4 },
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
     pylon    = With(GUNSHOT, { colour = { 0.45, 0.70, 1.0 }, scale = 0.9 }),
+    gunpowder_torches = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.8 },
     explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
     commitment_issues = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.1, delay = 0.3 }, -- once the arrow has landed
     holy_smackdown = { smite = true }, -- a golden ring and a flash of light
@@ -342,7 +344,8 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.ground then
         fx.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
     end
-    fx.Transform:SetPosition(sx, spec.from or SHOT_HEIGHT, sz)
+    local from = Lookout.ShotHeight(sx, sz) or SHOT_HEIGHT
+    fx.Transform:SetPosition(sx, from, sz)
     if spec.upright then -- drawn pointing up, like the hand-held art
         fx.Transform:SetRotation(-math.deg(math.atan2(tz - sz, tx - sx)) - 90)
     else
@@ -359,7 +362,7 @@ function M.Play(id, sx, sz, tx, tz, now)
             fx:Remove()
         else
             local t = elapsed / flight
-            fx.Transform:SetPosition(sx + dx * t, (spec.from or SHOT_HEIGHT) * (1 - t) + SHOT_HEIGHT * t, sz + dz * t)
+            fx.Transform:SetPosition(sx + dx * t, from * (1 - t) + SHOT_HEIGHT * t, sz + dz * t)
         end
     end)
 end

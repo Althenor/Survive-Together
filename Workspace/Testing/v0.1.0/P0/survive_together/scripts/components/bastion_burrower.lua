@@ -1,11 +1,12 @@
 -- scripts/components/bastion_burrower.lua
 -- The Butcher Mole. Tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again.
--- Nothing can hit it below ground. Above ground it stays in its hole. It cannot get into the fortress: it digs around it,
--- leaves everyone inside alone, and gives up after a while when nobody comes out.
+-- Nothing can hit it below ground. Above ground it stays in its hole. It also digs into the fortress, and each wall, gate or tower
+-- it digs under falls down. It never harms the Keep, and it gives up after a while when there is nobody it can reach.
 -- horde_unit calls Update, so stuns work as on every other enemy.
 
 local RULES = require("defs/enemies").AMBUSH
 local Ambush = require("ambush")
+local Walls = require("walls")
 
 local SOUND = "dontstarve_DLC001/creatures/mole/"
 local BURST_TIME, DIVE_TIME = 0.6, 1.1 -- the animations take 0.93s and 2s and are sped up to this
@@ -47,6 +48,7 @@ end
 local ENTER = {
     dig = function(self)
         self:SetBelow(true)
+        self.from = nil
         self:Play("walk_loop", true)
         self.inst.SoundEmitter:PlaySound(SOUND .. "move", "move")
     end,
@@ -64,8 +66,8 @@ local ENTER = {
         self:Play("enter", false, BURST_TIME)
         self.rounds = self.rounds + 1
         local damage = RULES.burst_damage * self.unit.attack_damage / self.unit.stats.attack_damage
-        for _, player in ipairs(Ambush.Outside(AllPlayers)) do
-            if self:Distance(player) <= RULES.burst_radius then self.unit:Hurt(player, damage) end
+        for _, player in ipairs(Ambush.Hunted(AllPlayers)) do
+            if self:Distance(player) <= RULES.burst_radius and not self:Walled(player) then self.unit:Hurt(player, damage) end
         end
     end,
     up = function(self)
@@ -87,10 +89,29 @@ function Burrower:Distance(other)
     return math.sqrt(self.inst:GetDistanceSqToInst(other))
 end
 
--- Stays on one player until they die or get inside the fortress, then takes the nearest other
+-- Its claws do not reach through a wall
+function Burrower:Walled(player)
+    local x, _, z = self.inst.Transform:GetWorldPosition()
+    local px, _, pz = player.Transform:GetWorldPosition()
+    return Walls.Between(x, z, px, pz) ~= nil
+end
+
+-- What it has dug under since the last time falls down
+function Burrower:Undermine(x, z)
+    local from = self.from or { x, z }
+    self.from = { x, z }
+    local pad = Walls.Between(from[1], from[2], x, z, true)
+    if pad == nil then return end
+    local bp = pad.components.bastion_pad
+    TheNet:Announce(string.format("The Butcher Mole brings down a %s!", string.lower(bp:GetName())))
+    bp:TakeDamage(1e6, nil, "butcher_mole")
+    ShakeAllCameras(CAMERASHAKE.FULL, 0.5, 0.03, 0.6, self.inst, 25)
+end
+
+-- Stays on one player until they die or climb the Keep, then takes the nearest other
 function Burrower:GetTarget()
     local best, best_d
-    for _, player in ipairs(Ambush.Outside(AllPlayers)) do
+    for _, player in ipairs(Ambush.Hunted(AllPlayers)) do
         if player == self.target then return player, self:Distance(player) end
         local d = self:Distance(player)
         if best_d == nil or d < best_d then best, best_d = player, d end
@@ -103,7 +124,7 @@ local UPDATE = {
     dig = function(self, dt)
         local target, dist = self:GetTarget()
         self.alone = target == nil and (self.alone or 0) + dt or 0
-        if self.alone >= RULES.wait_outside or self.rounds >= RULES.ambush_rounds then
+        if self.alone >= RULES.wait_alone or self.rounds >= RULES.ambush_rounds then
             self.inst:Remove()
             return
         end
@@ -116,11 +137,14 @@ local UPDATE = {
         local x, _, z = target.Transform:GetWorldPosition()
         if self.time > DIG_LIMIT then
             self.time = 0
-            local nx, nz = Ambush.FindLand(x, z, 4, 6)
-            if nx then self.inst.Transform:SetPosition(nx, 0, nz) end
+            local nx, nz = Ambush.FindLand(x, z, 4, 6, Walls.Inside(x, z))
+            if nx then
+                self.inst.Transform:SetPosition(nx, 0, nz)
+                self.from = nil
+            end
         end
         local mx, _, mz = self.inst.Transform:GetWorldPosition()
-        x, z = Ambush.Steer(mx, mz, x, z)
+        self:Undermine(mx, mz)
         self.inst:FacePoint(x, 0, z)
         self.inst.Physics:SetMotorVelOverride(RULES.dig_speed * self:Rage(), 0, 0)
         self.dust = self.dust - dt
@@ -137,7 +161,7 @@ local UPDATE = {
     end,
     up = function(self, dt)
         local target, dist = self:GetTarget()
-        local near = target ~= nil and dist <= self.unit.attack_range
+        local near = target ~= nil and dist <= self.unit.attack_range and not self:Walled(target)
         self.cooldown, self.lost = self.cooldown - dt, near and 0 or self.lost + dt
         if self.strike then
             self.strike = self.strike - dt

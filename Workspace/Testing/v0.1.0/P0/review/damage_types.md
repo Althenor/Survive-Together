@@ -11,9 +11,9 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Type | What it is | Weapons | Skills and traits | Fortress | Monsters |
 |---|---|---|---|---|---|
 | Blade | Swords, axes and claws | Iron Broadsword, Halberd, Werewolf claws | None yet | Blade-Whirl Bastion | Butcher Mole |
-| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble | Clockwork Knight |
+| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble, Gunpowder-Filled Torches | Clockwork Knight |
 | Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes, Fortress Keep | Spider, Spider Warrior, Hound |
-| Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon | None yet |
+| Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon, Gunpowder-Filled Torches | None yet |
 | Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | Crawling Horror |
 
 Skills that add shots, jumps or swings to a weapon have the type of that weapon. This is separate from the weapon's school (Sword, Bow, Gun, Magic), which still decides which skills work with it.
@@ -54,6 +54,7 @@ Plus means less damage taken, minus means more. Empty means normal damage.
 2. All resistances of the target to this type are added up, and kept between 90% and -50%.
 3. The damage is multiplied by (1 - that sum).
 4. An attack with two types deals half of its damage with each.
+5. While it rains, all fire damage is multiplied by 0.5. Walls burn slower at the same rate, and lose less when a neighbour burns down.
 
 Example: Willow in a Log Suit resists 65% of fire, because the wood burns.
 
@@ -74,16 +75,17 @@ It compares with monsters without resistances, if only one type of damage is use
 | Clockwork Knight | -30% | +30% | -30% | -30% | +30% |
 | Butcher Mole | +0% | -25% | +0% | +20% | +0% |
 
-### Limits
+### Limits and rain
 
 `rules.rules`
 
-All resistances of a target to one type are added up first, for example from the character and every worn piece. Then these limits apply.
+All resistances of a target to one type are added up first, for example from the character and every worn piece. Then these limits apply. Rain weakens fire from every side: weapons, skills, towers, burning, campfires and burning walls.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Most resistance `most_resistance` | 90% |  | Nobody is ever immune to a type |
 | Most weakness `most_weakness` | 50% |  | Extra damage taken, at most |
+| Fire damage in the rain `rain_fire` | 0.5 |  | Multiplies all fire damage while it rains |
 
 ## Weapons: the type of their attacks
 
@@ -126,7 +128,8 @@ All resistances of a target to one type are added up first, for example from the
 | Gate spikes `fortress_types.GATE.type` | <img src="../art/preview/wall_stone_gate.png" alt="wall_stone_gate" height="48"> | Piercing |  |  |
 | Pop-Up Spikes `fortress_types.pop_up_spikes.type` | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="48"> | Piercing |  |  |
 | Explosive Rubble `fortress_types.explosive_rubble.type` | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="48"> | Blunt |  |  |
-| Fortress Keep `fortress_types.keep.type` | <img src="../art/preview/keep.png" alt="keep" height="48"> | Piercing |  |  |
+| Gunpowder-Filled Torches `fortress_types.gunpowder_torches.type` | <img src="../art/torch_bomb.png" alt="st_torch_bomb" height="48"> | Blunt and fire |  |  |
+| Fortress Keep `fortress_types.keep.type` | <img src="../art/preview/keep_stone.png" alt="keep_stone" height="48"> | Piercing |  |  |
 
 ## Monsters: the type of their attacks
 

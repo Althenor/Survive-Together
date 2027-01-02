@@ -8,7 +8,7 @@ local GOODS = require("defs/market").GOODS
 local RULES = require("defs/market").RULES
 local WEIGHTS = require("defs/materials").WEIGHTS
 
-local COLUMNS = 4
+local COLUMNS, SCALE = 6, 0.64
 local ROWS = math.ceil(#Market.ORDER / COLUMNS)
 local PANEL_W = COLUMNS * (Card.W + Card.GAP) + 26
 local PANEL_H = ROWS * (Card.H + Card.GAP) + 74
@@ -39,6 +39,7 @@ function Panel:Open()
     self.shown = Shown(stall)
     self.root = self:AddChild(Widget("stall_root"))
     self.root:SetPosition(0, 40)
+    self.root:SetScale(SCALE)
     Card.Box(self.root, PANEL_W, PANEL_H, { 0.05, 0.04, 0.03, 0.88 })
     Card.Label(self.root, HEADERFONT, 32, "SALES STALL", Card.CREAM, 0, PANEL_H / 2 - 24, PANEL_W, 36)
     Card.Label(self.root, CHATFONT, 20, "Every purchase raises the price until dawn. E closes.", Card.CREAM, 0, PANEL_H / 2 - 48, PANEL_W, 22)

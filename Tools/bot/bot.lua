@@ -88,7 +88,7 @@ function steps.fortress()
     check("the fort has 36 floor tiles", floor == 36, floor)
     local portal = TheSim:FindFirstEntityWithTag("multiplayer_portal")
     check("players arrive in front of the Keep, where DST's portal is hidden", portal ~= nil and portal:GetDistanceSqToPoint(ax, 0, az - 5) < 0.01 and portal.entity:IsVisible() == false)
-    check("the treasure box stands opposite the storage box", find_pad("TREASURY", -5, 5) ~= nil and world.bastion_box:GetDistanceSqToPoint(ax + 5, 0, az - 5) < 0.01)
+    check("the treasure box stands opposite the storage box", find_pad("TREASURY", -5, 5) ~= nil and find_pad("STORAGE", 5, -5) ~= nil and world.bastion_box == find_pad("STORAGE").inst)
 end
 
 -- Every look of every part of the fort, in the real engine: the animation plays, and the build has its picture
@@ -107,7 +107,7 @@ function steps.fort_art()
         end
     end
     for _, kind in ipairs({ "ECONOMY", "CITADEL" }) do
-        for tier = 0, 3 do
+        for tier = 0, 5 do
             local art = PadArt.Get(kind, tier, false)
             try(art.build, art.bank, art.anim)
         end
@@ -115,7 +115,7 @@ function steps.fort_art()
     for kind, pieces in pairs(PadArt.PIECES) do
         for _, piece in ipairs(pieces) do
             for _, branch in ipairs({ "ballista", "bombard", "pylon", "sawkeep" }) do
-                for tier = 0, 3 do
+                for tier = 0, kind == "CITADEL" and 5 or 3 do
                     for state = 0, 3 do
                         local build, anim, views = PadArt.GetPiece(kind, piece, branch, tier, state == 2, state == 1, state == 3)
                         for view = 0, views - 1 do try(build, build, anim .. "_" .. view) end
@@ -203,9 +203,14 @@ function steps.backpack()
     Sleep(1)
     check("nothing is stored from far away", pack:GetTotal() == 30)
     local bx, _, bz = world.bastion_box.Transform:GetWorldPosition()
+    local real, heard = bot.SoundEmitter, {}
+    bot.SoundEmitter = setmetatable({ PlaySound = function(_, sound, ...) heard[sound] = true; return real:PlaySound(sound, ...) end },
+        { __index = function(_, key) return function(_, ...) return real[key](real, ...) end end })
     bot.Transform:SetPosition(bx + 2, 0, bz)
     Sleep(1)
+    bot.SoundEmitter = real
     check("the storage box takes it all", pack:GetTotal() == 0 and (storage.counts.rocks or 0) >= rocks, (storage.counts.rocks or 0) .. " rocks stored")
+    check("with the sound of a chest", heard["dontstarve/wilson/chest_open"] == true)
     check("and gives the speed back", bot.components.locomotor:GetRunSpeed() > free * 0.99)
 end
 
@@ -317,6 +322,22 @@ local function run_straight(x, z, tx, tz, seconds)
     return furthest -- how close to the Fortress it got
 end
 
+-- Click-to-move from eight sides to the opposite one. Returns how many of them get stuck.
+local function walk_around(x, z, r)
+    local stuck = {}
+    for k = 0, 7 do
+        local a = math.rad(k * 45 + 10)
+        bot.components.locomotor:Stop()
+        bot.Transform:SetPosition(x + math.cos(a) * r, 0, z + math.sin(a) * r)
+        Sleep(0.1)
+        local tx, tz = x - math.cos(a) * r, z - math.sin(a) * r
+        bot.components.locomotor:GoToPoint(Vector3(tx, 0, tz), nil, true)
+        if not wait_until(function() return bot:GetDistanceSqToPoint(tx, 0, tz) < 1 end, 3) then stuck[#stuck + 1] = k * 45 + 10 end
+    end
+    bot.components.locomotor:Stop()
+    return #stuck, table.concat(stuck, " ")
+end
+
 function steps.doors()
     local d = run_straight(5, 16, 5, 0, 2)
     check("a wall stops the player", d > 12 and d < 14, string.format("%.1f units from the Fortress", d))
@@ -358,7 +379,7 @@ function steps.fort_upgrades()
         procs:AddPowerup(id, 1)
     end
     Sleep(1.2)
-    check("insulation: more health", math.abs(wall.max_hp - 450 * 1.25) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
+    check("insulation: more health", math.abs(wall.max_hp - 250 * 1.25) < 0.1 and math.abs(wall.hp - wall.max_hp) < 0.1, wall.hp)
     bot:StopUpdatingComponent(bot.components.auto_attacker) -- a hit from the bot's gun would replace the kick with its weaker push
     local mob = monster(5, 14)
     wall:TakeDamage(200, mob)
@@ -375,7 +396,7 @@ function steps.fort_upgrades()
     bot.components.health:SetPercent(0.5)
     local before = bot.components.health.currenthealth
     Sleep(2.2)
-    check("masons: a damaged wall repairs itself", wall.hp > low + 4, string.format("+%.1f", wall.hp - low))
+    check("masons: a damaged wall repairs itself", wall.hp > low + 2, string.format("+%.1f", wall.hp - low))
     check("hearth: players inside heal", bot.components.health.currenthealth >= before + 1.9, string.format("+%.1f", bot.components.health.currenthealth - before))
     local _, _, pushed = mob.Transform:GetWorldPosition()
     mob.components.horde_unit.ApplyKnockback = function() end -- or the bot's gun pushes it out of reach
@@ -401,7 +422,7 @@ function steps.fort_upgrades()
     procs.powerups = {}
     wall:OnDawn(); tower:OnDawn()
     Sleep(1.2)
-    check("without them everything is as before", wall.max_hp == 450 and wall.hp == 450, wall.hp)
+    check("without them everything is as before", wall.max_hp == 250 and wall.hp == 250, wall.hp)
     -- The hearth stays, and smokes food
     local hearth = world.bastion_hearth
     check("the Cosy Hearth stands in the fort and burns", hearth ~= nil and hearth:GetDistanceSqToPoint(ax - 7, 0, az - 4.5) < 0.01 and hearth.Light:IsEnabled() and hearth.AnimState:IsCurrentAnimation("smoker"))
@@ -437,10 +458,21 @@ function steps.fort_upgrades()
     rpc("BuyMaterial", "log"); rpc("BuyMaterial", "log"); rpc("BuyMaterial", "marble")
     local paid = 200 - world.bastion_gold
     check("it sells logs, dearer each time, and no marble yet", counts.log == logs + 10 and paid == price + Market.Price("log", world.bastion_wave, 1) and (counts.marble or 0) == 0, paid .. " gold for 10 logs")
-    procs:AddPowerup("sales_stall", 2)
+    procs:AddPowerup("sales_stall", 5)
     Sleep(1.2)
     rpc("BuyMaterial", "marble"); rpc("BuyMaterial", "meat")
-    check("more cards bring marble and meat", stall.st_level:value() == 3 and counts.marble == 1 and carried("meat") == 1, string.format("level %d", stall.st_level:value()))
+    for _, name in ipairs({ "stall", "hearth" }) do
+        local bx, _, bz = world["bastion_" .. name].Transform:GetWorldPosition()
+        local stuck, where = walk_around(bx, bz, 2.2)
+        check("click-to-move does not get stuck on the " .. name, stuck == 0, string.format("%d of 8 walks got stuck %s", stuck, where))
+    end
+    local fire = world.bastion_hearth
+    bot.Transform:SetPosition(ax + 5, 0, az + 2.5)
+    Sleep(0.2)
+    bot.components.locomotor:GoToEntity(fire, nil, true)
+    check("a click on the hearth leads around the Keep", wait_until(function() return bot:GetDistanceSqToInst(fire) < 3.2 ^ 2 end, 5), string.format("%.1f units away", math.sqrt(bot:GetDistanceSqToInst(fire))))
+    bot.components.locomotor:Stop()
+    check("more cards bring marble and meat", stall.st_level:value() == 6 and counts.marble == 1 and carried("meat") == 1, string.format("level %d", stall.st_level:value()))
     -- The Keep shoots, and melee weapons do not reach through a wall
     local shots, Queue = {}, world.QueueBastionAttack
     world.QueueBastionAttack = function(self, id, ...) shots[id] = (shots[id] or 0) + 1; return Queue(self, id, ...) end
@@ -496,6 +528,22 @@ function steps.frog()
     local far = math.sqrt(frog:GetDistanceSqToPoint(fx, 0, fz))
     check("the frog runs away", far > 6, -- inside the fort a wall can stop it
          string.format("%.1f units in about 3 seconds", far))
+    local many, short = {}, {}
+    for k = 1, 16 do -- from all around the Keep, where the boxes, the stall and the walls are in the way
+        local f, a = SpawnPrefab("frog"), k * math.pi / 8
+        f.entity:SetCanSleep(false)
+        f.Transform:SetPosition(ax + math.cos(a) * 5, 0, az + math.sin(a) * 5)
+        many[k] = { f, f:GetPosition() }
+    end
+    Sleep(0.2)
+    for _, m in ipairs(many) do Frog.Flee(m[1]) end
+    Sleep(2.8)
+    for k, m in ipairs(many) do
+        local d = math.sqrt(m[1]:GetDistanceSqToPoint(m[2]:Get()))
+        if d < 4 then short[#short + 1] = string.format("%d: %.1f", k, d) end
+        m[1]:Remove()
+    end
+    check("16 frogs all around the Keep get away", #short == 0, #short == 0 and "all of them" or table.concat(short, ", "))
     health:SetPercent(0.5)
     check("only once a day", not Frog.CanKiss(bot, frog) and not Frog.Kiss(bot, frog) and health:GetPercent() < 0.55)
     world:PushEvent("ms_setphase", "night"); Sleep(0.5)
@@ -561,13 +609,18 @@ function steps.siege()
     check("an intact gate holds enemies back and takes the damage", inside() == 0 and gate.hp < gate.max_hp,
         string.format("%d inside, gate %d/%d", inside(), gate.hp, gate.max_hp))
     gate:TakeDamage(1000000)
-    local box = find_pad("TREASURY")
-    citadel.hp, box.hp = citadel.max_hp, box.max_hp
-    check("they pour in through a broken gate and bite the treasure box or the Keep", wait_until(function() return inside() > 0 and (citadel.hp < citadel.max_hp or box.hp < box.max_hp) end, 10),
-        string.format("%d inside, Keep %d/%d, treasure box %d/%d", inside(), citadel.hp, citadel.max_hp, box.hp, box.max_hp))
+    local box, store = find_pad("TREASURY"), find_pad("STORAGE")
+    citadel.hp, box.hp, store.hp = citadel.max_hp, box.max_hp, store.max_hp
+    check("they pour in through a broken gate and bite a box or the Keep", wait_until(function() return inside() > 0 and (citadel.hp < citadel.max_hp or box.hp < box.max_hp or store.hp < store.max_hp) end, 10),
+        string.format("%d inside, Keep %d/%d, treasure box %d/%d, storage box %d/%d", inside(), citadel.hp, citadel.max_hp, box.hp, box.max_hp, store.hp, store.max_hp))
     world:AddBastionGold(40 - world.bastion_gold)
     box:TakeDamage(1000000)
     check("a broken treasure box costs all the gold", world.bastion_gold == 0 and box.pieces[1].st_shown:find("^treasury_ruin"), box.pieces[1].st_shown)
+    stock("rocks", 7)
+    store:TakeDamage(1000000)
+    local left = 0
+    for _, n in pairs(world.components.bastion_storage.counts) do left = left + n end
+    check("a broken storage box costs all the materials", left == 0 and store.pieces[1].st_shown:find("^storage_ruin"), store.pieces[1].st_shown)
     check("then they go for the Keep", wait_until(function() return citadel.hp < citadel.max_hp end, 10), string.format("Keep %d/%d", citadel.hp, citadel.max_hp))
     local speed = bot.components.locomotor:GetRunSpeed()
     citadel:TakeDamage(1000000)
@@ -818,16 +871,34 @@ function steps.mole()
     mole = Ambush.Start(bot, 1)
     digger, before = mole.components.bastion_burrower, damage_taken
     Sleep(0.3)
-    bot.Transform:SetPosition(ax + 4, 0, az + 3)
-    local nearest = 99
-    wait_until(function()
-        local x, _, z = mole.Transform:GetWorldPosition()
-        nearest = math.min(nearest, math.max(math.abs(x - ax), math.abs(z - az)))
-        return false
-    end, 4)
-    check("it does not follow anyone into the fortress", mole:IsValid() and nearest > 12 and damage_taken == before, string.format("%.1f units from the middle at the closest", nearest))
-    digger.alone = RULES.wait_outside - 1
-    check("and leaves when nobody comes out", wait_until(function() return not mole:IsValid() end, 4))
+    bot.Transform:SetPosition(ax + 4, 0, az + 8)
+    local keep = find_pad("CITADEL")
+    local keep_hp = keep.hp
+    local function broken()
+        local out = {}
+        for _, p in ipairs(world.bastion_pads) do if p.components.bastion_pad.is_destroyed then out[#out + 1] = p.components.bastion_pad:GetName() end end
+        return out
+    end
+    for _ = 1, 3 do
+        if wait_until(function() return #broken() > 0 or not mole:IsValid() end, 14) and #broken() > 0 then break end
+        if mole:IsValid() then mole:Remove() end -- it came up inside without crossing the line: once more from outside
+        bot.Transform:SetPosition(hx, 0, hz)
+        mole = Ambush.Start(bot, 1)
+        digger = mole.components.bastion_burrower
+        Sleep(0.3)
+        bot.Transform:SetPosition(ax + 4, 0, az + 8)
+    end
+    check("it digs into the fortress and brings down what it digs under", #broken() > 0, table.concat(broken(), ", "))
+    check("but it does not hurt the Keep", keep.hp == keep_hp, keep.hp)
+    Sleep(1)
+    require("lookout").Climb(bot, keep.inst)
+    wait_until(function() return digger.state == "dig" end, 12)
+    before = damage_taken
+    Sleep(2)
+    digger.alone = RULES.wait_alone - 1
+    check("nobody on the Keep is hunted, and it gives up", wait_until(function() return not mole:IsValid() end, 4) and damage_taken == before, digger.state)
+    require("lookout").Down(bot)
+    for _, p in ipairs(world.bastion_pads) do p.components.bastion_pad:OnDawn() end
     -- The cards that work at once
     local function pick(card)
         bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
@@ -946,7 +1017,11 @@ function steps.waves()
         for id, def in pairs(ENEMIES) do if def.role ~= "ambusher" and not seen_kinds[id] then return false end end
         return true
     end
+    local WAVES = require("defs/enemies").WAVES
+    local share, most = WAVES.new_share, WAVES.new_share_max
+    WAVES.new_share, WAVES.new_share_max = 0.6, 0.6 -- many more of the rare ones, or this depends on luck
     local all = wait_until(look, 40)
+    WAVES.new_share, WAVES.new_share_max = share, most
     local list = {}
     for id, n in pairs(seen_kinds) do list[#list + 1] = id .. " " .. n end
     table.sort(list)
@@ -965,10 +1040,17 @@ function steps.dawn()
     local RULES, keep = require("defs/fortress").RULES, find_pad("CITADEL")
     local price, missing = RULES.restore_gold + RULES.restore_gold_per_wave * (wave - 1), 1 - keep.hp / keep.max_hp
     world:AddBastionGold(100 - world.bastion_gold)
+    local AddGold, paid = world.AddBastionGold, 0
+    world.AddBastionGold = function(w, n) -- only what is paid: towers may still bring in gold for a kill
+        paid = paid + math.max(0, -n)
+        return AddGold(w, n)
+    end
     world:PushEvent("ms_setphase", "day")
     Sleep(1)
-    check("the Keep is restored for gold", missing > 0 and keep.hp == keep.max_hp and world.bastion_gold == 100 - math.ceil(price * missing - 1e-6), string.format("%d gold for %.0f%% of its health", 100 - world.bastion_gold, missing * 100))
+    world.AddBastionGold = AddGold
+    check("the Keep is restored for gold", missing > 0 and keep.hp == keep.max_hp and paid == math.ceil(price * missing - 1e-6), string.format("%d gold for %.0f%% of its health", paid, missing * 100))
     check("the treasure box is rebuilt", not find_pad("TREASURY").is_destroyed)
+    check("and so is the storage box", not find_pad("STORAGE").is_destroyed)
     check("and whole again at dawn", wall.pieces[1].st_shown:find("^full_"), wall.pieces[1].st_shown)
     check("dawn repairs what is damaged", tower.hp == tower.max_hp, tower.hp .. " health")
     check("dawn rebuilds the fortress and ends the weakness", not keep.is_destroyed and bot.components.proc_engine.fallen_mult == 1)
@@ -1005,6 +1087,28 @@ function steps.cards()
     rpc("PickDraftChoice", 1)
     check("a second level-up waits its turn", bot._bastion_draft ~= nil and bot._bastion_draft ~= first)
     rpc("PickDraftChoice", 1)
+
+    world:AddBastionXP(world.bastion_xp_next)
+    bot._bastion_draft.choices[1] = { kind = "heal", id = "heal_card" }
+    rpc("RejectDraftChoice", 1)
+    check("a healing card cannot be turned down", bot._bastion_draft ~= nil)
+    bot._bastion_draft.choices[1] = { kind = "weapon", id = "morning_star" }
+    bot._bastion_draft.choices[2] = { kind = "powerup", id = "volt_goat_socks" }
+    local procs, had = bot.components.proc_engine, bot.components.auto_attacker:GetLevel("morning_star")
+    local socks = procs:GetStacks("volt_goat_socks")
+    rpc("RejectDraftChoice", 1)
+    local closed = bot._bastion_draft == nil
+    world:AddBastionXP(world.bastion_xp_next)
+    bot._bastion_draft.choices[2] = { kind = "powerup", id = "volt_goat_socks" }
+    rpc("RejectDraftChoice", 2)
+    local seen = 0
+    for _ = 1, 60 do
+        world:AddBastionXP(world.bastion_xp_next)
+        for _, c in ipairs(bot._bastion_draft.choices) do if c.id == "morning_star" or c.id == "volt_goat_socks" then seen = seen + 1 end end
+        rpc("PickDraftChoice", 3)
+    end
+    check("a card that was turned down gives nothing and never comes back", closed and seen == 0 and bot._bastion_draft == nil
+        and bot.components.auto_attacker:GetLevel("morning_star") == had and procs:GetStacks("volt_goat_socks") == socks, seen .. " times in 60 level-ups")
 end
 
 function steps.firestarter()
@@ -1316,6 +1420,15 @@ function steps.damage_types()
     check("monsters burn for a while, spiders worse, and metal does not", lit and shown and not metal and math.abs((spider.lost.burning or 0) - 10 * RULES.burning_seconds * 1.2) < 0.1
         and math.abs((hound.lost.burning or 0) - 10 * RULES.burning_seconds * Damage.EnemyFactor(hound, "burning")) < 0.1 and knight.lost.burning == nil
         and not spider.components.bastion_burning:IsBurning(), string.format("%.1f to the spider, %.1f to the hound", spider.lost.burning or 0, hound.lost.burning or 0))
+    spider.lost = {}
+    world:PushEvent("ms_forceprecipitation", true)
+    local raining = wait_until(function() return world.state.israining end, 10)
+    spider.components.bastion_burning:Ignite(10, bot)
+    Sleep(RULES.burning_seconds + 0.6)
+    check("rain halves fire damage, and DST's own fire on players", raining and math.abs((spider.lost.burning or 0) - 10 * RULES.burning_seconds * 1.2 / 2) < 0.1
+        and bot.components.health.externalfiredamagemultipliers:Get() == 0.5, string.format("%.1f to the spider", spider.lost.burning or 0))
+    world:PushEvent("ms_forceprecipitation", false)
+    check("and it ends with the rain", wait_until(function() return not world.state.israining end, 10) and bot.components.health.externalfiredamagemultipliers:Get() == 1)
     for _, m in ipairs({ spider, hound, knight }) do m:Remove() end
     local function pushed(id)
         local best = 0
@@ -1368,6 +1481,7 @@ function steps.fires()
     local torch = place("torch_stand", fx, fz)
     check("the Forge makes a Torch Stand you can place", torch ~= nil and torch.Light:IsEnabled() and torch.st_flame ~= nil)
     if torch == nil then return end
+    check("its flame follows the bowl as the drawing turns", torch.st_flame.Follower ~= nil)
     local home = function() bot.Transform:SetPosition(ax + 4, 0, az + 4) end
     home()
     local mob = SpawnPrefab("horde_hound")
@@ -1387,6 +1501,28 @@ function steps.fires()
     torch.components.bastion_fire.hp = 15
     check("a monster can destroy it", wait_until(function() return not torch:IsValid() end, 20) and Fires.Nearest(fx, fz, 5) == nil, torch:IsValid() and torch.components.bastion_fire.hp or "gone")
     biter:Remove()
+
+    -- Gunpowder-Filled Torches: a square of three squares in each direction
+    local procs = bot.components.proc_engine
+    for copies = 1, 3, 2 do
+        torch = place("torch_stand", fx, fz)
+        procs.powerups.gunpowder_torches = copies
+        home()
+        local mobs, lost = {}, {}
+        for i, at in ipairs({ { 3.3, 3.3 }, { 4.2, 0 }, { 0.8, 0 } }) do
+            mobs[i] = SpawnPrefab("horde_swarmer")
+            mobs[i].components.health:SetMaxHealth(1000000)
+            mobs[i].components.horde_unit:ApplyStun(5)
+            mobs[i].Transform:SetPosition(fx + at[1], 0, fz + at[2])
+        end
+        Sleep(0.3)
+        for i, m in ipairs(mobs) do lost[i] = m.components.health.currenthealth end
+        torch.components.bastion_fire:TakeDamage(1000)
+        for i, m in ipairs(mobs) do lost[i] = lost[i] - m.components.health.currenthealth; m:Remove() end
+        local want = 150 * copies * Damage.EnemyFactor({ components = { horde_unit = { id = "swarmer" } } }, "gunpowder_torches")
+        check("a destroyed torch explodes in a square", math.abs(lost[1] - want) < 1 and lost[2] == 0 and math.abs(lost[3] - want) < 1, string.format("%d copies: %.0f at the corner, %.0f outside, %.0f close by", copies, lost[1], lost[2], lost[3]))
+    end
+    procs.powerups.gunpowder_torches = nil
 
     local camp = place("campfire", fx, fz)
     check("the Forge makes a Campfire you can place", camp ~= nil and camp.Light:IsEnabled())
@@ -1882,27 +2018,48 @@ function steps.interface()
         stall.st_level:set(2)
         panel:Toggle(); panel:OnUpdate(1)
         local cards = panel.cards
-        local fine = cards ~= nil and #cards == 7 and cards[6].status:GetString():find("gold") and cards[7].status:GetString() == "Not sold yet"
+        local fine = cards ~= nil and #cards == #require("defs/market").ORDER and cards[5].status:GetString():find("gold") and cards[6].status:GetString() == "Not sold yet"
         panel:Toggle(); panel:Kill(); stall:Remove()
         if not fine then error("wrong cards") end
+    end)
+    try("tower panel", function()
+        local tower = find_pad("TOWER", 11, 11)
+        local x, _, z = tower.inst.Transform:GetWorldPosition()
+        local hx, _, hz = me.Transform:GetWorldPosition()
+        me.Transform:SetPosition(x - 1, 0, z - 1)
+        local phase = world.state.isnight
+        local panel = require("widgets/st_tower")(me, function() end)
+        panel:Toggle()
+        local n, text = panel.cards and #panel.cards or 0, {}
+        for _, card in ipairs(panel.cards or {}) do text[#text + 1] = card.status:GetString() end
+        panel:Close(); panel:Kill()
+        me.Transform:SetPosition(hx, 0, hz)
+        assert(n == 4 and table.concat(text, " ") == "Locked Locked Locked Locked", n .. " cards: " .. table.concat(text, ", ") .. tostring(phase))
+        return tower:GetName()
     end)
     try("Forge", function()
         local forge = require("widgets/st_forge")(me, function() end)
         forge:Toggle(); forge:OnUpdate(1); forge:Toggle()
     end)
+    local turned_down
     try("cards", function()
         local plan = require("skill_plan")
         me.prefab = "st_bot_plan"
         if not plan.Get(me.prefab).ember_staff then plan.Toggle(me.prefab, "ember_staff") end
-        local cards = require("widgets/draft_cards")(me, function() end)
+        local cards = require("widgets/draft_cards")(me, function(i, reject) turned_down = reject and i end)
         me:PushEvent("bastion_draft_updated", { is_open = true, timeout = 15, choices = {
             { kind = "weapon", id = "ember_staff", owned = 0 }, { kind = "powerup", id = "weaponized_wet_goop", owned = 1 } } })
         cards:OnUpdate(1)
         local header = cards.header:GetString()
         assert(cards.starred == 1, "the planned card has no star")
-        me:PushEvent("bastion_draft_updated", { is_open = false })
+        for _, card in pairs(cards.root.children) do
+            if card.button and card.star then card.button:OnControl(CONTROL_SECONDARY, true) end
+        end
         return header
     end)
+    Sleep(0.2)
+    check("interface: a right-click turns a card down", turned_down == 1, tostring(turned_down))
+    me:PushEvent("bastion_draft_updated", { is_open = false })
     try("see-through walls", function()
         local SeeThrough, behind, alpha, open, tower = require("see_through"), nil, nil, nil, nil
         local function look(x, z)
@@ -1963,11 +2120,12 @@ function steps.interface()
         return shut .. " are dark"
     end)
     local panels, titles = {}, 0
+    local inventory = TheInventory
     try("skill plan", function()
         -- The real loadout panel needs a client, so this uses a stand-in for it
         local Widget = require("widgets/widget")
         local Plan = require("widgets/st_plan")
-        local inventory, applied = TheInventory, nil
+        local applied
         rawset(_G, "TheInventory", { HasSupportForOfflineSkins = function() return true end, CheckOwnership = function(_, skin) return skin == "wurt_shadow" or skin == "wilson_victorian" or skin == "willow_survivorp" end })
         for _, character in ipairs({ "wilson", "willow", "wolfgang", "wurt" }) do
             local panel = Widget("panel")
@@ -1999,12 +2157,12 @@ function steps.interface()
                 tile.root.button.onclick()
             end
         end
-        rawset(_G, "TheInventory", inventory)
         for who, name in pairs({ wurt = "The Triumphant", wilson = "The Victorian", willow = "The Survivor", wolfgang = "The Giant" }) do
             local skin = require("defs/characters")[who].skin
             assert(PrefabExists(skin) and STRINGS.SKIN_NAMES[skin] == name, "wrong skin for " .. who .. ": " .. tostring(STRINGS.SKIN_NAMES[skin]))
         end
     end)
+    rawset(_G, "TheInventory", inventory) -- also when the step above fails
     Sleep(0.1) -- the title is set a moment later; no Sleep inside try
     check("interface: the panel is called Skill plan", titles == 4, titles)
     for _, panel in ipairs(panels) do panel:Kill() end
@@ -2014,6 +2172,293 @@ function steps.interface()
         fx.Play("willow_blast", ax, az, ax, az)
     end)
     Sleep(1) -- lets the effects finish
+end
+
+-- No other monsters while something is being measured. Returns a function that lets them come again.
+local function calm()
+    local SPAWNING = require("defs/enemies").SPAWNING
+    local day, dusk = SPAWNING.day_cap, SPAWNING.dusk_cap
+    SPAWNING.day_cap, SPAWNING.dusk_cap = 0, 0
+    world:PushEvent("ms_setphase", "day")
+    Sleep(0.3)
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    return function() SPAWNING.day_cap, SPAWNING.dusk_cap = day, dusk end
+end
+
+local function dummy(prefab, x, z, stun)
+    local mob = SpawnPrefab(prefab)
+    mob.components.health:SetMaxHealth(1000000)
+    if stun then mob.components.horde_unit:ApplyStun(stun) end
+    mob.components.horde_unit.ApplyKnockback = function() end
+    mob.Transform:SetPosition(x, 0, z)
+    return mob
+end
+
+-- Both boxes, built up with E
+function steps.boxes()
+    local again = calm()
+    world:AddBastionGold(100 - world.bastion_gold)
+    for _, t in ipairs({ { "TREASURY", -5, 5, "treasury_hut", "treasury_stone", "treasury_gold" }, { "STORAGE", 5, -5, "storage_barn", "storage_stone", "storage_gold" } }) do
+        local box, x, z = find_pad(t[1]), ax + t[2], az + t[3]
+        local stuck, where = walk_around(x, z, 2)
+        check("click-to-move does not get stuck on a box", stuck == 0, string.format("%d of 8 walks got stuck %s", stuck, where))
+        stock("log", 16); stock("rocks", 30); stock("goldnugget", 11); stock("marble", 4)
+        bot.Transform:SetPosition(x + 1.2, 0, z)
+        rpc("BuildNearestPad")
+        Sleep(0.5)
+        local hut = box.pieces[1].st_shown
+        rpc("BuildNearestPad")
+        Sleep(0.5)
+        local stone = box.pieces[1].st_shown
+        local middle = box.hp
+        rpc("BuildNearestPad")
+        Sleep(0.5)
+        local gold = box.pieces[1].st_shown
+        check("a box becomes a wooden, a stone and then a gilded building", middle == 1600 and box.tier == 4 and box.hp == 2600 and hut:find("^" .. t[4]) and stone:find("^" .. t[5]) and gold:find("^" .. t[6]),
+            string.format("%s, %s, %s, %d and %d health", hut, stone, gold, middle, box.hp))
+        local out = math.sqrt(bot:GetDistanceSqToPoint(x, 0, z))
+        local near = 99
+        bot.Transform:SetPosition(x, 0, z + 4.5)
+        for _ = 1, 30 do
+            bot.components.locomotor:RunInDirection(90)
+            Sleep(0.05)
+            near = math.min(near, math.sqrt(bot:GetDistanceSqToPoint(x, 0, z)))
+        end
+        bot.components.locomotor:Stop()
+        check("it is solid, and whoever stood there is pushed out", out > 1.6 and near > 1.6, string.format("%.1f units, %.1f at the closest", out, near))
+        if t[1] == "STORAGE" then
+            stuck, where = walk_around(x, z, 2.5)
+            check("nor around the large one", stuck == 0, string.format("%d of 8 walks got stuck %s", stuck, where))
+        end
+        box.tier = 1; box.max_hp = box:ComputeMaxHP(1); box.hp = box.max_hp
+        box:SyncNetVars(); box:RefreshVisuals()
+    end
+    bot.Transform:SetPosition(ax + 4, 0, az + 4)
+    again()
+end
+
+-- The Keep: solid, five levels, and room for four on its roof
+function steps.climb()
+    local Lookout, WEAPONS = require("lookout"), require("defs/weapons").WEAPONS
+    local again, keep, attacker = calm(), find_pad("CITADEL"), bot.components.auto_attacker
+    local furthest = math.min(run_straight(0, -9, 0, 0, 2), run_straight(8, 0, 0, 0, 2))
+    check("nobody walks through the Keep", furthest > 2, string.format("%.1f units from its middle", furthest))
+    world:AddBastionGold(500 - world.bastion_gold)
+    for _, item in ipairs({ "log", "rocks", "goldnugget", "marble", "minotaurhorn" }) do stock(item, 100) end
+    bot.Transform:SetPosition(ax, 0, az - 5)
+    local seen_hp, looks = { keep.hp }, { keep.pieces[1].AnimState:GetBuild() }
+    for i = 2, 5 do
+        rpc("BuildNearestPad")
+        seen_hp[i], looks[i] = keep.hp, keep.pieces[1].AnimState:GetBuild()
+    end
+    check("the Keep grows from hay to gold", table.concat(seen_hp, " ") == "500 1000 1500 2250 3000" and looks[1] == "st_keep_hay" and looks[2] == "st_keep_mixed" and looks[5] == "st_keep_gold", table.concat(seen_hp, " ") .. ", " .. table.concat(looks, " "))
+    check("for gold and materials", world.bastion_gold == 500 - 110 and world.components.bastion_storage.counts.minotaurhorn == 99, 500 - world.bastion_gold .. " gold")
+    -- A click
+    local function height(p) return select(2, p.Transform:GetWorldPosition()) end
+    local from, last = {}, { { 0, -9 }, { 9, 9 }, { -6, 7 }, { 6, -6 } } -- two of them from behind a box
+    for _, at in ipairs(last) do
+        bot.Transform:SetPosition(ax + at[1], 0, az + at[2])
+        Sleep(1.1)
+        bot.components.locomotor:GoToEntity(keep.inst, BufferedAction(bot, keep.inst, ACTIONS.ST_CLIMB), true)
+        if not wait_until(function() return Lookout.IsUp(bot) and height(bot) > 6 end, 5) then from[#from + 1] = at[1] .. " " .. at[2] end
+        if at ~= last[#last] then Lookout.Down(bot) end
+    end
+    check("a click on it takes you to the top, from behind a box too", #from == 0, #from == 0 and string.format("%.1f units up", height(bot)) or "not from " .. table.concat(from, ", "))
+    Sleep(1.5)
+    check("where you stay", Lookout.IsUp(bot) and height(bot) > 6, string.format("%.1f units up", height(bot)))
+    local guests = {}
+    for i = 1, 4 do
+        guests[i] = SpawnPrefab("wilson")
+        guests[i].entity:SetCanSleep(false)
+        guests[i].Transform:SetPosition(ax + 5, 0, az - 5)
+        Lookout.Climb(guests[i], keep.inst)
+    end
+    check("there is room for four", Lookout.Count() == 4 and not Lookout.IsUp(guests[4]), Lookout.Count() .. " on top")
+    for _, g in ipairs(guests) do g:Remove() end
+    Sleep(0.3)
+    -- Shots reach further from up there, blades do not reach the ground
+    local shots, Queue = {}, world.QueueBastionAttack
+    world.QueueBastionAttack = function(self, id, ...) shots[id] = (shots[id] or 0) + 1; return Queue(self, id, ...) end
+    for _, id in ipairs({ "flintlock_repeater", "iron_broadsword" }) do attacker:AddWeapon(id) end
+    attacker:HoldWeapon("flintlock_repeater")
+    local bx, _, bz = bot.Transform:GetWorldPosition()
+    local mob = dummy("horde_swarmer", bx + WEAPONS.flintlock_repeater.range * 1.15, bz, 60)
+    Sleep(3)
+    local far = shots.flintlock_repeater or 0
+    mob.Transform:SetPosition(ax + 3.5, 0, az)
+    attacker:HoldWeapon("iron_broadsword")
+    Sleep(2.5)
+    check("guns reach further from the roof, and swords do not reach the ground", far >= 1 and (shots.iron_broadsword or 0) == 0, string.format("%d shots, %d swings", far, shots.iron_broadsword or 0))
+    world.QueueBastionAttack = Queue
+    attacker:HoldWeapon("flintlock_repeater")
+    mob:Remove()
+    -- The price: everybody wants the treasure box
+    local box = find_pad("TREASURY")
+    mob = dummy("horde_swarmer", ax + 30, az)
+    local wants = mob.components.horde_unit:PickTarget()
+    check("by day too, monsters go for the treasure box", wants == box.inst, tostring(wants))
+    local sx, _, sz = bot.Transform:GetWorldPosition()
+    bot.components.locomotor:RunInDirection(0)
+    check("walking brings you down", wait_until(function() return not Lookout.IsUp(bot) end, 3) and height(bot) < 0.5, string.format("%.1f units up", height(bot)))
+    bot.components.locomotor:Stop()
+    check("and then they calm down", mob.components.horde_unit:PickTarget() == nil, tostring(mob.components.horde_unit:PickTarget()))
+    Sleep(1.2)
+    Lookout.Climb(bot, keep.inst)
+    keep:TakeDamage(1000000)
+    check("nobody stays on a broken Keep", wait_until(function() return not Lookout.IsUp(bot) end, 2) and keep.pieces[1].st_shown:find("^keep_ruin") ~= nil, keep.pieces[1].st_shown)
+    keep:Restore(1)
+    mob:Remove()
+    world.components.bastion_storage.counts.minotaurhorn = nil -- the Forge step counts them
+    again()
+end
+
+-- All towers start as a hay Ballista. Cards and rare materials change them.
+function steps.towers()
+    local again, tower, procs = calm(), find_pad("TOWER", 11, 11), bot.components.proc_engine
+    local wrong = {}
+    for _, p in ipairs(world.bastion_pads) do
+        local bp = p.components.bastion_pad
+        if bp.pad_type == "TOWER" and (bp.branch_id ~= "ballista" or bp.tier ~= 1) then wrong[#wrong + 1] = bp:GetName() end
+    end
+    check("all towers start as a hay Ballista", #wrong == 0 and tower:GetName() == "Hay Ballista Spire" and tower.pieces[1].AnimState:GetBuild() == "st_tower_ballista_hay", table.concat(wrong, ", "))
+    for _, item in ipairs({ "log", "rocks", "goldnugget", "marble", "moonrocknugget" }) do stock(item, 100) end
+    bot.Transform:SetPosition(ax + 9, 0, az + 9)
+    rpc("UpgradeTower", "level")
+    check("a level needs its card", tower.tier == 1)
+    procs:AddPowerup("tower_blueprints", 1); procs:AddPowerup("pylon_plans", 1)
+    rpc("UpgradeTower", "level")
+    local wood = tower.pieces[1].AnimState:GetBuild()
+    rpc("UpgradeTower", "pylon")
+    check("only a stone one can become another type", tower.tier == 2 and tower.branch_id == "ballista" and wood == "st_tower_ballista_wood", tower:GetName())
+    procs:AddPowerup("tower_blueprints", 1)
+    rpc("UpgradeTower", "level")
+    local stone = tower.pieces[1].AnimState:GetBuild()
+    rpc("UpgradeTower", "pylon")
+    check("stone, and then a Moon Pylon", stone == "st_tower_ballista" and tower.tier == 3 and tower.branch_id == "pylon" and tower.pieces[1].AnimState:GetBuild() == "st_tower_pylon" and tower.hp == 900, string.format("%s, %d health", tower:GetName(), tower.hp))
+    local mobs = {}
+    for i = 1, 3 do mobs[i] = dummy("horde_swarmer", ax + 13 + i * 2, az + 13, 30) end
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    check("which hits three enemies with one shot", wait_until(function()
+        for _, m in ipairs(mobs) do if m.components.health.currenthealth == 1000000 then return false end end
+        return true
+    end, 6))
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
+    for _, m in ipairs(mobs) do m:Remove() end
+    procs.powerups = {}
+    again()
+end
+
+-- Suspicious Marble in front of a wall, and inside
+function steps.marble()
+    local again, Scarecrow = calm(), require("scarecrow")
+    local R = require("defs/fortress").MARBLE.fear_radius
+    local ox, oz = open_ground(30, 10)
+    local mx, mz = ax + ox * 30, az + oz * 30
+    bot.Transform:SetPosition(mx, 0, mz)
+    local marble, found = SpawnPrefab("sculpture_knighthead"), 0
+    for _, id in ipairs(Scarecrow.IDS) do if PrefabExists(id) then found = found + 1 end end
+    bot.components.inventory:Equip(marble)
+    check("carried marble scares nobody", found == 3 and marble.components.inventoryitem:IsHeld() and Scarecrow.Near(mx, mz) == nil)
+    bot.components.inventory:DropItem(marble, true, false, Vector3(mx, 0, mz))
+    marble.entity:SetCanSleep(false)
+    Sleep(0.5)
+    local lx, _, lz = marble.Transform:GetWorldPosition()
+    mx, mz = lx, lz
+    check("put down, it does", Scarecrow.Near(mx + 3, mz) ~= nil and Scarecrow.Near(mx + R + 1, mz) == nil)
+    world:PushEvent("ms_setphase", "night")
+    Sleep(0.3)
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    bot:StopUpdatingComponent(bot.components.auto_attacker)
+    bot.Transform:SetPosition(mx, 0, mz + 1.5)
+    local mob, before = dummy("horde_hound", mx + 2, mz + 2), damage_taken
+    local function dist() return math.sqrt(mob:GetDistanceSqToPoint(mx, 0, mz)) end
+    local ran = wait_until(function() return dist() > R - 0.3 end, 6)
+    local back = 99
+    for _ = 1, 20 do Sleep(0.1); back = math.min(back, dist()) end
+    check("a monster runs from it, stays away and leaves the player alone", ran and back > R - 1 and mob.components.horde_unit:PickTarget() ~= bot, string.format("%.1f units at the closest", back))
+    mob:Remove()
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    -- On the way to somebody behind it
+    bot.Transform:SetPosition(mx + ox * 9, 0, mz + oz * 9)
+    mob = dummy("horde_hound", mx - ox * 9, mz - oz * 9)
+    local closest = 99
+    local there = wait_until(function()
+        closest = math.min(closest, dist())
+        return mob:GetDistanceSqToInst(bot) < 3 ^ 2
+    end, 10)
+    check("and it walks around it", there and closest > R - 1, string.format("%.1f units at the closest", closest))
+    mob:Remove()
+    marble.Transform:SetPosition(ax + 7, 0, az)
+    check("inside the walls it does nothing", Scarecrow.Near(ax + 13, az) == nil and Scarecrow.Near(ax + 8, az) == nil)
+    marble:Remove()
+    bot:StartUpdatingComponent(bot.components.auto_attacker)
+    bot.Transform:SetPosition(ax + 4, 0, az + 4)
+    again()
+    world:PushEvent("ms_setphase", "day")
+end
+
+-- A Crawling Horror at a wall of hay, wood and stone
+function steps.wall_fire()
+    local again, F = calm(), require("defs/enemies").WALL_FIRE
+    local wall, gate, tower = find_pad("WALL", 5, 12), find_pad("GATE", 0, 12), find_pad("TOWER", 11, 11)
+    local WallFire = require("wall_fire")
+    bot.Transform:SetPosition(ax, 0, az - 6)
+    world:PushEvent("ms_setphase", "night")
+    Sleep(0.3)
+    for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
+    local horror = dummy("horde_crawling_horror", ax + 5, az + 13.8)
+    horror.components.horde_unit.PickTarget = function() return wall.inst, 0 end
+    check("its bite sets hay on fire", wait_until(function() return wall.fire ~= nil end, 5) and wall._net_fire:value(), wall.hp)
+    horror:Remove()
+    local start = GetTime()
+    wait_until(function()
+        for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end -- their bites would count too
+        return wall.is_destroyed
+    end, 9)
+    check("the wall burns down in about five seconds", wall.is_destroyed and GetTime() - start < 1 / F.hay_burn + 1 and not wall._net_fire:value(), string.format("%.1f seconds", GetTime() - start))
+    check("and its neighbours are badly damaged", math.abs(gate.hp - gate.max_hp * (1 - F.hay_spread)) < 1 and math.abs(tower.hp - tower.max_hp * (1 - F.hay_spread)) < 1 and not gate.fire, string.format("gate %d/%d, tower %d/%d", gate.hp, gate.max_hp, tower.hp, tower.max_hp))
+    local other = find_pad("WALL", -5, -12)
+    WallFire.Draw(other, "WALL", true) -- a server without a player does not draw them itself
+    local drawn = other.flames and #other.flames
+    WallFire.Draw(other, "WALL", false)
+    check("everyone sees six flames, until it is out", drawn == 6 and other.flames == nil, drawn)
+    other.tier = 2; other.max_hp = other:ComputeMaxHP(2); other.hp = other.max_hp
+    WallFire.Ignite(other)
+    Sleep(4)
+    check("wood lasts longer", not other.is_destroyed and other.hp < other.max_hp * 0.75, string.format("%d/%d after 4 seconds", other.hp, other.max_hp))
+    world:PushEvent("ms_setphase", "day")
+    Sleep(1)
+    check("dawn puts the fire out and repairs everything", other.fire == nil and other.hp == other.max_hp and not wall.is_destroyed and gate.hp == gate.max_hp)
+    other.tier = 1; other.max_hp = other:ComputeMaxHP(1); other.hp = other.max_hp
+    again()
+end
+
+-- DST's own creatures
+function steps.wild()
+    local again, ox, oz = calm(), open_ground(30, 8)
+    local x, z = ax + ox * 30, az + oz * 30
+    bot.Transform:SetPosition(x, 0, z)
+    bot.components.health:SetInvincible(false)
+    local cow = SpawnPrefab("beefalo")
+    cow.entity:SetCanSleep(false)
+    cow.Transform:SetPosition(x + 3, 0, z)
+    Sleep(2)
+    check("a calm beefalo is left alone", cow.components.health:GetPercent() == 1)
+    local ent = SpawnPrefab("leif")
+    ent.entity:SetCanSleep(false)
+    ent.Transform:SetPosition(x - 4, 0, z)
+    ent.components.combat:SetTarget(bot)
+    local hit = wait_until(function() return ent.components.health:GetPercent() < 1 end, 6)
+    check("a Treeguard that attacks is shot", hit, string.format("%d/%d", ent.components.health.currenthealth, ent.components.health.maxhealth))
+    local full = ent.components.health.currenthealth
+    Sleep(1.5)
+    check("and the beefalo still is not", cow.components.health:GetPercent() == 1 and ent.components.health.currenthealth <= full)
+    ent.components.health:Kill()
+    Sleep(1)
+    check("its death causes no trouble", ent.components.health:IsDead())
+    cow:Remove()
+    bot.Transform:SetPosition(ax + 4, 0, az + 4)
+    again()
 end
 
 function steps.respawn()
@@ -2070,6 +2515,7 @@ world:StartThread(function()
     end
     check("this world has the whole fortress, on dry land", n.WALL == 8 and n.GATE == 4 and n.TOWER == 4 and wet == 0,
         string.format("%d walls, %d gates, %d towers, %d of them in the water", n.WALL, n.GATE, n.TOWER, wet))
+    world:PushEvent("ms_forceprecipitation", false) -- rain would change every fire number
     for name in string.gmatch(rawget(_G, "BOT_STEPS"), "[%w_]+") do
         steps[name]()
     end

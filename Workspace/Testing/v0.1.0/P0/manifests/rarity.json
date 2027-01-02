@@ -78,7 +78,7 @@
     "marble": { "tier": "rare", "drops": true },
     "cutstone": { "tier": "common" },
     "moonrocknugget": { "tier": "rare", "drops": true },
-    "goldnugget": { "tier": "common" },
+    "goldnugget": { "tier": "rare" },
     "nitre": { "tier": "common" },
     "gears": { "tier": "rare", "drops": true },
     "flint": { "tier": "common" },
@@ -167,6 +167,10 @@
     "off_the_leash": { "tier": "common", "note": "Wolfgang only. Up to 4 copies" }
   },
   "fortress_tiers": {
+    "tower_blueprints": { "tier": "common" },
+    "bombard_plans": { "tier": "rare" },
+    "pylon_plans": { "tier": "rare" },
+    "sawkeep_plans": { "tier": "rare" },
     "unionized_wrench": { "tier": "common" },
     "illegal_gate_spikes": { "tier": "rare" },
     "trampoline_battlements": { "tier": "common" },
@@ -176,6 +180,7 @@
     "nosy_lookout": { "tier": "common" },
     "frozen_cannon_grease": { "tier": "rare" },
     "explosive_rubble": { "tier": "unique" },
+    "gunpowder_torches": { "tier": "rare" },
     "cosy_hearth": { "tier": "unique" },
     "sales_stall": { "tier": "rare" },
     "pop_up_spikes": { "tier": "rare" },

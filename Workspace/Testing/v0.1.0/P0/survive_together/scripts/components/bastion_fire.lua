@@ -2,6 +2,7 @@
 -- Server side of a Torch Stand or Campfire: its health, and a campfire sets everyone on fire who walks over it.
 
 local GEAR = require("defs/gear").GEAR
+local FortUpgrades = require("fort_upgrades")
 local TICK = 0.5
 
 local BastionFire = Class(function(self, inst)
@@ -9,7 +10,7 @@ local BastionFire = Class(function(self, inst)
 end)
 
 function BastionFire:Setup(id)
-    self.def = GEAR[id]
+    self.id, self.def = id, GEAR[id]
     self.hp = self.def.stand_health
     TheWorld.bastion_fires = TheWorld.bastion_fires or {}
     table.insert(TheWorld.bastion_fires, self.inst)
@@ -48,6 +49,7 @@ function BastionFire:TakeDamage(damage)
     local fx = SpawnPrefab("collapse_small")
     fx.Transform:SetPosition(self.inst.Transform:GetWorldPosition())
     if fx.SetMaterial then fx:SetMaterial("wood") end
+    if self.id == "torch_stand" then FortUpgrades.OnTorchBreak(self.inst) end
     self.inst:Remove()
 end
 

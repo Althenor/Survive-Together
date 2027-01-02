@@ -3,9 +3,11 @@
 -- and still see yourself.
 
 local FADED, STEP, INTERVAL = 0.35, 0.15, 0.06
-local SEARCH = 11
+local SEARCH = 13
 -- How far behind a piece it still covers the player, and how far to the side, in units
-local REACH = { WALL = { 3.6, 1.5 }, GATE = { 4.2, 1.5 }, TOWER = { 5.2, 2.0 }, KEEP = { 7.5, 2.8 }, BOX = { 1.8, 1.2 } }
+local REACH = { WALL = { 3.6, 1.5 }, GATE = { 4.2, 1.5 }, TOWER = { 5.2, 2.0 }, KEEP = { 11, 4.2 }, BOX = { 1.8, 1.2 }, HUT = { 3.6, 1.9 } }
+
+local Lookout = require("lookout")
 
 local alphas, wait = {}, 0 -- alphas: [piece] = how visible it is now, for all that are not fully visible
 local M = { FADED = FADED, alphas = alphas }
@@ -30,7 +32,7 @@ function M.Update(player, dt)
         if bp then
             bp:ForEachPiece(function(piece, kind)
                 local px, _, pz = piece.Transform:GetWorldPosition()
-                if M.Covers(kind, px, pz, x, z, down, right) then
+                if not (kind == "KEEP" and Lookout.IsUp(player)) and M.Covers(kind, px, pz, x, z, down, right) then
                     covering[piece] = true
                     alphas[piece] = alphas[piece] or 1
                 end

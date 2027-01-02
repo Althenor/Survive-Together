@@ -1,6 +1,6 @@
 {
   "title": "Sales stall",
-  "about": "What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy adds more goods. Materials go straight into storage, food to whoever buys it.",
+  "about": "What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy raises its level and adds more goods: fruit at level 3, meat at level 6. Materials go straight into storage, food to whoever buys it.",
   "rules": {
     "rules": {
       "name": "Prices",
@@ -41,17 +41,101 @@
       "pieces": 5,
       "price": 2
     },
+    "berries": {
+      "name": "Berries",
+      "stall_level": 3,
+      "pieces": 3,
+      "price": 5
+    },
+    "cave_banana": {
+      "name": "Bananas",
+      "stall_level": 3,
+      "pieces": 1,
+      "price": 4
+    },
+    "watermelon": {
+      "name": "Watermelon",
+      "stall_level": 3,
+      "pieces": 1,
+      "price": 6
+    },
+    "pomegranate": {
+      "name": "Pomegranate",
+      "stall_level": 3,
+      "pieces": 1,
+      "price": 6
+    },
+    "dragonfruit": {
+      "name": "Dragon Fruit",
+      "stall_level": 3,
+      "pieces": 1,
+      "price": 15
+    },
     "marble": {
       "name": "Marble",
-      "stall_level": 2,
+      "stall_level": 4,
       "pieces": 1,
       "price": 10
     },
-    "meat": {
-      "name": "Meat",
-      "stall_level": 3,
+    "moonrocknugget": {
+      "name": "Moon Rock",
+      "stall_level": 4,
+      "pieces": 1,
+      "price": 15
+    },
+    "goldnugget": {
+      "name": "Gold Nugget",
+      "stall_level": 4,
+      "pieces": 1,
+      "price": 20
+    },
+    "carrot": {
+      "name": "Carrots",
+      "stall_level": 5,
+      "pieces": 2,
+      "price": 6
+    },
+    "potato": {
+      "name": "Potato",
+      "stall_level": 5,
+      "pieces": 1,
+      "price": 8
+    },
+    "corn": {
+      "name": "Corn",
+      "stall_level": 5,
+      "pieces": 1,
+      "price": 8
+    },
+    "gears": {
+      "name": "Gears",
+      "stall_level": 5,
+      "pieces": 1,
+      "price": 30
+    },
+    "smallmeat": {
+      "name": "Morsel",
+      "stall_level": 6,
+      "pieces": 1,
+      "price": 15
+    },
+    "drumstick": {
+      "name": "Drumstick",
+      "stall_level": 6,
+      "pieces": 1,
+      "price": 18
+    },
+    "fishmeat": {
+      "name": "Raw Fish",
+      "stall_level": 6,
       "pieces": 1,
       "price": 25
+    },
+    "meat": {
+      "name": "Meat",
+      "stall_level": 6,
+      "pieces": 1,
+      "price": 35
     }
   }
 }

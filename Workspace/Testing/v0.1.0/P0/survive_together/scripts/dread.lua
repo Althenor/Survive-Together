@@ -12,8 +12,8 @@ local M = {}
 function M.Slow(x, z, grid)
     local slow = 0
     for _, e in ipairs(grid:QueryRadius(x, z, FURTHEST)) do
-        local stats = e.components.horde_unit.stats
-        if stats.dread_slow then
+        local stats = e.components.horde_unit and e.components.horde_unit.stats -- none: a wild creature
+        if stats and stats.dread_slow then
             local ex, _, ez = e.Transform:GetWorldPosition()
             if (ex - x) ^ 2 + (ez - z) ^ 2 <= stats.dread_radius ^ 2 then slow = math.max(slow, stats.dread_slow) end
         end

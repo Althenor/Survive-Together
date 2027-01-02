@@ -5,10 +5,10 @@
 local GEAR = require("defs/gear").GEAR
 local FortView = require("fort_view")
 
-local BOWL = 2.1 -- height of the torch's fire
+local BOWL = -238 -- where the torch's fire sits in the drawing: 2.1 units up, seen from 41 degrees above, at 150 points a unit
 local LOOKS = {
     torch_stand = { bank = "st_torch", build = "st_torch", item_anim = "torch_0", item_scale = 0.5, image = "st_torch_stand", atlas = "images/st_torch_stand.xml",
-                    files = { "st_torch", "campfire_fire" }, flame = "level2", flame_y = BOWL, flame_scale = 0.62 },
+                    files = { "st_torch", "campfire_fire" }, flame = "level2", flame_y = 0, flame_scale = 0.62 },
     campfire    = { bank = "campfire", build = "campfire", anim = "idle", item_anim = "idle", item_scale = 0.7, image = "campfire",
                     files = { "campfire", "campfire_fire" }, flame = "level3", flame_y = 0, flame_scale = 1 },
 }
@@ -26,11 +26,13 @@ local function Child(inst)
 end
 
 local function Draw(inst, look)
+    local torch
     if look.build == "st_torch" then -- turns with the camera, like the towers
         local piece = Child(inst)
         piece.AnimState:SetBank("st_torch")
         piece.AnimState:SetBuild("st_torch")
         piece.st_anim, piece.st_views, piece.st_turn = "torch", 8, 0
+        torch = piece
         inst.st_view = { inst = inst, pieces = { piece } }
         FortView.Register(inst.st_view)
         FortView.ShowPad(inst.st_view)
@@ -45,6 +47,11 @@ local function Draw(inst, look)
     flame.AnimState:SetLightOverride(1)
     flame.AnimState:SetFinalOffset(1)
     inst.st_flame = flame
+    if torch then -- tied to the drawing, or it would slide off the bowl away from the middle of the screen
+        flame.entity:AddFollower()
+        torch.st_on_view = function(view) flame.Follower:FollowSymbol(torch.GUID, view, 0, BOWL, 0) end -- the symbol is named like the view
+        torch.st_on_view(torch.st_shown)
+    end
 end
 
 local function MakeStanding(id, def, look, assets)

@@ -109,6 +109,27 @@ test("treasure box: besiegers go for it, all gold is lost with it, and it comes 
     bp:OnDawn(); eq(bp.is_destroyed, false); eq(bp.hp, bp.max_hp); eq(TheWorld.bastion_gold, 0)
 end)
 
+test("storage box: breaking it loses every material, it takes nothing until dawn, and both boxes grow to 2600 health", function()
+    local p = NewEntity(0, 0)
+    GivePack(p, { log = 30, rocks = 12 })
+    local bp, storage = pad("STORAGE", 1), TheWorld.components.bastion_storage
+    eq(TheWorld.bastion_box, bp.inst)
+    TheWorld.bastion_gold = 1000; storage:Add("rocks", 60); storage:Add("goldnugget", 20); storage:Add("marble", 9)
+    for _, name in ipairs({ "Storage Barn", "Stone Warehouse", "Gilded Warehouse" }) do eq(bp:TryBuildOrUpgrade(p), true); eq(bp:GetName(), name) end
+    eq(bp.max_hp, 2600); eq(bp.hp, 2600); eq(bp:TryBuildOrUpgrade(p), false)
+    eq(storage.counts.log > 0 and storage.counts.rocks > 0, true)
+    p.components.bastion_backpack:Add("log", 5)
+    bp:TakeDamage(1e6); eq(bp.is_destroyed, true)
+    for _, n in pairs(storage.counts) do eq(n, 0) end
+    eq(p.components.bastion_backpack:TryDropOff(), 0)
+    bp:OnDawn(); eq(bp.is_destroyed, false); eq(bp.tier, 4); eq(storage.counts.log, 0)
+    eq(p.components.bastion_backpack:TryDropOff(), 5)
+    TheWorld.bastion_gold = 1000; GivePack(p, { log = 50, rocks = 50, goldnugget = 20, marble = 9 })
+    local gold = pad("TREASURY", 1)
+    for _, name in ipairs({ "Treasure Hut", "Stone Treasury", "Gilded Treasury" }) do eq(gold:TryBuildOrUpgrade(p), true); eq(gold:GetName(), name) end
+    eq(gold.max_hp, 2600)
+end)
+
 test("keep: it shoots by itself, and cannot be chosen as a tower", function()
     local bp, shot, hurt = pad("CITADEL", 1), nil, 0
     local mob = NewEntity(10, 0)

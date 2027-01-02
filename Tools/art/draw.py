@@ -25,7 +25,7 @@ DRAWINGS = {  # name: (function, scale)
     "sledgehammer": (weapons.sledge, 1), "morning_star": (weapons.morning_star, 1),
     "crossbow": (weapons.crossbow, SMALLER), "black_powder_gun": (weapons.gun, SMALLER), "hook_gun": (weapons.cannon, 0.9),
     "black_powder_revolver": (weapons2.revolver, SMALLER), "fire_brigade_whistle": (weapons2.whistle, 1), "claw_marks": (weapons2.claws, 1),
-    "studded_collar": (forge_items.collar, 1), "cleaning_oil": (forge_items.oil, 1), "torch_icon": (forge_items.torch, 1),
+    "studded_collar": (forge_items.collar, 1), "cleaning_oil": (forge_items.oil, 1), "torch_icon": (forge_items.torch, 1), "torch_bomb": (forge_items.torch_bomb, 1),
     "magnifying_glass": (forge_items.magnifier, 1), "maxwell_dice": (forge_items.dice, 1), "bee_jar": (forge_items.bee_jar, 1),
     "worn_shoes": (forge_items.worn_shoes, 1), "hearth": (forge_items.hearth, 1), "flame_wall": (forge_items.flame_wall, 1),
     "aura_emblem": (auras.emblem, 1), "aura_mark": (auras.mark, 1), "aura_shield": (auras.shield, 1), "aura_heal": (auras.plus, 1), "aura_blessing": (auras.blessing, 1),

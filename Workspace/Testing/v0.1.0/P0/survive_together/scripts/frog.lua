@@ -39,22 +39,52 @@ function M.Calm(frog)
     if frog.components.combat then frog.components.combat:SetRetargetFunction(nil, nil) end
 end
 
--- Hops away in a random direction, over land if there is any
-function M.Flee(frog)
-    local x, _, z = frog.Transform:GetWorldPosition()
-    local angle
-    for _ = 1, 24 do -- a direction with land all the way
-        angle = math.random() * 360
-        local rad, free = math.rad(angle), true
-        for far = 3, 18, 3 do free = free and TheWorld.Map:IsPassableAtPoint(x + math.cos(rad) * far, 0, z - math.sin(rad) * far) end
-        if free then break end
+-- How far the way is free in one direction: no water, and nothing that blocks paths, such as the Keep, a box or a wall
+local function Free(x, z, angle)
+    local rad, free = math.rad(angle), 0
+    for far = 1, 18 do
+        local px, pz = x + math.cos(rad) * far, z - math.sin(rad) * far
+        if not TheWorld.Map:IsPassableAtPoint(px, 0, pz) then break end
+        if not TheWorld.Pathfinder:HasWall(px, 0, pz) then
+            free = far
+        elseif far > 1 then -- the first step may be out of a blocked square that the frog already sits in
+            break
+        end
     end
+    return free
+end
+
+-- A random direction among the ones that lead furthest
+local function Way(frog)
+    local x, _, z = frog.Transform:GetWorldPosition()
+    local start, ways, best = math.random() * 360, {}, 0
+    for k = 0, 23 do
+        local angle = (start + k * 15) % 360
+        local free = Free(x, z, angle)
+        ways[#ways + 1] = { angle, free }
+        best = math.max(best, free)
+    end
+    local good = {}
+    for _, way in ipairs(ways) do if way[2] >= best * 0.8 then good[#good + 1] = way[1] end end
+    return good[math.random(#good)]
+end
+
+-- Hops away. When something is in the way, such as the Keep or a wall, it tries another direction.
+function M.Flee(frog)
+    local angle, ticks, last = Way(frog), 0, frog:GetPosition()
     if frog.components.sleeper and frog.components.sleeper:IsAsleep() then frog.components.sleeper:WakeUp() end
     frog.components.combat:SetTarget(nil)
     frog:StopBrain("st_kissed")
     frog.components.locomotor:SetExternalSpeedMultiplier(frog, "st_kissed", RULES.frog_run_speed)
     local run = frog:DoPeriodicTask(0.1, function()
-        if not frog.components.health:IsDead() then frog.components.locomotor:RunInDirection(angle) end
+        if frog.components.health:IsDead() then return end
+        ticks = ticks + 1
+        if ticks % 5 == 0 then
+            local now = frog:GetPosition()
+            if now:DistSq(last) < 0.5 ^ 2 then angle = Way(frog) end
+            last = now
+        end
+        frog.components.locomotor:RunInDirection(angle)
     end, 0)
     frog:DoTaskInTime(RULES.frog_run_seconds, function()
         run:Cancel()

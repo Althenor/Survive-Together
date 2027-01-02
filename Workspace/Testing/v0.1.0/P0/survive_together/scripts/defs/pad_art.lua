@@ -15,21 +15,27 @@ local GATE = { { x = 0, door = true }, { x = -1.5 }, { x = 1.5 } }
 -- A tower stands on a corner. The wall runs up to it from both sides.
 local TOWER = { { x = 0, tower = true }, { x = -1.4, z = 1 }, { x = -2.4, z = 1 }, { x = 1, z = -1.4, turn = 90 }, { x = 1, z = -2.4, turn = 90 } }
 
-local KEEP = { { x = 0, tower = true, stands = "KEEP", anim = "keep", build = "st_keep" } }
-local TREASURY = { { x = 0, tower = true, stands = "BOX", anim = "treasury", build = "st_treasury" } }
+local KEEP = { { x = 0, tower = true, stands = "KEEP", anim = "keep" } }
+local KEEPS = { "st_keep_hay", "st_keep_mixed", "st_keep_wood", "st_keep_stone", "st_keep_gold" } -- levels 1 to 5
+local KEEP_RUINS = { "st_keep_hay", "st_keep_hay", "st_keep_wood", "st_keep_stone", "st_keep_stone" }
+local BALLISTAS = { "st_tower_ballista_hay", "st_tower_ballista_wood" } -- levels 1 and 2. All other towers are stone.
+-- The two boxes: build and anim of levels 1 to 4. Every ruin is in the same file as what stood there.
+local TREASURY = { { x = 0, stands = "BOX", box = { "treasury", "treasury_hut", "treasury_stone", "treasury_gold" } } }
+local STORAGE = { { x = 0, stands = "BOX", box = { "storage", "storage_barn", "storage_stone", "storage_gold" } } }
 
 local M = {
-    PIECES = { WALL = WALL, GATE = GATE, TOWER = TOWER, CITADEL = KEEP, TREASURY = TREASURY },
+    PIECES = { WALL = WALL, GATE = GATE, TOWER = TOWER, CITADEL = KEEP, TREASURY = TREASURY, STORAGE = STORAGE },
     WALL_VIEWS = 4, -- a wall looks the same from both sides
     TOWER_VIEWS = 8,
-    ANIM_FILES = { "st_wall_hay", "st_wall_wood", "st_wall_stone", "st_tower_ballista", "st_tower_bombard", "st_tower_pylon",
-        "st_tower_sawkeep", "st_tower_ruins", "st_plot", "st_plaza", "st_keep", "st_treasury", "treasure_chest" },
+    ANIM_FILES = { "st_wall_hay", "st_wall_wood", "st_wall_stone", "st_tower_ballista", "st_tower_ballista_hay", "st_tower_ballista_wood", "st_tower_bombard", "st_tower_pylon",
+        "st_tower_sawkeep", "st_tower_ruins", "st_plot", "st_plaza", "st_keep_hay", "st_keep_mixed", "st_keep_wood", "st_keep_stone", "st_keep_gold", "st_treasury", "st_treasury_hut", "st_treasury_stone", "st_treasury_gold", "st_storage", "st_storage_barn",
+        "st_storage_stone", "st_storage_gold", "treasure_chest" },
 }
 
 -- What is drawn on the spot of the pad itself: the Keep's ring of cobbles, or a treasure plot
 function M.Get(kind, tier, destroyed)
     if kind == "CITADEL" then -- a ring on the ground around the Keep
-        return { bank = "st_plaza", build = "st_plaza", anim = "idle", ground = true, tint = destroyed and { 0.60, 0.25, 0.22, 1 } or nil }
+        return { bank = "st_plaza", build = "st_plaza", anim = "idle", ground = true, scale = 1.3, tint = destroyed and { 0.60, 0.25, 0.22, 1 } or nil }
     elseif tier <= 0 then
         return { bank = "st_plot", build = "st_plot", anim = "sign" }
     end
@@ -41,8 +47,14 @@ end
 function M.GetPiece(kind, piece, branch, tier, destroyed, hurt, open)
     local wall = WALLS[tier] or (tier <= 0 and RUIN or WALLS[#WALLS])
     local broken = destroyed or tier <= 0
-    if piece.build then -- the ruin is in the same file
-        return piece.build, piece.anim .. (broken and "_ruin" or ""), M.TOWER_VIEWS, hurt and HURT_TINT or nil
+    if kind == "CITADEL" then
+        local level = math.max(1, math.min(#KEEPS, tier))
+        return (broken and KEEP_RUINS or KEEPS)[level], broken and "keep_ruin" or "keep", M.TOWER_VIEWS, hurt and HURT_TINT or nil
+    elseif piece.box then
+        local look = piece.box[math.max(1, math.min(#piece.box, tier))]
+        return "st_" .. look, look .. (broken and "_ruin" or ""), M.TOWER_VIEWS, hurt and HURT_TINT or nil
+    elseif piece.tower and branch == "ballista" and BALLISTAS[tier] then
+        return BALLISTAS[tier], broken and "ruins" or "ballista", M.TOWER_VIEWS, broken and RUIN_TINT or hurt and HURT_TINT or nil
     elseif piece.tower then
         return "st_tower_" .. (broken and "ruins" or branch), broken and "ruins" or branch, M.TOWER_VIEWS, broken and RUIN_TINT or hurt and HURT_TINT or nil
     elseif broken then

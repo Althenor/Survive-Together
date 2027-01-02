@@ -8,6 +8,7 @@ local Materials = require("materials")
 local BastionUnlocks = Class(function(self, inst)
     self.inst = inst
     self.best = {}
+    self.rejected = {} -- [weapon or powerup id] = true: cards this player turned down for good
 end)
 
 function BastionUnlocks:IsUnlocked(id)

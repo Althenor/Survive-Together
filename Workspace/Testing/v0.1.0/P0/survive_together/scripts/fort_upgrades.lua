@@ -71,6 +71,19 @@ function M.OnBreak(pad)
     if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("explosive_rubble", x, z, x, z) end
 end
 
+-- A Torch Stand is destroyed. The blast is a square: the torch's own one, and torch_blast_squares more in each direction.
+function M.OnTorchBreak(torch)
+    local damage, grid = Bonus("gunpowder_torches", "torch_blast_damage"), TheWorld.components.spatial_grid
+    if damage <= 0 or grid == nil then return end
+    local x, _, z = torch.Transform:GetWorldPosition()
+    local reach = POWERUPS.gunpowder_torches.torch_blast_squares + 0.5
+    for _, enemy in ipairs(grid:QueryRadius(x, z, reach * math.sqrt(2))) do
+        local ex, _, ez = enemy.Transform:GetWorldPosition()
+        if math.abs(ex - x) <= reach and math.abs(ez - z) <= reach then Damage.HitEnemy(enemy, damage, "gunpowder_torches", torch, "bastion_tower") end
+    end
+    if TheWorld.QueueBastionAttack then TheWorld:QueueBastionAttack("gunpowder_torches", x, z, x, z) end
+end
+
 -- Spikes shoot out of every standing wall and gate that has an enemy close to it, on either side
 function M.Spikes(world)
     local damage, grid = Bonus("pop_up_spikes", "spike_damage"), world.components.spatial_grid

@@ -5,11 +5,10 @@ local function fn()
     local inst = CreateEntity()
 
     inst.entity:AddTransform()
-    inst.entity:AddAnimState()
     inst.entity:AddLight()
     inst.entity:AddNetwork()
 
-    -- Stands on the spawn portal, which serves as the Fortress's body; bastion_pad draws a ring of cobbles around it
+    -- The Keep. bastion_pad draws it and the ring of cobbles around it, and modmain.lua sets it up once it has its place.
     inst.Light:Enable(true)
     inst.Light:SetRadius(15)
     inst.Light:SetFalloff(0.7)
@@ -18,7 +17,7 @@ local function fn()
 
     inst:AddTag("bastion_pad")
     inst:AddTag("bastion_citadel")
-    inst:AddTag("NOCLICK")
+    inst:SetPhysicsRadiusOverride(4.2) -- whoever clicks it walks up to its side, and climbs: lookout.lua
     inst:AddComponent("bastion_pad")
 
     inst.entity:SetPristine()
@@ -26,7 +25,8 @@ local function fn()
         return inst
     end
 
-    inst.components.bastion_pad:Setup(0, "CITADEL", "ballista")
+    inst:AddComponent("inspectable")
+    inst.components.inspectable:SetDescription("Our Keep. The view from the top must be great.")
     inst.persists = false
     return inst
 end

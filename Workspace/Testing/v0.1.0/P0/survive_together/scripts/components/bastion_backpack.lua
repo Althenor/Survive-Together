@@ -89,10 +89,11 @@ function BastionBackpack:DropAll()
     self:Changed()
 end
 
--- Empties the backpack into the storage box when the player stands next to it. Returns how many items moved.
+-- Empties the backpack into the storage box when the player stands next to it, unless the box is broken. Returns how many items moved.
 function BastionBackpack:TryDropOff()
     local box, total = TheWorld.bastion_box, self:GetTotal()
     if total == 0 or box == nil or self.inst.components.health:IsDead() then return 0 end
+    if box.components.bastion_pad and box.components.bastion_pad.is_destroyed then return 0 end
     local x, _, z = box.Transform:GetWorldPosition()
     local px, _, pz = self.inst.Transform:GetWorldPosition()
     if (x - px) ^ 2 + (z - pz) ^ 2 > GATHERING.drop_off_range ^ 2 then return 0 end

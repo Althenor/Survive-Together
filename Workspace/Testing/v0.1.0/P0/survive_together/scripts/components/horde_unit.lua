@@ -2,6 +2,7 @@
 -- Lightweight Brain-free enemy steering in 4 staggered round-robin buckets.
 -- MOVING:    Only the motor velocity moves an enemy; DST ignores Physics:SetVel on them (measured 2027-01-01, finding R13).
 -- FEATURE:   Daytime Ring-0 Sanctuary & mellow daytime skirmishers vs aggressive Night waves.
+-- FEAR:      They run from Suspicious Marble outside the walls, attack nothing near it, and walk around it (scarecrow.lua).
 -- WALLS:     Nothing physical blocks an enemy. One about to cross the fortress line stops and bites the piece in its way. Nor does a bite reach through it.
 
 local NEXT_UNIT_ID = 0
@@ -10,12 +11,19 @@ local ENEMIES = require("defs/enemies").ENEMIES
 local Damage = require("damage")
 local Fires = require("fires")
 local Walls = require("walls")
+local Lookout = require("lookout")
+local Scarecrow = require("scarecrow")
+local WallFire = require("wall_fire")
 local MOST_PUSH = require("defs/effects").most_push
 local DAY_AGGRO = 16      -- by day enemies only notice what is this close
 local WALL_LINE = require("defs/pads").FORTRESS.wall
 local WALL_STOP = 1.6     -- how far from the line an enemy stops
-local ROB_RANGE = { CITADEL = 1e6, TREASURY = RULES.treasury_rob_range, ECONOMY = RULES.chest_rob_range }
-local HALF_SIZE = { CITADEL = 1.8, TREASURY = 0.7 } -- of what stands there: a bite reaches its side, not its middle
+local ROB_RANGE = { CITADEL = 1e6, TREASURY = RULES.treasury_rob_range, STORAGE = RULES.treasury_rob_range, ECONOMY = RULES.chest_rob_range }
+-- Half the size of what stands there: a bite reaches its side, not its middle
+local function HalfSize(bp)
+    if bp.pad_type == "CITADEL" then return 2.8 end
+    return (bp.pad_type == "TREASURY" or bp.pad_type == "STORAGE") and (bp.tier > 1 and 1.5 or 0.7) or 0
+end
 local BLOCKS = Walls.BLOCKS
 
 local HordeUnit = Class(function(self, inst)
@@ -141,19 +149,37 @@ function HordeUnit:Hurt(player, damage)
     player:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
 end
 
+-- As at night. Also by day while somebody is on top of the Keep (lookout.lua).
+local function Hunting() return TheWorld.state.isnight or Lookout.Count() > 0 end
+
+-- The distance to something of the fort that still stands, or nil
+local function Standing(pad, x, z)
+    local bp = pad and pad:IsValid() and pad.components.bastion_pad
+    if not bp or bp.tier == 0 or bp.is_destroyed then return end
+    local px, _, pz = pad.Transform:GetWorldPosition()
+    return math.max(0, math.sqrt((px - x) ^ 2 + (pz - z) ^ 2) - HalfSize(bp))
+end
+
 function HordeUnit:PickTarget()
     local ux, _, uz = self.inst.Transform:GetWorldPosition()
-    local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
+    local is_night, lured = Hunting(), Lookout.Count() > 0
+
+    -- Somebody on the Keep: all of them want the treasure box, at once
+    local box_dist = lured and Standing(TheWorld.bastion_treasury, ux, uz)
+    if box_dist then return TheWorld.bastion_treasury, box_dist end
+
     local cx = (TheWorld and TheWorld.bastion_anchor_x) or 0
     local cz = (TheWorld and TheWorld.bastion_anchor_z) or 0
 
     -- A few would rather put out the lights (waves of defs/enemies.lua FIRES; modmain.lua picks them)
     if self.goes_for_fires then
         local fire, dist = Fires.Nearest(ux, uz, not is_night and DAY_AGGRO or nil)
-        if fire then return fire, dist end
+        local fx, _, fz = 0, 0, 0
+        if fire then fx, _, fz = fire.Transform:GetWorldPosition() end
+        if fire and not Scarecrow.Near(fx, fz) then return fire, dist end
     end
 
-    -- Besiegers head for the Keep, and turn aside for the treasure box and treasure chests on the way
+    -- Besiegers head for the Keep, and turn aside for both boxes and treasure chests on the way
     if self.role == "SIEGER" and TheWorld and TheWorld.bastion_pads then
         local best_pad, best_d2 = nil, 1e12
         for _, pad in ipairs(TheWorld.bastion_pads) do
@@ -166,22 +192,26 @@ function HordeUnit:PickTarget()
                 end
             end
         end
-        if best_pad ~= nil then return best_pad, math.max(0, math.sqrt(best_d2) - (HALF_SIZE[best_pad.components.bastion_pad.pad_type] or 0)) end
+        if best_pad ~= nil then return best_pad, math.max(0, math.sqrt(best_d2) - HalfSize(best_pad.components.bastion_pad)) end
     end
 
     -- Target nearest alive player (during Day, ignore players resting safely inside Ring-0 Sanctuary!)
     local max_aggro_d2 = is_night and 1e12 or DAY_AGGRO ^ 2 -- Calm/low-aggro during Day!
-    local best_player, best_d2 = nil, max_aggro_d2
+    local best_player, best_d2, guarded = nil, max_aggro_d2, false -- guarded: somebody stands near Suspicious Marble
     for _, p in ipairs(AllPlayers) do
-        if p:IsValid() and p.components.health and not p.components.health:IsDead() then
+        if p:IsValid() and p.components.health and not p.components.health:IsDead() and not Lookout.IsUp(p) then
             local px, _, pz = p.Transform:GetWorldPosition()
             local dist_to_keep = math.sqrt((px - cx) ^ 2 + (pz - cz) ^ 2)
             if is_night or dist_to_keep >= RULES.safe_radius then
                 local dx, dz = px - ux, pz - uz
                 local d2 = dx * dx + dz * dz
                 if d2 < best_d2 then
-                    best_player = p
-                    best_d2 = d2
+                    if Scarecrow.Near(px, pz) then
+                        guarded = true
+                    else
+                        best_player = p
+                        best_d2 = d2
+                    end
                 end
             end
         end
@@ -189,6 +219,9 @@ function HordeUnit:PickTarget()
     if best_player ~= nil then
         return best_player, math.sqrt(best_d2)
     end
+    -- The box is broken and everybody is on the Keep, or nobody else dares to leave the marble
+    local keep_dist = (lured or guarded and is_night) and Standing(Lookout.Keep(), ux, uz)
+    if keep_dist then return Lookout.Keep(), keep_dist end
     return nil, 999
 end
 
@@ -215,6 +248,53 @@ function HordeUnit:GetBarrier(ux, uz, tx, tz)
     end
     local bp = nearest and nearest.components.bastion_pad
     return bp and bp.tier > 0 and not bp.is_destroyed and nearest or nil
+end
+
+local STEP = 1.5 -- how far ahead an enemy looks for Suspicious Marble
+local TURNS = { 0, 20, 40, 60, 80, 100, 120, 140 }
+
+-- The first heading, turned further and further from (dx, dz), that ok(x, z, barrier) accepts for the point a step ahead
+function HordeUnit:FindWay(ux, uz, dx, dz, side, ok)
+    local len = math.sqrt(dx * dx + dz * dz)
+    if len < 0.001 then dx, dz, len = 1, 0, 1 end
+    for _, sign in ipairs({ side, -side }) do
+        for _, turn in ipairs(TURNS) do
+            local a = math.rad(turn * sign)
+            local cos, sin = math.cos(a), math.sin(a)
+            local x, z = ux + (dx * cos - dz * sin) / len * STEP, uz + (dx * sin + dz * cos) / len * STEP
+            if ok(x, z, self:GetBarrier(ux, uz, x, z)) then return x, z end
+        end
+    end
+end
+
+-- Too close to Suspicious Marble: a point to run to. nil when it is not afraid.
+function HordeUnit:Flee(ux, uz)
+    local mx, mz = Scarecrow.Near(ux, uz)
+    if mx == nil then return end
+    local x, z = self:FindWay(ux, uz, ux - mx, uz - mz, self.bucket % 2 == 0 and 1 or -1, function(_, _, barrier) return barrier == nil end)
+    return x or 2 * ux - mx, z or 2 * uz - mz
+end
+
+-- On its way to (tx, tz): that point, or one that leads around the marble. A piece of wall near the marble is not attacked.
+function HordeUnit:Detour(ux, uz, tx, tz)
+    local function Free(x, z, barrier)
+        if Scarecrow.Near(x, z) then return false end
+        if barrier == nil then return true end
+        local bx, _, bz = barrier.Transform:GetWorldPosition()
+        return Scarecrow.Near(bx, bz) == nil
+    end
+    local len = math.max(0.001, math.sqrt((tx - ux) ^ 2 + (tz - uz) ^ 2))
+    local ax, az = ux + (tx - ux) / len * STEP, uz + (tz - uz) / len * STEP
+    if Free(ax, az, self:GetBarrier(ux, uz, tx, tz)) then
+        self.way_round = nil
+        return tx, tz
+    end
+    if self.way_round == nil then -- the shorter way, and then it keeps to that side
+        local mx, mz = Scarecrow.Near(ax, az)
+        self.way_round = mx and (mx - ux) * (tz - uz) - (mz - uz) * (tx - ux) < 0 and -1 or 1
+    end
+    local x, z = self:FindWay(ux, uz, tx - ux, tz - uz, self.way_round, Free)
+    return x or ux, z or uz
 end
 
 function HordeUnit:OnUpdate(dt)
@@ -248,13 +328,19 @@ function HordeUnit:OnUpdate(dt)
     self.bite_timer = math.max(0, self.bite_timer - dt)
     self.tick_counter = (self.tick_counter + 1) % 4
 
-    local is_night = TheWorld and TheWorld.state and TheWorld.state.isnight
+    local is_night = Hunting()
     local speed_scale = (is_night and 1.0 or self.stats.day_speed) * self.slow_mult
 
     if self.tick_counter == self.bucket then
-        local target, dist = self:PickTarget()
-        if target ~= nil then
-            local ux, _, uz = self.inst.Transform:GetWorldPosition()
+        local ux, _, uz = self.inst.Transform:GetWorldPosition()
+        local away_x, away_z = self:Flee(ux, uz)
+        local target, dist
+        if away_x == nil then target, dist = self:PickTarget() end
+        if away_x then
+            self.inst:FacePoint(away_x, 0, away_z)
+            self.moving_forward = true
+            self.current_speed = self.move_speed * self.slow_mult
+        elseif target ~= nil then
             local tx, _, tz = target.Transform:GetWorldPosition()
 
             -- Daytime Sanctuary barrier: gently push daytime mobs away if they drift inside Ring 0
@@ -266,8 +352,9 @@ function HordeUnit:OnUpdate(dt)
             if dist <= self.attack_range then
                 barrier = Walls.Between(ux, uz, tx, tz)
                 if barrier and not is_night then target, dist = nil, 999 end -- by day it leaves the walls alone
-            elseif is_night then
-                barrier = self:GetBarrier(ux, uz, tx, tz)
+            else
+                tx, tz = self:Detour(ux, uz, tx, tz)
+                barrier = is_night and self:GetBarrier(ux, uz, tx, tz)
             end
             if barrier and target then
                 target, dist = barrier, 0
@@ -290,6 +377,7 @@ function HordeUnit:OnUpdate(dt)
                     if target.components.bastion_pad then
                         local mult = (self.role == "SIEGER") and self.stats.siege_damage or 1.0
                         target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst, self.id)
+                        if WallFire.STARTS[self.id] then WallFire.Ignite(target.components.bastion_pad) end
                     elseif target.components.bastion_fire then
                         target.components.bastion_fire:TakeDamage(self.attack_damage)
                     elseif target.components.health then

@@ -160,7 +160,7 @@ test("pad hint: says what [E] does, the price, and what is missing", function()
     bp:Setup(1, "GATE", nil, 2)
     eq(bp:GetHint(GivePack(NewEntity(0, 0), { rocks = 10 }), 3), "[E] Upgrade to stone gate: 10 rocks, 3 gold")
     bp:Setup(1, "TOWER", "bombard", 0)
-    eq(bp:GetHint(GivePack(NewEntity(0, 0), plenty()), 0), "[E] Build Bombard Cannon: 4 logs, 4 rocks")
+    eq(bp:GetHint(GivePack(NewEntity(0, 0), plenty()), 0), "[E] Build Bombard Cannon: 4 logs, 8 grass")
     bp:Setup(1, "WALL", nil, 3)
     eq(bp:GetHint(GivePack(NewEntity(0, 0)), 0), "stone wall is fully upgraded.")
 end)
@@ -1102,6 +1102,24 @@ test("cards: the first is a weapon, the second a skill, the third a fortress upg
     eq(Draft.Weapon(four, "wurt", low).full, true)
     eq(CardText.Describe("weapon", "halberd", 5, true).body, "+10% damage with everything you have.")
     for i = 0, 99 do eq(Draft.Powerup(true, function(id) return id ~= "illegal_gate_spikes" end, function() return i / 100 end, nil, function() return 0 end).id ~= "illegal_gate_spikes", true) end
+end)
+
+test("cards: what a player turned down never comes back, and an empty place becomes materials", function()
+    local Draft, DATA = require("draft"), require("defs/weapons")
+    local function none() return 0 end
+    local rejected = { halberd = true, ham_bat = true }
+    for i = 0, 499 do
+        local n = 0
+        local function random() n = n + 1 return ((i * 7 + n * 311) % 1000) / 1000 end
+        local cards = Draft.Roll({ halberd = 2, battle_spear = 1 }, "wurt", function(id) return not rejected[id] end, none, nil, random, rejected)
+        eq(rejected[cards[1].id], nil); eq(#cards, 3)
+    end
+    for id in pairs(DATA.WEAPONS) do rejected[id] = true end
+    local cards = Draft.Roll({ halberd = 2 }, "wurt", function() return false end, none, nil, function() return 0 end, rejected)
+    eq(cards[1].full, true); eq(Draft.CanReject(cards[1]), false)
+    for i = 2, 3 do eq(cards[i].kind, "supply"); eq(cards[i].amount, 10); eq(Draft.CanReject(cards[i]), false) end
+    eq(Draft.CanReject({ kind = "weapon", id = "halberd" }), true); eq(Draft.CanReject({ kind = "powerup", id = "volt_goat_socks" }), true)
+    eq(Draft.CanReject({ kind = "weapon", id = "halberd", slots_full = true }), false); eq(Draft.CanReject({ kind = "heal", id = "heal_card" }), false)
 end)
 
 -- Small repeatable random numbers, so that the shares below never change between runs

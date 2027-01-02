@@ -11,7 +11,9 @@ local function fn()
 
     inst.entity:AddTransform()
     inst.entity:AddAnimState()
+    inst.entity:AddMiniMapEntity()
     inst.entity:AddNetwork()
+    inst.MiniMapEntity:SetEnabled(false) -- only the two boxes are on the map
 
     -- bastion_pad:RefreshVisuals picks the art once the pad knows its type and tier
     inst:AddTag("bastion_pad")

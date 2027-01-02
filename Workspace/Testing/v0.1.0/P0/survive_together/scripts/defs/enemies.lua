@@ -115,8 +115,16 @@ return {
         ambush_rounds = 6,
         rage_below = 0.5,
         rage_speed = 1.3,
-        wait_outside = 15,
+        wait_alone = 15,
     },
     FIRES = { fire_aggro_from_wave = 2, fire_aggro_per_wave = 0.01, fire_aggro_max = 0.1 },
+    WALL_FIRE = {
+        hay_burn = 0.2,
+        wood_burn = 0.08,
+        hay_spread = 0.6,
+        wood_spread = 0.35,
+        keep_burn = 0.2,
+        keep_seconds = 5,
+    },
     LOOT = { mole_cards = 0.5, gift_chance = 0.001 },
 }

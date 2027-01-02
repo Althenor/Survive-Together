@@ -110,10 +110,11 @@ function SpatialGrid:FindNearest(x, z, radius, filter_fn)
     return best, math.sqrt(best_d2)
 end
 
+-- Our own monsters, for the limit on how many there may be
 function SpatialGrid:GetActiveCount()
     local count = 0
     for unit in pairs(self.units) do
-        if unit:IsValid() then
+        if unit:IsValid() and not unit.st_wild then
             count = count + 1
         end
     end

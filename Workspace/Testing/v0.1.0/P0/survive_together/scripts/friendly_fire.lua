@@ -2,6 +2,7 @@
 -- Attacks that also hurt teammates and the fortress: the werewolf's claws and the wall of fire.
 
 local Damage = require("damage")
+local Lookout = require("lookout")
 
 local M = {}
 
@@ -10,7 +11,7 @@ local M = {}
 function M.Hit(source, Inside, player_damage, fort_damage, cause, reach)
     for _, player in ipairs(AllPlayers) do
         local health = player:IsValid() and player.components.health
-        if player ~= source and health and not health:IsDead() then
+        if player ~= source and health and not health:IsDead() and not Lookout.IsUp(player) then
             local x, _, z = player.Transform:GetWorldPosition()
             if Inside(x, z) and (reach == nil or reach(player)) then
                 local procs = player.components.proc_engine

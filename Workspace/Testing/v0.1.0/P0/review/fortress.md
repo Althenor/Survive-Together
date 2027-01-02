@@ -10,20 +10,20 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 Worked out from the settings further down; change the numbers there.
 
-| Element | Look | In a new fortress | Health at level 1, 2, 3 | Materials, level 1 | Level 2 | Level 3 |
-|---|---|---|---|---|---|---|
-| Wall | <img src="../art/preview/wall_hay_full.png" alt="wall_hay_full" height="64"> <img src="../art/preview/wall_wood_full.png" alt="wall_wood_full" height="64"> <img src="../art/preview/wall_stone_full.png" alt="wall_stone_full" height="64"> | 8, level 1 | 450 / 900 / 1350 | Hay wall: 4 cutgrass | Wooden wall: 4 log | Stone wall: 8 rocks, 2 gold |
-| Gate | <img src="../art/preview/wall_hay_gate.png" alt="wall_hay_gate" height="64"> <img src="../art/preview/wall_wood_gate.png" alt="wall_wood_gate" height="64"> <img src="../art/preview/wall_stone_gate.png" alt="wall_stone_gate" height="64"> | 4, level 1 | 450 / 900 / 1350 | Hay gate: 6 cutgrass | Wooden gate: 6 log | Stone gate: 10 rocks, 3 gold |
-| Ballista Spire | <img src="../art/preview/tower_ballista.png" alt="tower_ballista" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Bombard Cannon | <img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Arcane Moon Pylon | <img src="../art/preview/tower_pylon.png" alt="tower_pylon" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Blade-Whirl Bastion | <img src="../art/preview/tower_sawkeep.png" alt="tower_sawkeep" height="64"> | 1, level 1 | 300 / 600 / 900 | 4 log, 4 rocks | 6 log, 8 rocks, 3 gold | 14 rocks, 6 gold |
-| Treasure chest | <img src="https://dontstarve.wiki.gg/images/Chest.png?3ea46e" alt="treasurechest" height="64"> | 4, not built yet | 300 / 600 / 900 | 3 gold | 5 gold | 8 gold |
-| Treasure box | <img src="../art/preview/treasury.png" alt="treasury" height="64"> | 1, level 1 | 800 / 1200 / 1600 | Already built | 6 log, 4 rocks | 12 rocks, 8 gold |
-| Fortress Keep | <img src="../art/preview/keep.png" alt="keep" height="64"> | 1, level 1 | 1500 / 2250 / 3000 | Already built | 10 gold | 18 gold |
-| Storage box | <img src="https://dontstarve.wiki.gg/images/Scaled_Chest.png?426283" alt="dragonflychest" height="64"> | 1 | Cannot be damaged | Already built |  |  |
-| Cosy hearth | <img src="../art/smoker.png" alt="smoker" height="64"> | With its card | Cannot be damaged | Free |  |  |
-| Sales stall | <img src="../art/preview/stall.png" alt="stall" height="64"> | With its card | Cannot be damaged | Free |  |  |
+| Element | Look | In a new fortress | Health at each level | Price, level 1 | Level 2 | Level 3 | Level 4 |
+|---|---|---|---|---|---|---|---|
+| Wall | <img src="../art/preview/wall_hay_full.png" alt="wall_hay_full" height="64"> <img src="../art/preview/wall_wood_full.png" alt="wall_wood_full" height="64"> <img src="../art/preview/wall_stone_full.png" alt="wall_stone_full" height="64"> | 8, level 1 | 250 / 600 / 1100 | Hay wall: 4 cutgrass | Wooden wall: 4 log | Stone wall: 8 rocks, 2 gold |  |
+| Gate | <img src="../art/preview/wall_hay_gate.png" alt="wall_hay_gate" height="64"> <img src="../art/preview/wall_wood_gate.png" alt="wall_wood_gate" height="64"> <img src="../art/preview/wall_stone_gate.png" alt="wall_stone_gate" height="64"> | 4, level 1 | 250 / 600 / 1100 | Hay gate: 6 cutgrass | Wooden gate: 6 log | Stone gate: 10 rocks, 3 gold |  |
+| Ballista Spire | <img src="../art/preview/tower_ballista_hay.png" alt="tower_ballista_hay" height="64"> <img src="../art/preview/tower_ballista_wood.png" alt="tower_ballista_wood" height="64"> <img src="../art/preview/tower_ballista.png" alt="tower_ballista" height="64"> | 4, level 1 | 200 / 450 / 900 | Not possible | Not possible | From a stone Ballista Spire: 6 log, 2 goldnugget |  |
+| Bombard Cannon | <img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="64"> | 0, level 1 | 200 / 450 / 900 | Not possible | Not possible | From a stone Ballista Spire: 4 goldnugget, 2 marble |  |
+| Arcane Moon Pylon | <img src="../art/preview/tower_pylon.png" alt="tower_pylon" height="64"> | 0, level 1 | 200 / 450 / 900 | Not possible | Not possible | From a stone Ballista Spire: 4 goldnugget, 2 moonrocknugget |  |
+| Blade-Whirl Bastion | <img src="../art/preview/tower_sawkeep.png" alt="tower_sawkeep" height="64"> | 0, level 1 | 200 / 450 / 900 | Not possible | Not possible | From a stone Ballista Spire: 4 goldnugget, 1 gears |  |
+| Treasure chest | <img src="https://dontstarve.wiki.gg/images/Chest.png?3ea46e" alt="treasurechest" height="64"> | 4, not built yet | 300 / 600 / 900 | 3 gold | 5 gold | 8 gold |  |
+| Treasure box | <img src="../art/preview/treasury.png" alt="treasury" height="64"> <img src="../art/preview/treasury_hut.png" alt="treasury_hut" height="64"> <img src="../art/preview/treasury_stone.png" alt="treasury_stone" height="64"> <img src="../art/preview/treasury_gold.png" alt="treasury_gold" height="64"> | 1, level 1 | 400 / 800 / 1600 / 2600 | Treasure Box: Already built | Treasure Hut: 16 log, 5 gold | Stone Treasury: 30 rocks, 12 gold, 3 goldnugget | Gilded Treasury: 25 gold, 8 goldnugget, 4 marble |
+| Storage box | <img src="../art/preview/storage.png" alt="storage" height="64"> <img src="../art/preview/storage_barn.png" alt="storage_barn" height="64"> <img src="../art/preview/storage_stone.png" alt="storage_stone" height="64"> <img src="../art/preview/storage_gold.png" alt="storage_gold" height="64"> | 1, level 1 | 400 / 800 / 1600 / 2600 | Storage Box: Already built | Storage Barn: 16 log, 5 gold | Stone Warehouse: 30 rocks, 12 gold, 3 goldnugget | Gilded Warehouse: 25 gold, 8 goldnugget, 4 marble |
+| Fortress Keep | <img src="../art/preview/keep_hay.png" alt="keep_hay" height="64"> <img src="../art/preview/keep_mixed.png" alt="keep_mixed" height="64"> <img src="../art/preview/keep_wood.png" alt="keep_wood" height="64"> <img src="../art/preview/keep_stone.png" alt="keep_stone" height="64"> <img src="../art/preview/keep_gold.png" alt="keep_gold" height="64"> | 1, level 1 | 500 / 1000 / 1500 / 2250 / 3000 | Hay Keep: Already built | Hay and Wood Keep: 20 log, 10 gold | Wooden Keep: 40 log, 20 gold | Stone Keep: 50 rocks, 30 gold, 6 goldnugget |
+| Cosy hearth | <img src="../art/smoker.png" alt="smoker" height="64"> | With its card | Cannot be damaged | Free |  |  |  |
+| Sales stall | <img src="../art/preview/stall.png" alt="stall" height="64"> | With its card | Cannot be damaged | Free |  |  |  |
 
 | Element | Active effect | Passive effect |
 |---|---|---|
@@ -31,14 +31,24 @@ Worked out from the settings further down; change the numbers there.
 | Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
 | Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. | Enemies and players cannot pass until it breaks. |
 | Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies and players cannot pass until it breaks. |
-| Arcane Moon Pylon | Hits the nearest enemy within 12 units: 28 damage every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
+| Arcane Moon Pylon | Hits the nearest enemy within 12 units and jumps on from enemy to enemy, 3 in all: 28 damage to each every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
 | Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies and players cannot pass until it breaks. |
 | Treasure chest | None | Pays 2, 4, 7 gold at dawn (level 1, 2, 3) if it survived the night. Besiegers who come within 6 units turn aside to rob it. |
 | Treasure box | None | Holds the team's gold. If monsters break it, all of it is lost. It is rebuilt at dawn, empty. Besiegers who come within 10 units turn aside for it. |
-| Fortress Keep | Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage). | Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. At dawn its health is restored with the team's gold: 10 gold for all of it after the first night, and 5 more every night. |
-| Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have. |
+| Storage box | Empties the backpack of any player who comes within 4 units. | Holds the team's materials without a limit. Building and the Forge take from here what your backpack does not have. If monsters break it, all of it is lost. It is rebuilt at dawn, empty; until then, backpacks are not emptied. Besiegers who come within 10 units turn aside for it. |
+| Fortress Keep | Shoots arrows at the nearest enemy, over the walls. See [Tower damage](#tower-damage). Up to 4 players can climb it: each makes its arrows 15% stronger and lets them fly 5% further, and their own bows, guns and staffs deal 25% more damage and reach 30% further. Meanwhile every monster goes for the treasure box. | Enemies and players cannot walk through it. Lights the fort, and dead players return here. By day, enemies leave players within 17 units of it alone. When it is destroyed, everyone deals 25% less damage, moves 15% slower and gets hungry 50% faster until dawn. At dawn its health is restored with the team's gold: 10 gold for all of it after the first night, and 5 more every night. |
 | Cosy hearth | Food cooked on it is smoked: it heals like cooked food, and keeps 10 times as long. | Comes with the card of that name, which also heals everyone inside the walls. |
-| Sales stall | Sells materials for gold: see [Sales stall](market.md). | Comes with the card of that name. Two more copies of the card add more goods. |
+| Sales stall | Sells materials for gold: see [Sales stall](market.md). | Comes with the card of that name. Each further copy of the card adds more goods, up to level 6. |
+
+### The Keep, level by level
+
+| Level | Look | Name | Health | Price | Its arrows |
+|---|---|---|---|---|---|
+| 1 | <img src="../art/preview/keep_hay.png" alt="keep_hay" height="64"> | Hay Keep | 500 | Already built | 30 every 1.20s (25 per second) |
+| 2 | <img src="../art/preview/keep_mixed.png" alt="keep_mixed" height="64"> | Hay and Wood Keep | 1000 | 20 log, 10 gold | 40 every 0.96s (42 per second) |
+| 3 | <img src="../art/preview/keep_wood.png" alt="keep_wood" height="64"> | Wooden Keep | 1500 | 40 log, 20 gold | 51 every 0.80s (64 per second) |
+| 4 | <img src="../art/preview/keep_stone.png" alt="keep_stone" height="64"> | Stone Keep | 2250 | 50 rocks, 30 gold, 6 goldnugget | 61 every 0.69s (90 per second) |
+| 5 | <img src="../art/preview/keep_gold.png" alt="keep_gold" height="64"> | Gilded Keep | 3000 | 50 gold, 12 goldnugget, 8 marble, 1 unique material of any kind | 72 every 0.60s (120 per second) |
 
 ### Tower damage
 
@@ -48,7 +58,19 @@ Worked out from the settings further down; change the numbers there.
 | Bombard Cannon | 42 every 2.00s (21 per second) | 57 every 1.60s (35 per second) | 71 every 1.33s (54 per second) |
 | Arcane Moon Pylon | 28 every 1.40s (20 per second) | 38 every 1.12s (34 per second) | 48 every 0.93s (51 per second) |
 | Blade-Whirl Bastion | 30 every 0.90s (33 per second) | 40 every 0.72s (56 per second) | 51 every 0.60s (85 per second) |
-| Fortress Keep | 30 every 1.20s (25 per second) | 40 every 0.96s (42 per second) | 51 every 0.80s (64 per second) |
+
+### Upgrading the towers
+
+All four towers start as a hay Ballista Spire. Stand at a tower by day and press E. The level-up card counts for the whole team and for every tower; the materials are paid for each tower. Only a stone Ballista Spire (level 3) can be rebuilt as another type, which then is level 3 too.
+
+| What | Needs the card | Materials for one tower |
+|---|---|---|
+| Wooden Ballista Spire | Second-Storey Permit | 12 log, 2 goldnugget |
+| Stone Ballista Spire | Second-Storey Permit (second copy) | 20 rocks, 4 goldnugget, 2 marble |
+| Ballista Spire | None | 6 log, 2 goldnugget |
+| Bombard Cannon | Bombard Cannon Plans | 4 goldnugget, 2 marble |
+| Arcane Moon Pylon | Arcane Moon Pylon Plans | 4 goldnugget, 2 moonrocknugget |
+| Blade-Whirl Bastion | Blade-Whirl Bastion Plans | 4 goldnugget, 1 gears |
 
 ### Rules for every element
 
@@ -81,6 +103,30 @@ Worked out from the settings further down; change the numbers there.
 | More every night `restore_gold_per_wave` | 5 |  | Gold |
 | Without any gold `restore_least` | 25% |  | A destroyed Keep comes back with at least this much health |
 
+### On top of the Keep
+
+`rules.lookout`
+
+Click the Keep to climb it, and walk to climb down. Nobody can hurt you up there, but while anyone is up, every monster goes for the treasure box at once, by day too. Blades and hammers do not reach the ground from there.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Room for `lookout_seats` | 4 |  | Players at the same time |
+| Bows, guns and magic: damage `lookout_damage` | 25% |  | More, for a player on the Keep |
+| Bows, guns and magic: range `lookout_range` | 30% |  | Further, for a player on the Keep |
+| The Keep's arrows: damage `keep_damage_each` | 15% |  | More, for each player on it |
+| The Keep's arrows: range `keep_range_each` | 5% |  | Further, for each player on it |
+
+### Suspicious Marble
+
+`rules.suspicious_marble`
+
+DST's heavy pieces of marble (a knight's head, a bishop's head and a rook's nose) that lie somewhere in the world. Carry one in front of the walls and put it down: monsters run from it and attack nothing near it, and go around it to other parts of the wall. Inside the walls, or while somebody carries it, it does nothing. Players who stand near it are not attacked either; at night the monsters then go for the Keep. The Butcher Mole is not afraid of it.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Keeps monsters away `fear_radius` | 7 units |  | As far as this. One side of the fortress is 24 long |
+
 ## Structures
 
 ### Wall
@@ -93,8 +139,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health at level 1 `hp` | 450 |  |  |
-| Health per further level `hp_per_level` | 450 |  |  |
+| Health, level 1 `hp.1` | 250 |  | At each level |
+| Health, level 2 `hp.2` | 600 |  | At each level |
+| Health, level 3 `hp.3` | 1100 |  | At each level |
 | Price, level 1 `costs.1` | 4 cutgrass |  |  |
 | Price, level 2 `costs.2` | 4 log |  |  |
 | Price, level 3 `costs.3` | 8 rocks, 2 gold |  |  |
@@ -109,8 +156,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health at level 1 `hp` | 450 |  |  |
-| Health per further level `hp_per_level` | 450 |  |  |
+| Health, level 1 `hp.1` | 250 |  | At each level |
+| Health, level 2 `hp.2` | 600 |  | At each level |
+| Health, level 3 `hp.3` | 1100 |  | At each level |
 | Price, level 1 `costs.1` | 6 cutgrass |  |  |
 | Price, level 2 `costs.2` | 6 log |  |  |
 | Price, level 3 `costs.3` | 10 rocks, 3 gold |  |  |
@@ -123,11 +171,12 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health at level 1 `hp` | 300 |  |  |
-| Health per further level `hp_per_level` | 300 |  |  |
-| Price, level 1 `costs.1` | 4 log, 4 rocks |  |  |
-| Price, level 2 `costs.2` | 6 log, 8 rocks, 3 gold |  |  |
-| Price, level 3 `costs.3` | 14 rocks, 6 gold |  |  |
+| Health, level 1 `hp.1` | 200 |  | At each level |
+| Health, level 2 `hp.2` | 450 |  | At each level |
+| Health, level 3 `hp.3` | 900 |  | At each level |
+| Price, level 1 `costs.1` | 4 log, 8 cutgrass |  |  |
+| Price, level 2 `costs.2` | 12 log, 2 goldnugget |  |  |
+| Price, level 3 `costs.3` | 20 rocks, 4 goldnugget, 2 marble |  |  |
 
 ### Treasure chest
 
@@ -139,8 +188,9 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health at level 1 `hp` | 300 |  |  |
-| Health per further level `hp_per_level` | 300 |  |  |
+| Health, level 1 `hp.1` | 300 |  | At each level |
+| Health, level 2 `hp.2` | 600 |  | At each level |
+| Health, level 3 `hp.3` | 900 |  | At each level |
 | Gold each dawn, level 1 `gold_per_dawn.1` | 2 |  | Only if it survived the night |
 | Gold each dawn, level 2 `gold_per_dawn.2` | 4 |  | Only if it survived the night |
 | Gold each dawn, level 3 `gold_per_dawn.3` | 7 |  | Only if it survived the night |
@@ -158,27 +208,54 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health at level 1 `hp` | 800 |  |  |
-| Health per further level `hp_per_level` | 400 |  |  |
+| Health, level 1 `hp.1` | 400 |  | At each level |
+| Health, level 2 `hp.2` | 800 |  | At each level |
+| Health, level 3 `hp.3` | 1600 |  | At each level |
+| Health, level 4 `hp.4` | 2600 |  | At each level |
 | Price, level 1 `costs.1` | free |  |  |
-| Price, level 2 `costs.2` | 6 log, 4 rocks |  |  |
-| Price, level 3 `costs.3` | 12 rocks, 8 gold |  |  |
+| Price, level 2 `costs.2` | 16 log, 5 gold |  |  |
+| Price, level 3 `costs.3` | 30 rocks, 12 gold, 3 goldnugget |  |  |
+| Price, level 4 `costs.4` | 25 gold, 8 goldnugget, 4 marble |  |  |
 
-### Fortress Keep
+### Storage box
 
-`structures.CITADEL`
+`structures.STORAGE`
 
-<img src="../art/preview/keep.png" alt="keep" height="110">
+<img src="../art/preview/storage.png" alt="storage" height="110">
 
 See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Health at level 1 `hp` | 1500 |  |  |
-| Health per further level `hp_per_level` | 750 |  |  |
+| Health, level 1 `hp.1` | 400 |  | At each level |
+| Health, level 2 `hp.2` | 800 |  | At each level |
+| Health, level 3 `hp.3` | 1600 |  | At each level |
+| Health, level 4 `hp.4` | 2600 |  | At each level |
 | Price, level 1 `costs.1` | free |  |  |
-| Price, level 2 `costs.2` | 10 gold |  |  |
-| Price, level 3 `costs.3` | 18 gold |  |  |
+| Price, level 2 `costs.2` | 16 log, 5 gold |  |  |
+| Price, level 3 `costs.3` | 30 rocks, 12 gold, 3 goldnugget |  |  |
+| Price, level 4 `costs.4` | 25 gold, 8 goldnugget, 4 marble |  |  |
+
+### Fortress Keep
+
+`structures.CITADEL`
+
+<img src="../art/preview/keep_stone.png" alt="keep_stone" height="110">
+
+See [the list](#every-element-at-a-glance) for its effects.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Health, level 1 `hp.1` | 500 |  | At each level |
+| Health, level 2 `hp.2` | 1000 |  | At each level |
+| Health, level 3 `hp.3` | 1500 |  | At each level |
+| Health, level 4 `hp.4` | 2250 |  | At each level |
+| Health, level 5 `hp.5` | 3000 |  | At each level |
+| Price, level 1 `costs.1` | free |  |  |
+| Price, level 2 `costs.2` | 20 log, 10 gold |  |  |
+| Price, level 3 `costs.3` | 40 log, 20 gold |  |  |
+| Price, level 4 `costs.4` | 50 rocks, 30 gold, 6 goldnugget |  |  |
+| Price, level 5 `costs.5` | 50 gold, 12 goldnugget, 8 marble, 1 unique material of any kind |  |  |
 
 ## Towers
 
@@ -195,6 +272,7 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Damage `base_damage` | 55 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.6s |  | Before attack speed bonuses |
 | Range `range` | 18 units |  | One ground tile is 4 units |
+| Rebuilding a tower as this type `plan_cost` | 6 log, 2 goldnugget |  | Only a stone Ballista Spire can be rebuilt |
 
 ### Bombard Cannon
 
@@ -210,6 +288,7 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Time between attacks `base_cd` | 2s |  | Before attack speed bonuses |
 | Range `range` | 13 units |  | One ground tile is 4 units |
 | Blast radius `aoe` | 3.2 units |  | Around the target |
+| Rebuilding a tower as this type `plan_cost` | 4 goldnugget, 2 marble |  | Only a stone Ballista Spire can be rebuilt |
 
 ### Arcane Moon Pylon
 
@@ -219,13 +298,14 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 See [the list](#every-element-at-a-glance) for its effects.
 
-**Not working as designed:** It was designed to jump to 3 enemies, but hits only one. Until that is built it is the weakest tower.
-
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Damage `base_damage` | 28 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.4s |  | Before attack speed bonuses |
 | Range `range` | 12 units |  | One ground tile is 4 units |
+| Enemies hit `jump_hits` | 3 |  | By one shot, the first one included |
+| Reach of a jump `jump_range` | 6 units |  | From the last enemy it hit |
+| Rebuilding a tower as this type `plan_cost` | 4 goldnugget, 2 moonrocknugget |  | Only a stone Ballista Spire can be rebuilt |
 
 ### Blade-Whirl Bastion
 
@@ -241,12 +321,13 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Time between attacks `base_cd` | 0.9s |  | Before attack speed bonuses |
 | Range `range` | 6 units |  | One ground tile is 4 units |
 | Blast radius `aoe` | 5.5 units |  | Around the target |
+| Rebuilding a tower as this type `plan_cost` | 4 goldnugget, 1 gears |  | Only a stone Ballista Spire can be rebuilt |
 
 ### Fortress Keep
 
 `towers.keep`
 
-<img src="../art/preview/keep.png" alt="keep" height="110">
+<img src="../art/preview/keep_stone.png" alt="keep_stone" height="110">
 
 See [the list](#every-element-at-a-glance) for its effects.
 
@@ -255,16 +336,6 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Damage `base_damage` | 30 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.2s |  | Before attack speed bonuses |
 | Range `range` | 16 units |  | One ground tile is 4 units |
-
-### Storage box
-
-`other.storage_box`
-
-<img src="https://dontstarve.wiki.gg/images/Scaled_Chest.png?426283" alt="dragonflychest" height="110">
-
-See [the list](#every-element-at-a-glance) for its effects.
-
-It has no settings of its own.
 
 ### Cosy hearth
 

@@ -1,4 +1,4 @@
--- Walls and reach, the mole outside, the stall, smoking, gems and dread
+-- Walls and reach, the mole, the top of the Keep, towers, wild creatures, the stall, smoking, gems and dread
 local Walls = require("walls")
 
 local function Square(tier)
@@ -60,25 +60,175 @@ test("walls: a sword and a bite do not reach through, a shot does", function()
     eq(attacks("sledgehammer", true), false); eq(attacks("crossbow", true), true)
 end)
 
-test("mole: it hunts nobody inside, and digs around the fortress", function()
+local function Seat(player, n)
+    player._st_lookout = { value = function() return n end, set = function(_, v) n = v end }
+    return player
+end
+
+test("mole: it follows everyone but those on the Keep, and brings down what it digs under", function()
     local Ambush = require("ambush")
-    Square(1)
-    local inside, outside = NewEntity(0, 0), NewEntity(0, 20)
-    for _, p in ipairs({ inside, outside }) do p.components.health = NewHealth(); p.HasTag = function() return false end end
-    local hunted = Ambush.Outside({ inside, outside })
-    eq(#hunted, 1); eq(hunted[1], outside)
-    -- From one side to the other: it must arrive, and never come closer than the walls
-    for _, trip in ipairs({ { 0, -20, 0, 20 }, { -20, 1, 20, -1 }, { 16, 16, -16, -16 }, { 13, 0, -13, 5 } }) do
-        local x, z, left = trip[1], trip[2], 600
-        while (trip[3] - x) ^ 2 + (trip[4] - z) ^ 2 > 0.05 and left > 0 do
-            local tx, tz = Ambush.Steer(x, z, trip[3], trip[4])
-            local d = math.max(0.001, math.sqrt((tx - x) ^ 2 + (tz - z) ^ 2))
-            local step = math.min(0.2, d)
-            x, z, left = x + (tx - x) / d * step, z + (tz - z) / d * step, left - 1
-            eq(math.max(math.abs(x), math.abs(z)) > 12.3, true)
-        end
-        eq(left > 0, true)
+    local pads = Square(1)
+    local inside, outside, above = NewEntity(0, 5), NewEntity(0, 20), Seat(NewEntity(0, 0), 1)
+    for _, p in ipairs({ inside, outside, above }) do p.components.health = NewHealth() end
+    local hunted = Ambush.Hunted({ inside, outside, above })
+    eq(#hunted, 2); eq(hunted[1], inside); eq(hunted[2], outside)
+
+    local broken = {}
+    for i, p in ipairs(pads) do
+        local bp = p.components.bastion_pad
+        bp.GetName = function() return "Hay Wall" end
+        bp.TakeDamage = function(self, d, _, id) eq(d > 1e5, true); eq(id, "butcher_mole"); self.is_destroyed = true; broken[#broken + 1] = i end
     end
+    ShakeAllCameras, CAMERASHAKE = function() end, {}
+    local dig = { inst = NewEntity(0, 0) }
+    local Undermine = require("components/bastion_burrower").Undermine
+    Undermine(dig, 6, 14); Undermine(dig, 6, 12.1); eq(#broken, 0)
+    Undermine(dig, 6, 11.9); eq(#broken, 1); eq(broken[1], 2)
+    Undermine(dig, 0, 1); eq(#broken, 1)                      -- the Keep is not on the line, so nothing happens to it
+    pads[1].components.bastion_pad.is_open = true
+    dig.from = nil; Undermine(dig, 0, 14); eq(#broken, 1)     -- it came up somewhere else: that is no way through the wall
+    Undermine(dig, 0, 11); eq(#broken, 2); eq(broken[2], 1)   -- an open gate falls too
+end)
+
+test("keep: four can stand on top, and nobody else; bows reach further from there, swords not at all", function()
+    local Lookout, L = require("lookout"), require("defs/fortress").LOOKOUT
+    local keep = NewEntity(0, 0)
+    keep.HasTag = function(_, tag) return tag == "bastion_citadel" end
+    keep.components.bastion_pad = { GetState = function() return 1, keep.down or false, "CITADEL", "" end }
+    TheSim = { FindFirstEntityWithTag = function() return keep end }
+    Lookout.Keep() -- it is remembered; make sure it is this one
+    local players = {}
+    for i = 1, 5 do
+        local p = Seat(NewEntity(4, 0), 0)
+        p.replica, p.RemoveTag = {}, function() end
+        p.components.health, p.components.auto_attacker = NewHealth(), {}
+        p.components.locomotor = { Stop = function() end }
+        p.Physics = { SetActive = function(_, on) p.active = on end, Teleport = function(_, x, y, z) p.at = { x, y, z } end }
+        p.Transform.GetRotation = function() return 0 end
+        p.Transform.SetPosition = function(_, x, y, z) p.at = { x, y, z } end
+        p.components.talker = { Say = function(_, text) p.said = text end }
+        players[i] = p
+    end
+    AllPlayers = players
+    for i = 1, 5 do Lookout.Climb(players[i], keep) end
+    eq(L.lookout_seats, 4); eq(Lookout.Count(), 4); eq(Lookout.IsUp(players[5]), false); eq(players[5].said, "There is no more room up there.")
+    eq(players[1].at[2] > 6, true); eq(players[1].active, false)
+    local range, damage = Lookout.KeepBonus()
+    eq(range, 1 + 4 * L.keep_range_each); eq(damage, 1 + 4 * L.keep_damage_each)
+    local WEAPONS = require("defs/weapons").WEAPONS
+    eq(Lookout.Weapon(players[1], WEAPONS.iron_broadsword), nil)
+    local bow, more = Lookout.Weapon(players[1], WEAPONS.hunters_longbow)
+    eq(bow.range, WEAPONS.hunters_longbow.range * (1 + L.lookout_range)); eq(more, 1 + L.lookout_damage); eq(bow.id, "hunters_longbow")
+    eq(Lookout.Weapon(players[5], WEAPONS.hunters_longbow), WEAPONS.hunters_longbow)
+    Lookout.Down(players[1]); eq(Lookout.IsUp(players[1]), false); eq(players[1].at[2], 0); eq(players[1].active, true)
+    eq(players[1].at[1] ^ 2 + players[1].at[3] ^ 2 > 16, true)
+    players[2].components.auto_attacker.form = {}; Lookout.Check(players[2]); eq(Lookout.IsUp(players[2]), false) -- a werewolf
+    keep.down = true; Lookout.Check(players[3]); eq(Lookout.IsUp(players[3]), false)                            -- the Keep fell
+end)
+
+test("keep: with somebody on top, every monster goes for the treasure box, by day too, and then for the others", function()
+    local mob = NewEntity(0, 30)
+    mob.components.health = NewHealth()
+    local unit = require("components/horde_unit")(mob)
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 0, 0
+    local box, keep = NewEntity(-5, 5), NewEntity(0, 0)
+    box.components.bastion_pad = { pad_type = "TREASURY", tier = 1, is_destroyed = false }
+    keep.components.bastion_pad = { pad_type = "CITADEL", tier = 1, is_destroyed = false, GetState = function() return 1, false, "CITADEL" end }
+    TheWorld.bastion_treasury = box
+    package.loaded["lookout"].Keep = function() return keep end
+    local up, down = Seat(NewEntity(0, 0), 0), NewEntity(0, 50)
+    for _, p in ipairs({ up, down }) do p.components.health = NewHealth() end
+    AllPlayers = { up, down }
+    eq((unit:PickTarget()), nil)        -- a calm day
+    up._st_lookout:set(1)
+    eq((unit:PickTarget()), box)
+    box.components.bastion_pad.is_destroyed = true
+    eq((unit:PickTarget()), down)
+    AllPlayers = { up }
+    eq((unit:PickTarget()), keep)
+    package.loaded["lookout"] = nil
+end)
+
+test("wild: a creature is fought while it goes for a player, and left alone otherwise", function()
+    local Wild, now = require("wild"), 0
+    local RealTime = GetTime
+    GetTime = function() return now end
+    local player, other = NewEntity(0, 0), NewEntity(0, 0)
+    player.HasTag = function(_, tag) return tag == "player" end
+    other.HasTag = function() return false end
+    AllPlayers = { player }
+    local function creature(target)
+        local c = NewEntity(3, 0)
+        c.components.health, c.components.combat, c.IsInLimbo = NewHealth(), { target = target }, function() return false end
+        return c
+    end
+    local bee, beefalo, hunter, ours = creature(player), creature(nil), creature(other), creature(player)
+    ours.components.horde_unit = {}
+    TheSim = { FindEntities = function() return { bee, beefalo, hunter, ours } end }
+    local grid = require("components/spatial_grid")(NewEntity(0, 0))
+    TheWorld.components.spatial_grid = grid
+    Wild.Tick(TheWorld)
+    eq(grid.units[bee], true); eq(grid.units[beefalo], nil); eq(grid.units[hunter], nil); eq(grid.units[ours], nil)
+    eq(grid:GetActiveCount(), 0) -- it does not take the place of a monster
+    bee.components.combat.target = nil
+    now = 2; Wild.Tick(TheWorld); eq(grid.units[bee], true)
+    now = 5; Wild.Tick(TheWorld); eq(grid.units[bee], nil); eq(next(Wild.angry), nil)
+    -- Nothing that walks close to it may trip over a target that is not one of our monsters
+    grid.QueryRadius = function() return { bee } end
+    eq(require("dread").Slow(0, 0, grid), 0)
+    GetTime = RealTime
+end)
+
+test("towers: all four start as a Ballista; levels and other types need their card and rare materials", function()
+    local Plans, FORT = require("tower_plans"), require("defs/fortress")
+    for _, def in ipairs(require("defs/pads").FORTRESS.pads) do if def.type == "TOWER" then eq(def.branch, "ballista") end end
+    local player, copies = GivePack(NewEntity(0, 0), { goldnugget = 50, marble = 50, moonrocknugget = 50, gears = 50, rocks = 99, log = 99 }), {}
+    player.components.proc_engine = { GetStacks = function(_, id) return copies[id] or 0 end }
+    AllPlayers = { player }
+    local tower = require("components/bastion_pad")(NewEntity(0, 0))
+    tower:Setup(1, "TOWER", "ballista", 1)
+    local options = Plans.Options(tower, player)
+    eq(#options, 4); eq(options[1].id, "level"); for i = 1, 4 do eq(options[i].needs ~= nil, true); eq(options[i].weak == true, i > 1) end
+    eq(tower:GetName(), "Hay Ballista Spire")
+    eq((tower:UpgradeTower(player, "level")), false); eq((tower:UpgradeTower(player, "bombard")), false); eq(tower.tier, 1)
+    copies.tower_blueprints = 1
+    eq(tower:UpgradeTower(player, "level"), true); eq(tower.tier, 2); eq(tower:GetName(), "Wooden Ballista Spire")
+    eq((tower:UpgradeTower(player, "level")), false) -- level 3 needs the second copy
+    copies.bombard_plans = 1
+    eq((tower:UpgradeTower(player, "bombard")), false) -- a wooden one cannot carry a cannon
+    copies.tower_blueprints = 2; eq(tower:UpgradeTower(player, "level"), true); eq(tower.tier, 3); eq(tower:GetName(), "Stone Ballista Spire")
+    local nuggets = TheWorld.components.bastion_storage.counts.goldnugget
+    eq(tower:UpgradeTower(player, "bombard"), true); eq(tower.branch_id, "bombard"); eq(tower.tier, 3); eq(tower:GetName(), "Bombard Cannon")
+    eq(nuggets - TheWorld.components.bastion_storage.counts.goldnugget, FORT.TOWERS.bombard.plan_cost.goldnugget)
+    eq((tower:UpgradeTower(player, "pylon")), false)
+    eq(tower:UpgradeTower(player, "ballista"), true) -- back again needs no card
+    eq((tower:UpgradeTower(player, "keep")), false); eq((tower:UpgradeTower(player, "nonsense")), false)
+    eq(tower.tier, 3); eq((tower:UpgradeTower(player, "level")), false)
+    TheWorld.state.isnight = true; eq((tower:UpgradeTower(player, "bombard")), false)
+end)
+
+test("towers: the moon pylon jumps to three enemies, each of them once", function()
+    local mobs = {}
+    for i = 1, 5 do
+        mobs[i] = NewEntity(4 * i, 0)
+        mobs[i].components.health = NewHealth()
+    end
+    TheWorld.components.spatial_grid = { FindNearest = function(_, x, _, range, filter)
+        local best, best_d
+        for i, m in ipairs(mobs) do
+            local d = math.abs(4 * i - x)
+            if d <= range and (filter == nil or filter(m)) and (best_d == nil or d < best_d) then best, best_d = m, d end
+        end
+        return best, best_d
+    end }
+    local shots = 0
+    TheWorld.QueueBastionAttack = function() shots = shots + 1 end
+    local tower = require("components/bastion_pad")(NewEntity(0, 0))
+    tower:Setup(1, "TOWER", "pylon", 1)
+    tower:OnUpdate(5)
+    eq(shots, 3)
+    for i = 1, 5 do eq(mobs[i].components.health.lost > 0, i <= 3) end
+    eq(mobs[1].components.health.lost, mobs[3].components.health.lost)
 end)
 
 test("stall: every purchase raises the price up to ten times, and every day it starts a tenth higher", function()
@@ -94,15 +244,16 @@ test("stall: every purchase raises the price up to ten times, and every day it s
     local player = GivePack(NewEntity(1, 0), {})
     TheWorld.bastion_stall, TheWorld.bastion_wave, TheWorld.bastion_gold = stall, 1, 20
     TheSim = { FindEntities = function() return { stall } end }
-    eq((Market.Buy(player, "marble")), false); level = 2 -- the first stall sells only wood, stone and hay
+    eq((Market.Buy(player, "marble")), false); level = 4 -- the first stall sells only wood, stone and hay
     eq(Market.Buy(player, "marble"), true); eq(TheWorld.bastion_gold, 20 - base); eq(TheWorld.components.bastion_storage.counts.marble, 1)
     local ok, why = Market.Buy(player, "marble"); eq(ok, false); eq(why, string.format("We need %d more gold.", base * 1.5 - (20 - base)))
     Market.Reset(); eq(Market.Bought(stall).marble, nil)
     eq(Market.Buy(player, "nonsense"), false)
-    TheWorld.bastion_gold, level = 1000, 3
+    TheWorld.bastion_gold, level = 1000, 5
+    eq((Market.Buy(player, "meat")), false); level = 6
     eq(Market.Buy(player, "meat"), true); eq(player.components.inventory.given[1].prefab, "meat"); eq(TheWorld.components.bastion_storage.counts.meat, nil)
     local text = require("draft_card_text")
-    eq(text.Describe("powerup", "sales_stall", 0).body:match("log") ~= nil, true); eq(text.Describe("powerup", "sales_stall", 2).body, "The stall also sells meat.")
+    eq(text.Describe("powerup", "sales_stall", 0).body:match("log") ~= nil, true); eq(text.Describe("powerup", "sales_stall", 2).body:match("berries") ~= nil, true); eq(text.Describe("powerup", "sales_stall", 5).body:match("and meat%.") ~= nil, true)
     TheSim.FindEntities = function() return {} end
     eq((Market.Buy(player, "marble")), false)
 end)
@@ -156,4 +307,106 @@ test("crawling horror: players close to it are 5% slower, however many there are
     Dread.Tick(TheWorld); eq(player.components.locomotor.bastion_dread, 0.95)
     near = { horror(stats.dread_radius + 1, stats) }
     Dread.Tick(TheWorld); eq(player.components.locomotor.bastion_dread, 1)
+end)
+
+test("keep: five levels of health, each paid with gold and materials", function()
+    local player = GivePack(NewEntity(0, 0), { log = 99, rocks = 99, goldnugget = 99, marble = 99, minotaurhorn = 1 })
+    TheWorld.bastion_gold = 500
+    TheWorld.AddBastionGold = function(w, n) w.bastion_gold = w.bastion_gold + n end
+    local keep = require("components/bastion_pad")(NewEntity(0, 0))
+    keep:Setup(1, "CITADEL", nil, 1)
+    local seen = { keep.hp }
+    for _ = 1, 4 do
+        eq(keep:TryBuildOrUpgrade(player), true)
+        seen[#seen + 1] = keep.hp
+    end
+    eq(table.concat(seen, " "), "500 1000 1500 2250 3000"); eq(keep:GetName(), "Gilded Keep")
+    eq(TheWorld.bastion_gold, 500 - 10 - 20 - 30 - 50)
+    eq((keep:TryBuildOrUpgrade(player)), false)
+end)
+
+-- The only marble in the world, at (x, z)
+local marble
+local function Marble(x, z)
+    if marble then marble.gone = true end
+    local m = NewEntity(x, z)
+    marble, m.held = m, false
+    m.IsValid = function() return not m.gone end
+    m.components.inventoryitem = { IsHeld = function() return m.held end }
+    m.IsInLimbo = function() return false end
+    require("scarecrow").Add(m)
+    return m
+end
+
+test("marble: scares outside the walls, but not inside them or while it is carried", function()
+    local Scarecrow = require("scarecrow")
+    Marble(0, 20)
+    eq((Scarecrow.Near(0, 15)), 0); eq(Scarecrow.Near(0, 28), nil) -- no fortress: it works anywhere
+    TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 0, 0
+    eq((Scarecrow.Near(0, 14)), 0)
+    eq(Scarecrow.Near(0, 11), nil)                          -- whoever is inside is not afraid
+    marble.held = true; eq(Scarecrow.Near(0, 15), nil); marble.held = false
+    Marble(0, 11); eq(Scarecrow.Near(0, 14), nil)
+end)
+
+test("marble: monsters run from it, go around it, and bite nothing near it", function()
+    TheWorld.state.isnight = true
+    local pads = Square(1)
+    Marble(0, 16)
+    local mob = NewEntity(0, 18)
+    mob.components.health = NewHealth()
+    local unit = require("components/horde_unit")(mob)
+    local x, z = unit:Flee(0, 18)
+    eq(z > 18, true)                                        -- away from it
+    eq((unit:Flee(0, 30)), nil)
+    -- From the north to the middle: around it, never into it, and the gate behind it is not what it bites
+    local cx, cz, barrier = 0, 30, nil
+    for _ = 1, 200 do
+        local tx, tz = unit:Detour(cx, cz, 0, 0)
+        barrier = unit:GetBarrier(cx, cz, tx, tz)
+        if barrier then break end
+        local len = math.sqrt((tx - cx) ^ 2 + (tz - cz) ^ 2)
+        cx, cz = cx + (tx - cx) / len * 0.3, cz + (tz - cz) / len * 0.3
+        if cz > 12 then eq(math.sqrt(cx ^ 2 + (cz - 16) ^ 2) > 6.3, true) end
+    end
+    eq(barrier ~= nil, true); eq(barrier ~= pads[1], true)
+    -- Nobody near it is a target. By night the Keep is, then.
+    local safe, other = NewEntity(0, 21), NewEntity(40, 21)
+    for _, p in ipairs({ safe, other }) do p.components.health = NewHealth() end
+    AllPlayers = { safe, other }; eq((unit:PickTarget()), other)
+    AllPlayers = { safe }; eq((unit:PickTarget()) ~= safe, true)
+end)
+
+local function near(a, b) if math.abs(a - b) > 1e-6 then error(a .. " is not " .. b, 2) end end
+
+test("burning walls: hay is gone in five seconds, wood lasts longer, stone does not burn, and the neighbours suffer", function()
+    local WallFire, F = require("wall_fire"), require("defs/enemies").WALL_FIRE
+    TheWorld.bastion_pads = {}
+    local function piece(x, kind, tier)
+        local e, tick = NewEntity(x, 12), nil
+        e.DoPeriodicTask = function(_, _, fn) e.tick = fn; return { Cancel = function() e.tick = nil end } end
+        e.components.bastion_pad = require("components/bastion_pad")(e)
+        e.components.bastion_pad:Setup(1, kind, nil, tier)
+        TheWorld.bastion_pads[#TheWorld.bastion_pads + 1] = e
+        return e, e.components.bastion_pad
+    end
+    local function burn(e) local n = 0; while e.tick do e.tick(); n = n + 0.5 end; return n end
+    local e, hay = piece(0, "WALL", 1)
+    local _, near_hay = piece(5, "GATE", 1)
+    local _, near_wood = piece(-5, "WALL", 2)
+    local _, far = piece(11, "WALL", 1)
+    eq(WallFire.Ignite(hay), true); eq(WallFire.Ignite(hay), false)
+    eq(burn(e), 1 / F.hay_burn); eq(hay.is_destroyed, true)
+    near(near_hay.hp / near_hay.max_hp, 1 - F.hay_spread); near(near_wood.hp / near_wood.max_hp, 1 - F.wood_spread); eq(far.hp, far.max_hp)
+    local w, wood = piece(40, "WALL", 2)
+    WallFire.Ignite(wood); eq(burn(w) > 10, true)
+    TheWorld.state.israining = true                         -- rain: twice as long, and half the damage to the neighbour
+    local r, wet = piece(140, "WALL", 1)
+    local _, beside = piece(145, "GATE", 1)
+    WallFire.Ignite(wet); near(burn(r), 1 / (F.hay_burn * require("damage").Rain())); near(beside.hp / beside.max_hp, 1 - F.hay_spread * require("damage").Rain())
+    TheWorld.state.israining = nil
+    local _, stone = piece(60, "WALL", 3); eq(WallFire.Ignite(stone), false)
+    local k, keep = piece(80, "CITADEL", 1)                 -- the Keep only loses a part, and dawn puts a fire out
+    WallFire.Ignite(keep); eq(burn(k), F.keep_seconds); near(keep.hp / keep.max_hp, 1 - F.hay_burn * F.keep_burn * F.keep_seconds)
+    local d, late = piece(100, "WALL", 1); WallFire.Ignite(late); d.tick(); late:OnDawn(); eq(d.tick, nil); eq(late.hp, late.max_hp)
 end)

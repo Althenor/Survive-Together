@@ -33,6 +33,17 @@ local function burn_out(e)
     return n
 end
 
+test("rain: halves fire on everyone and everything, and nothing else", function()
+    TheWorld.state.israining = true
+    local wet = TYPES.rain_fire
+    local monster, wurt = Damage.EnemyFactor(Monster("swarmer"), "ember_staff"), Damage.PlayerFactor(Player("wurt"), "burning")
+    local mixed, blade = Damage.EnemyFactor(Living(0, 0), "hook_gun"), Damage.EnemyFactor(Living(0, 0), "halberd")
+    local wall, keep = Damage.FortFactor("WALL", 1, "unlicensed_firewall"), Damage.FortFactor("CITADEL", 3, "unlicensed_firewall")
+    TheWorld.state.israining = nil
+    eq(wet, 0.5); near(monster, 1.2 * wet); near(wurt, 1.2 * wet); near(mixed, (1 + wet) / 2); near(blade, 1); near(wall, 1.5 * wet); near(keep, wet)
+    near(Damage.Rain(), 1)
+end)
+
 test("types: every attack has one, resistances add up inside the limits, and two types count half each", function()
     for id in pairs(require("defs/weapons").WEAPONS) do if TYPES.TYPES[id] == nil then error("no type: " .. id) end end
     for id in pairs(require("defs/enemies").ENEMIES) do
@@ -141,6 +152,23 @@ test("torch stand: only monsters in its light take more damage, only from towers
     near(Damage.HitEnemy(mob, 100, "ballista", nil, "bastion_tower", true), 100 * (1 + def.tower_weakness))
     near(Damage.HitEnemy(mob, 100, "pop_up_spikes", nil, "gate_thorns"), 100)
     near(Fires.TowerWeakness(Monster("hound", def.light_radius + 1.1, 0)), 0)
+end)
+
+test("gunpowder torches: a destroyed Torch Stand hits a square of three squares in each direction, a Campfire never does", function()
+    local player = NewEntity(40, 0)
+    player.components.proc_engine = { GetStacks = function(_, id) return id == "gunpowder_torches" and player.copies or 0 end }
+    AllPlayers = { player }
+    local mobs = {}
+    TheWorld.components.spatial_grid = { QueryRadius = function(_, x, z, r)
+        local near_by = {}
+        for _, m in ipairs(mobs) do local mx, _, mz = m.Transform:GetWorldPosition(); if (mx - x) ^ 2 + (mz - z) ^ 2 <= r * r then near_by[#near_by + 1] = m end end
+        return near_by
+    end }
+    for _, case in ipairs({ { 0, "torch_stand", 0 }, { 1, "torch_stand", 150 }, { 3, "torch_stand", 450 }, { 3, "campfire", 0 } }) do
+        player.copies, mobs = case[1], { Monster("hound", 3.4, -3.4), Monster("hound", 3.6, 0) }
+        Stand(case[2], 0, 0).components.bastion_fire:TakeDamage(1e6)
+        near(mobs[1].components.health.lost, case[3] * Damage.EnemyFactor(mobs[1], "gunpowder_torches")); near(mobs[2].components.health.lost, 0)
+    end
 end)
 
 test("fires: from wave 2 a few monsters go for them, more each wave up to a limit, and can destroy them", function()

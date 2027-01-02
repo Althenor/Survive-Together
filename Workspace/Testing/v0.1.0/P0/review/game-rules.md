@@ -24,8 +24,12 @@ The lengths are DST's own and change with the season: winter nights last three t
 - **Numbers:** a group starts at 3.3 monsters and grows by 2 every day, without a limit.
 - **Strength:** health and bite damage grow by 1% a day, up to x1.3.
 - **New monsters:** Spider Warrior from wave 3, Crawling Horror from wave 4, Hound from wave 5, Clockwork Knight from wave 7. Together they are 5% of a night at first and 15% at most.
-- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and treasure chests. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. From wave 2, a few go for torches and campfires first.
-- **The Butcher Mole** ambushes one player, day or night, from wave 2. It cannot get into the fortress, and gives up when everyone is inside.
+- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box, the storage box and treasure chests. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave 2, a few go for torches and campfires first.
+- **The Butcher Mole** ambushes one player, day or night, from wave 2. It also digs into the fortress: every wall, gate or tower it digs under falls down until dawn. The Keep and those on top of it are safe from it.
+- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after 5 seconds, a wooden one after 12.5, and its neighbours are badly damaged. Stone does not burn.
+- **Rain** multiplies all fire damage by 0.5, yours and the monsters': fire weapons and skills, the Bombard, burning, campfires and burning walls.
+- **Suspicious Marble** put down outside the walls keeps monsters 7 units away: they run from it, attack nothing near it, and go around it. Inside the walls it does nothing. The Butcher Mole is not afraid of it.
+- **Wild creatures** that attack a player, such as bees or a Treeguard, are fought like monsters: weapons, skills and towers hit them for as long as they do. They keep their usual loot, and give no experience or gold. Creatures that leave you alone are never hit.
 
 Night by night: [enemies](enemies.md). Who is weak to what: [damage types](damage_types.md).
 
@@ -63,17 +67,18 @@ The team shares one treasury, which starts with 12 gold.
 |---|---|---|---|
 | Wall | 8 | 0, then 2 | 16 |
 | Gate | 4 | 0, then 3 | 12 |
-| Tower | 4 | 3, then 6 | 36 |
 | Treasure chest | 4 | 3, then 5, then 8 | 64 |
-| Treasure box | 1 | 0, then 8 | 8 |
-| Fortress Keep | 1 | 10, then 18 | 28 |
-| **Together** |  |  | **164** |
+| Treasure box | 1 | 5, then 12, then 25 | 42 |
+| Storage box | 1 | 5, then 12, then 25 | 42 |
+| Fortress Keep | 1 | 10, then 20, then 30, then 50 | 110 |
+| **Together** |  |  | **286** |
 
 Most steps also need materials: [fortress](fortress.md). The Forge takes no gold.
 
+- **Towers** cost gold nuggets and rare materials instead: [fortress](fortress.md).
 - **Restoring the Keep:** up to 10 gold at the first dawn and 5 more every day, depending on how much health it lost.
 - **The sales stall** sells materials for gold once somebody has picked its card: [sales stall](market.md).
-- **The treasure box** holds all of it. If monsters break the box, all the gold is gone.
+- **The treasure box** holds all of it. If monsters break the box, all the gold is gone. It can be built up to a hut, a stone treasury and a gilded one.
 
 ### How much there can be
 
@@ -97,8 +102,8 @@ Treasure chests earn back their price like this: level 1 costs 3 and pays 2 more
 ## Materials
 
 1. **Gather.** A backpack holds 30 pieces, for Wolfgang 60. The heavier it is, the slower you walk: [materials](materials.md).
-2. **Store.** Within 4 units of the storage box it empties by itself. The storage belongs to the team and has no limit. When you die, everything in your backpack falls to the ground.
-3. **Spend.** The [fortress](fortress.md) and the [Forge](forge.md) take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.
+2. **Store.** Within 4 units of the storage box it empties by itself. The storage belongs to the team and has no limit. If monsters break the box, all materials in it are gone, and backpacks are not emptied before it is rebuilt at dawn. It can be built up to a barn, a stone warehouse and a gilded one. When you die, everything in your backpack falls to the ground.
+3. **Spend.** Gold nuggets, marble, moon rocks and gears pay for towers. Mine them, or buy them at the sales stall; they are not gold for the treasury. The [fortress](fortress.md) and the [Forge](forge.md) take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.
 
 Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.4%, a unique one in 0.1%. The rest is under [rarity](rarity.md).
 
@@ -111,7 +116,6 @@ Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.
 
 ## Not settled yet
 
-- **Gold nuggets have no use yet.** Mining gives them, and they are stored like any other material. They do not count as gold for the treasury: they are kept for something else later.
 - **Nothing ends a run,** and nothing is saved: the fortress and your build are gone when the world is left.
 
 ## All pages

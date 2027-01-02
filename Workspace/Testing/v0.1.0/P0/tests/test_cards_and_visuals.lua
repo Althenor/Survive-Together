@@ -52,8 +52,8 @@ end)
 test("pads: no pad uses the giant range ring, and every anim file it needs is loaded", function()
     local files = {}
     for _, f in ipairs(PadArt.ANIM_FILES) do files[f] = true end
-    for _, kind in ipairs({ "CITADEL", "TREASURY", "GATE", "WALL", "TOWER", "ECONOMY" }) do
-        for tier = 0, 3 do
+    for _, kind in ipairs({ "CITADEL", "TREASURY", "STORAGE", "GATE", "WALL", "TOWER", "ECONOMY" }) do
+        for tier = 0, kind == "CITADEL" and 5 or 3 do
             for _, branch in ipairs({ "ballista", "bombard", "pylon", "sawkeep" }) do
                 local e = NewEntity(0, 0)
                 e.components.bastion_pad = Pad(e)

@@ -64,7 +64,7 @@
       "role": "hunter",
       "appears_wave": 4,
       "mix": 4,
-      "about": "Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up.",
+      "about": "Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up. Its bite sets hay and wood on fire: see Burning walls.",
       "health": 140,
       "move_speed": 3,
       "day_speed": 0.68,
@@ -97,6 +97,16 @@
       "fire_aggro_per_wave": 0.01,
       "fire_aggro_max": 0.1
     },
+    "wall_fire": {
+      "name": "Burning walls",
+      "about": "The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nothing puts that out before dawn. When such a piece has burned down, both of its neighbours take heavy damage, by their own material, but do not catch fire. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.",
+      "hay_burn": 0.2,
+      "wood_burn": 0.08,
+      "hay_spread": 0.6,
+      "wood_spread": 0.35,
+      "keep_burn": 0.2,
+      "keep_seconds": 5
+    },
     "waves": {
       "name": "Waves",
       "about": "Waves grow in numbers (see Spawning); each monster gets only a little tougher. Strength multiplies health and bite damage. Set the growth to 0 for monsters that never change.",
@@ -118,7 +128,7 @@
     },
     "ambush": {
       "name": "Ambush",
-      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It cannot get into the fortress: it digs around it, leaves everyone inside alone, and gives up when nobody comes out. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
+      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
       "ambush_from_wave": 2,
       "check_every": 30,
       "ambush_chance": 0.15,
@@ -131,7 +141,7 @@
       "ambush_rounds": 6,
       "rage_below": 0.5,
       "rage_speed": 1.3,
-      "wait_outside": 15
+      "wait_alone": 15
     },
     "loot": {
       "name": "Loot",

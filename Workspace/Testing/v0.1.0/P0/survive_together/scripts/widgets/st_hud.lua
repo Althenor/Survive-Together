@@ -8,9 +8,13 @@ local CardText = require("draft_card_text")
 local Materials = require("materials")
 local POWERUPS = require("defs/powerups")
 local Waves = require("waves")
+local Damage = require("damage")
 local SeeThrough = require("see_through")
 local FortView = require("fort_view")
 local Market = require("market")
+local Lookout = require("lookout")
+local WEAPONS = require("defs/weapons").WEAPONS
+local PadReach = require("pad_reach")
 local SMOKED_KEEPS = require("defs/player").SURVIVAL.smoked_keeps
 
 local BAR_W = 380
@@ -52,7 +56,7 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     forge:SetPosition(24, 58)
     Card.Label(forge.button, HEADERFONT, 20, "Forge (C)", Card.CREAM, 0, 0, 92, 30)
 
-    self.hint = Card.Label(bottom_root, HEADERFONT, 24, "", Card.CREAM, 0, 92, 900, 30)
+    self.hint = Card.Label(bottom_root, HEADERFONT, 24, "", Card.CREAM, 0, 104, 900, 54)
 
     self.locked = right_root:AddChild(Widget("st_locked"))
     self.locked:SetPosition(-215, 110) -- left of the backpack
@@ -220,15 +224,19 @@ function HUD:ShowDetails(info, why)
     end
 end
 
-function HUD:NearestPad()
-    local x, _, z = self.owner.Transform:GetWorldPosition()
-    for _, ent in ipairs(TheSim:FindEntities(x, 0, z, 3, { "bastion_pad" })) do -- nearest first
-        if ent.components.bastion_pad then return ent.components.bastion_pad end
+-- On top of the Keep
+function HUD:LookoutHint()
+    for _, entry in ipairs(self.owner._bastion_build or {}) do
+        if entry.kind == "weapon" and not entry.inactive and WEAPONS[entry.id].school == "Sword" then
+            return "Your weapon does not reach the ground from here. Bows, guns and staffs do. Walk to climb down."
+        end
     end
+    return "Every monster now goes for the treasure box! Walk to climb down."
 end
 
 function HUD:OnUpdate(dt)
     FortView.Update(dt)
+    Lookout.Draw()
     if self.owner:IsValid() then SeeThrough.Update(self.owner, dt) end
     self.wait = (self.wait or 0) - dt
     if self.wait > 0 then return end
@@ -255,12 +263,14 @@ function HUD:GetHint(gold)
     elseif owner._bastion_draft_open then
         return ""
     end
+    if Lookout.IsUp(owner) then return self:LookoutHint() end
     if Market.Find(owner) then return "[E] Sales stall: buy materials for gold" end
     local x, _, z = owner.Transform:GetWorldPosition()
     if #TheSim:FindEntities(x, 0, z, 3, { "st_hearth" }) > 0 then return string.format("Cosy Hearth: smoke raw food here. It keeps %d times as long as cooked food.", SMOKED_KEEPS) end
-    local pad = self:NearestPad()
+    local pad = PadReach.Find(owner)
     if pad then return pad:GetHint(owner, gold) end
-    return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." or ""
+    return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." 
+        or Damage.Rain() < 1 and string.format("Rain: all fire does x%.2g damage.", Damage.Rain()) or ""
 end
 
 return HUD

@@ -20,8 +20,8 @@ local function Pct(x) return string.format("%d%%", math.floor(x * 100 + 0.5)) en
 local function Num(x) return tostring(math.floor(x + 0.5)) end
 
 local GEM_RANGE = require("defs/player").GATHERING.gem_range
-local GOODS = require("defs/market").GOODS
-local STALL_ORDER = { "log", "rocks", "cutgrass", "twigs", "flint", "marble", "meat" }
+local GOODS, STALL_ORDER = require("defs/market").GOODS, require("defs/market").ORDER
+local FORT = require("defs/fortress")
 local WEAPON_ACTION = {
     cleave = function(d) return d.arc_deg == 360 and "Swings all the way around you." or "Slashes every enemy in front of you." end,
     pierce_line = function(d)
@@ -57,7 +57,14 @@ local POWERUP_TEXT = {
     nosy_lookout = function(d) return string.format("All towers reach %s further.", Pct(d.turret_range_per_stack)) end,
     frozen_cannon_grease = function(d) return string.format("Enemies hit by a tower are %s slower for %ds.", Pct(d.chill_per_stack), d.slow_duration) end,
     explosive_rubble = function(d) return string.format("A wall, gate or tower that breaks explodes and deals %d damage to enemies nearby.", d.rubble_damage) end,
+    gunpowder_torches = function(d, n)
+        return string.format("A Torch Stand that monsters destroy explodes: %d damage to every enemy up to %d squares away in each direction.", d.torch_blast_damage * Rarity.Power(d.id, n), d.torch_blast_squares)
+    end,
     cosy_hearth = function(d) return string.format("Builds a hearth in the fort. Players inside the walls heal %.1f health every second, and food smoked on it keeps %d times as long as cooked food.", d.hearth_heal_per_stack, SMOKED_KEEPS) end,
+    tower_blueprints = function(_, n) return string.format("The team can upgrade every Ballista Spire to %s. Stand at a tower and press E. It costs %s.", n > 1 and "stone" or "wood", Materials.Text(FORT.STRUCTURES.TOWER.costs[n + 1] or FORT.STRUCTURES.TOWER.costs[2])) end,
+    bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press E.", FORT.TOWERS.bombard.base_damage) end,
+    pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press E.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
+    sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press E.", FORT.TOWERS.sawkeep.base_damage) end,
     sales_stall = function(_, n)
         local goods = {}
         for _, id in ipairs(STALL_ORDER) do

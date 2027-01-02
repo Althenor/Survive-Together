@@ -25,10 +25,11 @@
   },
   "rules": {
     "rules": {
-      "name": "Limits",
-      "about": "All resistances of a target to one type are added up first, for example from the character and every worn piece. Then these limits apply.",
+      "name": "Limits and rain",
+      "about": "All resistances of a target to one type are added up first, for example from the character and every worn piece. Then these limits apply. Rain weakens fire from every side: weapons, skills, towers, burning, campfires and burning walls.",
       "most_resistance": 0.9,
-      "most_weakness": 0.5
+      "most_weakness": 0.5,
+      "rain_fire": 0.5
     }
   },
   "weapon_types": {
@@ -63,6 +64,7 @@
     "GATE": { "type": "piercing" },
     "pop_up_spikes": { "type": "piercing" },
     "explosive_rubble": { "type": "blunt" },
+    "gunpowder_torches": { "type": "blunt and fire" },
     "keep": { "type": "piercing" }
   },
   "monster_types": {

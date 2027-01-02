@@ -1,6 +1,6 @@
 -- scripts/walls.lua
 -- Where the line of the fortress walls is, and what stands on it between two points.
--- Used for bites and melee weapons, which do not reach through a standing wall, and for the Butcher Mole, which stays outside.
+-- Used for bites and melee weapons, which do not reach through a standing wall, and for the Butcher Mole, which brings down what it digs under.
 
 local LINE = require("defs/pads").FORTRESS.wall
 
@@ -44,15 +44,15 @@ local function PieceAt(x, z)
     return nearest
 end
 
--- The standing wall, gate or tower between two points, or nil. Rubble is a gap, and so is a gate while it is open.
-function M.Between(x1, z1, x2, z2)
+-- The standing wall, gate or tower between two points, or nil. Rubble is a gap, and so is a gate while it is open, unless open_too.
+function M.Between(x1, z1, x2, z2, open_too)
     local t0, t1 = M.Crossing(x1, z1, x2, z2)
     if t0 == nil then return end
     for _, t in ipairs({ t0, t1 }) do
         if t > 0 and t < 1 then
             local pad = PieceAt(x1 + (x2 - x1) * t, z1 + (z2 - z1) * t)
             local bp = pad and pad.components.bastion_pad
-            if bp and bp.tier > 0 and not bp.is_destroyed and not bp.is_open then return pad end
+            if bp and bp.tier > 0 and not bp.is_destroyed and (open_too or not bp.is_open) then return pad end
         end
     end
 end

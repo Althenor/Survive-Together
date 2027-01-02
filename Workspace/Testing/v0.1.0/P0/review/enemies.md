@@ -115,7 +115,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 
 `enemies.crawling_horror`
 
-Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up.
+Walks slowly and bites rarely, but players close to it walk slower until it is dead. Several do not add up. Its bite sets hay and wood on fire: see Burning walls.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -162,6 +162,21 @@ Every monster except the Butcher Mole rolls once, when it arrives. If it goes fo
 | Chance in that wave `fire_aggro_per_wave` | 1% |  | And as much again for every wave after it |
 | Highest chance `fire_aggro_max` | 10% |  |  |
 
+### Burning walls
+
+`rules.wall_fire`
+
+The bite of a Crawling Horror sets walls, gates and towers of hay or wood on fire, and nothing puts that out before dawn. When such a piece has burned down, both of its neighbours take heavy damage, by their own material, but do not catch fire. On a Keep of hay, hay and wood, or wood the fire is weaker and goes out. Stone does not burn.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Hay loses per second `hay_burn` | 20% |  | Of its full health |
+| Wood loses per second `wood_burn` | 8% |  | Of its full health |
+| A hay neighbour loses `hay_spread` | 60% |  | Of its full health, when the burning piece falls |
+| A wooden neighbour loses `wood_spread` | 35% |  | Of its full health, when the burning piece falls |
+| On the Keep `keep_burn` | 20% |  | Of what the same material loses elsewhere |
+| On the Keep, goes out after `keep_seconds` | 5s |  | Since the last bite |
+
 ### Waves
 
 `rules.waves`
@@ -194,7 +209,7 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It cannot get into the fortress: it digs around it, leaves everyone inside alone, and gives up when nobody comes out. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves. When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -210,7 +225,7 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 | Attacks `ambush_rounds` | 6 |  | Bursts out this many times, then leaves |
 | Enraged below `rage_below` | 50% |  | Of its health. 0 switches it off |
 | Enraged speed `rage_speed` | x1.3 |  | Digs, strikes and bursts out this much faster |
-| Gives up after `wait_outside` | 15s |  | When every player is inside the fortress |
+| Gives up after `wait_alone` | 15s |  | When there is nobody it can reach: everyone is dead or on top of the Keep |
 
 ### Loot
 

@@ -4,11 +4,12 @@
 -- "any_unique" is a unique material of any kind. "fruit_or_mushroom" is raw food from the inventory of the player who pays:
 -- food never goes into storage.
 
-local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "marble", "minotaurhorn", "any_unique" }
+local ORDER = { "log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "minotaurhorn", "any_unique" }
 local NAMES = {
     log = { "log", "logs" }, rocks = { "rock", "rocks" }, flint = { "flint", "flint" },
     twigs = { "twig", "twigs" }, cutgrass = { "grass", "grass" }, gold = { "gold", "gold" },
     berries = { "berry", "berries" }, carrot = { "carrot", "carrots" }, petals = { "petal", "petals" },
+    goldnugget = { "gold nugget", "gold nuggets" }, moonrocknugget = { "moon rock", "moon rocks" }, gears = { "gears", "gears" },
     marble = { "marble", "marble" }, minotaurhorn = { "Guardian's Horn", "Guardian's Horns" },
     any_unique = { "unique material", "unique materials" }, fruit_or_mushroom = { "fruit or mushroom", "fruits or mushrooms" },
 }

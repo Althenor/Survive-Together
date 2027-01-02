@@ -17,7 +17,6 @@ PrefabFiles = {
     "horde_enemies",
     "st_armour",
     "xp_gem",
-    "bastion_box",
     "st_gift",
     "st_aura",
     "st_fires",
@@ -54,13 +53,17 @@ local Fires = require("fires")
 local Market = require("market")
 local Smoking = require("smoking")
 local Dread = require("dread")
+local Lookout = require("lookout")
+local Damage = require("damage")
+local PadReach = require("pad_reach")
+local Wild = require("wild")
 for id, def in pairs(require("defs/enemies").ENEMIES) do GLOBAL.STRINGS.NAMES[string.upper("horde_" .. id)] = def.name end
 
 Assets = {}
 for _, list in ipairs({ AttackFX.ANIM_FILES, WeaponPose.ANIM_FILES, require("aura_fx").ANIM_FILES }) do
     for _, name in ipairs(list) do Assets[#Assets + 1] = Asset("ANIM", "anim/" .. name .. ".zip") end
 end
-for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall" }) do -- icons of our own drawings: art/README.md
+for _, name in ipairs({ "st_halberd", "st_knight_sword", "st_bow", "st_crossbow", "st_sledgehammer", "st_morning_star", "st_black_powder_gun", "st_black_powder_revolver", "st_hook_gun", "st_fire_brigade_whistle", "st_knight_plate", "st_bascinet", "st_houndskull", "st_cleaning_oil", "st_studded_collar", "st_torch_stand", "st_stall", "st_magnifying_glass", "st_maxwell_dice", "st_bee_jar", "st_worn_shoes", "st_hearth", "st_flame_wall", "st_torch_bomb", "st_ballista", "st_bombard", "st_pylon", "st_sawkeep" }) do -- icons of our own drawings: art/README.md
     Assets[#Assets + 1] = Asset("ATLAS", "images/" .. name .. ".xml")
     Assets[#Assets + 1] = Asset("IMAGE", "images/" .. name .. ".tex")
     RegisterInventoryItemAtlas("images/" .. name .. ".xml", name .. ".tex")
@@ -72,6 +75,7 @@ for _, def in pairs(GEAR_DATA.GEAR) do
     end
 end
 GLOBAL.STRINGS.NAMES.ST_HEARTH = "Cosy Hearth"
+GLOBAL.STRINGS.NAMES.BASTION_CITADEL = "Keep"
 for raw in pairs(Smoking.FOODS) do
     GLOBAL.STRINGS.NAMES[string.upper(Smoking.Name(raw))] = "Smoked " .. (GLOBAL.STRINGS.NAMES[string.upper(raw)] or "Food")
 end
@@ -99,6 +103,18 @@ end
 AddComponentAction("SCENE", "inspectable", Frog.SceneAction)
 AddComponentPostInit("playeractionpicker", Frog.PatchPicker)
 AddPrefabPostInit("frog", Frog.Calm)
+
+-- "Climb" the Keep
+AddComponentPostInit("locomotor", require("pad_body").PatchLocomotor)
+local CLIMB = AddAction("ST_CLIMB", "Climb", function(act) return Lookout.Climb(act.doer, act.target) end)
+CLIMB.priority = 4
+CLIMB.strfn = function(act) return Lookout.IsUp(act.doer) and "DOWN" or "GENERIC" end
+GLOBAL.STRINGS.ACTIONS.ST_CLIMB = { GENERIC = "Climb", DOWN = "Climb down" }
+for _, graph in ipairs({ "wilson", "wilson_client" }) do
+    AddStategraphActionHandler(graph, GLOBAL.ActionHandler(CLIMB, "doshortaction"))
+end
+AddComponentAction("SCENE", "inspectable", Lookout.SceneAction)
+AddComponentPostInit("playeractionpicker", Lookout.PatchPicker)
 
 local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
 
@@ -182,11 +198,7 @@ end
 local function CheckGathering(player)
     local moved = player.components.bastion_backpack:TryDropOff()
     if moved > 0 then
-        local box = GLOBAL.TheWorld.bastion_box
-        box.AnimState:PlayAnimation("open")
-        box.AnimState:PushAnimation("close")
-        box.AnimState:PushAnimation("closed", false)
-        box.SoundEmitter:PlaySound("dontstarve/wilson/chest_open")
+        player.SoundEmitter:PlaySound("dontstarve/wilson/chest_open")
         if player.components.talker then player.components.talker:Say(string.format("%d items stored.", moved)) end
     end
     if player.components.bastion_backpack.dirty then SendBackpack(player) end
@@ -227,7 +239,7 @@ local function IsUnlocked(player)
         held[#held + 1] = slot.id
     end
     return function(id)
-        return not Draft.IsCertain(id, Copies(player, id), held) and Draft.Suits(POWERUP_DEFS[id], player.prefab, schools, function(other) return Copies(player, other) end) and (unlocks == nil or unlocks:IsUnlocked(id))
+        return not unlocks.rejected[id] and not Draft.IsCertain(id, Copies(player, id), held) and Draft.Suits(POWERUP_DEFS[id], player.prefab, schools, function(other) return Copies(player, other) end) and unlocks:IsUnlocked(id)
     end
 end
 
@@ -267,7 +279,8 @@ end
 
 local StartPlayerDraft
 
-local function ResolveDraft(player, index, was_auto)
+-- reject: the player takes nothing, and this card never comes up for them again
+local function ResolveDraft(player, index, was_auto, reject)
     local draft = player and player._bastion_draft
     if draft == nil then return end
     if draft.task ~= nil then
@@ -277,7 +290,12 @@ local function ResolveDraft(player, index, was_auto)
     -- index comes from the client, so anything that is not one of the offered cards becomes a random pick
     local chosen = (index ~= nil and draft.choices[index]) or draft.choices[math.random(1, #draft.choices)]
     player._bastion_draft = nil
-    ApplyDraftChoice(player, chosen, was_auto)
+    if reject then
+        player.components.bastion_unlocks.rejected[chosen.id] = true
+        if player.components.talker then player.components.talker:Say("Never again: " .. LABELS[chosen.id]) end
+    else
+        ApplyDraftChoice(player, chosen, was_auto)
+    end
 
     if player.userid then
         local close_rpc = GLOBAL.GetClientModRPC("SurviveTogether", "DraftState")
@@ -327,7 +345,7 @@ function StartPlayerDraft(player, source)
     -- A weapon, a skill and a fortress upgrade (draft.lua)
     local levels = {}
     for _, slot in ipairs(player.components.auto_attacker:GetWeapons()) do levels[slot.id] = slot.level end
-    local chosen = Draft.Roll(levels, player.prefab, IsUnlocked(player), function(id) return Copies(player, id) end, RARITY_DATA.ODDS[DRAFT_ODDS[source]])
+    local chosen = Draft.Roll(levels, player.prefab, IsUnlocked(player), function(id) return Copies(player, id) end, RARITY_DATA.ODDS[DRAFT_ODDS[source]], nil, player.components.bastion_unlocks.rejected)
     if source == "level_up_cards" or source == "gift_box" then Draft.AddExtras(chosen, GLOBAL.TheWorld.bastion_wave or 1, #GLOBAL.TheWorld.components.xp_manager.gems) end
 
     player._bastion_draft = {
@@ -419,6 +437,12 @@ AddModRPCHandler("SurviveTogether", "PickDraftChoice", function(player, index)
     end
 end)
 
+AddModRPCHandler("SurviveTogether", "RejectDraftChoice", function(player, index)
+    if player == nil or not player:IsValid() then return end
+    local card = player._bastion_draft and player._bastion_draft.choices[index or 0]
+    if card and Draft.CanReject(card) then ResolveDraft(player, index, false, true) end
+end)
+
 -- A client asks once its HUD exists, because anything sent before that is lost
 AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
     if player ~= nil and player:IsValid() then
@@ -450,6 +474,17 @@ AddModRPCHandler("SurviveTogether", "BuyMaterial", function(player, id)
     if not ok and msg and player.components.talker then player.components.talker:Say(msg) end
 end)
 
+-- choice: an id from tower_plans.lua
+AddModRPCHandler("SurviveTogether", "UpgradeTower", function(player, choice)
+    if player == nil or not player:IsValid() or type(choice) ~= "string" or player.components.health:IsDead() then return end
+    local tower = PadReach.Tower(player)
+    if tower == nil then return end
+    local ok, msg = tower:UpgradeTower(player, choice)
+    if player.components.talker and (ok or msg) then
+        player.components.talker:Say(ok and tower:GetName() .. "!" or msg)
+    end
+end)
+
 AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
     if player == nil or not player:IsValid() then return end
     if player.components.health and player.components.health:IsDead() then return end
@@ -457,25 +492,14 @@ AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
     if world == nil or not world.ismastersim or world.bastion_pads == nil then return end
 
     local px, _, pz = player.Transform:GetWorldPosition()
-    local best_pad, best_d2 = nil, 9.0 -- 3 units interact radius
-    for _, pad in ipairs(world.bastion_pads) do
-        if pad:IsValid() and pad.components.bastion_pad then
-            local bx, _, bz = pad.Transform:GetWorldPosition()
-            local dx, dz = bx - px, bz - pz
-            local d2 = dx * dx + dz * dz
-            if d2 < best_d2 then
-                best_pad = pad
-                best_d2 = d2
-            end
-        end
-    end
+    local best_pad = PadReach.Nearest(px, pz, world.bastion_pads)
 
     if best_pad ~= nil then
         local ok, msg = best_pad.components.bastion_pad:TryBuildOrUpgrade(player)
         if player.components.talker then
             if ok then
                 local bp = best_pad.components.bastion_pad
-                player.components.talker:Say(bp.tier == 1 and "Good as new!" or string.format("Upgraded to level %d!", bp.tier))
+                player.components.talker:Say(bp.tier == 1 and "Good as new!" or "Now it is a " .. bp:GetName() .. "!")
             elseif msg then
                 player.components.talker:Say(msg)
             end
@@ -483,15 +507,15 @@ AddModRPCHandler("SurviveTogether", "BuildNearestPad", function(player)
     end
 end)
 
--- Used by both the number keys and clicking a card. Closes the cards at once, so a double press
+-- Used by the number keys, clicking a card and right-clicking it (reject). Closes the cards at once, so a double press
 -- cannot also answer the next draft.
-local function PickDraft(index)
+local function PickDraft(index, reject)
     local player = GLOBAL.ThePlayer
     if player == nil or not player._bastion_draft_open then return end
     player._bastion_draft_open = false
     player._bastion_draft_picked_at = GLOBAL.GetTime()
     player:PushEvent("bastion_draft_updated", { is_open = false })
-    SendModRPCToServer(GetModRPC("SurviveTogether", "PickDraftChoice"), index)
+    SendModRPCToServer(GetModRPC("SurviveTogether", reject and "RejectDraftChoice" or "PickDraftChoice"), index)
 end
 
 if not TheNet:IsDedicated() then
@@ -513,6 +537,9 @@ if not TheNet:IsDedicated() then
         self.bastion_forge = forge
         self.bastion_market = self:AddChild(require("widgets/st_market")(self.owner, function(id)
             SendModRPCToServer(GetModRPC("SurviveTogether", "BuyMaterial"), id)
+        end))
+        self.bastion_tower = self:AddChild(require("widgets/st_tower")(self.owner, function(choice)
+            SendModRPCToServer(GetModRPC("SurviveTogether", "UpgradeTower"), choice)
         end))
         self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end))
         -- Bottom left corner. DST has no HUD root there, so this makes one that follows the HUD size setting.
@@ -575,8 +602,9 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
         local player = GLOBAL.ThePlayer
         local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
         if player ~= nil and screen ~= nil and screen.name == "HUD" then
-            local panel = player.HUD ~= nil and player.HUD.controls ~= nil and player.HUD.controls.bastion_market or nil
-            if panel ~= nil and Market.Find(player) ~= nil then return panel:Toggle() end
+            local controls = player.HUD ~= nil and player.HUD.controls or nil
+            if controls ~= nil and controls.bastion_market ~= nil and Market.Find(player) ~= nil then return controls.bastion_market:Toggle() end
+            if controls ~= nil and controls.bastion_tower ~= nil and not GLOBAL.TheWorld.state.isnight and PadReach.Tower(player) ~= nil then return controls.bastion_tower:Toggle() end
             SendModRPCToServer(GetModRPC("SurviveTogether", "BuildNearestPad"))
         end
     end)
@@ -759,13 +787,11 @@ local function InitializeBastionArena(world)
     local citadel = SpawnPrefab("bastion_citadel")
     if citadel then
         citadel.Transform:SetPosition(cx, 0, cz)
+        citadel.components.bastion_pad:Setup(0, "CITADEL", "ballista") -- now that it has its place: this also builds its solid part
         table.insert(world.bastion_pads, citadel)
     end
 
     -- Spawn the ruined fortress
-    world.bastion_box = SpawnPrefab("bastion_box")
-    world.bastion_box.Transform:SetPosition(cx + FORTRESS.box.dx, 0, cz + FORTRESS.box.dz)
-
     for id, def in ipairs(FORTRESS.pads) do
         local px, pz = cx + def.dx, cz + def.dz
         if def.type ~= "ECONOMY" or world.Map:IsPassableAtPoint(px, 0, pz) then -- treasure plots outside may fall into the sea
@@ -844,10 +870,12 @@ local function InitializeBastionArena(world)
         Dread.Tick(world)
     end)
 
+    world:DoPeriodicTask(0.5, Wild.Tick)
+
     -- The Butcher Mole: at random times, day or night, one at a time
     local calm = 0
     world:DoPeriodicTask(AMBUSH.check_every, function()
-        local players = Ambush.Outside(AllPlayers)
+        local players = Ambush.Hunted(AllPlayers)
         if world._ambusher and world._ambusher:IsValid() then
             calm = 0
             return
@@ -857,6 +885,14 @@ local function InitializeBastionArena(world)
         if Ambush.Comes(world.bastion_wave, calm) then
             world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)))
         end
+    end)
+end
+
+-- Suspicious Marble scares monsters
+local Scarecrow = require("scarecrow")
+for _, id in ipairs(Scarecrow.IDS) do
+    AddPrefabPostInit(id, function(inst)
+        if GLOBAL.TheWorld.ismastersim then Scarecrow.Add(inst) end
     end)
 end
 
@@ -902,10 +938,13 @@ AddPlayerPostInit(function(inst)
     require("dst_skills_off").Apply(inst) -- on the server and on every client
     inst:AddComponent("bastion_burning") -- here too: clients draw the flames
     inst._st_frog_kissed = GLOBAL.net_bool(inst.GUID, "st.frog_kissed")
+    inst._st_lookout = GLOBAL.net_tinybyte(inst.GUID, "st.lookout", "st_lookoutdirty")
 
     if not GLOBAL.TheWorld or not GLOBAL.TheWorld.ismastersim then
+        inst:ListenForEvent("st_lookoutdirty", Lookout.OnDirty)
         return
     end
+    Lookout.Watch(inst)
 
     -- Hunger stays (owner's decision). Sanity, temperature and the darkness monster are switched off.
     if inst.components.sanity then
@@ -917,6 +956,10 @@ AddPlayerPostInit(function(inst)
     if inst.components.grue then
         inst.components.grue:AddImmunity("bastion_mode")
     end
+    -- Rain also halves what DST's own fire does to players
+    local function OnRain(player) player.components.health.externalfiredamagemultipliers:SetModifier(player, Damage.Rain(), "st_rain") end
+    inst:WatchWorldState("israining", OnRain)
+    OnRain(inst)
 
     inst:AddComponent("proc_engine")
     inst:AddComponent("auto_attacker")

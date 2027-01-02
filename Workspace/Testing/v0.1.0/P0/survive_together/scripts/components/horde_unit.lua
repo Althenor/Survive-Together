@@ -164,8 +164,7 @@ function HordeUnit:ApplyStun(duration)
 end
 
 function HordeUnit:ApplySlow(mult, duration)
-    self.slow_mult = math.min(self.slow_mult, 1 - (1 - (mult or 0.65)) * (self.boss and BOSS_CONTROL or 1))
-    self.slow_timer = math.max(self.slow_timer, duration or 3.0)
+    self.slow_mult, self.slow_timer = Damage.Slow(self.slow_mult, self.slow_timer, 1 - (1 - mult) * (self.boss and BOSS_CONTROL or 1), duration)
 end
 
 -- A tendril has caught it. false: that is not possible

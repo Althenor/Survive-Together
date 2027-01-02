@@ -12,7 +12,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 |---|---|---|
 | Burning | Fire damage every second for a short time | In the game, for monsters and players |
 | Knockback | Pushed away from the attack | In the game. Heavy monsters move less |
-| Slowed | Walks slower | In the game with its own numbers, to be moved here later: Angry Bee Jar, Wet Goop, Frozen Cannon Grease |
+| Slowed | Walks slower | In the game with its own numbers, to be moved here later: Angry Bee Jar, Wet Goop, Frozen Cannon Grease. The stronger of two slows wins: a weaker one neither slows more nor makes it last longer |
 | Stunned | Cannot move or attack | In the game with its own numbers, to be moved here later: Screaming Mandrake |
 | Weakened | Takes more damage | In the game with its own numbers, to be moved here later: Weaponized Wet Goop |
 | Webbed | Moves and attacks slower | In the game for players: the Spider Queen's webs. Fire takes it off |

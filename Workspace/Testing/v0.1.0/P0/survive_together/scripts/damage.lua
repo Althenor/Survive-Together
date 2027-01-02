@@ -56,6 +56,13 @@ function M.FortFactor(pad_type, tier, id)
     return Factor(id, { built and TYPES.WALLS[tier] or {} })
 end
 
+-- Two slows at once: the stronger one counts, for as long as it lasts itself. A weaker one does nothing meanwhile.
+-- mult: share of the speed that is left, so lower is stronger. Returns what counts now and for how long.
+function M.Slow(mult, left, new_mult, new_left)
+    if left <= 0 or new_mult < mult then return new_mult, new_left end
+    return mult, new_mult == mult and math.max(left, new_left) or left
+end
+
 -- Extra damage an enemy takes from Weaponized Wet Goop, until it wears off
 function M.Vulnerability(target)
     return (target.bastion_vuln_until or 0) > GetTime() and target.bastion_vuln or 0

@@ -474,6 +474,19 @@ test("knockback: a weaker push does not cut a stronger one short, a stronger or 
     unit:ApplyKnockback(0, 1, 5); eq(unit.kb_vz, 5) -- the strong one is over
 end)
 
+test("slows: a weaker slow does not make a stronger one last longer, a stronger one takes over with its own time", function()
+    local unit = HordeUnit(NewEntity(30, 30))
+    local function is(mult, left) eq(math.abs(unit.slow_mult - mult) < 1e-9 and unit.slow_timer == left, true) end
+    unit:ApplySlow(0.4, 2); is(0.4, 2)
+    unit:ApplySlow(0.7, 4); is(0.4, 2)     -- weaker: nothing
+    unit.slow_timer = 0.5
+    unit:ApplySlow(0.4, 2); is(0.4, 2)     -- just as strong: starts again
+    unit:ApplySlow(0.4, 1); is(0.4, 2)     -- but never ends sooner
+    unit.slow_mult, unit.slow_timer = 1, 0 -- over
+    unit:ApplySlow(0.7, 4); is(0.7, 4)
+    unit:ApplySlow(0.4, 2); is(0.4, 2)     -- stronger: takes over
+end)
+
 test("knockback: pushes in the right direction whichever way the enemy faces, but never through a wall", function()
     local world = TheWorld
     local function push(x, z, facing, dx, dz)

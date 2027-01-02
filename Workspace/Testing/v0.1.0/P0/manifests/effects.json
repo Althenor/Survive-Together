@@ -15,7 +15,7 @@
     "slowed": {
       "name": "Slowed",
       "about": "Walks slower",
-      "role": "In the game with its own numbers, to be moved here later: Angry Bee Jar, Wet Goop, Frozen Cannon Grease"
+      "role": "In the game with its own numbers, to be moved here later: Angry Bee Jar, Wet Goop, Frozen Cannon Grease. The stronger of two slows wins: a weaker one neither slows more nor makes it last longer"
     },
     "stunned": {
       "name": "Stunned",

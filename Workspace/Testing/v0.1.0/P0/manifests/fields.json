@@ -54,7 +54,7 @@
   "blast_knockback": {"label": "Blast knockback", "kind": "number", "text": "Push strength", "min": 0, "max": 22},
   "sting_damage": {"label": "Sting damage", "kind": "number", "text": "Before bonuses. Copies do not add to it", "min": 1, "max": 1000},
   "slow_mult": {"label": "Enemy speed", "kind": "mult", "text": "Movement speed while slowed", "min": 0.05, "max": 1},
-  "slow_duration": {"label": "Slow lasts", "kind": "seconds", "text": "Restarts with every trigger", "min": 0.1, "max": 60},
+  "slow_duration": {"label": "Slow lasts", "kind": "seconds", "text": "Restarts with every trigger. Does nothing while a stronger slow lasts", "min": 0.1, "max": 60},
   "shriek_radius": {"label": "Stun radius", "kind": "units", "text": "Around you", "min": 0.5, "max": 60},
   "stun_duration": {"label": "Stun lasts", "kind": "seconds", "text": "Enemies stand still", "min": 0.1, "max": 30},
   "cooldown": {"label": "Recharge time", "kind": "seconds", "text": "Before it can happen again", "min": 0.5, "max": 600},

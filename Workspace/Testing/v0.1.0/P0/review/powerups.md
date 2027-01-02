@@ -114,7 +114,7 @@ Hits have up to a 12% chance to sting for 24 and slow the enemy.
 | Enemy speed `slow_mult` | x0.75 |  |  |  | Movement speed while slowed |
 | Sting damage `sting_damage` | 24 |  |  |  | Before bonuses. Copies do not add to it |
 | Chance per hit `base_proc_chance` | 12% | 24% | 48% |  | Times the trigger share of the weapon. Hits that a skill makes have a quarter of that share |
-| Slow lasts `slow_duration` | 2.5s |  |  |  | Restarts with every trigger |
+| Slow lasts `slow_duration` | 2.5s |  |  |  | Restarts with every trigger. Does nothing while a stronger slow lasts |
 
 ### Screaming Mandrake in a Pocket
 
@@ -617,7 +617,7 @@ Enemies hit by a tower or the Keep are 20% slower for 2s.
 |---|---|---|---|---|---|
 | Slows by `chill_per_stack` | 20% | 40% | 60% |  | For each copy, down to the limit below. Arrows of the Keep do it too |
 | Slowest `slowest` | 40% |  |  |  | Enemies keep at least this much of their speed, however many copies |
-| Slow lasts `slow_duration` | 2s |  |  |  | Restarts with every trigger |
+| Slow lasts `slow_duration` | 2s |  |  |  | Restarts with every trigger. Does nothing while a stronger slow lasts |
 | Most copies `max_copies` | 3 |  |  |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
 ### Explosive Rubble

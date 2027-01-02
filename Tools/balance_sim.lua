@@ -30,6 +30,12 @@ local function Entity(x, z)
     return e
 end
 
+local function Slow(m, mult, seconds)
+    local left
+    m.slow, left = Damage.Slow(m.slow or 1, (m.slow_until or 0) - now, mult, seconds)
+    m.slow_until = now + left
+end
+
 local function Player(who, max_health)
     local p = Entity(0, 0)
     p.prefab = who
@@ -96,7 +102,7 @@ local function Crowd(kinds, size)
                 m.push, m.strength, m.px, m.pz = KNOCKBACK_TIME, speed, dx * speed, dz * speed
             end,
             ApplyStun = function(_, s) m.stun = math.max(m.stun, now + s) end,
-            ApplySlow = function(_, mult, s) m.slow, m.slow_until = math.min(m.slow_until > now and m.slow or 1, mult), math.max(m.slow_until, now + s) end }
+            ApplySlow = function(_, mult, s) Slow(m, mult, s) end }
         m.components.bastion_burning = Burning(m)
         Place(m)
     end
@@ -128,7 +134,7 @@ local function Dummy(away)
     m.components.health = { currenthealth = 1e9, IsDead = function() return false end, DoDelta = function(_, d) rt.damage = rt.damage - d end }
     local function nothing() end
     m.components.horde_unit = { TriggerHitFlash = nothing, ApplyKnockback = nothing, ApplyStun = function(_, s) m.stun = math.max(m.stun or 0, now + s) end,
-        ApplySlow = function(_, mult, s) m.slow, m.slow_until = math.min((m.slow_until or 0) > now and m.slow or 1, mult), math.max(m.slow_until or 0, now + s) end }
+        ApplySlow = function(_, mult, s) Slow(m, mult, s) end }
     m.components.bastion_burning = Burning(m)
     m.HasTag = function(_, tag) return tag == "epic" end -- it counts as a boss
     return { m }, function() end

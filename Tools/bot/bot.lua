@@ -1018,6 +1018,23 @@ function steps.knockback()
     local both, whole = push(WEAPONS.sledgehammer, WEAPONS.flintlock_repeater.knockback)
     if not whole then both, whole = push(WEAPONS.sledgehammer, WEAPONS.flintlock_repeater.knockback) end
     check("a weaker push does not cut a stronger one short", whole, string.format("%.1f units", both))
+    do -- a weak slow does not stretch a strong one
+        local SKILLS = require("defs/powerups")
+        local grease, goop = SKILLS.frozen_cannon_grease, SKILLS.weaponized_wet_goop
+        local mob = SpawnPrefab("horde_swarmer")
+        mob.components.health:SetMaxHealth(100000)
+        mob.Transform:SetPosition(ax + ox * 30, 0, az + oz * 30)
+        local unit, from = mob.components.horde_unit, GetTime()
+        unit:ApplyStun(30)
+        unit:ApplySlow(grease.slowest, grease.slow_duration)
+        unit:ApplySlow(goop.slow_mult, goop.duration)
+        unit.ApplySlow = function() end -- the cards picked before can make the towers slow it too
+        local at_first = unit.slow_mult
+        local over = wait_until(function() return unit.slow_mult == 1 end, goop.duration + 2)
+        local lasted = GetTime() - from
+        check("a weaker slow does not make a stronger one last longer", at_first == grease.slowest and over and math.abs(lasted - grease.slow_duration) < 0.3, string.format("%.1fs at %.0f%% speed", lasted, at_first * 100))
+        mob:Remove()
+    end
     for id, def in pairs(WEAPONS) do
         local far, good = push(def)
         if not good then -- an animal or a plant can be in the way, but not twice

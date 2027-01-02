@@ -86,6 +86,14 @@ return {
         flavor = "Strategic advancement in the opposite direction.",
         move_speed_per_stack = 0.12,
     },
+    brine_pickled_cucumbers = {
+        id = "brine_pickled_cucumbers",
+        name = "Brine-Pickled Cucumbers",
+        icon = "st_pickles",
+        flavor = "Grandma's cure for everything. Drink the brine, too.",
+        health_per_stack = 0.15,
+        heal_on_pick = 1,
+    },
     light_fingered_magpie = {
         id = "light_fingered_magpie",
         name = "Light-Fingered Magpie",

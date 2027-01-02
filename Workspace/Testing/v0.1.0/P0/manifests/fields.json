@@ -41,6 +41,8 @@
   "knockback": {"label": "Knockback", "kind": "number", "text": "Push strength; 22 is the most the game applies", "min": 0, "max": 22},
   "proc_coeff": {"label": "Powerup trigger share", "kind": "percent", "text": "Multiplies the chance of on-hit powerups", "min": 0, "max": 2},
   "bonus_crit_chance": {"label": "Extra critical chance", "kind": "percent", "text": "Only for this weapon", "min": 0, "max": 1},
+  "health_per_stack": {"label": "Maximum health", "kind": "percent", "text": "Of the health the character starts with, added for each copy", "min": 0, "max": 2, "stacks": true},
+  "heal_on_pick": {"label": "Heals when picked", "kind": "percent", "text": "Of maximum health, right away. Not when a saved game is loaded", "min": 0, "max": 1},
   "knockback_per_stack": {"label": "Knockback", "kind": "percent", "text": "More knockback on every hit", "min": 0, "max": 5, "stacks": true},
   "crit_chance_per_stack": {"label": "Critical chance", "kind": "percent", "text": "Above 100% a hit can crit twice or more", "min": 0, "max": 1, "stacks": true},
   "crit_damage_per_stack": {"label": "Critical damage", "kind": "percent", "text": "Added for every critical level of a hit", "min": 0, "max": 5, "stacks": true},

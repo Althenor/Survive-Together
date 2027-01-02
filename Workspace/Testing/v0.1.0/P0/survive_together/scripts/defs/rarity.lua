@@ -40,6 +40,7 @@ return {
             screaming_mandrake = "unique",
             weaponized_wet_goop = "rare",
             cowards_shoes = "common",
+            brine_pickled_cucumbers = "common",
             light_fingered_magpie = "common",
             best_friend_bracelets = "unique",
             overcaffeinated_jellybeans = "common",

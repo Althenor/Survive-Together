@@ -27,7 +27,7 @@ DRAWINGS = {  # name: (function, scale)
     "crossbow": (weapons.crossbow, SMALLER), "factory_arbalest": (weapons.arbalest, SMALLER), "black_powder_gun": (weapons.gun, SMALLER), "hook_gun": (weapons.cannon, 0.9),
     "black_powder_revolver": (weapons2.revolver, SMALLER), "fire_brigade_whistle": (weapons2.whistle, 1), "claw_marks": (weapons2.claws, 1),
     "studded_collar": (forge_items.collar, 1), "cleaning_oil": (forge_items.oil, 1), "torch_icon": (forge_items.torch, 1), "torch_bomb": (forge_items.torch_bomb, 1),
-    "magnifying_glass": (forge_items.magnifier, 1), "maxwell_dice": (forge_items.dice, 1), "bee_jar": (forge_items.bee_jar, 1),
+    "magnifying_glass": (forge_items.magnifier, 1), "maxwell_dice": (forge_items.dice, 1), "bee_jar": (forge_items.bee_jar, 1), "pickles": (forge_items.pickles, 1),
     "worn_shoes": (forge_items.worn_shoes, 1), "hearth": (forge_items.hearth, 1), "flame_wall": (forge_items.flame_wall, 1), "ember": (forge_items.ember, 1),
     "werewolf_claws": (wolf.hand, 0.72), "iron": (forge_items.iron, 1), "permit": (forge_items.permit, 1), "other_side": (other_side.creature, 1),
     "mod_icon": (mod_icon.draw, 1), "aura_emblem": (auras.emblem, 1), "aura_mark": (auras.mark, 1), "aura_shield": (auras.shield, 1), "aura_heal": (auras.plus, 1), "aura_blessing": (auras.blessing, 1),

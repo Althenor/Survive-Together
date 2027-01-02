@@ -1301,6 +1301,19 @@ function steps.stats()
         w:Remove()
     end
     check("the characters have the health and hunger on the review page", #wrong == 0, table.concat(wrong, "; "))
+    local w = SpawnPrefab("wolfgang")
+    w.entity:SetCanSleep(false)
+    w.Transform:SetPosition(ax + 4, 0, az + 4)
+    Sleep(0.3)
+    local health, procs = w.components.health, w.components.proc_engine
+    health:SetCurrentHealth(40)
+    procs:AddPowerup("brine_pickled_cucumbers", 1)
+    local most, now = health.maxhealth, health.currenthealth
+    check("pickles: 15% more health and healed completely", most == 288 and now == 288, string.format("40 of 250 to %d of %d", now, most))
+    health:DoDelta(-10000)
+    procs:AddPowerup("brine_pickled_cucumbers", 1)
+    check("pickles do not wake the dead", health:IsDead() and health.maxhealth == 325, string.format("%d of %d", health.currenthealth, health.maxhealth))
+    w:Remove()
 end
 
 -- Willow's fire: burning enemies explode, which also hurts teammates until she has a card against it
@@ -3231,7 +3244,7 @@ function steps.save_out()
     local c, GEAR = w.components, require("defs/gear").GEAR
     for _ = 1, 2 do c.auto_attacker:AddWeapon("flintlock_repeater") end
     c.auto_attacker:AddWeapon("crossbow"); c.auto_attacker:HoldWeapon("crossbow")
-    c.proc_engine:AddPowerup("magnifying_glass", 3); c.proc_engine:AddPowerup("cowards_shoes", 2); c.proc_engine:AddVeteran(2)
+    c.proc_engine:AddPowerup("magnifying_glass", 3); c.proc_engine:AddPowerup("cowards_shoes", 2); c.proc_engine:AddPowerup("brine_pickled_cucumbers", 4); c.proc_engine:AddVeteran(2)
     for id, def in pairs(GEAR) do if def.levels and (def.only or "wilson") == "wilson" then c.bastion_gear.levels[id] = 1; c.bastion_gear:Apply(def) end end
     for _ = 1, 3 do c.bastion_beard:Grow() end
     c.bastion_unlocks.rejected.ham_bat = true

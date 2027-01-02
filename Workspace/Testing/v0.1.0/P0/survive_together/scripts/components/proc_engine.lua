@@ -3,6 +3,8 @@
 -- anti-loop proc cascades (MAX_PROC_DEPTH = 2), and the powerups.
 
 local POWERUPS = require("defs/powerups")
+local PICKLES = POWERUPS.brine_pickled_cucumbers
+local CHARACTERS = require("defs/characters")
 local COMBAT = require("defs/player").COMBAT
 local SLOTS_FULL_MIGHT = require("defs/weapons").SLOTS_FULL_MIGHT
 local Damage = require("damage")
@@ -55,6 +57,18 @@ function ProcEngine:AddPowerup(powerup_id, count)
         local mult = 1.0 + stacks * POWERUPS.cowards_shoes.move_speed_per_stack
         self.inst.components.locomotor:SetExternalSpeedMultiplier(self.inst, "bastion_cowards_shoes", mult)
     end
+    if powerup_id == PICKLES.id then self:EatPickles() end
+end
+
+-- Brine-Pickled Cucumbers: more maximum health, and a full heal. The dead get the higher maximum too, but it does
+-- not wake them. After a saved game is loaded, bastion_kept.lua puts the old health back.
+function ProcEngine:EatPickles()
+    local health, trait = self.inst.components.health, CHARACTERS[self.inst.prefab]
+    self.first_health = self.first_health or trait and trait.base_health or health.maxhealth
+    local extra = math.floor(self.first_health * PICKLES.health_per_stack * self:GetPower(PICKLES.id) + 0.5)
+    health.maxhealth = health.maxhealth + extra - (self.pickled or 0)
+    self.pickled = extra
+    if not health:IsDead() then health:DoDelta(health.maxhealth * PICKLES.heal_on_pick, false, PICKLES.id) end
 end
 
 -- Cards for weapons that came when nothing was left to upgrade

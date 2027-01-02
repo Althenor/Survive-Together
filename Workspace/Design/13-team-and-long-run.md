@@ -41,6 +41,8 @@ Without armour, Forge and cards. A gilded Keep would go from 3,000 to 5,700 heal
 - **Why 10%:** it keeps late bosses at about two bites. Without it, the last one kills with a single bite; with 20% he would need two and a half, and armour comes on top.
 - **Not solved by this:** the players' damage also has to grow for 100 waves, because weapons end at level 5 to 7. See "What has to be solved first" on the wave plan.
 
+**Since 2027-01-02** players have a first answer in the game: Brine-Pickled Cucumbers, a common card with 15% more health per copy (C166). Whether bosses should still give health is open, and the fortress has only Beefalo-Wool Insulation.
+
 ## What to find out in the solo test
 
 1. Does a player alone reach the dawn after wave 20, and how full is the Keep by then?

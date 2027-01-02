@@ -82,6 +82,7 @@ local POWERUP_TEXT = {
     sales_stall = function() return string.format("Plans for a stall in the fort: build it for %s. It sells %s for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.", Materials.Text(FORT.OTHER.sales_stall.build_cost), StallGoods(1)) end,
     light_fingered_magpie = function(d, n) return string.format("Experience gems come to you from %.1f units away instead of %.1f.", GEM_RANGE * (1 + d.gem_range_per_stack * n), GEM_RANGE * (1 + d.gem_range_per_stack * (n - 1))) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
+    brine_pickled_cucumbers = function(d) return string.format("+%s maximum health, counted from what you started with. %s.", Pct(d.health_per_stack), d.heal_on_pick >= 1 and "Also heals you completely right now" or "Also heals you for " .. Pct(d.heal_on_pick) .. " right now") end,
     overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,
     impatient_war_horn = function(d)
         return string.format("Each kill makes you attack %s faster for %ds, up to %d kills in a row.", Pct(d.frenzy_speed_per_stack), d.frenzy_duration, d.frenzy_kills)

@@ -55,6 +55,25 @@ test("forge: every item has a card at every level, and every price uses known ma
     end
 end)
 
+test("pickles: every copy adds 15% of the first health and heals fully, the third counts double, and the dead stay dead", function()
+    local p = crafter({})
+    local procs, health = p.components.proc_engine, p.components.health
+    p.prefab = "wolfgang"; health.maxhealth, health.currenthealth = 250, 40
+    procs:AddPowerup("brine_pickled_cucumbers", 1); eq(health.maxhealth, 288); eq(health.currenthealth, 288) -- 37.5 more
+    health.currenthealth = 10
+    procs:AddPowerup("brine_pickled_cucumbers", 1); eq(health.maxhealth, 325); eq(health.currenthealth, 325)
+    procs:AddPowerup("brine_pickled_cucumbers", 1); eq(health.maxhealth, 400)                                  -- works like 4
+    health.maxhealth = health.maxhealth + 25                                                                   -- from the Forge or a beard
+    procs:AddPowerup("brine_pickled_cucumbers", 1); eq(health.maxhealth, 463)                                  -- 5 x 37.5 and the 25
+    health.currenthealth, health.IsDead = 0, function() return true end
+    procs:AddPowerup("brine_pickled_cucumbers", 1); eq(health.maxhealth, 500); eq(health.currenthealth, 0)
+    -- All at once, as when a saved game is loaded
+    local q = crafter({})
+    q.prefab = "wolfgang"; q.components.health.maxhealth = 250
+    q.components.proc_engine:AddPowerup("brine_pickled_cucumbers", 5); eq(q.components.health.maxhealth, 475)
+    eq(CardText.Describe("powerup", "brine_pickled_cucumbers", 0).body, "+15% maximum health, counted from what you started with. Also heals you completely right now.")
+end)
+
 test("forge: crafting takes materials, and refuses without them", function()
     local _, gear = crafter({ log = 5, cutgrass = 4 })
     eq(gear:Craft("armour_padding"), true)
@@ -1276,7 +1295,9 @@ test("cards: half of the time another copy of what you have; a unique one only o
     end
     AllPlayers = { NewEntity(0, 0) }
     local share, horn, bracelets = count("overcaffeinated_jellybeans")
-    eq(math.abs(share - 0.6) < 0.02, true) -- half, plus its fair fifth of the other half
+    local commons = 0
+    for id, def in pairs(POWERUPS) do if def.group == nil and open(id) and Rarity.Of("powerup", id) == "common" then commons = commons + 1 end end
+    eq(math.abs(share - (0.5 + 0.5 / commons)) < 0.02, true) -- half, plus its fair part of the other half
     eq(horn, 0); eq(bracelets, 0)
     AllPlayers = { NewEntity(0, 0), NewEntity(0, 0) }
     share, horn, bracelets = count("overcaffeinated_jellybeans")

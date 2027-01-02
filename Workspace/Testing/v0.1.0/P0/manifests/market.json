@@ -1,6 +1,6 @@
 {
   "title": "Sales stall",
-  "about": "What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy raises its level and adds more goods: fruit at level 3, meat at level 6. Materials go straight into storage, food to whoever buys it.",
+  "about": "What the stall in the fortress sells for gold. The fortress upgrade card Sales Stall opens it at level 1. After that the team raises its level at the stall itself, for gold alone, and each level adds more goods: more fruit at level 3, meat at level 6. Press B next to it. Materials go straight into storage, food to whoever buys it.",
   "rules": {
     "rules": {
       "name": "Prices",
@@ -8,6 +8,28 @@
       "price_up": 0.5,
       "price_most": 10,
       "price_day": 1.1
+    }
+  },
+  "levels": {
+    "level_2": {
+      "name": "Level 2",
+      "level_price": 75
+    },
+    "level_3": {
+      "name": "Level 3",
+      "level_price": 150
+    },
+    "level_4": {
+      "name": "Level 4",
+      "level_price": 250
+    },
+    "level_5": {
+      "name": "Level 5",
+      "level_price": 400
+    },
+    "level_6": {
+      "name": "Level 6",
+      "level_price": 600
     }
   },
   "goods": {
@@ -29,6 +51,12 @@
       "pieces": 5,
       "price": 1
     },
+    "berries": {
+      "name": "Berries",
+      "stall_level": 1,
+      "pieces": 3,
+      "price": 5
+    },
     "twigs": {
       "name": "Twigs",
       "stall_level": 2,
@@ -41,14 +69,8 @@
       "pieces": 5,
       "price": 2
     },
-    "berries": {
-      "name": "Berries",
-      "stall_level": 3,
-      "pieces": 3,
-      "price": 5
-    },
     "cave_banana": {
-      "name": "Bananas",
+      "name": "Banana",
       "stall_level": 3,
       "pieces": 1,
       "price": 4

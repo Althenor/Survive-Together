@@ -273,10 +273,10 @@ function HUD:GetHint(gold, stage)
         return ""
     end
     if Lookout.IsUp(owner) then return self:LookoutHint() end
-    if Market.Find(owner) then return "[U] Sales stall: buy materials for gold" end
+    local pad = PadReach.Find(owner)
+    if Market.Find(owner) then return "[B] Sales stall: buy materials and food for gold" .. (pad and "      " .. pad:GetHint(owner, gold) or "") end
     local x, _, z = owner.Transform:GetWorldPosition()
     if #TheSim:FindEntities(x, 0, z, 3, { "st_hearth" }) > 0 then return string.format("Cosy Hearth: smoke raw food here. It keeps %d times as long as cooked food.", SMOKED_KEEPS) end
-    local pad = PadReach.Find(owner)
     if pad then return pad:GetHint(owner, gold) end
     return self.backpack_full and "Backpack full. Empty it at the storage box in the fort." 
         or Damage.Rain() < 1 and string.format("Rain: all fire does x%.2g damage.", Damage.Rain())

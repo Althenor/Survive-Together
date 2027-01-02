@@ -1,5 +1,5 @@
 -- scripts/market.lua
--- The sales stall: materials for gold. Each purchase makes the same material dearer until dawn, and every day starts a little
+-- The sales stall: materials and food for gold, and more kinds of them with each level, which costs gold too. Each purchase makes the same material dearer until dawn, and every day starts a little
 -- dearer than the last. Prices: defs/market.lua. The stall itself: prefabs/st_stall.lua.
 
 local DATA = require("defs/market")
@@ -39,6 +39,24 @@ function M.Buy(player, id)
     end
     bought[id] = (bought[id] or 0) + 1
     stall.st_bought:set(CardText.PackCounts(bought))
+    return true
+end
+
+-- What the next level costs, or nil at the highest
+function M.LevelPrice(stall) return DATA.LEVEL_PRICES[stall.st_level:value()] end
+
+-- Server only. Returns ok, message.
+function M.Upgrade(player)
+    local stall = TheWorld.bastion_stall
+    if stall == nil or not stall:IsValid() or player.components.health:IsDead() then return false end
+    if M.Find(player) ~= stall then return false, "I have to stand at the stall." end
+    local price = M.LevelPrice(stall)
+    if price == nil then return false, "The stall already sells everything." end
+    if TheWorld.bastion_gold < price then return false, string.format("We need %d more gold.", price - TheWorld.bastion_gold) end
+    TheWorld:AddBastionGold(-price)
+    local level = stall.st_level:value() + 1
+    stall.st_level:set(level)
+    TheNet:Announce(string.format("The sales stall is now level %d. New: %s.", level, CardText.StallGoods(level)))
     return true
 end
 

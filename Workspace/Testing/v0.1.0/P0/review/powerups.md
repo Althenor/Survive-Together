@@ -641,11 +641,11 @@ Builds a hearth in the fort. Players inside the walls heal 1.0 health every seco
 
 <img src="../art/stall_icon.png" alt="st_stall" height="110">
 
-Opens a stall in the fort that sells logs, rocks and hay for gold. Every purchase raises the price until the next day.
+Opens a stall in the fort that sells logs, rocks, hay and berries for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Most copies `max_copies` | 6 |  | How many copies one player can have. These never count double |
+| Most copies `max_copies` | 1 |  | How many copies one player can have. These never count double |
 
 ### Bombard Cannon Plans
 

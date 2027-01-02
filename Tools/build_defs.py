@@ -208,7 +208,7 @@ def lua_modules(d):
         "characters": clean(d["characters"]["passives"], False),
         "forms": clean(d["characters"]["forms"]),
         "fortress": {"RULES": rules(fort["rules"]["rules"]), "LOOKOUT": rules(fort["rules"]["lookout"]), "MARBLE": rules(fort["rules"]["suspicious_marble"]), "STRUCTURES": clean(fort["structures"], False), "TOWERS": clean(fort["towers"], False)},
-        "market": {"RULES": rules(d["market"]["rules"]["rules"]), "GOODS": clean(d["market"]["goods"], False), "ORDER": list(d["market"]["goods"])},
+        "market": {"RULES": rules(d["market"]["rules"]["rules"]), "GOODS": clean(d["market"]["goods"], False), "LEVEL_PRICES": [v["level_price"] for v in d["market"]["levels"].values()], "ORDER": list(d["market"]["goods"])},
         "materials": {**rules(d["materials"]["rules"]["rules"]), "HEAVIEST": HEAVIEST, "WEIGHTS": {k: v["weight"] for k, v in d["materials"]["materials"].items()}},
         "equipment": {"ARMOUR": {k: {"name": v["name"], "slot": v["slot"], "worn_armor": v["worn_armor"], **{a: v[a] for a in ("only", "worn_speed") if a in v}} for k, v in d["equipment"]["armour"].items()},
                       "CANDIDATES": list(d["equipment"]["candidates"])},  # not used yet; the bot checks that DST still has them
@@ -628,6 +628,17 @@ def wave_table(d):
         + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Go for torches and campfires", "Who comes, and how strong"], rows)
 
 
+def stall_levels(d):
+    m = d["market"]
+    prices = [0] + [v["level_price"] for v in m["levels"].values()]
+    goods = lambda n: [(k, g) for k, g in m["goods"].items() if g["stall_level"] == n]
+    return ["## What each level sells", "", "Every level also sells everything from the levels before it. The number in brackets is the price on the first day, in gold.", ""] \
+        + table(["Level", "Costs", "New at this level", "Costs so far"],
+                [[f"**{n}**", f"{price} gold" if n > 1 else "Comes with the card",
+                  "<br>".join(f"{look(k, height=28)} {g['pieces']} {g['name'].lower()} ({g['price']})" for k, g in goods(n)), f"{sum(prices[:n])} gold"]
+                 for n, price in enumerate(prices, 1)])
+
+
 def wave_plan(box, d):
     plan, e, alive = d["wave_plan"], d["enemies"], mod_option(box, "horde_cap")
     w, sp, day = e["rules"]["waves"], e["rules"]["spawning"], sum(DAY.values())
@@ -656,11 +667,11 @@ def wave_plan(box, d):
 
 
 CARD_KIND = {"weapons": "weapon", "powerups": "powerup", "gear": "gear", "passives": "passive", "forms": "passive"}
-GROUP_TITLE = {"new_monsters": "New monsters", "bosses": "Bosses", "tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons", "passives": "Passives", "forms": "Transformation", "chances": "Chances", "stacking": "Stacking"}
+GROUP_TITLE = {"new_monsters": "New monsters", "bosses": "Bosses", "tools": "Tools", "weapons": "Weapons", "towers": "Towers", "structures": "Structures", "starters": "Starting weapons", "passives": "Passives", "forms": "Transformation", "chances": "Chances", "stacking": "Stacking", "levels": "Price of each level", "goods": "Goods"}
 
 
 GALLERY = {"weapons": ["weapons", "tools"], "powerups": ["powerups"], "forge": ["gear"], "enemies": ["enemies"]}  # pages that open with all their pictures
-INTRO = {"wave_plan": "wave plan", "rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects"}  # lists that open a page
+INTRO = {"market": "stall levels", "wave_plan": "wave plan", "rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects"}  # lists that open a page
 
 
 def page(name, manifest, fields, body, lists, every=0):
@@ -794,7 +805,7 @@ def game_rules(box, d, counts, start):
         f"Most steps also need materials: {L('fortress', 'fortress')}. The Forge takes no gold.", "",
         f"- **Towers** cost gold nuggets and rare materials instead: {L('fortress', 'fortress')}.",
         f"- **Restoring the Keep:** up to {fr['restore_gold']} gold at the first dawn and {fr['restore_gold_per_wave']} more every day, depending on how much health it lost.",
-        f"- **The sales stall** sells materials for gold once somebody has picked its card: {L('sales stall', 'market')}.",
+        f"- **The sales stall** sells materials and food for gold once somebody has picked its card. Its levels cost gold too, {sum(v['level_price'] for v in d['market']['levels'].values()):,} for all of them: {L('sales stall', 'market')}.",
         "- **The treasure box** holds all of it. If monsters break the box, all the gold is gone. It can be built up to a hut, a stone treasury and a gilded one.", "",
         "### How much there can be", "", "If the team killed every monster of a wave and collected every gem. Real runs stay below this.", "",
         *table(["Wave", "Monsters at night", "Gold by day and dusk", "Gold at night", "Team level by dawn"], nights),
@@ -857,7 +868,7 @@ def outputs(box, data, fields):
     read_pictures(box)
     SAME_LOOK.update({k: w["icon"] for k, w in data["weapons"]["weapons"].items()})
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "wave plan": wave_plan(box, data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
     files["review/README.md"] = overview(data, body)
     files["review/game-rules.md"] = game_rules(box, data, counts, start)
     for name, manifest in data.items():

@@ -475,6 +475,12 @@ AddModRPCHandler("SurviveTogether", "BuyMaterial", function(player, id)
     if not ok and msg and player.components.talker then player.components.talker:Say(msg) end
 end)
 
+AddModRPCHandler("SurviveTogether", "UpgradeStall", function(player)
+    if player == nil or not player:IsValid() then return end
+    local ok, msg = Market.Upgrade(player)
+    if not ok and msg and player.components.talker then player.components.talker:Say(msg) end
+end)
+
 -- choice: an id from tower_plans.lua
 AddModRPCHandler("SurviveTogether", "UpgradeTower", function(player, choice)
     if player == nil or not player:IsValid() or type(choice) ~= "string" or player.components.health:IsDead() then return end
@@ -538,6 +544,8 @@ if not TheNet:IsDedicated() then
         self.bastion_forge = forge
         self.bastion_market = self:AddChild(require("widgets/st_market")(self.owner, function(id)
             SendModRPCToServer(GetModRPC("SurviveTogether", "BuyMaterial"), id)
+        end, function()
+            SendModRPCToServer(GetModRPC("SurviveTogether", "UpgradeStall"))
         end))
         self.bastion_tower = self:AddChild(require("widgets/st_tower")(self.owner, function(choice)
             SendModRPCToServer(GetModRPC("SurviveTogether", "UpgradeTower"), choice)
@@ -608,9 +616,17 @@ if not TheNet:IsDedicated() and GLOBAL.TheInput ~= nil then
         local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
         if player ~= nil and screen ~= nil and screen.name == "HUD" then
             local controls = player.HUD ~= nil and player.HUD.controls or nil
-            if controls ~= nil and controls.bastion_market ~= nil and Market.Find(player) ~= nil then return controls.bastion_market:Toggle() end
             if controls ~= nil and controls.bastion_tower ~= nil and not GLOBAL.TheWorld.state.isnight and PadReach.Tower(player) ~= nil then return controls.bastion_tower:Toggle() end
             SendModRPCToServer(GetModRPC("SurviveTogether", "BuildNearestPad"))
+        end
+    end)
+
+    GLOBAL.TheInput:AddKeyDownHandler(GLOBAL.KEY_B, function()
+        local player = GLOBAL.ThePlayer
+        local screen = GLOBAL.TheFrontEnd and GLOBAL.TheFrontEnd:GetActiveScreen()
+        local controls = player ~= nil and player.HUD ~= nil and player.HUD.controls or nil
+        if controls ~= nil and controls.bastion_market ~= nil and screen ~= nil and screen.name == "HUD" then
+            controls.bastion_market:Toggle() -- opens only at the stall
         end
     end)
 

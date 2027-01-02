@@ -91,7 +91,7 @@ Most steps also need materials: [fortress](fortress.md). The Forge takes no gold
 
 - **Towers** cost gold nuggets and rare materials instead: [fortress](fortress.md).
 - **Restoring the Keep:** up to 10 gold at the first dawn and 5 more every day, depending on how much health it lost.
-- **The sales stall** sells materials for gold once somebody has picked its card: [sales stall](market.md).
+- **The sales stall** sells materials and food for gold once somebody has picked its card. Its levels cost gold too, 1,475 for all of them: [sales stall](market.md).
 - **The treasure box** holds all of it. If monsters break the box, all the gold is gone. It can be built up to a hut, a stone treasury and a gilded one.
 
 ### How much there can be

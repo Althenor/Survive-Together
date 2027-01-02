@@ -436,7 +436,7 @@ return {
         icon = "st_stall",
         group = "fortress",
         flavor = "Supply, demand, and a very smug pig.",
-        max_copies = 6,
+        max_copies = 1,
     },
     bombard_plans = {
         id = "bombard_plans",

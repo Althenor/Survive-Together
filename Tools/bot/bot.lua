@@ -456,9 +456,15 @@ function steps.fort_upgrades()
     rpc("BuyMaterial", "log"); rpc("BuyMaterial", "log"); rpc("BuyMaterial", "marble")
     local paid = 200 - world.bastion_gold
     check("it sells logs, dearer each time, and no marble yet", counts.log == logs + 10 and paid == price + Market.Price("log", world.bastion_wave, 1) and (counts.marble or 0) == 0, paid .. " gold for 10 logs")
-    procs:AddPowerup("sales_stall", 5)
-    Sleep(1.2)
-    rpc("BuyMaterial", "marble"); rpc("BuyMaterial", "meat")
+    local LEVELS, all = require("defs/market").LEVEL_PRICES, 0
+    for _, price in ipairs(LEVELS) do all = all + price end
+    world:AddBastionGold(LEVELS[1] - 1 - world.bastion_gold)
+    rpc("UpgradeStall")
+    local poor = stall.st_level:value()
+    world:AddBastionGold(all + 200 - world.bastion_gold)
+    for _ = 1, #LEVELS + 1 do rpc("UpgradeStall") end -- once too often
+    check("its levels cost gold", poor == 1 and stall.st_level:value() == 6 and world.bastion_gold == 200, string.format("%d gold for 5 levels", all))
+    rpc("BuyMaterial", "marble"); rpc("BuyMaterial", "meat"); rpc("BuyMaterial", "berries")
     for _, name in ipairs({ "stall", "hearth" }) do
         local bx, _, bz = world["bastion_" .. name].Transform:GetWorldPosition()
         local stuck, where = walk_around(bx, bz, 2.2)
@@ -470,7 +476,7 @@ function steps.fort_upgrades()
     bot.components.locomotor:GoToEntity(fire, nil, true)
     check("a click on the hearth leads around the Keep", wait_until(function() return bot:GetDistanceSqToInst(fire) < 3.2 ^ 2 end, 5), string.format("%.1f units away", math.sqrt(bot:GetDistanceSqToInst(fire))))
     bot.components.locomotor:Stop()
-    check("more cards bring marble and meat", stall.st_level:value() == 6 and counts.marble == 1 and carried("meat") == 1, string.format("level %d", stall.st_level:value()))
+    check("higher levels bring marble and meat", stall.st_level:value() == 6 and counts.marble == 1 and carried("meat") == 1, string.format("level %d", stall.st_level:value()))
     -- The Keep shoots, and melee weapons do not reach through a wall
     local shots, Queue = {}, world.QueueBastionAttack
     world.QueueBastionAttack = function(self, id, ...) shots[id] = (shots[id] or 0) + 1; return Queue(self, id, ...) end
@@ -2071,7 +2077,10 @@ function steps.interface()
         stall.st_level:set(2)
         panel:Toggle(); panel:OnUpdate(1)
         local cards = panel.cards
-        local fine = cards ~= nil and #cards == #require("defs/market").ORDER and cards[5].status:GetString():find("gold") and cards[6].status:GetString() == "Not sold yet"
+        local fine = cards ~= nil and #cards == #require("defs/market").ORDER and cards[6].status:GetString():find("gold") and cards[7].status:GetString() == "Not sold yet"
+            and panel.upgrade.status:GetString() == require("defs/market").LEVEL_PRICES[2] .. " gold"
+        stall.st_level:set(6); panel:OnUpdate(1)
+        fine = fine and panel.upgrade.status:GetString() == "Done" and cards ~= panel.cards and panel.cards[#panel.cards].status:GetString():find("gold")
         panel:Toggle(); panel:Kill(); stall:Remove()
         if not fine then error("wrong cards") end
     end)

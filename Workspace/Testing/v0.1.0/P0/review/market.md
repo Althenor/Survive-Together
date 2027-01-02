@@ -2,9 +2,22 @@
 
 <!-- GENERATED from manifests/market.json. Only the "Change to" column is yours to edit. -->
 
-What the stall in the fortress sells for gold. The first copy of the fortress upgrade card Sales Stall opens it, and each further copy raises its level and adds more goods: fruit at level 3, meat at level 6. Materials go straight into storage, food to whoever buys it.
+What the stall in the fortress sells for gold. The fortress upgrade card Sales Stall opens it at level 1. After that the team raises its level at the stall itself, for gold alone, and each level adds more goods: more fruit at level 3, meat at level 6. Press B next to it. Materials go straight into storage, food to whoever buys it.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
+
+## What each level sells
+
+Every level also sells everything from the levels before it. The number in brackets is the price on the first day, in gold.
+
+| Level | Costs | New at this level | Costs so far |
+|---|---|---|---|
+| **1** | Comes with the card | <img src="https://dontstarve.wiki.gg/images/Log.png?ddd681" alt="log" height="28"> 5 logs (2)<br><img src="https://dontstarve.wiki.gg/images/Rocks.png?466be3" alt="rocks" height="28"> 5 rocks (3)<br><img src="https://dontstarve.wiki.gg/images/Cut_Grass.png?90b46e" alt="cutgrass" height="28"> 5 hay (1)<br><img src="https://dontstarve.wiki.gg/images/Berries.png?629a2e" alt="berries" height="28"> 3 berries (5) | 0 gold |
+| **2** | 75 gold | <img src="https://dontstarve.wiki.gg/images/Twigs.png?2fb15c" alt="twigs" height="28"> 5 twigs (1)<br><img src="https://dontstarve.wiki.gg/images/Flint.png?aadd11" alt="flint" height="28"> 5 flint (2) | 75 gold |
+| **3** | 150 gold | <img src="https://dontstarve.wiki.gg/images/Banana.png?ba11e2" alt="cave_banana" height="28"> 1 banana (4)<br><img src="https://dontstarve.wiki.gg/images/Watermelon.png?5d6323" alt="watermelon" height="28"> 1 watermelon (6)<br><img src="https://dontstarve.wiki.gg/images/Pomegranate.png?fbccea" alt="pomegranate" height="28"> 1 pomegranate (6)<br><img src="https://dontstarve.wiki.gg/images/Dragon_Fruit.png?28d231" alt="dragonfruit" height="28"> 1 dragon fruit (15) | 225 gold |
+| **4** | 250 gold | <img src="https://dontstarve.wiki.gg/images/Marble.png?f93e19" alt="marble" height="28"> 1 marble (10)<br><img src="https://dontstarve.wiki.gg/images/Moon_Rock.png?189e68" alt="moonrocknugget" height="28"> 1 moon rock (15)<br><img src="https://dontstarve.wiki.gg/images/Gold_Nugget.png?f67236" alt="goldnugget" height="28"> 1 gold nugget (20) | 475 gold |
+| **5** | 400 gold | <img src="https://dontstarve.wiki.gg/images/Carrot.png?e11b81" alt="carrot" height="28"> 2 carrots (6)<br><img src="https://dontstarve.wiki.gg/images/Potato.png?cac9b1" alt="potato" height="28"> 1 potato (8)<br><img src="https://dontstarve.wiki.gg/images/Corn.png?569259" alt="corn" height="28"> 1 corn (8)<br><img src="https://dontstarve.wiki.gg/images/Gears.png?bb1d64" alt="gears" height="28"> 1 gears (30) | 875 gold |
+| **6** | 600 gold | <img src="https://dontstarve.wiki.gg/images/Morsel.png?fe6bb2" alt="smallmeat" height="28"> 1 morsel (15)<br><img src="https://dontstarve.wiki.gg/images/Drumstick.png?87012f" alt="drumstick" height="28"> 1 drumstick (18)<br><img src="https://dontstarve.wiki.gg/images/Raw_Fish.png?c251a7" alt="fishmeat" height="28"> 1 raw fish (25)<br><img src="https://dontstarve.wiki.gg/images/Meat.png?ff3bf2" alt="meat" height="28"> 1 meat (35) | 1475 gold |
 
 ### Prices
 
@@ -18,6 +31,50 @@ Every kind of material has its own price. It rises with every purchase, and fall
 | At most `price_most` | x10 |  | The price of the day |
 | Every new day `price_day` | x1.1 |  | The price of the day before |
 
+## Price of each level
+
+### Level 2
+
+`levels.level_2`
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price of this level `level_price` | 75 |  | Gold, paid once by the team. It does not change from day to day |
+
+### Level 3
+
+`levels.level_3`
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price of this level `level_price` | 150 |  | Gold, paid once by the team. It does not change from day to day |
+
+### Level 4
+
+`levels.level_4`
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price of this level `level_price` | 250 |  | Gold, paid once by the team. It does not change from day to day |
+
+### Level 5
+
+`levels.level_5`
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price of this level `level_price` | 400 |  | Gold, paid once by the team. It does not change from day to day |
+
+### Level 6
+
+`levels.level_6`
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Price of this level `level_price` | 600 |  | Gold, paid once by the team. It does not change from day to day |
+
+## Goods
+
 ### Logs
 
 `goods.log`
@@ -26,7 +83,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 1 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 1 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 5 |  | For one purchase |
 | Price `price` | 2 |  | Gold, on the first day |
 
@@ -38,7 +95,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 1 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 1 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 5 |  | For one purchase |
 | Price `price` | 3 |  | Gold, on the first day |
 
@@ -50,9 +107,21 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 1 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 1 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 5 |  | For one purchase |
 | Price `price` | 1 |  | Gold, on the first day |
+
+### Berries
+
+`goods.berries`
+
+<img src="https://dontstarve.wiki.gg/images/Berries.png?629a2e" alt="berries" height="110">
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Sold from stall level `stall_level` | 1 |  | The team raises the level at the stall, for gold |
+| Pieces `pieces` | 3 |  | For one purchase |
+| Price `price` | 5 |  | Gold, on the first day |
 
 ### Twigs
 
@@ -62,7 +131,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 2 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 2 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 5 |  | For one purchase |
 | Price `price` | 1 |  | Gold, on the first day |
 
@@ -74,23 +143,11 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 2 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 2 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 5 |  | For one purchase |
 | Price `price` | 2 |  | Gold, on the first day |
 
-### Berries
-
-`goods.berries`
-
-<img src="https://dontstarve.wiki.gg/images/Berries.png?629a2e" alt="berries" height="110">
-
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| Sold from stall level `stall_level` | 3 |  | The level is the number of copies of the card the team has |
-| Pieces `pieces` | 3 |  | For one purchase |
-| Price `price` | 5 |  | Gold, on the first day |
-
-### Bananas
+### Banana
 
 `goods.cave_banana`
 
@@ -98,7 +155,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 3 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 3 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 4 |  | Gold, on the first day |
 
@@ -110,7 +167,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 3 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 3 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 6 |  | Gold, on the first day |
 
@@ -122,7 +179,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 3 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 3 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 6 |  | Gold, on the first day |
 
@@ -134,7 +191,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 3 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 3 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 15 |  | Gold, on the first day |
 
@@ -146,7 +203,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 4 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 4 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 10 |  | Gold, on the first day |
 
@@ -158,7 +215,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 4 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 4 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 15 |  | Gold, on the first day |
 
@@ -170,7 +227,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 4 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 4 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 20 |  | Gold, on the first day |
 
@@ -182,7 +239,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 5 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 5 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 2 |  | For one purchase |
 | Price `price` | 6 |  | Gold, on the first day |
 
@@ -194,7 +251,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 5 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 5 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 8 |  | Gold, on the first day |
 
@@ -206,7 +263,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 5 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 5 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 8 |  | Gold, on the first day |
 
@@ -218,7 +275,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 5 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 5 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 30 |  | Gold, on the first day |
 
@@ -230,7 +287,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 6 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 6 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 15 |  | Gold, on the first day |
 
@@ -242,7 +299,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 6 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 6 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 18 |  | Gold, on the first day |
 
@@ -254,7 +311,7 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 6 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 6 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 25 |  | Gold, on the first day |
 
@@ -266,6 +323,6 @@ Every kind of material has its own price. It rises with every purchase, and fall
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Sold from stall level `stall_level` | 6 |  | The level is the number of copies of the card the team has |
+| Sold from stall level `stall_level` | 6 |  | The team raises the level at the stall, for gold |
 | Pieces `pieces` | 1 |  | For one purchase |
 | Price `price` | 35 |  | Gold, on the first day |

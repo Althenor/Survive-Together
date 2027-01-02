@@ -21,6 +21,14 @@ local function Num(x) return tostring(math.floor(x + 0.5)) end
 
 local GEM_RANGE = require("defs/player").GATHERING.gem_range
 local GOODS, STALL_ORDER = require("defs/market").GOODS, require("defs/market").ORDER
+-- What a level of the sales stall adds, as in "logs, rocks and hay"
+local function StallGoods(level)
+    local goods = {}
+    for _, id in ipairs(STALL_ORDER) do
+        if GOODS[id].stall_level == level then goods[#goods + 1] = string.lower(GOODS[id].name) end
+    end
+    return #goods > 1 and table.concat(goods, ", ", 1, #goods - 1) .. " and " .. goods[#goods] or goods[1] or "nothing new"
+end
 local FORT = require("defs/fortress")
 local WEAPON_ACTION = {
     cleave = function(d) return d.arc_deg == 360 and "Swings all the way around you." or "Slashes every enemy in front of you." end,
@@ -64,15 +72,7 @@ local POWERUP_TEXT = {
     bombard_plans = function() return string.format("The team can rebuild any stone Ballista as a Bombard Cannon: %d damage to everything near its target. Stand at a tower and press U.", FORT.TOWERS.bombard.base_damage) end,
     pylon_plans = function() return string.format("The team can rebuild any stone Ballista as an Arcane Moon Pylon: %d damage that jumps to %d enemies. Stand at a tower and press U.", FORT.TOWERS.pylon.base_damage, FORT.TOWERS.pylon.jump_hits) end,
     sawkeep_plans = function() return string.format("The team can rebuild any stone Ballista as a Blade-Whirl Bastion: %d damage to everything close to it, very fast. Stand at a tower and press U.", FORT.TOWERS.sawkeep.base_damage) end,
-    sales_stall = function(_, n)
-        local goods = {}
-        for _, id in ipairs(STALL_ORDER) do
-            if GOODS[id].stall_level == n then goods[#goods + 1] = string.lower(GOODS[id].name) end
-        end
-        local list = #goods > 1 and table.concat(goods, ", ", 1, #goods - 1) .. " and " .. goods[#goods] or goods[1] or "nothing new"
-        return n == 1 and "Opens a stall in the fort that sells " .. list .. " for gold. Every purchase raises the price until the next day."
-            or "The stall also sells " .. list .. "."
-    end,
+    sales_stall = function() return string.format("Opens a stall in the fort that sells %s for gold. Purchases raise prices until dawn. Gold also buys the stall more goods.", StallGoods(1)) end,
     light_fingered_magpie = function(d, n) return string.format("Experience gems come to you from %.1f units away instead of %.1f.", GEM_RANGE * (1 + d.gem_range_per_stack * n), GEM_RANGE * (1 + d.gem_range_per_stack * (n - 1))) end,
     cowards_shoes = function(d) return string.format("You move %s faster.", Pct(d.move_speed_per_stack)) end,
     overcaffeinated_jellybeans = function(d) return string.format("All your weapons attack %s faster.", Pct(d.attack_speed_per_stack)) end,
@@ -358,5 +358,7 @@ function M.UnpackCounts(packed)
     for item, n in string.gmatch(packed or "", "([%w_]+):(%d+)") do out[item] = tonumber(n) end
     return out
 end
+
+M.StallGoods = StallGoods
 
 return M

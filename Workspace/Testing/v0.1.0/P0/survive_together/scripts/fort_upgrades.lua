@@ -124,16 +124,12 @@ function M.Build(world)
         if world[b.key] == nil and M.Stacks(b.card) > 0 then
             local spot, inst = FORTRESS[b.at], SpawnPrefab(b.prefab)
             inst.Transform:SetPosition(world.bastion_anchor_x + spot.dx, 0, world.bastion_anchor_z + spot.dz)
+            if inst.st_level then inst.st_level:set(1) end -- the stall; market.lua raises it
             world[b.key] = inst
             local puff = SpawnPrefab("collapse_small")
             if puff then puff.Transform:SetPosition(inst.Transform:GetWorldPosition()) end
             TheNet:Announce(b.says)
         end
-    end
-    local stall, level = world.bastion_stall, M.Stacks("sales_stall")
-    if stall and level > stall.st_level:value() then
-        if stall.st_level:value() > 0 then TheNet:Announce("The sales stall has new goods!") end
-        stall.st_level:set(level)
     end
 end
 

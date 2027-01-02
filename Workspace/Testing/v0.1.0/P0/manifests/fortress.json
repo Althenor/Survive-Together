@@ -140,7 +140,7 @@
     "sales_stall": {
       "name": "sales stall",
       "active": "Sells materials for gold: see [Sales stall](market.md).",
-      "passive": "Comes with the card of that name. Each further copy of the card adds more goods, up to level 6."
+      "passive": "Comes with the card of that name. Built up at the stall itself for gold, to level 6. Each level adds more goods."
     }
   }
 }

@@ -10,7 +10,7 @@ local function fn()
     inst.entity:AddNetwork()
     inst:AddTag("st_stall")
     inst:AddTag("structure")
-    inst:AddTag("NOCLICK") -- opened with [U]
+    inst:AddTag("NOCLICK") -- opened with [B]
     inst.st_bought = net_string(inst.GUID, "st_stall.bought", "st_boughtdirty") -- today's purchases, e.g. "log:2;rocks:1"
     inst.st_level = net_tinybyte(inst.GUID, "st_stall.level")
     FortView.Attach(inst, "st_stall_stand", "stall", 8)

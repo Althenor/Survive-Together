@@ -309,9 +309,33 @@ test("stall: every purchase raises the price up to ten times, and every day it s
     eq((Market.Buy(player, "meat")), false); level = 6
     eq(Market.Buy(player, "meat"), true); eq(player.components.inventory.given[1].prefab, "meat"); eq(TheWorld.components.bastion_storage.counts.meat, nil)
     local text = require("draft_card_text")
-    eq(text.Describe("powerup", "sales_stall", 0).body:match("log") ~= nil, true); eq(text.Describe("powerup", "sales_stall", 2).body:match("berries") ~= nil, true); eq(text.Describe("powerup", "sales_stall", 5).body:match("and meat%.") ~= nil, true)
+    eq(text.Describe("powerup", "sales_stall", 0).body:match("logs, rocks, hay and berries") ~= nil, true); eq(text.StallGoods(6):match("and meat$") ~= nil, true)
     TheSim.FindEntities = function() return {} end
     eq((Market.Buy(player, "marble")), false)
+end)
+
+test("stall: six levels, bought one after the other for gold alone", function()
+    local Market, DATA = require("market"), require("defs/market")
+    eq(DATA.GOODS.berries.stall_level, 1); eq(DATA.GOODS.berries.pieces, 3); eq(#DATA.LEVEL_PRICES, 5); eq(require("rarity").Most("sales_stall"), 1)
+    local sells = {}
+    for _, g in pairs(DATA.GOODS) do sells[g.stall_level] = true end
+    for level = 1, 6 do eq(sells[level], true) end
+    local stall, level = NewEntity(0, 0), 1
+    stall.st_level = { value = function() return level end, set = function(_, v) level = v end }
+    local player, said = GivePack(NewEntity(1, 0), { log = 9 }), 0
+    local before = TheWorld.components.bastion_storage.counts.log
+    TheNet.Announce = function() said = said + 1 end
+    TheWorld.bastion_stall, TheWorld.bastion_gold = stall, DATA.LEVEL_PRICES[1] - 1
+    TheSim = { FindEntities = function() return { stall } end }
+    local ok, why = Market.Upgrade(player); eq(ok, false); eq(why, "We need 1 more gold."); eq(level, 1)
+    for i, price in ipairs(DATA.LEVEL_PRICES) do
+        eq(i == 1 or price > DATA.LEVEL_PRICES[i - 1], true)
+        TheWorld.bastion_gold = price + 3
+        eq(Market.Upgrade(player), true); eq(level, i + 1); eq(TheWorld.bastion_gold, 3)
+    end
+    eq(said, 5); eq(TheWorld.components.bastion_storage.counts.log, before)
+    TheWorld.bastion_gold = 9999; eq((Market.Upgrade(player)), false); eq(TheWorld.bastion_gold, 9999); eq(Market.LevelPrice(stall), nil)
+    level = 1; TheSim.FindEntities = function() return {} end; eq((Market.Upgrade(player)), false); eq(level, 1)
 end)
 
 test("smoking: the hearth gives smoked food, and cooks everything else as usual", function()

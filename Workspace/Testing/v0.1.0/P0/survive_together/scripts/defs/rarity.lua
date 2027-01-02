@@ -115,7 +115,7 @@ return {
     DROPS = {
         common = { "cutgrass", "log", "rocks" },
         rare = { "gears", "marble", "moonrocknugget", "st_iron", "steelwool" },
-        unique = { "minotaurhorn" },
+        unique = { "deerclops_eyeball", "dragon_scales", "minotaurhorn", "opalpreciousgem" },
     },
     OWN_TIER = { silk = "common", houndstooth = "common", st_iron = "rare" },
     DROP_NAMES = {
@@ -127,7 +127,10 @@ return {
         log = "Log",
         steelwool = "Steel Wool",
         cutgrass = "Cut Grass",
+        deerclops_eyeball = "Deerclops Eyeball",
+        dragon_scales = "Scales",
         minotaurhorn = "Guardian's Horn",
+        opalpreciousgem = "Iridescent Gem",
     },
     UNIQUE_MATERIALS = { "deerclops_eyeball", "dragon_scales", "minotaurhorn", "opalpreciousgem" },
 }

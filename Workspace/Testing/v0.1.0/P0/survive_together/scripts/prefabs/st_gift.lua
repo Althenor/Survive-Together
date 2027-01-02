@@ -51,6 +51,7 @@ local function fn()
     if not TheWorld.ismastersim then return inst end
 
     inst.persists = false
+    inst.Open = Open
     inst.look = inst:DoPeriodicTask(0.2, Look, 0.5)
     return inst
 end

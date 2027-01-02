@@ -220,7 +220,7 @@ Place it anywhere. It lights the night, and towers deal 10% more damage to monst
 | Light `light_radius` | 6 units |  | How far it shines; one ground tile is 4 units |
 | Weakness to towers `tower_weakness` | 10% |  | More damage that monsters inside the light take from towers. Several lights do not add up |
 | Health `stand_health` | 120 |  | Once it is gone, so is the fire. It is not repaired |
-| Price, level 1 `costs.1` | 3 log, 2 twigs, 2 cutgrass |  |  |
+| Price, level 1 `costs.1` | 1 log, 2 twigs, 3 cutgrass |  |  |
 
 ### Campfire
 

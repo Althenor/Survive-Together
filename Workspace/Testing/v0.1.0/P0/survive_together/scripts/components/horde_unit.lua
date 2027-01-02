@@ -198,9 +198,10 @@ function HordeUnit:TriggerHitFlash()
     end
 end
 
-function HordeUnit:Hurt(player, damage)
+-- id: what hits, when it is not its bite (defs/damage_types.lua)
+function HordeUnit:Hurt(player, damage, id)
     local procs = player.components.proc_engine
-    if procs then damage = procs:DamageTaken(damage, self.id) end
+    if procs then damage = procs:DamageTaken(damage, id or self.id) end
     player.components.health:DoDelta(-damage, nil, self.inst.prefab, false, self.inst:IsValid() and self.inst or nil, true)
     player:PushEvent("bastion_hurt") -- not DST's "attacked", which would make the player flinch and stop
 end
@@ -215,7 +216,7 @@ function HordeUnit:Spit(target, tx, tz, mult)
         OnHit = function(player) self:Hurt(player, self.attack_damage) end,
         OnEnd = function()
             if not target:IsValid() then return end
-            if target.components.bastion_pad then target.components.bastion_pad:TakeDamage(self.attack_damage * mult, self.inst:IsValid() and self.inst or nil, self.id)
+            if target.components.bastion_pad then target.components.bastion_pad:TakeDamage(self.attack_damage * mult, nil, self.id) -- nobody hurts it: it did not bite
             elseif target.components.bastion_fire then target.components.bastion_fire:TakeDamage(self.attack_damage) end
         end })
 end

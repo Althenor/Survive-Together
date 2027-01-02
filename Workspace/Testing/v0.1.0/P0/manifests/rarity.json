@@ -112,10 +112,10 @@
     "beardhair": { "tier": "common" },
     "stinger": { "tier": "common" },
     "ash": { "tier": "common" },
-    "deerclops_eyeball": { "tier": "unique" },
-    "dragon_scales": { "tier": "unique" },
+    "deerclops_eyeball": { "tier": "unique", "drops": true },
+    "dragon_scales": { "tier": "unique", "drops": true },
     "minotaurhorn": { "tier": "unique", "drops": true },
-    "opalpreciousgem": { "tier": "unique" }
+    "opalpreciousgem": { "tier": "unique", "drops": true }
   },
   "weapon_tiers": {
     "iron_broadsword": { "tier": "common" },

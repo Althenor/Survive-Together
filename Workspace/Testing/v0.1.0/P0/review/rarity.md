@@ -185,10 +185,10 @@ Weapons stack by levelling up. Common ones go further.
 | Living Log `material_tiers.livinglog.tier` | <img src="https://dontstarve.wiki.gg/images/Living_Log.png?bdc25f" alt="livinglog" height="48"> | Rare |  | 5 |  |  |
 | Steel Wool `material_tiers.steelwool.tier` | <img src="https://dontstarve.wiki.gg/images/Steel_Wool.png?7ec401" alt="steelwool" height="48"> | Rare |  | 3 | All monsters |  |
 | Electrical Doodad `material_tiers.transistor.tier` | <img src="https://dontstarve.wiki.gg/images/Electrical_Doodad.png?d7bfec" alt="transistor" height="48"> | Rare |  | 3 |  |  |
-| Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | <img src="https://dontstarve.wiki.gg/images/Deerclops_Eyeball.png?ef9ac6" alt="deerclops_eyeball" height="48"> | Unique |  | 6 |  |  |
-| Scales `material_tiers.dragon_scales.tier` | <img src="https://dontstarve.wiki.gg/images/Scales.png?e8adf4" alt="dragon_scales" height="48"> | Unique |  | 4 |  |  |
+| Deerclops Eyeball `material_tiers.deerclops_eyeball.tier` | <img src="https://dontstarve.wiki.gg/images/Deerclops_Eyeball.png?ef9ac6" alt="deerclops_eyeball" height="48"> | Unique |  | 6 | All monsters |  |
+| Scales `material_tiers.dragon_scales.tier` | <img src="https://dontstarve.wiki.gg/images/Scales.png?e8adf4" alt="dragon_scales" height="48"> | Unique |  | 4 | All monsters |  |
 | Guardian's Horn `material_tiers.minotaurhorn.tier` | <img src="https://dontstarve.wiki.gg/images/Guardian%27s_Horn.png?ef155d" alt="minotaurhorn" height="48"> | Unique |  | 8 | All monsters |  |
-| Iridescent Gem `material_tiers.opalpreciousgem.tier` | <img src="https://dontstarve.wiki.gg/images/Iridescent_Gem.png?d67b6f" alt="opalpreciousgem" height="48"> | Unique |  | 3 |  |  |
+| Iridescent Gem `material_tiers.opalpreciousgem.tier` | <img src="https://dontstarve.wiki.gg/images/Iridescent_Gem.png?d67b6f" alt="opalpreciousgem" height="48"> | Unique |  | 3 | All monsters |  |
 
 ## Weapons
 
@@ -279,7 +279,7 @@ Weapons stack by levelling up. Common ones go further.
 | Sales Stall `fortress_tiers.sales_stall.tier` | <img src="../art/stall_icon.png" alt="st_stall" height="48"> | Rare |  | Plans for a stall in the fort: build it for 50 gold. It sells logs, rocks, hay and berries for gold. Purchases raise prices until dawn. Gold also buys the stall more goods. |  |
 | Pop-Up Spikes `fortress_tiers.pop_up_spikes.tier` | <img src="https://dontstarve.wiki.gg/images/Bramble_Trap.png?8c32fc" alt="trap_bramble" height="48"> | Rare |  | Every 4 seconds, spikes shoot out of gates and walls and deal 13.5 damage to enemies close by. |  |
 | Explosive Rubble `fortress_tiers.explosive_rubble.tier` | <img src="https://dontstarve.wiki.gg/images/Gunpowder.png?4b1084" alt="gunpowder" height="48"> | Unique |  | A wall, gate or tower that breaks explodes and deals 180 damage to enemies nearby. |  |
-| Cosy Hearth `fortress_tiers.cosy_hearth.tier` | <img src="../art/hearth.png" alt="st_hearth" height="48"> | Unique |  | Plans for a hearth in the fort: build it for 75 gold. Players inside the walls then heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food. |  |
+| Cosy Hearth `fortress_tiers.cosy_hearth.tier` | <img src="../art/hearth.png" alt="st_hearth" height="48"> | Unique |  | Plans for a hearth in the fort: build it for 50 gold. Players inside the walls then heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food. |  |
 | Courier Pigeons `fortress_tiers.courier_pigeons.tier` | <img src="https://dontstarve.wiki.gg/images/Snowbird.png?1ad8a5" alt="robin_winter" height="48"> | Unique |  | Materials that monsters drop fly straight into the storage box. |  |
 
 ## Forge
@@ -299,7 +299,7 @@ Weapons stack by levelling up. Common ones go further.
 | Healing Salve `forge_tiers.healing_salve.tier` | <img src="https://dontstarve.wiki.gg/images/Healing_Salve.png?e600cb" alt="healingsalve" height="48"> | Common |  | 3 cutgrass, 2 fruits or mushrooms |  |
 | Axe `forge_tiers.axe.tier` | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="48"> | Common |  | 1 flint, 1 twigs |  |
 | Pickaxe `forge_tiers.pickaxe.tier` | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="48"> | Common |  | 2 flint, 2 twigs |  |
-| Torch Stand `forge_tiers.torch_stand.tier` | <img src="../art/torch_icon.png" alt="st_torch_stand" height="48"> | Common |  | 3 log, 2 twigs, 2 cutgrass |  |
+| Torch Stand `forge_tiers.torch_stand.tier` | <img src="../art/torch_icon.png" alt="st_torch_stand" height="48"> | Common |  | 1 log, 2 twigs, 3 cutgrass |  |
 | Campfire `forge_tiers.campfire.tier` | <img src="https://dontstarve.wiki.gg/images/Campfire.png?fc5405" alt="campfire" height="48"> | Common |  | 2 log, 3 cutgrass |  |
 | Marble Suit `forge_tiers.marble_suit.tier` | <img src="https://dontstarve.wiki.gg/images/Marble_Suit.png?6019ed" alt="armormarble" height="48"> | Rare |  | 20 rocks, 4 flint, 1 marble, 2 iron |  |
 | Curiosity Trade-In `forge_tiers.curiosity_trade_in.tier` | <img src="https://dontstarve.wiki.gg/images/Red_Pouch.png?2677bb" alt="redpouch" height="48"> | Rare |  | 1 unique material of any kind | Once a day for the team |

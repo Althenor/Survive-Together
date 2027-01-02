@@ -905,8 +905,9 @@ test("courier pigeons: what monsters drop goes straight into storage", function(
     function TheWorld:QueueBastionAttack() end
     SpawnPrefab = function(name) spawned = spawned + 1; return spawn(name) end
     p.components.proc_engine:AddPowerup("courier_pigeons")
-    eq(Loot.Drop("unique", 3, 4), "minotaurhorn")
-    eq(spawned, 0); eq(TheWorld.components.bastion_storage.counts.minotaurhorn, 1)
+    local id = Loot.Drop("unique", 3, 4)
+    eq(require("defs/rarity").UNIQUE_MATERIALS ~= nil and id ~= nil, true)
+    eq(spawned, 0); eq(TheWorld.components.bastion_storage.counts[id], 1)
     SpawnPrefab = spawn
 end)
 

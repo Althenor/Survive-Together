@@ -4,6 +4,7 @@
 local Lookout = require("lookout")
 local POWERUPS = require("defs/powerups")
 local ENEMIES = require("defs/enemies").ENEMIES
+local AMBUSH = require("defs/enemies").AMBUSH
 local FIREWALL, PERMIT = POWERUPS.unlicensed_firewall, POWERUPS.retroactive_permit
 local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
 local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
@@ -38,6 +39,9 @@ local FX = {
     werewolf           = { claws = true },
     firehound          = { flames = { ENEMIES.firehound.embers_seconds, "level2" } }, -- where a Red Hound died
     web_shot           = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 1.6, add = 0.6, speed = ENEMIES.spiderqueen.web_speed, catches = true },
+    queen_poison       = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 2.2, colour = { 0.55, 1, 0.3 }, add = 0.25, speed = ENEMIES.spiderqueen.web_speed, catches = true },
+    queen_spike        = { bank = "st_queen", build = "st_queen", anim = "spike", ground = true, upright = true, scale = 1.1, speed = ENEMIES.spiderqueen.spike_speed, catches = true },
+    mole_stone         = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.1, speed = AMBUSH.stone_speed, lob = 4 },
     spit               = { bank = "spider_spit", build = "spider_spit", anim = "idle", scale = 1.0, colour = { 0.7, 1, 0.5 }, add = 0.15, speed = ENEMIES.spider_spitter.spit_speed, catches = true },
     halberd            = { slash = true, sweep = "st_halberd", scale = 2.0, colour = { 0.9, 0.93, 1.0 } },
     battle_spear       = { sweep = "swap_spear_wathgrithr", thrust = 2.6 },
@@ -69,7 +73,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura", "explode", "spider_spit", "splash_spiderweb", "reticuleaoe" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura", "explode", "st_queen", "spider_spit", "splash_spiderweb", "reticuleaoe" } }
 
 -- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
 for id, def in pairs(require("defs/weapons").WEAPONS) do
@@ -451,6 +455,7 @@ function M.Play(id, sx, sz, tx, tz, now)
     end
     if spec.add then fx.AnimState:SetAddColour(spec.add, spec.add, spec.add, 0) end -- DST's art is nearly black
     local from = Lookout.ShotHeight(sx, sz) or SHOT_HEIGHT
+    local to = spec.lob and Lookout.ShotHeight(tx, tz) or SHOT_HEIGHT -- a thrown stone flies in an arc, and up to the roof
     fx.Transform:SetPosition(sx, from, sz)
     if spec.upright then -- drawn pointing up, like the hand-held art
         fx.Transform:SetRotation(-math.deg(math.atan2(tz - sz, tx - sx)) - 90)
@@ -470,7 +475,7 @@ function M.Play(id, sx, sz, tx, tz, now)
             fx:Remove()
         else
             local t = elapsed / flight
-            fx.Transform:SetPosition(sx + dx * t, from * (1 - t) + SHOT_HEIGHT * t, sz + dz * t)
+            fx.Transform:SetPosition(sx + dx * t, from * (1 - t) + to * t + (spec.lob or 0) * 4 * t * (1 - t), sz + dz * t)
             if spec.catches and CatchesPlayer(sx + dx * t, sz + dz * t) then fx:Remove() end
         end
     end)

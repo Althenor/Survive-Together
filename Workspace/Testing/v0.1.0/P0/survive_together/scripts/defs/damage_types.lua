@@ -46,6 +46,9 @@ return {
         rook = { "blunt" },
         spiderqueen = { "piercing" },
         warg = { "blade" },
+        mole_stone = { "blunt" },
+        queen_poison = { "poison" },
+        queen_spike = { "piercing" },
         burning = { "fire" },
     },
     CHARACTERS = {

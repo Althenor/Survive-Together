@@ -8,6 +8,7 @@
       "tower_speed_per_level": 0.25,
       "thorns": 10,
       "thorns_from_level": 2,
+      "dying_bite": 3,
       "safe_radius": 17,
       "gate_opens_at": 3,
       "dawn_repair": 1,
@@ -19,7 +20,7 @@
     },
     "lookout": {
       "name": "On top of the Keep",
-      "about": "Click the Keep to climb it, and walk to climb down. Nobody can hurt you up there, but while anyone is up, every monster goes for the treasure box at once, by day too. Blades and hammers do not reach the ground from there.",
+      "about": "Click the Keep to climb it, and walk to climb down. No claws or teeth reach you up there, but the Butcher Mole's stones and the Spider Queen's webs do. And while anyone is up, every monster goes for the treasure box at once, by day too. Blades and hammers do not reach the ground from there.",
       "lookout_seats": 4,
       "lookout_damage": 0.25,
       "lookout_range": 0.3,
@@ -36,7 +37,7 @@
     "WALL": {
       "name": "wall",
       "active": "None",
-      "passive": "Enemies and players cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage.",
+      "passive": "Enemies and players cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage. One that dies of it bites once more, {dying_bite} times as hard.",
       "hp": [ 250, 600, 1100 ],
       "level_names": [ "hay wall", "wooden wall", "stone wall" ],
       "costs": [{ "cutgrass": 4 }, { "log": 4 }, { "gold": 2, "rocks": 8 }],
@@ -45,7 +46,7 @@
     "GATE": {
       "name": "gate",
       "active": "None",
-      "passive": "Opens for players who come within {gate_opens_at} units. Enemies cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage.",
+      "passive": "Opens for players who come within {gate_opens_at} units. Enemies cannot pass until it breaks. From level {thorns_from_level}, an enemy that bites it takes {thorns} damage. One that dies of it bites once more, {dying_bite} times as hard.",
       "hp": [ 250, 600, 1100 ],
       "level_names": [ "hay gate", "wooden gate", "stone gate" ],
       "costs": [{ "cutgrass": 6 }, { "log": 6 }, { "gold": 3, "rocks": 10 }],
@@ -143,7 +144,7 @@
       "name": "cosy hearth",
       "active": "Food cooked on it is smoked: it heals like cooked food, and keeps {smoked_keeps} times as long.",
       "passive": "Heals everyone inside the walls. Its card brings the plan; stand at it by day and press U to build it.",
-      "build_cost": { "gold": 75 }
+      "build_cost": { "gold": 50 }
     },
     "sales_stall": {
       "name": "sales stall",

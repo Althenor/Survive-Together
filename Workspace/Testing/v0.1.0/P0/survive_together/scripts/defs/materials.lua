@@ -2,6 +2,7 @@
 return {
     max_slowdown = 0.4,
     other_weight = 3,
+    logs_per_living_log = 10,
     HEAVIEST = 10,
     WEIGHTS = {
         rocks = 10,

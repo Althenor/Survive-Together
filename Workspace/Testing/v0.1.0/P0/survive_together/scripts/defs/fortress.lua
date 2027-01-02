@@ -5,6 +5,7 @@ return {
         tower_speed_per_level = 0.25,
         thorns = 10,
         thorns_from_level = 2,
+        dying_bite = 3,
         safe_radius = 17,
         gate_opens_at = 3,
         dawn_repair = 1,
@@ -122,7 +123,7 @@ return {
         keep = { name = "Fortress Keep", base_damage = 30, base_cd = 1.2, range = 16 },
     },
     OTHER = {
-        cosy_hearth = { name = "cosy hearth", build_cost = { gold = 75 } },
+        cosy_hearth = { name = "cosy hearth", build_cost = { gold = 50 } },
         sales_stall = { name = "sales stall", build_cost = { gold = 50 } },
     },
 }

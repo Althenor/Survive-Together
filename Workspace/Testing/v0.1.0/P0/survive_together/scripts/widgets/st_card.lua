@@ -81,4 +81,15 @@ function M.Card(parent, info, key, on_click)
     return card
 end
 
+-- What a right-click on a card does
+function M.OnRightClick(card, fn)
+    local button, OnControl = card.button, card.button.OnControl
+    button.OnControl = function(b, control, down)
+        if control ~= CONTROL_SECONDARY then return OnControl(b, control, down) end
+        -- A moment later, or the same click would also act on the world behind a card that closes
+        if down then b.inst:DoTaskInTime(0, fn) end
+        return true
+    end
+end
+
 return M

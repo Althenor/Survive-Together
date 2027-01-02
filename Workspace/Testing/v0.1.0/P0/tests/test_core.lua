@@ -516,7 +516,7 @@ test("loot: monsters drop common, rare and unique materials at their own chance;
     local Loot, DATA, world, spawn, net = require("loot"), require("defs/rarity"), TheWorld, SpawnPrefab, TheNet
     eq(table.concat(DATA.DROPS.common, " "), "cutgrass log rocks")
     eq(table.concat(DATA.DROPS.rare, " "), "gears marble moonrocknugget st_iron steelwool")
-    eq(table.concat(DATA.DROPS.unique, " "), "minotaurhorn")
+    eq(table.concat(DATA.DROPS.unique, " "), "deerclops_eyeball dragon_scales minotaurhorn opalpreciousgem")
     local told, odds_for = 0, nil
     local gifts = 0
     SpawnPrefab = function(id) if id == "st_gift" then gifts = gifts + 1 end return NewEntity(0, 0) end
@@ -554,4 +554,70 @@ test("rarity: every third copy counts double, a unique one counts once", functio
     local procs = require("components/proc_engine")(player)
     for _ = 1, 3 do procs:AddPowerup("overcaffeinated_jellybeans") end
     eq(string.format("%.2f", procs:GetAttackSpeedBonus()), "0.40"); eq(procs:GetStacks("overcaffeinated_jellybeans"), 3)
+end)
+
+test("walls: an enemy that dies of its bite into wood or stone bites three times as hard once more", function()
+    local RULES = require("defs/fortress").FORTRESS or require("defs/fortress").RULES
+    local function bitten(kind, tier, health)
+        local bp = pad(kind, tier)
+        local mob = NewEntity(1, 0)
+        local unit = HordeUnit(mob); unit.id = "swarmer"
+        mob.components.horde_unit = unit
+        mob.components.health = { hp = health, IsDead = function(self) return self.hp <= 0 end, DoDelta = function(self, d) self.hp = self.hp + d end }
+        local before = bp.hp
+        bp:TakeDamage(10, mob, "swarmer")
+        return before - bp.hp
+    end
+    eq(bitten("WALL", 1, 1), 10)      -- hay does not hurt back
+    eq(bitten("WALL", 2, 500), 10)    -- it lives
+    eq(bitten("WALL", 2, 1), 40); eq(bitten("GATE", 3, 1), 40)
+    eq(bitten("TOWER", 3, 1), 10)     -- only walls and gates
+end)
+
+test("storage: a Living Log becomes ten logs, and what can be planted stays with the player", function()
+    local p = GivePack(NewEntity(0, 0))
+    local storage, pack = TheWorld.components.bastion_storage, p.components.bastion_backpack
+    storage:Add("livinglog", 2); eq(storage.counts.log, 20); eq(storage.counts.livinglog, nil)
+    local cone = NewEntity(0, 0)
+    cone.prefab, cone.components.stackable, cone.components.inventoryitem = "twiggy_nut", {}, {}
+    cone.HasTag = function(_, tag) return tag == "deployedplant" end
+    eq(pack:Takes(cone), false)
+    -- Stored before: back in front of the box
+    local later, given, Spawn, box = nil, 0, SpawnPrefab, TheWorld.bastion_box
+    storage.inst = { DoTaskInTime = function(_, _, fn) later = fn end }
+    storage:OnLoad({ counts = { twiggy_nut = 33, livinglog = 1 } }); eq(storage.counts.log, 30)
+    SpawnPrefab = function(name) eq(name, "twiggy_nut"); local e = NewEntity(0, 0); e.components.stackable = { maxsize = 20, SetStackSize = function(_, n) given = given + n end }; return e end
+    TheWorld.bastion_box = nil; later(); eq(storage.counts.twiggy_nut, 33) -- no box yet: nothing is lost
+    TheWorld.bastion_box = NewEntity(0, 0); later()
+    SpawnPrefab, TheWorld.bastion_box = Spawn, box
+    eq(given, 33); eq(storage.counts.twiggy_nut, 0)
+end)
+
+test("space: picks up the nearest gem or gift, unless something of DST's is nearer", function()
+    local Grab, Sim, Action, Actions = require("grab"), TheSim, BufferedAction, ACTIONS
+    local function thing(tag, x) local e = NewEntity(x, 0); e.HasTag = function(_, t) return t == tag end; return e end
+    local gem, gift, tree = thing("xp_gem", 4), thing("st_gift", 2), thing("tree", 3)
+    local p, found, default, busy = NewEntity(0, 0), { gem, gift }, nil, false
+    p.replica, p.HasTag = {}, function() return false end
+    p.GetDistanceSqToInst = function(_, o) return (o.Transform:GetWorldPosition()) ^ 2 end
+    local range
+    TheSim = { FindEntities = function(_, _, _, _, r) range = r; return found end }
+    BufferedAction, ACTIONS, CONTROL_ACTION = function(_, target, action) return { target = target, action = action } end, { ST_GRAB = "grab" }, 1
+    local c = { inst = p, ismastersim = true, remote_controls = {}, IsEnabled = function() return true end, IsBusy = function() return busy end, IsDoingOrWorking = function() return false end,
+        GetActionButtonAction = function(_, t) return t and { target = t } or default end }
+    local ok, err = pcall(function()
+        Grab.PatchController(c)
+        eq(c:GetActionButtonAction().target, gift); eq(range, 6)
+        default = { target = tree }; found = { gem }; eq(c:GetActionButtonAction().target, tree)
+        found = { gift }; eq(c:GetActionButtonAction().action, "grab")
+        busy = true; eq(c:GetActionButtonAction(), default); eq(c:GetActionButtonAction(gem), nil); busy = false
+        eq(c:GetActionButtonAction(gem).action, "grab"); eq(c:GetActionButtonAction(tree).action, nil)
+        eq(c:GetActionButtonAction(thing("xp_gem", 30)), nil) -- a client cannot ask for one far away
+        Grab.Grab(p, gem); eq(gem.called_by, p)
+        local opened = 0
+        gift.Open = function(self) opened = opened + 1; self.opened = true end
+        Grab.Grab(p, gift); Grab.Grab(p, gift); eq(opened, 1)
+    end)
+    TheSim, BufferedAction, ACTIONS = Sim, Action, Actions
+    if not ok then error(err, 0) end
 end)

@@ -114,7 +114,7 @@ function M.TypeText(id)
 end
 
 -- "20% less from blade and piercing, 15% more from blunt", or nil
-local ORDER = { "blade", "blunt", "piercing", "fire", "arcane" }
+local ORDER = { "blade", "blunt", "piercing", "fire", "arcane", "poison" }
 function M.ResistText(list)
     local by, sizes = {}, {}
     for _, kind in ipairs(ORDER) do

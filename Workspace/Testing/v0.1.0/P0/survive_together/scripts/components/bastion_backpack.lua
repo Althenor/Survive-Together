@@ -24,7 +24,7 @@ end)
 function BastionBackpack:Takes(item)
     if item == nil or not item:IsValid() or item.components.inventoryitem == nil then return false end
     if Materials.STASHED[item.prefab] then return true end
-    if item.components.stackable == nil or item.components.equippable or item.components.healer or item:HasTag("irreplaceable") or item:HasTag("st_placeable") then
+    if item.components.stackable == nil or item.components.equippable or item.components.healer or item:HasTag("irreplaceable") or item:HasTag("st_placeable") or item:HasTag("deployedplant") then
         return false
     end
     local eater = self.inst.components.eater

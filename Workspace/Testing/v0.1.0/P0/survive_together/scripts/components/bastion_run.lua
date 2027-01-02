@@ -26,7 +26,7 @@ function Run:OnSave()
     if w.bastion_anchor_x == nil or self.saved then return self.saved end -- saved before it began, or before it was put back
     local data = {
         x = w.bastion_anchor_x, z = w.bastion_anchor_z, gold = w.bastion_gold, xp = w.bastion_xp, level = w.bastion_level, wave = w.bastion_wave,
-        stage = w.st_stage, moles_beaten = w.st_moles_beaten, made = w.st_made, today = w.st_today, pads = {}, sites = {}, fires = {}, gems = {}, bosses = {}, mobs = {},
+        stage = w.st_stage, moles_beaten = w.st_moles_beaten, mole_wave = w.st_mole_wave, made = w.st_made, today = w.st_today, pads = {}, sites = {}, fires = {}, gems = {}, bosses = {}, mobs = {},
     }
     for _, inst in ipairs(w.bastion_pads) do
         if inst:IsValid() then table.insert(data.pads, inst.components.bastion_pad:Record()) end
@@ -86,6 +86,7 @@ function Run:Finish()
     self.saved = nil
     if data == nil then return end
     w.st_moles_beaten, w.st_made, w.st_today = data.moles_beaten, data.made, data.today
+    w.st_mole_wave = data.mole_wave
     for _, b in ipairs(Sites.LIST) do
         if data.sites[b.card] then Sites.Resume(w, b, data.sites[b.card] == "built") end
     end

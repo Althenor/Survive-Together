@@ -270,7 +270,8 @@ end
 
 function BastionPad:TakeDamage(dmg, attacker, id)
     if not TheWorld.ismastersim or self.tier == 0 or self.is_destroyed then return end
-    self.hp = math.max(0, self.hp - dmg * Damage.FortFactor(self.pad_type, self.tier, id))
+    local bite = dmg * Damage.FortFactor(self.pad_type, self.tier, id)
+    self.hp = math.max(0, self.hp - bite)
 
     -- Illegal Gate Spikes: Reflect thorns damage onto attackers hitting Gates/Walls
     if attacker ~= nil and attacker:IsValid() and attacker.components.health and not attacker.components.health:IsDead() then
@@ -278,6 +279,7 @@ function BastionPad:TakeDamage(dmg, attacker, id)
             local thorns = (self.tier >= RULES.thorns_from_level and RULES.thorns or 0) + FortUpgrades.Thorns()
             if thorns > 0 then
                 Damage.HitEnemy(attacker, thorns, "GATE", self.inst, "gate_thorns")
+                if attacker.components.health:IsDead() then self.hp = math.max(0, self.hp - bite * RULES.dying_bite) end -- its last bite
             end
             FortUpgrades.Kick(attacker)
         end

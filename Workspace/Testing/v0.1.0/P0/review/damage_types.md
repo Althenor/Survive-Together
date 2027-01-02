@@ -6,15 +6,16 @@ One system for everything that hurts: each attack has one damage type, and chara
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
-## The five types
+## The six types
 
-| Type | What it is | Weapons | Skills and traits | Fortress | Monsters |
-|---|---|---|---|---|---|
-| Blade | Swords, axes and claws | Iron Broadsword, Halberd, Werewolf claws | None yet | Blade-Whirl Bastion | Butcher Mole, Varg |
-| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble, Gunpowder-Filled Torches | Clockwork Knight, Clockwork Rook |
-| Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Factory Arbalest, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes, Fortress Keep | Spider, Spider Warrior, Hound, Spitter, Cave Spider, Red Hound, Spider Queen |
-| Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon, Gunpowder-Filled Torches | None yet |
-| Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | Crawling Horror |
+| Type | What it is | Weapons | Skills and traits | Fortress | Monsters | Special attacks |
+|---|---|---|---|---|---|---|
+| Blade | Swords, axes and claws | Iron Broadsword, Halberd, Werewolf claws | None yet | Blade-Whirl Bastion | Butcher Mole, Varg | None yet |
+| Blunt | Hammers, clubs, kicks and falling stone | Sledgehammer, Ham Bat, Morning Star | None yet | Explosive Rubble, Gunpowder-Filled Torches | Clockwork Knight, Clockwork Rook | Butcher Mole's stones |
+| Piercing | Arrows, bolts, bullets, spikes, stings and bites | Hook Gun, Battle Spear, Hunter's Longbow, Crossbow, Factory Arbalest, Flintlock Repeater, Black Powder Revolver | Angry Bee in a Mason Jar | Ballista Spire, Gate spikes, Pop-Up Spikes, Fortress Keep | Spider, Spider Warrior, Hound, Spitter, Cave Spider, Red Hound, Spider Queen | Spider Queen's spikes |
+| Fire | Fire staffs, explosions and walls of fire | Hook Gun, Ember Fire Staff, Fire Brigade Whistle | Spontaneous Combustion Muffin, Unlicensed Firewall, Firestarter (Willow's explosions) | Bombard Cannon, Gunpowder-Filled Torches | None yet | None yet |
+| Arcane | Lightning, moonlight and holy light | None yet | Volt Goat Static Socks, Holy Smackdown | Arcane Moon Pylon | Crawling Horror | None yet |
+| Poison | The Spider Queen's puddles | None yet | None yet | None yet | None yet | Spider Queen's poison |
 
 Skills that add shots, jumps or swings to a weapon have the type of that weapon. This is separate from the weapon's school (Sword, Bow, Gun, Magic), which still decides which skills work with it.
 
@@ -22,38 +23,38 @@ Skills that add shots, jumps or swings to a weapon have the type of that weapon.
 
 Plus means less damage taken, minus means more. Empty means normal damage.
 
-|  | Blade | Blunt | Piercing | Fire | Arcane |
-|---|---|---|---|---|---|
-| **Characters** |  |  |  |  |  |
-| Wilson |  |  |  |  |  |
-| Willow |  |  |  | +90% |  |
-| Wolfgang |  | +20% |  |  |  |
-| Wurt |  |  |  | -20% | +20% |
-| Winona |  |  |  |  |  |
-| **Armour** |  |  |  |  |  |
-| Knight's Plate | +15% |  |  |  |  |
-| Bascinet | +10% |  |  |  |  |
-| Houndskull Helmet | +15% |  | +15% |  |  |
-| Football Helmet |  | +15% |  |  |  |
-| Log Suit |  |  | +15% | -25% |  |
-| Marble Suit | +20% | -15% | +20% |  |  |
-| **Monsters** |  |  |  |  |  |
-| Spider |  |  |  | -20% |  |
-| Spider Warrior |  | +20% |  | -20% |  |
-| Hound |  |  |  |  |  |
-| Clockwork Knight | +30% | -30% | +30% | +30% | -30% |
-| Butcher Mole |  | +25% |  | -20% |  |
-| Crawling Horror | +20% |  |  |  | -25% |
-| Spitter |  |  |  | -20% |  |
-| Cave Spider | +20% | -25% | +20% |  |  |
-| Red Hound |  |  |  | +75% |  |
-| Clockwork Rook | +30% | -30% | +30% | +30% | -30% |
-| Spider Queen |  | +10% |  | -20% |  |
-| Varg |  | +15% |  |  |  |
-| **Walls, gates and towers** |  |  |  |  |  |
-| Hay |  |  |  | -50% |  |
-| Wood |  |  |  | -25% |  |
-| Stone | +50% | -25% |  | +50% |  |
+|  | Blade | Blunt | Piercing | Fire | Arcane | Poison |
+|---|---|---|---|---|---|---|
+| **Characters** |  |  |  |  |  |  |
+| Wilson |  |  |  |  |  |  |
+| Willow |  |  |  | +90% |  |  |
+| Wolfgang |  | +20% |  |  |  |  |
+| Wurt |  |  |  | -20% | +20% |  |
+| Winona |  |  |  |  |  |  |
+| **Armour** |  |  |  |  |  |  |
+| Knight's Plate | +15% |  |  |  |  |  |
+| Bascinet | +10% |  |  |  |  |  |
+| Houndskull Helmet | +15% |  | +15% |  |  |  |
+| Football Helmet |  | +15% |  |  |  |  |
+| Log Suit |  |  | +15% | -25% |  |  |
+| Marble Suit | +20% | -15% | +20% |  |  |  |
+| **Monsters** |  |  |  |  |  |  |
+| Spider |  |  |  | -20% |  |  |
+| Spider Warrior |  | +20% |  | -20% |  |  |
+| Hound |  |  |  |  |  |  |
+| Clockwork Knight | +30% | -30% | +30% | +30% | -30% |  |
+| Butcher Mole |  | +25% |  | -20% |  |  |
+| Crawling Horror | +20% |  |  |  | -25% |  |
+| Spitter |  |  |  | -20% |  |  |
+| Cave Spider | +20% | -25% | +20% |  |  |  |
+| Red Hound |  |  |  | +75% |  |  |
+| Clockwork Rook | +30% | -30% | +30% | +30% | -30% |  |
+| Spider Queen |  | +10% |  | -20% |  |  |
+| Varg |  | +15% |  |  |  |  |
+| **Walls, gates and towers** |  |  |  |  |  |  |
+| Hay |  |  |  | -50% |  |  |
+| Wood |  |  |  | -25% |  |  |
+| Stone | +50% | -25% |  | +50% |  |  |
 
 ## How it is worked out
 
@@ -73,16 +74,16 @@ Example: every spider always takes 20% more from fire. Wave 1 is only spiders, s
 
 It compares with monsters without resistances, if only one type of damage is used. Each monster counts by its health, and wasted damage is ignored.
 
-|  | Blade | Blunt | Piercing | Fire | Arcane |
-|---|---|---|---|---|---|
-| Wave 1 | +0% | +0% | +0% | +20% | +0% |
-| Wave 3 | +0% | -2% | +0% | +20% | +0% |
-| Wave 7 | -4% | +0% | -3% | +12% | +3% |
-| Wave 11 | -5% | +0% | -4% | +11% | +3% |
-| Wave 15 | -6% | +2% | -5% | +11% | +3% |
-| Wave 18 | -6% | +2% | -5% | -2% | +3% |
-| Clockwork Knight | -30% | +30% | -30% | -30% | +30% |
-| Butcher Mole | +0% | -25% | +0% | +20% | +0% |
+|  | Blade | Blunt | Piercing | Fire | Arcane | Poison |
+|---|---|---|---|---|---|---|
+| Wave 1 | +0% | +0% | +0% | +20% | +0% | +0% |
+| Wave 3 | +0% | -2% | +0% | +20% | +0% | +0% |
+| Wave 7 | -4% | +0% | -3% | +12% | +3% | +0% |
+| Wave 11 | -5% | +0% | -4% | +11% | +3% | +0% |
+| Wave 15 | -6% | +2% | -5% | +11% | +3% | +0% |
+| Wave 18 | -6% | +2% | -5% | -2% | +3% | +0% |
+| Clockwork Knight | -30% | +30% | -30% | -30% | +30% | +0% |
+| Butcher Mole | +0% | -25% | +0% | +20% | +0% | +0% |
 
 ### Limits and rain
 
@@ -157,6 +158,14 @@ All resistances of a target to one type are added up first, for example from the
 | Clockwork Rook `monster_types.rook.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Clockwork_Rook.png/59px-Clockwork_Rook.png?f241e8" alt="rook" height="48"> | Blunt |  |  |
 | Spider Queen `monster_types.spiderqueen.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="48"> | Piercing |  |  |
 | Varg `monster_types.warg.type` | <img src="https://dontstarve.wiki.gg/images/thumb/Varg.png/78px-Varg.png?111af1" alt="warg" height="48"> | Blade |  |  |
+
+## Special attacks: the type of their attacks
+
+| Item | Look | Type | Change to | Note |
+|---|---|---|---|---|
+| Butcher Mole's stones `special_types.mole_stone.type` |  | Blunt |  |  |
+| Spider Queen's poison `special_types.queen_poison.type` |  | Poison |  |  |
+| Spider Queen's spikes `special_types.queen_spike.type` | <img src="../art/queen_spike.png" alt="queen_spike" height="48"> | Piercing |  |  |
 
 ## Characters: what they resist
 

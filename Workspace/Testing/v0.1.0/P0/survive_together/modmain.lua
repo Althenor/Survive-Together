@@ -25,6 +25,7 @@ PrefabFiles = {
     "st_site",
     "st_smoked",
     "st_tendril",
+    "st_poison",
     "st_iron",
 }
 
@@ -121,6 +122,14 @@ for _, graph in ipairs({ "wilson", "wilson_client" }) do
 end
 AddComponentAction("SCENE", "inspectable", Lookout.SceneAction)
 AddComponentPostInit("playeractionpicker", Lookout.PatchPicker)
+
+-- Space picks up gems and gift boxes
+local Grab = require("grab")
+AddAction("ST_GRAB", "Pick up", function(act) return Grab.Grab(act.doer, act.target) end)
+for _, graph in ipairs({ "wilson", "wilson_client" }) do
+    AddStategraphActionHandler(graph, GLOBAL.ActionHandler(GLOBAL.ACTIONS.ST_GRAB, "doshortaction"))
+end
+AddComponentPostInit("playercontroller", Grab.PatchController)
 
 local DRAFT_TIMEOUT = GetModConfigData("card_seconds") or 15
 
@@ -570,7 +579,12 @@ if not TheNet:IsDedicated() then
         self.bastion_tower = self:AddChild(require("widgets/st_tower")(self.owner, function(choice)
             SendModRPCToServer(GetModRPC("SurviveTogether", "UpgradeTower"), choice)
         end))
-        self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end))
+        local middle = self:AddChild(require("widgets/widget")("st_middle"))
+        middle:SetHAnchor(GLOBAL.ANCHOR_MIDDLE)
+        middle:SetVAnchor(GLOBAL.ANCHOR_MIDDLE)
+        middle:SetScaleMode(GLOBAL.SCALEMODE_PROPORTIONAL)
+        middle:SetMaxPropUpscale(GLOBAL.MAX_HUD_SCALE)
+        self.bastion_hud = self.top_root:AddChild(HUD(self.owner, self.left_root, self.right_root, self.bottom_root, function() forge:Toggle() end, middle))
         -- Bottom left corner. DST has no HUD root there, so this makes one that follows the HUD size setting.
         local corner = self:AddChild(Widget("st_bottomleft"))
         corner:SetScaleMode(GLOBAL.SCALEMODE_PROPORTIONAL)
@@ -938,15 +952,17 @@ local function InitializeBastionArena(world)
     -- The Butcher Mole: at random times, day or night, one at a time
     local calm = 0
     world:DoPeriodicTask(AMBUSH.check_every, function()
-        local players = Ambush.Hunted(AllPlayers)
+        local players = Ambush.Living(AllPlayers)
         if world._ambusher and world._ambusher:IsValid() then
             calm = 0
             return
         end
         if #players == 0 or GameOver.IsOver() then return end
         calm = calm + AMBUSH.check_every
-        if Ambush.Comes(world.bastion_wave, calm) then
+        local day = Ambush.Today(world)
+        if day.came < day.most and Ambush.Comes(world.bastion_wave, calm) then
             world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)), Ambush.Growth(world.st_moles_beaten))
+            if world._ambusher then day.came = day.came + 1 end
         end
     end)
 end

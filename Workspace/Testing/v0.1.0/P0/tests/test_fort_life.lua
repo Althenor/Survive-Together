@@ -65,7 +65,7 @@ local function Seat(player, n)
     return player
 end
 
-test("mole: it follows everyone but those on the Keep, and brings down what it digs under", function()
+test("mole: its claws reach nobody on the Keep, and it brings down what it digs under", function()
     local Ambush = require("ambush")
     local pads = Square(1)
     local inside, outside, above = NewEntity(0, 5), NewEntity(0, 20), Seat(NewEntity(0, 0), 1)
@@ -655,4 +655,78 @@ test("stall and hearth: a card only brings the plan, and building costs gold, by
     end
     plan(); eq(spawned.st_stall_site, 1)
     world.bastion_stall, world.bastion_hearth, SpawnPrefab = nil, nil, real
+end)
+
+test("mole: one to three in a wave, usually one", function()
+    local Ambush, RULES = require("ambush"), require("defs/enemies").AMBUSH
+    local world = { bastion_wave = 5 }
+    local function most(roll) world.st_mole_wave = nil; return Ambush.Today(world, roll).most end
+    eq(most(0), 3); eq(most(RULES.three_moles), 2); eq(most(RULES.three_moles + RULES.two_moles), 1); eq(most(0.999), 1)
+    local day = Ambush.Today(world); day.came = 1
+    eq(Ambush.Today(world, 0), day) -- decided once for the whole wave
+    world.bastion_wave = 6
+    eq(Ambush.Today(world, 0).came, 0); eq(Ambush.Today(world).most, 3)
+end)
+
+-- A mole above the ground at (x, z), whose stones land at once
+local function Thrower(x, z)
+    package.loaded["components/bastion_burrower"] = nil -- with the same modules as this test
+    local Burrower, Shots, hurt = require("components/bastion_burrower"), require("enemy_shots"), {}
+    local inst, fired = NewEntity(x, z), {}
+    inst.GetDistanceSqToInst = function(_, other) local ox, _, oz = other.Transform:GetWorldPosition(); return (ox - x) ^ 2 + (oz - z) ^ 2 end
+    local unit = { attack_damage = 60, stats = { attack_damage = 30 }, attack_range = 3.4, attack_cd = 0.8, Hurt = function(_, p, d, id) hurt[#hurt + 1] = { p, d, id } end }
+    local mole = setmetatable({ inst = inst, unit = unit, growth = 1, state = "up", time = 0, cooldown = 0, lost = 0, Rage = function() return 1 end, Play = function() end, Walled = function() return false end,
+        Enter = function(self, s) self.state = s end }, { __index = Burrower })
+    inst.SoundEmitter = { PlaySound = function() end }
+    local Fire = Shots.Fire
+    Shots.Fire = function(shot) fired[#fired + 1] = shot; eq(shot.Catches(), false); shot.OnEnd() end
+    return mole, hurt, fired, function() Shots.Fire = Fire end
+end
+
+test("mole: throws stones at whoever its claws do not reach, aimed ahead of a runner", function()
+    local RULES, x = require("defs/enemies").AMBUSH, 10
+    local p, other = Seat(NewEntity(0, 0), 0), Seat(NewEntity(-9, 0), 0)
+    p.components.health, other.components.health = NewHealth(), NewHealth()
+    p.Transform.GetWorldPosition = function() return x, 0, 0 end
+    AllPlayers = { p, other }
+    local mole, hurt, fired, done = Thrower(0, 0)
+    mole.target = p
+    local ok, err = pcall(function()
+        for _ = 1, 20 do mole:Update(0.05) end
+        eq(#fired, 1); eq(fired[1].fx, "mole_stone"); eq(math.abs(fired[1].range - 10) < 1e-6, true)
+        eq(#hurt, 1); eq(hurt[1][1], p); eq(hurt[1][2], RULES.stone_damage * 2); eq(hurt[1][3], "mole_stone") -- twice as strong as the first one
+        eq(mole.state, "up") -- it does not dive while it can throw
+        for _ = 1, 30 do x = x + 0.1; mole:Update(0.05) end -- 2 units per second away from it
+        eq(#fired, 2); eq(fired[2].range > 12.5, true) -- it was at 11.8 then
+        x, mole.cooldown = 2, 0
+        for _ = 1, 8 do mole:Update(0.05) end
+        eq(#fired, 2); eq(hurt[#hurt][2], 60); eq(hurt[#hurt][3], nil) -- close enough for the claws
+        x = RULES.stone_range + 5
+        for _ = 1, 20 do if mole.state == "up" then mole:Update(0.05) end end
+        eq(mole.state, "dive")
+    end)
+    done()
+    if not ok then error(err, 0) end
+end)
+
+test("mole: stones at the Keep hurt everyone on top and the Keep, and it stays outside the walls for that", function()
+    local Ambush, Lookout, RULES = require("ambush"), require("lookout"), require("defs/enemies").AMBUSH
+    Square(1)
+    eq(Ambush.CanBesiege(0, 20, 20), false); eq(Ambush.CanBesiege(0, 14.5, 14.5), true); eq(Ambush.CanBesiege(14.5, 14.5, 20.5), false); eq(Ambush.CanBesiege(14, 14, 19.8), true); eq(Ambush.CanBesiege(0, 3, 3), false)
+    local keep, lost = NewEntity(0, 0), 0
+    keep.components.bastion_pad = { TakeDamage = function(_, d, by, id) eq(by, nil); eq(id, "mole_stone"); lost = lost + d end }
+    local Keep = Lookout.Keep
+    Lookout.Keep = function() return keep end
+    local a, b, below = Seat(NewEntity(0.8, 0.8), 1), Seat(NewEntity(-0.8, 0.8), 2), Seat(NewEntity(0, 1), 0)
+    for _, p in ipairs({ a, b, below }) do p.components.health = NewHealth() end
+    AllPlayers = { a, b, below }
+    local mole, hurt, fired, done = Thrower(0, 14.5)
+    mole.target = a
+    local ok, err = pcall(function()
+        for _ = 1, 10 do mole:Update(0.05) end
+        eq(#fired, 1); eq(#hurt, 2); eq(hurt[1][1], a); eq(hurt[2][1], b); eq(lost, RULES.stone_keep_damage * 2)
+    end)
+    Lookout.Keep = Keep
+    done()
+    if not ok then error(err, 0) end
 end)

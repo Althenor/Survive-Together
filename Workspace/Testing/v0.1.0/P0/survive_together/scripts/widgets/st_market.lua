@@ -41,19 +41,21 @@ function Panel:Open()
     self.root = self:AddChild(Widget("stall_root"))
     self.root:SetPosition(0, 40)
     self.root:SetScale(SCALE)
-    Card.Box(self.root, PANEL_W, PANEL_H, { 0.05, 0.04, 0.03, 0.88 })
+    Card.Box(self.root, PANEL_W, PANEL_H, { 0.05, 0.04, 0.03, 0.88 }):SetClickable(true) -- a click beside a card must not send the player walking
     Card.Label(self.root, HEADERFONT, 32, "SALES STALL", Card.CREAM, 0, PANEL_H / 2 - 24, PANEL_W, 36)
-    Card.Label(self.root, CHATFONT, 20, "Every purchase raises the price until dawn. B closes.", Card.CREAM, 0, PANEL_H / 2 - 48, PANEL_W, 22)
+    Card.Label(self.root, CHATFONT, 20, "Right-click to buy. Every purchase raises the price until dawn. B closes.", Card.CREAM, 0, PANEL_H / 2 - 48, PANEL_W, 22)
     local function Place(card, i)
         local column, row = (i - 1) % COLUMNS, math.floor((i - 1) / COLUMNS)
         card:SetPosition((column - (COLUMNS - 1) / 2) * (Card.W + Card.GAP), ((ROWS - 1) / 2 - row) * (Card.H + Card.GAP) - 28)
     end
     local level, next_price = stall.st_level:value(), Market.LevelPrice(stall)
+    local function Upgrade() if next_price then self.on_level() end end
     self.upgrade = Card.Card(self.root, {
         icon = "st_stall", title = next_price and string.format("Stall level %d", level + 1) or "Highest level", tag = next_price and "Once, for the team" or "Nothing left to add", colour = BROWN,
         body = next_price and string.format("Also sells %s.", StallGoods(level + 1)) or "The stall sells everything there is.",
         status = next_price and next_price .. " gold" or "Done",
-    }, nil, function() if next_price then self.on_level() end end)
+    }, nil, Upgrade)
+    Card.OnRightClick(self.upgrade, Upgrade)
     self.upgrade.price, self.upgrade.locked = next_price or 0, false
     Place(self.upgrade, 1)
     local bought = Market.Bought(stall)
@@ -63,12 +65,14 @@ function Panel:Open()
         local price = Market.Price(id, wave, n)
         local locked = GOODS[id].stall_level > stall.st_level:value()
         local most = (1 + RULES.price_up) ^ n >= RULES.price_most
+        local function Buy() if not locked then self.on_buy(id) end end
         local card = Card.Card(self.root, {
             icon = id, title = string.format("%d %s", GOODS[id].pieces, string.lower(GOODS[id].name)), tag = WEIGHTS[id] and "Into storage" or "For your inventory", colour = BROWN,
             body = locked and string.format("Sold from stall level %d.", GOODS[id].stall_level) or (n == 0 and "Today's first one." or string.format("Bought %d times today; it cost %d gold this morning.", n, Market.Price(id, wave, 0)))
                 .. (most and " It will not get any dearer today." or string.format(" The next one costs %d gold.", Market.Price(id, wave, n + 1))),
             status = locked and "Not sold yet" or price .. " gold",
-        }, nil, function() if not locked then self.on_buy(id) end end)
+        }, nil, Buy)
+        Card.OnRightClick(card, Buy)
         Place(card, i + 1)
         card.price, card.locked = price, locked
         self.cards[i] = card

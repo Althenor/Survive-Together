@@ -80,7 +80,12 @@ function M.Progress(cost, have)
 end
 
 -- Always carried in the backpack, even by characters who could eat them
-M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true, minotaurhorn = true, deerclops_eyeball = true, st_iron = true }
+M.STASHED = { log = true, rocks = true, flint = true, twigs = true, cutgrass = true, minotaurhorn = true, deerclops_eyeball = true, dragon_scales = true, opalpreciousgem = true, st_iron = true }
+
+-- Things to plant stay in the inventory, so that they can be planted. These went into storage before.
+M.PLANTS = {}
+for _, id in ipairs({ "pinecone", "twiggy_nut", "palmcone_seed", "acorn", "dug_grass", "dug_sapling", "dug_sapling_moon", "dug_berrybush",
+    "dug_berrybush2", "dug_berrybush_juicy", "dug_marsh_bush", "dug_rock_avocado_bush", "dug_bananabush", "dug_monkeytail" }) do M.PLANTS[id] = true end
 
 -- These work on server and client: clients get copies through the BackpackState and StorageState RPCs.
 function M.GetStorage(player)

@@ -84,6 +84,7 @@ function SpawnPrefab(name)
     e.prefab = name
     e.HasTag = function(_, tag) return tag == "CHOP_tool" and name == "axe" or tag == "MINE_tool" and name == "pickaxe" end
     e.Remove = function(self) self.removed = true end
+    e.Spread = noop
     e.components.inventoryitem = { OnPickup = noop }
     return e
 end

@@ -21,13 +21,13 @@ Worked out from the settings further down; change the numbers there.
 | Treasure box | <img src="../art/preview/treasury.png" alt="treasury" height="64"> <img src="../art/preview/treasury_hut.png" alt="treasury_hut" height="64"> <img src="../art/preview/treasury_stone.png" alt="treasury_stone" height="64"> <img src="../art/preview/treasury_gold.png" alt="treasury_gold" height="64"> | 1, level 1 | 400 / 800 / 1600 / 2600 | Treasure Box: Already built | Treasure Hut: 16 log, 5 gold | Stone Treasury: 30 rocks, 12 gold, 3 goldnugget | Gilded Treasury: 25 gold, 8 goldnugget, 4 marble |
 | Storage box | <img src="../art/preview/storage.png" alt="storage" height="64"> <img src="../art/preview/storage_barn.png" alt="storage_barn" height="64"> <img src="../art/preview/storage_stone.png" alt="storage_stone" height="64"> <img src="../art/preview/storage_gold.png" alt="storage_gold" height="64"> | 1, level 1 | 400 / 800 / 1600 / 2600 | Storage Box: Already built | Storage Barn: 16 log, 5 gold | Stone Warehouse: 30 rocks, 12 gold, 3 goldnugget | Gilded Warehouse: 25 gold, 8 goldnugget, 4 marble |
 | Fortress Keep | <img src="../art/preview/keep_hay.png" alt="keep_hay" height="64"> <img src="../art/preview/keep_mixed.png" alt="keep_mixed" height="64"> <img src="../art/preview/keep_wood.png" alt="keep_wood" height="64"> <img src="../art/preview/keep_stone.png" alt="keep_stone" height="64"> <img src="../art/preview/keep_gold.png" alt="keep_gold" height="64"> | 1, level 1 | 500 / 1000 / 1500 / 2250 / 3000 | Hay Keep: Already built | Hay and Wood Keep: 20 log, 10 gold | Wooden Keep: 40 log, 20 gold | Stone Keep: 50 rocks, 30 gold, 6 goldnugget |
-| Cosy hearth | <img src="../art/smoker.png" alt="smoker" height="64"> | Only its plan, once somebody picks the card | Cannot be damaged | 75 gold |  |  |  |
+| Cosy hearth | <img src="../art/smoker.png" alt="smoker" height="64"> | Only its plan, once somebody picks the card | Cannot be damaged | 50 gold |  |  |  |
 | Sales stall | <img src="../art/preview/stall.png" alt="stall" height="64"> | Only its plan, once somebody picks the card | Cannot be damaged | 50 gold |  |  |  |
 
 | Element | Active effect | Passive effect |
 |---|---|---|
-| Wall | None | Enemies and players cannot pass until it breaks. From level 2, an enemy that bites it takes 10 damage. |
-| Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 10 damage. |
+| Wall | None | Enemies and players cannot pass until it breaks. From level 2, an enemy that bites it takes 10 damage. One that dies of it bites once more, 3 times as hard. |
+| Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 10 damage. One that dies of it bites once more, 3 times as hard. |
 | Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. It shoots within 270 degrees, never back into the fortress. | Enemies and players cannot pass until it breaks. |
 | Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies and players cannot pass until it breaks. |
 | Arcane Moon Pylon | Hits the nearest enemy within 12 units and jumps on from enemy to enemy, 3 in all: 28 damage to each every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
@@ -105,6 +105,7 @@ Gold for one destroyed element. From the dawn after night 11 on; before that, da
 | Tower attack speed per level `tower_speed_per_level` | 25% |  | Added for each level after the first, for the Keep too |
 | Damage to attackers `thorns` | 10 |  | Per bite on a gate or wall, without any powerup |
 | From level `thorns_from_level` | 2 |  | Gates and walls below this level do not hurt attackers |
+| Dying bite `dying_bite` | x3 |  | An enemy that dies of this damage does its last bite once more, this many times as hard, to the same piece. Not for Pop-Up Spikes |
 | Safe distance by day `safe_radius` | 17 units |  | Enemies ignore players this close to the Fortress until night |
 | Gate opens at `gate_opens_at` | 3 units |  | How close a player must be |
 | Repaired at dawn `dawn_repair` | 100% |  | Share of the lost health that damaged walls, gates and towers get back, for free for now |
@@ -118,7 +119,7 @@ Gold for one destroyed element. From the dawn after night 11 on; before that, da
 
 `rules.lookout`
 
-Click the Keep to climb it, and walk to climb down. Nobody can hurt you up there, but while anyone is up, every monster goes for the treasure box at once, by day too. Blades and hammers do not reach the ground from there.
+Click the Keep to climb it, and walk to climb down. No claws or teeth reach you up there, but the Butcher Mole's stones and the Spider Queen's webs do. And while anyone is up, every monster goes for the treasure box at once, by day too. Blades and hammers do not reach the ground from there.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -356,7 +357,7 @@ See [the list](#every-element-at-a-glance) for its effects.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Building it `build_cost` | 75 gold |  | Once somebody has picked its card |
+| Building it `build_cost` | 50 gold |  | Once somebody has picked its card |
 
 ### Sales stall
 

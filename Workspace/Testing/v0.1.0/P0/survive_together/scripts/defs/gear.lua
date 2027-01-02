@@ -141,7 +141,7 @@ return {
             light_radius = 6,
             tower_weakness = 0.1,
             stand_health = 120,
-            costs = { { log = 3, twigs = 2, cutgrass = 2 } },
+            costs = { { log = 1, twigs = 2, cutgrass = 3 } },
         },
         campfire = {
             id = "campfire",

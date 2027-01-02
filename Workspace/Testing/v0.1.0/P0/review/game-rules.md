@@ -39,9 +39,9 @@ The team wins when the fortress gets through wave 20: at the dawn after that nig
 - **Numbers:** a group starts at 3.3 monsters and grows by 2 every day, without a limit.
 - **Strength:** health and bite damage grow by 1% a day, up to x1.3.
 - **New monsters:** Spider Warrior from wave 3, Crawling Horror from wave 4, Hound from wave 5, Clockwork Knight from wave 7, Spitter from wave 11, Cave Spider from wave 14, Red Hound from wave 16, Clockwork Rook from wave 16. Together they are 5% of a night at first and 15% at most.
-- **Bosses:** the Spider Queen at nightfall of wave 10 (4,000 health) and the Varg at nightfall of wave 20 (8,000 health), besides the usual monsters, of which only 50% come while a boss lives. A warning comes at dusk: *Horror Night*. **There is no dawn until the boss is dead:** the clock stops just before it, and monsters keep coming. He does not leave when the Keep falls either. He has 85% more health for each further player, and every player picks a card when he dies. What each of them does and how to beat it: [enemies](enemies.md).
+- **Bosses:** the Spider Queen at nightfall of wave 10 (8,000 health) and the Varg at nightfall of wave 20 (8,000 health), besides the usual monsters, of which only 50% come while a boss lives. A warning comes at dusk: *Horror Night*. **There is no dawn until the boss is dead:** the clock stops just before it, and monsters keep coming. He does not leave when the Keep falls either. He has 85% more health for each further player, and every player picks a card when he dies. What each of them does and how to beat it: [enemies](enemies.md).
 - **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and the storage box. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave 2, a few go for torches and campfires first.
-- **The Butcher Mole** ambushes one player, day or night, from wave 2. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for materials or gold, or comes back at dawn. Every time the team kills one, the next is 2.5% stronger and brings as much more XP; one that leaves alive comes back just as strong. Besides cards or a material, it leaves 1 to 6 gold nuggets in 50% of kills. The Keep and those on top of it are safe from it.
+- **The Butcher Mole** ambushes one player, day or night, from wave 2. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for materials or gold, or comes back at dawn. Every time the team kills one, the next is 2.5% stronger and brings as much more XP; one that leaves alive comes back just as strong. Besides cards or a material, it leaves 1 to 6 gold nuggets in 50% of kills. It throws stones at whoever runs away from it (25 damage), over walls too. It does not dig under the Keep, but it stones those on top of it, and every stone costs the Keep 50 health. At most three come in a wave: usually one, a second in 12% of waves and a third in 3%.
 - **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after 5 seconds, a wooden one after 12.5, and the fire spreads: up to 4 pieces each way along hay, which lose 80% of their health, but only 1 along wood, which loses 50%. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.
 - **Rain** multiplies all fire damage by 0.5, yours and the monsters': fire weapons and skills, the Bombard, burning, campfires and burning walls.
 - **Suspicious Marble** put down outside the walls keeps monsters 7 units away: they run from it, attack nothing near it, and go around it. Inside the walls it does nothing. The Butcher Mole is not afraid of it.
@@ -52,7 +52,7 @@ Night by night: [enemies](enemies.md). Who is weak to what: [damage types](damag
 
 ## Experience and cards
 
-Killed monsters drop gems. They fly to whoever comes within 2.25 units and count for the whole team. The Light-Fingered Magpie skill widens that. With a stone Keep, the Morning Clean-Up Crew can come up: each dawn after a night in which the Keep did not fall, it brings in 50% of what still lies there, and 25% more with each further copy. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. There are 15 seconds to choose (a setting of the mod), then one is picked at random.
+Killed monsters drop gems. They fly to whoever comes within 2.25 units and count for the whole team; holding space picks them up too, and gift boxes as well. The Light-Fingered Magpie skill widens that. With a stone Keep, the Morning Clean-Up Crew can come up: each dawn after a night in which the Keep did not fall, it brings in 50% of what still lies there, and 25% more with each further copy. At each team level, every player picks one of three cards: a weapon, a skill and a fortress upgrade. There are 15 seconds to choose (a setting of the mod), then one is picked at random.
 
 | Team level | 1 | 2 | 5 | 10 | 15 | 20 |
 |---|---|---|---|---|---|---|
@@ -99,7 +99,7 @@ Most steps also need materials: [fortress](fortress.md). The Forge takes no gold
 - **Towers** cost gold nuggets and rare materials instead: [fortress](fortress.md).
 - **Restoring the Keep:** up to 10 gold at the first dawn and 5 more every day, depending on how much health it lost.
 - **Rebuilding what was destroyed** is free at dawn up to night 10. Later dawns take 2 to 5 gold for a wall and 4 to 12 for a tower, depending on the level. Without gold, materials do it by hand: [fortress](fortress.md).
-- **The Cosy Hearth** costs 75 gold to build once somebody has picked its card.
+- **The Cosy Hearth** costs 50 gold to build once somebody has picked its card.
 - **The sales stall** costs 50 gold to build once somebody has picked its card, and then sells materials and food for gold. Its levels cost gold too, 1,475 for all of them: [sales stall](market.md).
 - **The treasure box** holds all of it. If monsters break the box, all the gold is gone. It can be built up to a hut, a stone treasury and a gilded one.
 
@@ -126,7 +126,7 @@ If the team killed every monster of a wave and collected every gem. Real runs st
 2. **Store.** Within 4 units of the storage box it empties by itself. The storage belongs to the team and has no limit. If monsters break the box, all materials in it are gone, and backpacks are not emptied before it is rebuilt. It can be built up to a barn, a stone warehouse and a gilded one. When you die, everything in your backpack falls to the ground.
 3. **Spend.** Gold nuggets, marble, moon rocks and gears pay for towers. Mine them, or buy them at the sales stall; they are not gold for the treasury. The [fortress](fortress.md) and the [Forge](forge.md) take what you need from your own backpack first, then from storage. Fruits and mushrooms for the Healing Salve are food, so whoever makes it has to carry them.
 
-Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.4%, a unique one in 0.1%. The rest is under [rarity](rarity.md).
+Monsters can drop materials too: a common one in 2.5% of kills, a rare one in 0.4%, a unique one in 0.1%, which can be any of 4. A Living Log becomes 10 logs in the storage box. Tree cones and everything else that can be planted stay in the inventory. The rest is under [rarity](rarity.md).
 
 ## Health, food and death
 

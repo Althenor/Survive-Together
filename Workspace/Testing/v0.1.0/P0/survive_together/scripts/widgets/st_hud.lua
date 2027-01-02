@@ -43,7 +43,7 @@ local function Bar(parent, y, h, colour)
 end
 
 -- Lives on controls.top_root, which scales with the HUD size setting
-local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_root, on_forge)
+local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_root, on_forge, middle_root)
     Widget._ctor(self, "SurviveTogetherHUD")
     self.owner = owner
 
@@ -57,8 +57,7 @@ local HUD = Class(Widget, function(self, owner, left_root, right_root, bottom_ro
     self.boss_text = Card.Label(self.boss, HEADERFONT, 20, "", Card.CREAM, 0, -86, BAR_W, 22)
     self.boss:Hide()
 
-    self.horror = self:AddChild(Widget("st_horror"))
-    self.horror:SetPosition(0, -235)
+    self.horror = (middle_root or self):AddChild(Widget("st_horror")) -- in the middle of the screen
     Card.Box(self.horror, 760, 128, { 0.05, 0.01, 0.02, 0.82 })
     Card.Box(self.horror, 760, 4, HORROR, 0, 64)
     Card.Box(self.horror, 760, 4, HORROR, 0, -64)
@@ -324,6 +323,7 @@ function HUD:GetHint(gold, stage, wave)
     end
     local hexed = owner.components.bastion_hexed
     if hexed and hexed:IsWebbed() then return "Webbed! You move and attack slower. Fire burns it off: a torch, a campfire or Willow." end
+    if hexed and hexed:IsPoisoned() then return "Poisoned! Stay out of the puddles until it wears off." end
     if hexed and hexed:IsHunted() then return "All hounds are after you! Get behind a wall or lead them past the towers." end
     if Lookout.IsUp(owner) then return self:LookoutHint() end
     if owner:HasTag("rooted") then return "Tendrils hold you! Your attacks cut them, and fire hurts them most." end

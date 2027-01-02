@@ -1,28 +1,31 @@
 -- scripts/components/bastion_hexed.lua
--- On every player: what bosses do to them. Webs of the Spider Queen slow them down until fire burns them off, and the
--- mark of a Varg's hunt. Add it before the client returns: everyone draws the webs and the mark.
+-- On every player: what bosses do to them. Webs of the Spider Queen slow them down until fire burns them off, her poison
+-- goes on hurting for a while after they left the puddle, and the mark of a Varg's hunt. Add it before the client returns: everyone draws the webs and the mark.
 
 local Fires = require("fires")
 local Tendrils = require("tendrils")
 
-local CHECK = 0.25
+local CHECK, SICK = 0.25, 0.5
 local SPLASH_AT = 0.5 -- the moment of DST's web splash at which it stays
 
 local Hexed = Class(function(self, inst)
     self.inst = inst
     self.left = 0
     self._webbed = net_bool(inst.GUID, "st_hexed.webbed", "st_hexed_dirty")
+    self._poisoned = net_bool(inst.GUID, "st_hexed.poisoned", "st_hexed_dirty")
     self._hunted = net_bool(inst.GUID, "st_hexed.hunted", "st_hexed_dirty")
     if not TheNet:IsDedicated() then inst:ListenForEvent("st_hexed_dirty", function() self:Draw() end) end
     if TheWorld.ismastersim then
         inst:ListenForEvent("death", function()
             self:Free()
+            self:Cure()
             self:SetHunted(false)
         end)
     end
 end)
 
 function Hexed:IsWebbed() return self._webbed:value() == true end
+function Hexed:IsPoisoned() return self._poisoned:value() == true end
 function Hexed:IsHunted() return self._hunted:value() == true end
 
 -- How fast this player attacks: 0.5 is half as fast
@@ -58,6 +61,36 @@ function Hexed:Free()
     self.inst.components.locomotor:RemoveExternalSpeedMultiplier(self.inst, "st_webbed")
 end
 
+-- def: as above. More poison only starts the time over. It never kills
+function Hexed:Poison(def)
+    local health = self.inst.components.health
+    if health == nil or health:IsDead() then return end
+    self.sick_def, self.sick_left = def, def.poison_seconds
+    if self.sick then return end
+    self._poisoned:set(true)
+    self:Draw()
+    if self.inst.components.talker then self.inst.components.talker:Say("Poison! Out of the puddle!") end
+    self.sick = self.inst:DoPeriodicTask(SICK, function() self:Suffer() end)
+end
+
+function Hexed:Suffer()
+    local health, procs = self.inst.components.health, self.inst.components.proc_engine
+    local damage = self.sick_def.poison_damage * SICK
+    if procs then damage = procs:DamageTaken(damage, "queen_poison") end
+    damage = math.min(damage, health.currenthealth - 1)
+    if damage > 0 then health:DoDelta(-damage, true, "queen_poison") end
+    self.sick_left = self.sick_left - SICK
+    if self.sick_left <= 0 then self:Cure() end
+end
+
+function Hexed:Cure()
+    if self.sick == nil then return end
+    self.sick:Cancel()
+    self.sick = nil
+    self._poisoned:set(false)
+    self:Draw()
+end
+
 function Hexed:SetHunted(on)
     self._hunted:set(on)
     self:Draw()
@@ -91,6 +124,14 @@ function Hexed:Draw()
     elseif not self:IsWebbed() and self.web then
         if self.web:IsValid() then self.web:Remove() end
         self.web = nil
+    end
+    if self:IsPoisoned() and self.bubbles == nil then
+        self.bubbles = Child(self.inst, "st_queen", "bubbles", 1, { 1, 1, 1, 1 })
+        self.bubbles.AnimState:SetFinalOffset(2)
+        self.bubbles.AnimState:SetLightOverride(0.3)
+    elseif not self:IsPoisoned() and self.bubbles then
+        if self.bubbles:IsValid() then self.bubbles:Remove() end
+        self.bubbles = nil
     end
     if self:IsHunted() and self.mark == nil then
         self.mark = Child(self.inst, "reticuleaoe", "idle_small", 0.9, { 1, 0.15, 0.1, 1 })

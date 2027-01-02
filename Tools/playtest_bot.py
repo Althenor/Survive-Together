@@ -105,7 +105,7 @@ def play(dst, source, steps, folder, save):
                 send(proc, 'assert(loadstring(rawget(_G, "BOT"), "@bot.lua"))()')
                 sent_at = time.time()
             started = re.search(r"\]: BOT (PASS|FAIL|INFO)", text)
-            if re.search(r"\]: BOT DONE|LUA ERROR", text) or (sent_at and not started and time.time() - sent_at > 15):
+            if re.search(r"\]: BOT DONE|LUA ERROR|Server failed to start", text) or (sent_at and not started and time.time() - sent_at > 15):
                 time.sleep(1)
                 break
     finally:

@@ -14,6 +14,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 |---|---|---|---|
 | Most a backpack can slow you `max_slowdown` | 40% |  | Reached with 30 of the heaviest material. The owner set 40% as the absolute maximum |
 | Weight of anything not listed `other_weight` | 3 |  | For materials missing from the list |
+| Logs from a Living Log `logs_per_living_log` | 10 |  | It turns into this many logs when it goes into the storage box |
 
 ## How weight works
 

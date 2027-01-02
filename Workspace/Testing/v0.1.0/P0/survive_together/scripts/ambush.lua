@@ -6,9 +6,20 @@ local Walls = require("walls")
 
 local Lookout = require("lookout")
 
-local AROUND, KEEP_CLEAR = 2, 5 -- it starts this far outside the walls, and never comes up this close to the middle of the Keep
+local AROUND, KEEP_CLEAR, SIEGE_AT = 2, 6, 3 -- it starts this far outside the walls, and never comes up this close to the middle of the Keep
 
 local M = {}
+
+-- How many may come in this wave, and how many did. Decided when it is first asked for. roll: 0 to 1, random unless given
+function M.Today(world, roll)
+    local day = world.st_mole_wave
+    if day == nil or day.wave ~= world.bastion_wave then
+        roll = roll or math.random()
+        day = { wave = world.bastion_wave, came = 0, most = roll < RULES.three_moles and 3 or roll < RULES.three_moles + RULES.two_moles and 2 or 1 }
+        world.st_mole_wave = day
+    end
+    return day
+end
 
 -- calm: seconds since the last one left. roll: 0 to 1, random unless given
 function M.Comes(wave, calm, roll)
@@ -23,7 +34,7 @@ function M.Living(players)
     return out
 end
 
--- Those it can hunt: everyone but those on top of the Keep
+-- Those who can be reached: everyone but those on top of the Keep
 function M.Hunted(players)
     local out = {}
     for _, p in ipairs(M.Living(players)) do
@@ -31,6 +42,10 @@ function M.Hunted(players)
     end
     return out
 end
+
+-- A good place to throw stones at the roof of the Keep from: as close to the walls as it gets without digging under them, or
+-- where it is when it is inside already. dist: to the middle of the Keep
+function M.CanBesiege(x, z, dist) return dist >= KEEP_CLEAR and dist <= RULES.stone_range and Walls.Inside(x, z, SIEGE_AT) end
 
 -- A point on land, min to max away from (x, z), and outside the fortress. inside_too: anywhere but at the Keep.
 function M.FindLand(x, z, min, max, inside_too)

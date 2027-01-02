@@ -216,6 +216,22 @@ function steps.backpack()
     check("the storage box takes it all", pack:GetTotal() == 0 and (storage.counts.rocks or 0) >= rocks, (storage.counts.rocks or 0) .. " rocks stored")
     check("with the sound of a chest", heard["dontstarve/wilson/chest_open"] == true)
     check("and gives the speed back", bot.components.locomotor:GetRunSpeed() > free * 0.99)
+    local logs = storage.counts.log or 0
+    give("livinglog", 2)
+    Sleep(1)
+    check("two Living Logs become twenty logs in storage", (storage.counts.log or 0) == logs + 20 and (storage.counts.livinglog or 0) == 0, (storage.counts.log or 0) - logs)
+    give("twiggy_nut", 3)
+    local cone = bot.components.inventory:FindItem(function(i) return i.prefab == "twiggy_nut" end)
+    check("tree cones stay in the inventory and can be planted", cone ~= nil and cone.components.stackable:StackSize() == 3 and cone.components.deployable ~= nil and in_pack("twiggy_nut") == 0)
+    if cone then cone:Remove() end
+    storage.counts.twiggy_nut = nil
+    storage:Add("twiggy_nut", 45)
+    Sleep(1.5)
+    local cones = 0
+    for _, e in ipairs(TheSim:FindEntities(bx, 0, bz, 6, { "_inventoryitem" }, { "INLIMBO" })) do
+        if e.prefab == "twiggy_nut" then cones = cones + e.components.stackable:StackSize(); e:Remove() end
+    end
+    check("cones stored before come back in front of the box", cones == 45 and storage.counts.twiggy_nut == 0, cones)
 end
 
 -- With a pickaxe in the free hand the weapon goes on fighting
@@ -859,7 +875,7 @@ function steps.mole()
     before = damage_taken
     wait_until(function() return digger.state == "up" end, 3)
     check("stepping aside dodges it", damage_taken == before)
-    check("and it follows", wait_until(function() return digger.state == "dig" end, 5))
+    check("and it follows", wait_until(function() return digger.state == "dig" end, 8)) -- it stays up for 5 seconds as long as it can throw stones
     check("it is calm while healthy", not digger.enraged)
     mole.components.health:SetVal(mole.components.health.maxhealth * 0.3)
     wait_until(function() return digger.state == "up" end, 8)
@@ -892,7 +908,7 @@ function steps.mole()
     for _, e in ipairs(item and {} or TheSim:FindEntities(ax, 0, az, 60)) do
         if e.prefab == rare then where[#where + 1] = string.format("%.1f,%.1f", e.Transform:GetWorldPosition() - ax, select(3, e.Transform:GetWorldPosition()) - az) end
     end
-    check("or something unique", rare == DROPS.unique[1] and bot._bastion_draft == nil and item ~= nil,
+    check("or something unique", table.contains(DROPS.unique, rare) and bot._bastion_draft == nil and item ~= nil,
         item and rare or string.format("%s, not next to the body but at: %s, pack %d, draft %s", tostring(rare), table.concat(where, " "), in_pack(rare), tostring(bot._bastion_draft)))
     if item then
         local had = in_pack(rare)
@@ -912,6 +928,24 @@ function steps.mole()
     first:Remove()
     later:Remove()
     local bx, _, bz = bot.Transform:GetWorldPosition()
+    -- Holding space: the nearest gem or gift, as an action like DST's own
+    for _, g in ipairs(world.components.xp_manager.gems) do if g:IsValid() then g:Remove() end end
+    world.components.xp_manager.gems = {}
+    bot:AddComponent("playeractionpicker") -- DST gives both only to players with a screen
+    bot:AddComponent("playercontroller")
+    local control = bot.components.playercontroller
+    control.IsEnabled = function() return true end
+    for _, e in ipairs(TheSim:FindEntities(bx, 0, bz, 12, nil, { "INLIMBO", "player" }, { "_inventoryitem", "pickable" })) do e:Remove() end -- a bush or something dropped may be closer
+    local far_gem = world.components.xp_manager:SpawnGem(bx + 5, bz, 3)
+    local act = control:GetActionButtonAction()
+    check("space picks up a gem", act ~= nil and act.target == far_gem and act.action == ACTIONS.ST_GRAB, act and tostring(act.target) or "no action")
+    local xp, level = world.bastion_xp, world.bastion_level
+    if act then bot.components.locomotor:PushAction(act, true) end
+    check("by walking to it", wait_until(function() return world.bastion_xp ~= xp or world.bastion_level ~= level end, 4))
+    bot:RemoveComponent("playercontroller")
+    bot:RemoveComponent("playeractionpicker")
+    bot.components.locomotor:Stop()
+    bot.Transform:SetPosition(bx, 0, bz)
     local gift = Loot.Gift(bx + 6, bz)
     Sleep(1)
     check("a gift box waits until someone comes close", gift:IsValid() and not gift.opened and gift.AnimState:IsCurrentAnimation("idle_large2") and bot._bastion_draft == nil)
@@ -957,12 +991,30 @@ function steps.mole()
     check("but it does not hurt the Keep", keep.hp == keep_hp, keep.hp)
     Sleep(1)
     require("lookout").Climb(bot, keep.inst)
-    wait_until(function() return digger.state == "dig" end, 12)
-    before = damage_taken
-    Sleep(2)
-    digger.alone = RULES.wait_alone - 1
-    check("nobody on the Keep is hunted, and it gives up", wait_until(function() return not mole:IsValid() end, 4) and damage_taken == before, digger.state)
+    if mole:IsValid() then mole:Remove() end
+    for _, p in ipairs(world.bastion_pads) do p.components.bastion_pad:OnDawn() end
+    mole = Ambush.Start(bot, 1)
+    digger, before, keep_hp = mole.components.bastion_burrower, damage_taken, keep.hp
+    local up_at
+    local stoned = wait_until(function()
+        if digger.state == "up" and up_at == nil then local mx, _, mz = mole.Transform:GetWorldPosition(); up_at = math.max(math.abs(mx - ax), math.abs(mz - az)) end
+        return keep.hp < keep_hp
+    end, 25)
+    check("with somebody on the Keep it stays outside the walls and throws stones at them and at the Keep", stoned and #broken() == 0 and up_at ~= nil and up_at > 12 and damage_taken > before,
+        string.format("%.1f from the middle, Keep -%.0f, player -%.0f", up_at or -1, keep_hp - keep.hp, damage_taken - before))
     require("lookout").Down(bot)
+    mole:Remove()
+    bot.Transform:SetPosition(hx, 0, hz)
+    Sleep(0.3)
+    mole = Ambush.Start(bot, 1)
+    digger = mole.components.bastion_burrower
+    wait_until(function() return digger.state == "up" end, 12)
+    bot.Transform:SetPosition(hx + ox * 10, 0, hz + oz * 10)
+    before = damage_taken
+    check("and at whoever runs away from it", wait_until(function() return damage_taken > before end, 5) and digger.state == "up", string.format("%.0f damage", damage_taken - before))
+    mole:Remove()
+    local visits = Ambush.Today(world)
+    check("one to three moles in a wave", visits.wave == world.bastion_wave and visits.most >= 1 and visits.most <= 3, visits.most)
     for _, p in ipairs(world.bastion_pads) do p.components.bastion_pad:OnDawn() end
     -- The cards that work at once
     local function pick(card)
@@ -2134,7 +2186,7 @@ function steps.new_skills()
     local storage = world.components.bastion_storage
     bot.components.proc_engine:AddPowerup("courier_pigeons")
     local horns = storage.counts.minotaurhorn or 0
-    require("loot").Drop("unique", ax + 30, az)
+    require("loot").Drop("unique", ax + 30, az, "minotaurhorn")
     check("Courier Pigeons: a drop goes straight into storage", storage.counts.minotaurhorn == horns + 1)
     while bot._bastion_draft do rpc("PickDraftChoice", 1) end
     rpc("CraftGear", "curiosity_trade_in")
@@ -2360,6 +2412,19 @@ function steps.interface()
         fine = fine and panel.upgrade.status:GetString() == "Done" and cards ~= panel.cards and panel.cards[#panel.cards].status:GetString():find("gold")
         panel:Toggle(); panel:Kill(); stall:Remove()
         if not fine then error("wrong cards") end
+        -- A right-click buys, and a click beside the cards does not reach the ground
+        local bought = {}
+        stall = SpawnPrefab("st_stall")
+        stall.Transform:SetPosition(me.Transform:GetWorldPosition())
+        stall.st_level:set(1)
+        panel = require("widgets/st_market")(me, function(id) bought[#bought + 1] = id end, function() bought[#bought + 1] = "level" end)
+        panel:Toggle()
+        for _, card in ipairs({ panel.cards[1], panel.upgrade }) do
+            card.button.inst.DoTaskInTime = function(_, _, fn) fn() end
+            assert(card.button:OnControl(CONTROL_SECONDARY, true), "right-click ignored")
+        end
+        panel:Kill(); stall:Remove()
+        assert(bought[1] == require("market").ORDER[1] and bought[2] == "level" and #bought == 2, "right-click bought " .. table.concat(bought, ","))
     end)
     try("tower panel", function()
         local tower = find_pad("TOWER", 11, 11)
@@ -2725,6 +2790,21 @@ function steps.bosses()
     check("she lays a brood", wait_until(function() return spiders() >= DEFS.spiderqueen.brood_size end, 4), spiders() .. " spiders")
     queen.components.horde_unit.boss.brood_in = 99
     Sleep(2) -- until the brood is out
+    local mind, kills = queen.components.horde_unit.boss, DEFS.spiderqueen
+    hexed:Cure()
+    health:SetPercent(1)
+    mind.volleys, mind.web_in, mind.spike_in = kills.poison_volley - 1, 0, 99
+    local function puddles() local n, e = 0, nil; for _, v in ipairs(TheSim:FindEntities(bx, 0, bz, 40, { "FX" })) do if v.prefab == "st_poison" then n, e = n + 1, v end end return n, e end
+    check("her second volley leaves puddles of poison", wait_until(function() return puddles() == kills.poison_globs end, 5), puddles())
+    mind.web_in = 99
+    local _, puddle = puddles()
+    if puddle then bot.Transform:SetPosition(puddle.Transform:GetWorldPosition()) end
+    check("which poison who stands in them", wait_until(function() return hexed:IsPoisoned() end, 2))
+    bot.Transform:SetPosition(bx - ox * 2, 0, bz - oz * 2 + 9)
+    local sick, left_at = damage_taken, GetTime()
+    wait_until(function() return not hexed:IsPoisoned() end, kills.poison_seconds + 3)
+    check("for a while after they left", not hexed:IsPoisoned() and GetTime() - left_at > kills.poison_seconds - 1 and damage_taken > sick, string.format("%.1f seconds, %.0f damage", GetTime() - left_at, damage_taken - sick))
+    check("and the puddles dry up", wait_until(function() return puddles() == 0 end, kills.poison_puddle_seconds + 2), puddles())
     local qx, _, qz = queen.Transform:GetWorldPosition()
     bot.Transform:SetPosition(qx + 2.5, 0, qz)
     local bitten, hardest, Delta = damage_taken, 0, health.DoDelta
@@ -2733,6 +2813,30 @@ function steps.bosses()
     health.DoDelta = Delta
     check("and bites", bit, string.format("%.0f damage, the hardest %.0f", damage_taken - bitten, hardest))
     clear()
+    -- Her spikes against the fortress
+    local pieces, was = {}, {}
+    for _, p in ipairs(world.bastion_pads) do local bp = p.components.bastion_pad; pieces[#pieces + 1] = bp; was[bp] = { bp.tier, bp.hp, bp.max_hp } end
+    for _, bp in ipairs(pieces) do if bp.pad_type == "WALL" then bp.tier = 2; bp.max_hp = bp:ComputeMaxHP(2); bp.hp = bp.max_hp end end
+    queen = Bosses.Spawn("spiderqueen", ax + 21, az + 6)
+    queen.components.health:SetMaxHealth(1000000)
+    mind = queen.components.horde_unit.boss
+    mind.web_in, mind.brood_in, mind.spike_in = 99, 99, 0
+    local hit = 0
+    wait_until(function() hit = 0; for _, bp in ipairs(pieces) do if bp.hp < bp.max_hp - 50 then hit = hit + 1 end end return hit >= 2 end, 5)
+    check("her spikes hit several pieces of the fortress at once", hit >= 2, hit)
+    clear()
+    -- An enemy that dies of its bite into a wooden wall
+    for _, bp in ipairs(pieces) do
+        if bp.pad_type == "WALL" and bp.tier == 2 then
+            bp.hp = bp.max_hp
+            local biter = SpawnPrefab("horde_swarmer")
+            biter.components.health:SetVal(1)
+            bp:TakeDamage(10, biter, "swarmer")
+            check("an enemy that dies of its bite bites three times as hard once more", biter.components.health:IsDead() and math.abs(bp.max_hp - bp.hp - 40) < 0.1, string.format("%.0f damage", bp.max_hp - bp.hp))
+            break
+        end
+    end
+    for _, bp in ipairs(pieces) do bp.tier, bp.hp, bp.max_hp = unpack(was[bp]); bp.is_destroyed = false; bp:SyncNetVars(); bp:RefreshVisuals() end
 
     local varg = Bosses.Spawn("warg", bx + 9, bz)
     varg.components.health:SetMaxHealth(1000000)

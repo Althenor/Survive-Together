@@ -46,5 +46,5 @@ Without armour, Forge and cards. A gilded Keep would go from 3,000 to 5,700 heal
 ## What to find out in the solo test
 
 1. Does a player alone reach the dawn after wave 20, and how full is the Keep by then?
-2. How long do the Spider Queen and the Varg live? The simulation says two to three times 10 to 24 seconds, and 11 to 47 seconds.
+2. How long do the Spider Queen and the Varg live? The owner beat the first Queen alone without trouble. She now has 8,000 health, like the Varg (C169): in the simulation a player with 10 random cards needs about 18 to 52 seconds for that, with 20 cards 11 to 23, if nothing interrupts them.
 3. Are two and a half bites from a boss fair, or already too few?

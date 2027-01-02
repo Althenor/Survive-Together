@@ -31,7 +31,7 @@ At nightfall, worked out from the settings further down. Numbers and strength ar
 | 7 | 17 | x5.17 | x1.07 | 10% | 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage; Crawling Horror 150 health, 15 damage |
 | 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage; Crawling Horror 151 health, 15 damage |
 | 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage; Crawling Horror 152 health, 15 damage |
-| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage; **boss: Spider Queen**, 4,000 health |
+| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage; **boss: Spider Queen**, 8,000 health |
 | 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage; Spitter 122 health, 11 damage |
 | 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage; Spitter 123 health, 11 damage |
 | 13 | 29 | x8.80 | x1.13 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 395 health, 28 damage; Crawling Horror 158 health, 16 damage; Spitter 124 health, 11 damage |
@@ -293,38 +293,52 @@ After each Butcher Mole the team kills, the next one has x1.025 the health, dama
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Spider_Queen.png/103px-Spider_Queen.png?1bd4d9" alt="spiderqueen" height="110">
 
-Walks slowly towards the Keep and lays spiders as long as she lives.
+Heads for the Keep, shoots at players and at the walls, and lays spiders as long as she lives.
 
-**Web volley**: spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep.
+**Web volley**: spits 5 webs in a fan, like a split Flintlock shot. Who is hit moves and attacks 50% slower for 5 seconds. Webs fly over walls and reach the top of the Keep. **Poison:** every second volley also brings 3 globs of poison. Each leaves a puddle for 10 seconds; who steps in it loses 4 health a second, and for 6 more seconds after leaving it. Poison never kills by itself. **Spikes:** she shoots 3 large spikes at the nearest pieces of the fortress. Hay and wood splinter, stone hardly minds. A player in the way is hit instead.
 
-**How to beat it:** Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits, and spits at where you stood then.
+**How to beat it:** Fire burns the web off at once: step to a Torch Stand or Campfire, or let Willow's fire strike next to you. Or sidestep: she rears up before she spits, and spits at where you stood then. Fire does not help against poison: get out of the puddle. Build the walls she comes to in stone before wave 10.
 
-| Setting | Value | Change to | What it does |
-|---|---|---|---|
-| First wave `appears_wave` | 10 |  | Comes at night from this wave on |
-| Health `health` | 4000 |  |  |
-| Speed at night `move_speed` | 2.2 units |  | Per second. Players run at 6 |
-| Speed by day `day_speed` | x1 |  | Of the night speed |
-| Bite damage `attack_damage` | 60 |  | Before the player's armour |
-| Time between bites `attack_cd` | 2.8s |  | The bite animation takes 0.8s |
-| Bite range `attack_range` | 4.2 units |  |  |
-| Besieger damage to buildings `siege_damage` | x2 |  | Per bite, from a monster that attacks a building |
-| Webs at once `web_shots` | 5 |  | Each one flies on its own |
-| Spread `web_spread` | 12 |  | Degrees between two webs |
-| Speed of a web `web_speed` | 12 units |  | Per second. Players run at 6 |
-| Reach of the webs `web_range` | 18 units |  | One side of the fortress is 24 long |
-| Time between volleys `web_every` | 6s |  | Half of it below half health |
-| Warning `web_windup` | 0.8s |  | She rears up before she spits |
-| Webbed players move slower `web_slow` | 50% |  | More webs start the time over but do not add up |
-| Webbed players attack slower `web_attack_slow` | 50% |  | Werewolf claws too |
-| A web lasts `web_seconds` | 5s |  | Unless fire removes it |
-| Fire removes it within `web_fire_range` | 3 units |  | Of a Torch Stand, a Campfire or any of Willow's fire. Burning yourself works too |
-| Time between broods `brood_every` | 10s |  |  |
-| Spiders in a brood `brood_size` | 3 |  | One more for each further player |
-| Most of her spiders alive `brood_most` | 12 |  |  |
-| XP per kill `xp` | 200 |  |  |
-| Chance to drop 1 gold `gold_chance` | 100% |  |  |
-| Gold for killing him `boss_gold` | 60 |  | For the treasury |
+| Setting | Value | 2 copies | 3 copies | Change to | What it does |
+|---|---|---|---|---|---|
+| First wave `appears_wave` | 10 |  |  |  | Comes at night from this wave on |
+| Health `health` | 8000 |  |  |  |  |
+| Speed at night `move_speed` | 3.3 units |  |  |  | Per second. Players run at 6 |
+| Speed by day `day_speed` | x1 |  |  |  | Of the night speed |
+| Bite damage `attack_damage` | 60 |  |  |  | Before the player's armour |
+| Time between bites `attack_cd` | 2.8s |  |  |  | The bite animation takes 0.8s |
+| Bite range `attack_range` | 4.2 units |  |  |  |  |
+| Besieger damage to buildings `siege_damage` | x2 |  |  |  | Per bite, from a monster that attacks a building |
+| Webs at once `web_shots` | 5 |  |  |  | Each one flies on its own |
+| Spread `web_spread` | 12 |  |  |  | Degrees between two webs |
+| Speed of a web `web_speed` | 12 units |  |  |  | Per second. Players run at 6 |
+| Reach of the webs `web_range` | 18 units |  |  |  | One side of the fortress is 24 long |
+| Time between volleys `web_every` | 6s |  |  |  | Half of it below half health |
+| Warning `web_windup` | 0.8s |  |  |  | She rears up before she spits |
+| Webbed players move slower `web_slow` | 50% |  |  |  | More webs start the time over but do not add up |
+| Webbed players attack slower `web_attack_slow` | 50% |  |  |  | Werewolf claws too |
+| A web lasts `web_seconds` | 5s |  |  |  | Unless fire removes it |
+| Fire removes it within `web_fire_range` | 3 units |  |  |  | Of a Torch Stand, a Campfire or any of Willow's fire. Burning yourself works too |
+| Poison with every `poison_volley` | 2 |  |  |  | Web volley: 2 means every second one |
+| Globs of poison `poison_globs` | 3 |  |  |  | Side by side, around where her target stood |
+| Size of a puddle `poison_radius` | 2.2 units |  |  |  | From its middle |
+| A puddle stays `poison_puddle_seconds` | 10s |  |  |  |  |
+| Poison damage `poison_damage` | 4 |  |  |  | Per second, before armour. It never kills |
+| Poison lasts `poison_seconds` | 6s |  |  |  | After leaving the puddle. Stepping in again only starts the time over |
+| Spikes at once `spike_count` | 3 |  |  |  | Each at another piece of the fortress, the nearest first |
+| Time between spikes `spike_every` | 9s |  |  |  |  |
+| Reach of the spikes `spike_range` | 16 units |  |  |  | One side of the fortress is 24 long |
+| Speed of a spike `spike_speed` | 14 units |  |  |  | Per second. Players run at 6 |
+| Warning before spikes `spike_windup` | 1s |  |  |  |  |
+| Spike damage `spike_damage` | 120 | 240 | 360 |  | To every enemy close to a standing wall or gate, for each copy the team has |
+| Spike: share against stone `spike_stone_share` | 25% |  |  |  | Of the damage above |
+| Spike: damage to a player `spike_player_damage` | 40 |  |  |  | Who stands in its way, before armour. The spike stops there |
+| Time between broods `brood_every` | 10s |  |  |  |  |
+| Spiders in a brood `brood_size` | 3 |  |  |  | One more for each further player |
+| Most of her spiders alive `brood_most` | 12 |  |  |  |  |
+| XP per kill `xp` | 200 |  |  |  |  |
+| Chance to drop 1 gold `gold_chance` | 100% |  |  |  |  |
+| Gold for killing him `boss_gold` | 60 |  |  |  | For the treasury |
 
 ### Varg
 
@@ -421,7 +435,7 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time the team kills one, the next one is stronger. One that leaves alive comes back just as strong: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. It does not dig under the Keep and its claws do not reach the roof. But it throws stones: at whoever runs away from it, aimed at where they will be, and at players on top of the Keep. Those stones hurt everyone up there and damage the Keep badly, so climb down. At most three come in one wave, and usually only one. Its strength grows with the waves, and every time the team kills one, the next one is stronger. One that leaves alive comes back just as strong: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -431,6 +445,8 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 | Time between rolls `check_every` | 30s |  | How often the chance below is rolled |
 | Chance per roll `ambush_chance` | 15% |  | That one comes |
 | Quiet time `quiet_time` | 120s |  | At least this long between two of them |
+| Two in one wave `two_moles` | 12% |  | Chance that a second one may come. Otherwise one is the most |
+| Three in one wave `three_moles` | 3% |  | Chance that even a third one may come. More than three never do |
 | Tunnelling speed `dig_speed` | 9 units |  | Per second. Players run at 6 |
 | Warning `warning_time` | 0.6s |  | The ground rumbles before it bursts out. Step aside to dodge |
 | Burst damage `burst_damage` | 40 |  | To every player too close when it bursts out, before armour |
@@ -439,7 +455,13 @@ A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, s
 | Attacks `ambush_rounds` | 6 |  | Bursts out this many times, then leaves |
 | Enraged below `rage_below` | 50% |  | Of its health. 0 switches it off |
 | Enraged speed `rage_speed` | x1.3 |  | Digs, strikes and bursts out this much faster |
-| Gives up after `wait_alone` | 15s |  | When there is nobody it can reach: everyone is dead or on top of the Keep |
+| Gives up after `wait_alone` | 15s |  | When there is nobody it can reach: everyone is dead |
+| Reach of its stones `stone_range` | 20 units |  | Over walls too. It throws when its claws do not reach |
+| Speed of a stone `stone_speed` | 16 units |  | Per second. Players run at 6 |
+| Time between stones `stone_every` | 1.5s |  | Shorter when enraged |
+| A stone hits within `stone_radius` | 1.6 units |  | Of where it lands |
+| Stone: damage to players `stone_damage` | 25 |  | Before armour. Grows like its bite |
+| Stone: damage to the Keep `stone_keep_damage` | 50 |  | When it aims at players on the roof. Grows like its bite |
 
 ### Rotten food
 

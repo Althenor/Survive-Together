@@ -40,13 +40,7 @@ function DraftCards:Open(choices, timeout, title)
             local card = Card.Card(self.root, info, tostring(i), function() self.on_pick(i) end)
             card:SetPosition((i - (#choices + 1) / 2) * (Card.W + Card.GAP), 0)
             if Draft.CanReject(c) then
-                local button, OnControl = card.button, card.button.OnControl
-                button.OnControl = function(b, control, down)
-                    if control ~= CONTROL_SECONDARY then return OnControl(b, control, down) end
-                    -- A moment later, or the same click would also act on the world behind the closed card
-                    if down then b.inst:DoTaskInTime(0, function() self.on_pick(i, true) end) end
-                    return true
-                end
+                Card.OnRightClick(card, function() self.on_pick(i, true) end)
             end
             if self.plan[c.id] then
                 card.star = card.button:AddChild(Image("images/global_redux.xml", "star_checked.tex"))

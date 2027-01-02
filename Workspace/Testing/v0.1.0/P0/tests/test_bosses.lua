@@ -381,3 +381,68 @@ test("Winona: what her arbalest hits is marked, and a Ballista prefers it and hu
     two.components.health.currenthealth = 0
     near(Overtime.TowerSpeed(0, 0), 1 + trait.overtime_speed); near(Overtime.TowerSpeed(-1, 0), 1)
 end)
+
+test("the Queen's poison: three puddles with every second volley, and it goes on hurting but never kills", function()
+    local shown, puddles, Spawn = Watch(), {}, SpawnPrefab
+    SpawnPrefab = function(name)
+        local e = Body(0, 0)
+        e.prefab, e.Spread = name, function(_, def) eq(def, QUEEN) end
+        puddles[#puddles + 1] = e
+        return e
+    end
+    local ok, err = pcall(function() with_keep(nil, function()
+        local queen = Monster("spiderqueen", 0, 0)
+        local boss = Boss(queen)
+        AllPlayers = {}
+        boss.aim_x, boss.aim_z = 8, 0
+        boss:Spit(); eq(#shown, QUEEN.web_shots); fly(3); eq(#puddles, 0)
+        boss:Spit(); eq(#shown, 2 * QUEEN.web_shots + QUEEN.poison_globs); fly(3); eq(#puddles, 3)
+        local at_z = {}
+        for i, p in ipairs(puddles) do local x, _, z = p.Transform:GetWorldPosition(); near(x, 8); at_z[i] = z end
+        table.sort(at_z); near(at_z[1], -3); near(at_z[2], 0); near(at_z[3], 3)
+        -- Straight into somebody
+        local p = Player(5, 0)
+        boss:SpitPoison(8, 0); fly(3); eq(#puddles, 4); eq(p.components.bastion_hexed:IsPoisoned(), true)
+        local n = 0
+        while p.run do p.run(); n = n + 1 end
+        near(n * 0.5, QUEEN.poison_seconds); near(p.components.health.lost, QUEEN.poison_damage * QUEEN.poison_seconds); eq(p.components.bastion_hexed:IsPoisoned(), false)
+        p.components.health.currenthealth = 3
+        p.components.bastion_hexed:Poison(QUEEN)
+        while p.run do p.run() end
+        eq(p.components.health.currenthealth, 1)
+    end) end)
+    SpawnPrefab = Spawn
+    if not ok then error(err, 0) end
+end)
+
+test("the Queen's spikes: at the three nearest pieces, little to stone, and a player in the way takes one", function()
+    local shown, pads = Watch(), TheWorld.bastion_pads
+    local function Piece(x, z, kind, tier)
+        local e = NewEntity(x, z)
+        e.components.bastion_pad = { pad_type = kind, tier = tier, lost = 0, TakeDamage = function(self, d, by, id) eq(by, nil); eq(id, "queen_spike"); self.lost = self.lost + d end }
+        return e, e.components.bastion_pad
+    end
+    local hay, hay_bp = Piece(8, 0, "WALL", 1)
+    local wood, wood_bp = Piece(8, 6, "GATE", 2)
+    local stone, stone_bp = Piece(8, -6, "TOWER", 3)
+    local more, more_bp = Piece(14, 0, "CITADEL", 1)
+    local far = Piece(40, 0, "WALL", 1)
+    TheWorld.bastion_pads = { far, more, stone, wood, hay }
+    local ok, err = pcall(function() with_keep(nil, function()
+        AllPlayers = {}
+        local queen = Monster("spiderqueen", 0, 0)
+        local boss = Boss(queen)
+        boss.web_in, boss.brood_in, boss.spike_in = 99, 99, 0
+        eq(boss:Update(0.03), true); eq(#shown, 0)
+        for _ = 1, 40 do boss:Update(0.03) end
+        eq(#shown, QUEEN.spike_count); fly(2)
+        near(hay_bp.lost, QUEEN.spike_damage); near(wood_bp.lost, QUEEN.spike_damage); near(stone_bp.lost, QUEEN.spike_damage * QUEEN.spike_stone_share); eq(more_bp.lost, 0)
+        local p = Player(4, 0)
+        boss:Spikes(); fly(2)
+        near(hay_bp.lost, QUEEN.spike_damage); near(wood_bp.lost, 2 * QUEEN.spike_damage); near(p.components.health.lost, QUEEN.spike_player_damage)
+        TheWorld.bastion_pads = { far }
+        boss.busy, boss.spike_in = 0, 0; eq(boss:Update(0.03), false) -- nothing in reach
+    end) end)
+    TheWorld.bastion_pads = pads
+    if not ok then error(err, 0) end
+end)

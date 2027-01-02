@@ -12,6 +12,10 @@ function M.Inside(x, z, margin)
     return cx ~= nil and math.max(math.abs(x - cx), math.abs(z - cz)) < LINE + (margin or 0)
 end
 
+-- Whether this piece of the fortress is built of stone
+local STONE_FROM = { GATE = 3, WALL = 3, TOWER = 3, TREASURY = 3, STORAGE = 3, CITADEL = 4 }
+function M.IsStone(bp) return bp.tier >= (STONE_FROM[bp.pad_type] or 99) end
+
 -- The parts of the way, 0 to 1, at which it enters and leaves the square. nil when it misses it.
 function M.Crossing(x1, z1, x2, z2, margin)
     local cx, cz = TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z

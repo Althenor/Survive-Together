@@ -21,6 +21,10 @@
     "arcane": {
       "name": "Arcane",
       "about": "Lightning, moonlight and holy light"
+    },
+    "poison": {
+      "name": "Poison",
+      "about": "The Spider Queen's puddles"
     }
   },
   "rules": {
@@ -81,6 +85,11 @@
     "rook": { "type": "blunt" },
     "spiderqueen": { "type": "piercing" },
     "warg": { "type": "blade" }
+  },
+  "special_types": {
+    "mole_stone": { "type": "blunt" },
+    "queen_poison": { "type": "poison" },
+    "queen_spike": { "type": "piercing" }
   },
   "character_resists": {
     "wilson": {

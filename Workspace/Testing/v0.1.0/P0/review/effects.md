@@ -16,6 +16,7 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Stunned | Cannot move or attack | In the game with its own numbers, to be moved here later: Screaming Mandrake |
 | Weakened | Takes more damage | In the game with its own numbers, to be moved here later: Weaponized Wet Goop |
 | Webbed | Moves and attacks slower | In the game for players: the Spider Queen's webs. Fire takes it off |
+| Poisoned | Poison damage every second, longer than burning | In the game for players: the Spider Queen's puddles. It never kills, and fire does not take it off |
 | Held | Cannot move until what holds it is destroyed | In the game for monsters and players: the tendrils of The Other Side |
 
 ## How far each weapon pushes

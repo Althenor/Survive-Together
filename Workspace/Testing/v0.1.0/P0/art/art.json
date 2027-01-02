@@ -206,6 +206,14 @@
       "spikes": { "image": "wall_spikes.png", "foot": [130, 150] }
     }
   },
+  "st_queen": {
+    "scale": 1,
+    "anims": {
+      "puddle": { "image": "poison_puddle.png", "foot": [165, 165], "frames": 6, "fps": 7 },
+      "bubbles": { "image": "poison_bubbles.png", "foot": [56, 170], "frames": 8, "fps": 9 },
+      "spike": { "image": "queen_spike.png", "foot": [46, 190] }
+    }
+  },
   "st_cleaning_oil": { "icon": "cleaning_oil.png" },
   "st_studded_collar": { "icon": "studded_collar.png" },
   "st_keep_ring": {

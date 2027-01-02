@@ -1,13 +1,16 @@
 -- scripts/components/bastion_burrower.lua
 -- The Butcher Mole. Tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again.
 -- Nothing can hit it below ground. Above ground it stays in its hole. It also digs into the fortress, and each wall, gate or tower
--- it digs under falls down. It never harms the Keep, and it gives up after a while when there is nobody it can reach.
+-- it digs under falls down. It never digs under the Keep. Whoever its claws do not reach gets stones thrown at them, also on top of
+-- the Keep, which the stones damage. It gives up after a while when everyone is dead.
 -- horde_unit calls Update, so stuns work as on every other enemy.
 
 local RULES = require("defs/enemies").AMBUSH
 local Ambush = require("ambush")
 local Walls = require("walls")
 local Bait = require("bait")
+local Lookout = require("lookout")
+local Shots = require("enemy_shots")
 
 local SOUND = "dontstarve_DLC001/creatures/mole/"
 local BURST_TIME, DIVE_TIME = 0.6, 1.1 -- the animations take 0.93s and 2s and are sped up to this
@@ -119,16 +122,65 @@ function Burrower:Undermine(x, z)
     ShakeAllCameras(CAMERASHAKE.FULL, 0.5, 0.03, 0.6, self.inst, 25)
 end
 
--- Stays on one player until they die or climb the Keep, then takes the nearest other
+-- Stays on one player until they die, then takes the nearest other
 function Burrower:GetTarget()
     local best, best_d
-    for _, player in ipairs(Ambush.Hunted(AllPlayers)) do
+    for _, player in ipairs(Ambush.Living(AllPlayers)) do
         if player == self.target then return player, self:Distance(player) end
         local d = self:Distance(player)
         if best_d == nil or d < best_d then best, best_d = player, d end
     end
     self.target = best
     return best, best_d
+end
+
+-- Where a stone has to land to meet the target, who may be running
+function Burrower:Aim(target)
+    local x, _, z = target.Transform:GetWorldPosition()
+    local mx, _, mz = self.inst.Transform:GetWorldPosition()
+    if Lookout.IsUp(target) then
+        x, _, z = Lookout.Keep().Transform:GetWorldPosition()
+    elseif self.seen == target then
+        local flight = math.sqrt((x - mx) ^ 2 + (z - mz) ^ 2) / RULES.stone_speed
+        x, z = x + self.run_x * flight, z + self.run_z * flight
+    end
+    return x, z, math.min(RULES.stone_range, math.max(0.1, math.sqrt((x - mx) ^ 2 + (z - mz) ^ 2)))
+end
+
+-- How fast the target runs, smoothed over a few steps
+function Burrower:Watch(target, dt)
+    local x, _, z = target.Transform:GetWorldPosition()
+    if self.seen ~= target then self.seen, self.run_x, self.run_z = target, 0, 0
+    elseif dt > 0 then
+        self.run_x = self.run_x * 0.7 + (x - self.seen_x) / dt * 0.3
+        self.run_z = self.run_z * 0.7 + (z - self.seen_z) / dt * 0.3
+    end
+    self.seen_x, self.seen_z = x, z
+end
+
+-- A stone flies over walls, and hits everybody close to where it lands. At the Keep: the Keep itself, and everybody on top.
+function Burrower:Throw(target)
+    local unit, up = self.unit, Lookout.IsUp(target)
+    local x, _, z = self.inst.Transform:GetWorldPosition()
+    local tx, tz, dist = self:Aim(target)
+    local way, stronger = math.max(0.1, math.sqrt((tx - x) ^ 2 + (tz - z) ^ 2)), unit.attack_damage / unit.stats.attack_damage
+    local ux, uz = (tx - x) / way, (tz - z) / way
+    local lx, lz = x + ux * dist, z + uz * dist
+    self.inst:FacePoint(tx, 0, tz)
+    Shots.Fire({ fx = "mole_stone", x = x, z = z, ux = ux, uz = uz, speed = RULES.stone_speed, range = dist, Catches = function() return false end, OnEnd = function()
+        for _, player in ipairs(Ambush.Living(AllPlayers)) do
+            local px, _, pz = player.Transform:GetWorldPosition()
+            if Lookout.IsUp(player) == up and (up or (px - lx) ^ 2 + (pz - lz) ^ 2 <= RULES.stone_radius ^ 2) then
+                unit:Hurt(player, RULES.stone_damage * stronger, "mole_stone")
+            end
+        end
+        local keep = up and Lookout.Keep()
+        if keep then keep.components.bastion_pad:TakeDamage(RULES.stone_keep_damage * stronger, nil, "mole_stone") end
+    end })
+    if up and not self.told then
+        self.told = true
+        if target.components.talker then target.components.talker:Say("It throws stones at the Keep! We must get down!") end
+    end
 end
 
 local UPDATE = {
@@ -148,8 +200,10 @@ local UPDATE = {
         self.unit.moving_forward = true
         local food, food_dist = Bait.Find(self.unit, mx, mz)
         if food and food_dist < 0.7 then return self:Enter("feast") end
-        if food == nil and dist < 0.7 then return self:Enter("warn") end
+        local up = food == nil and Lookout.IsUp(target)
+        if up and Ambush.CanBesiege(mx, mz, dist) or food == nil and not up and dist < 0.7 then return self:Enter("warn") end
         local x, _, z = (food or target).Transform:GetWorldPosition()
+        if up and dist < 6 then x, z = mx + (mx - x) + 0.1, mz + (mz - z) end -- away from the Keep
         if self.time > DIG_LIMIT then
             self.time = 0
             local nx, nz = Ambush.FindLand(x, z, 4, 6, Walls.Inside(x, z))
@@ -176,17 +230,19 @@ local UPDATE = {
     end,
     up = function(self, dt)
         local target, dist = self:GetTarget()
-        local near = target ~= nil and dist <= self.unit.attack_range and not self:Walled(target)
-        self.cooldown, self.lost = self.cooldown - dt, near and 0 or self.lost + dt
+        local near = target ~= nil and not Lookout.IsUp(target) and dist <= self.unit.attack_range and not self:Walled(target)
+        local far = target ~= nil and not near and dist <= RULES.stone_range
+        if target then self:Watch(target, dt) end
+        self.cooldown, self.lost = self.cooldown - dt, (near or far) and 0 or self.lost + dt
         if self.strike then
             self.strike = self.strike - dt
             if self.strike > 0 then return end
             self.strike = nil
-            if near then self.unit:Hurt(target, self.unit.attack_damage) end
+            if near then self.unit:Hurt(target, self.unit.attack_damage) elseif far then self:Throw(target) end
         elseif self.time >= RULES.surface_time or self.lost >= LOST_TIME then
             self:Enter("dive")
-        elseif near and self.cooldown <= 0 then
-            local cd = Ambush.Cooldown(self.unit.attack_cd, self.growth * self:Rage())
+        elseif (near or far) and self.cooldown <= 0 then
+            local cd = near and Ambush.Cooldown(self.unit.attack_cd, self.growth * self:Rage()) or RULES.stone_every / self:Rage()
             self.cooldown, self.strike = cd, STRIKE_DELAY
             self.inst:FacePoint(target.Transform:GetWorldPosition())
             self:Play("action", false, cd)

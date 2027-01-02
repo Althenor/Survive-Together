@@ -666,7 +666,7 @@ A Torch Stand that monsters destroy explodes: 150 damage to every enemy up to 3 
 
 <img src="../art/hearth.png" alt="st_hearth" height="110">
 
-Plans for a hearth in the fort: build it for 75 gold. Players inside the walls then heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food.
+Plans for a hearth in the fort: build it for 50 gold. Players inside the walls then heal 1.0 health every second, and food smoked on it keeps 10 times as long as cooked food.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

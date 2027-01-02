@@ -28,7 +28,7 @@ Worked out from the settings further down; change the numbers there.
 |---|---|---|
 | Wall | None | Enemies and players cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
 | Gate | None | Opens for players who come within 3 units. Enemies cannot pass until it breaks. From level 2, an enemy that bites it takes 15 damage. |
-| Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. It turns 270 degrees and never shoots at the inside of the fortress. | Enemies and players cannot pass until it breaks. |
+| Ballista Spire | Hits the nearest enemy within 18 units: 55 damage every 1.6s at level 1. It shoots within 270 degrees, never back into the fortress. | Enemies and players cannot pass until it breaks. |
 | Bombard Cannon | Hits the nearest enemy within 13 units and everything within 3.2 units of it: 42 damage every 2.0s at level 1. | Enemies and players cannot pass until it breaks. |
 | Arcane Moon Pylon | Hits the nearest enemy within 12 units and jumps on from enemy to enemy, 3 in all: 28 damage to each every 1.4s at level 1. | Enemies and players cannot pass until it breaks. |
 | Blade-Whirl Bastion | Hits the nearest enemy within 6 units and everything within 5.5 units of it: 30 damage every 0.9s at level 1. | Enemies and players cannot pass until it breaks. |
@@ -249,7 +249,7 @@ See [the list](#every-element-at-a-glance) for its effects.
 | Damage `base_damage` | 55 |  | Per hit, before bonuses |
 | Time between attacks `base_cd` | 1.6s |  | Before attack speed bonuses |
 | Range `range` | 18 units |  | One ground tile is 4 units |
-| Turns `fire_arc` | 270 |  | Degrees. The rest is a blind side towards the middle of the fortress; 360 has none |
+| Shooting angle `fire_arc` | 270 |  | Degrees it can shoot in, centred on the outside corner. The tower itself does not move. 360 would be all around |
 | Rebuilding a tower as this type `plan_cost` | 6 log, 2 goldnugget |  | Only a stone Ballista Spire can be rebuilt |
 
 ### Bombard Cannon

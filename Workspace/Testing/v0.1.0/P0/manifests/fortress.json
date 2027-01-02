@@ -84,7 +84,7 @@
     "ballista": {
       "name": "Ballista Spire",
       "level_names": [ "Hay Ballista Spire", "Wooden Ballista Spire", "Stone Ballista Spire" ],
-      "active": "Hits the nearest enemy within {range} units: {base_damage} damage every {base_cd}s at level 1. It turns {fire_arc} degrees and never shoots at the inside of the fortress.",
+      "active": "Hits the nearest enemy within {range} units: {base_damage} damage every {base_cd}s at level 1. It shoots within {fire_arc} degrees, never back into the fortress.",
       "passive": "Enemies and players cannot pass until it breaks.",
       "base_damage": 55,
       "base_cd": 1.6,

@@ -16,7 +16,7 @@
   "base_cd": {"label": "Time between attacks", "kind": "seconds", "text": "Before attack speed bonuses", "min": 0.05, "max": 30},
   "min_cd": {"label": "Fastest possible", "kind": "seconds", "text": "Attack speed cannot go below this", "min": 0.05, "max": 30},
   "speed_per_level": {"label": "Attack speed per level", "kind": "percent", "text": "Added for each level after the first, together with all other attack speed", "min": 0, "max": 2},
-  "fire_arc": {"label": "Turns", "kind": "number", "text": "Degrees. The rest is a blind side towards the middle of the fortress; 360 has none", "min": 10, "max": 360},
+  "fire_arc": {"label": "Shooting angle", "kind": "number", "text": "Degrees it can shoot in, centred on the outside corner. The tower itself does not move. 360 would be all around", "min": 10, "max": 360},
   "range": {"label": "Range", "kind": "units", "text": "One ground tile is 4 units", "min": 0.5, "max": 60},
   "arc_deg": {"label": "Swing width", "kind": "number", "text": "Degrees; 360 would hit all around", "min": 10, "max": 360},
   "pierce": {"label": "Enemies hit per shot", "kind": "number", "text": "The shot stops after this many", "min": 1, "max": 50},

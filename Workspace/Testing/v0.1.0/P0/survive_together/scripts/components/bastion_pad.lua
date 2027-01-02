@@ -345,7 +345,7 @@ function BastionPad:Jump(spec, attack, damage, first, x, z)
     end
 end
 
--- A tower that does not turn all the way round is blind towards the middle of the fortress. Returns a filter for its targets.
+-- A tower with a limited shooting angle does not shoot back into the fortress. Returns a filter for its targets. Its picture never moves.
 function BastionPad:InArc(spec, px, pz)
     local cx, cz = TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z
     if spec.fire_arc == nil or spec.fire_arc >= 360 or cx == nil then return end

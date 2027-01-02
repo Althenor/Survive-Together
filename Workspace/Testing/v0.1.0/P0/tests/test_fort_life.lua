@@ -601,7 +601,7 @@ test("burning walls: fire runs along more than a whole side of hay, only to the 
     WallFire.Draw = draw
 end)
 
-test("ballista: turns 270 degrees, and never shoots at the inside of the fortress", function()
+test("ballista: shoots within 270 degrees, never back into the fortress", function()
     local TOWERS, old_x, old_z = require("defs/fortress").TOWERS, TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z
     TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 100, 50
     eq(TOWERS.ballista.fire_arc, 270)

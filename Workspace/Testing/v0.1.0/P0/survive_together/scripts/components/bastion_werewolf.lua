@@ -4,10 +4,12 @@
 -- At dawn he is himself again. Kills in this form give him back some health and hunger, and being hungry does not weaken him.
 -- Everything in his backpack falls to the ground when he changes.
 -- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint. Either way he has long claws (weapon_pose.lua).
+-- A faint grey glow around him lets him see in the dark. Everybody sees it, but towers and monsters take no notice of it.
 
 local DEF = require("defs/forms").werewolf
 local POWERUPS = require("defs/powerups")
 local SKIN = "wolfgang_wolfman"
+local GLOW = { 0.42, 0.44, 0.48 }
 
 local BastionWerewolf = Class(function(self, inst)
     self.inst = inst
@@ -70,6 +72,14 @@ function BastionWerewolf:Apply()
     local inst = self.inst
     inst.components.locomotor:SetExternalSpeedMultiplier(inst, "bastion_werewolf", self.active and 1 + DEF.speed_bonus or 1)
     inst.components.auto_attacker:SetForm(self.active and DEF or nil)
+    local light = inst.Light -- every player has one; DST itself only uses it for ghosts
+    if light then
+        light:SetRadius(DEF.light_radius)
+        light:SetFalloff(0.6)
+        light:SetIntensity(0.7)
+        light:SetColour(unpack(GLOW))
+        light:Enable(self.active)
+    end
     if inst.components.bastion_berserk then inst.components.bastion_berserk:Refresh() end -- hunger counts again, or no longer
     local x, _, z = inst.Transform:GetWorldPosition()
     SpawnPrefab("weremoose_transform_fx").Transform:SetPosition(x, 0, z)

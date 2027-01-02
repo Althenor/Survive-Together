@@ -245,7 +245,7 @@ return {
     },
     AMBUSH = {
         ambush_from_wave = 2,
-        growth_per_ambush = 0.025,
+        growth_per_kill = 0.025,
         min_attack_cd = 0.4,
         check_every = 30,
         ambush_chance = 0.15,

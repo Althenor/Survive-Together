@@ -83,7 +83,7 @@ function BastionPad:Maintain(repair)
     if not REPAIRED[self.pad_type] then repair = 0 end
     local max_hp, hp = self:ComputeMaxHP(self.tier), self.hp
     if not self.is_destroyed then
-        hp = math.max(1, hp + max_hp - self.max_hp)
+        if self.max_hp > 0 then hp = hp / self.max_hp * max_hp end -- just as damaged as before, whoever comes or leaves
         hp = math.min(max_hp, hp + max_hp * repair)
     end
     if max_hp == self.max_hp and hp == self.hp then return end

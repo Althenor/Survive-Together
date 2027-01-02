@@ -13,6 +13,13 @@ return {
         icon = "beardhair",
         colour = { 0.72, 0.56, 0.38, 1 },
         skin = "wilson_victorian",
+        lobby_title = "The Gentleman Gunslinger",
+        lobby_text = {
+            "Shoots from a distance with the Flintlock Repeater",
+            "Weak at first, so he needs a team around him",
+            "His guns jam less with every team level",
+            "Grows a tougher beard every night he survives",
+        },
     },
     willow = {
         component = "bastion_firestarter",
@@ -29,6 +36,13 @@ return {
         icon = "lighter",
         colour = { 1, 0.45, 0.15, 1 },
         skin = "willow_survivor",
+        lobby_title = "The Volunteer Arsonist",
+        lobby_text = {
+            "Throws fire with the Fire Brigade Whistle, which can burn her too",
+            "Sets enemies ablaze, and burning ones may explode",
+            "Her explosions also hurt teammates and the Fortress",
+            "Fire hardly hurts her, but her backpack is small",
+        },
     },
     wolfgang = {
         calm_after = 6,
@@ -47,6 +61,13 @@ return {
         icon = "dumbbell",
         colour = { 0.85, 0.3, 0.25, 1 },
         skin = "wolfgang_wrestler",
+        lobby_title = "The Hairy Strongman",
+        lobby_text = {
+            "Swings the Sledgehammer, which also mines stone",
+            "Kills and a heavy backpack make him hit harder, but slow him down",
+            "Carries more than anybody else",
+            "Badly hurt at night, he may turn into a werewolf. Keep your distance!",
+        },
     },
     wurt = {
         kills_per_heal = 10,
@@ -61,6 +82,13 @@ return {
         dst_hunger = 200,
         icon = "st_knight_plate",
         colour = { 1, 0.84, 0.3, 1 },
+        lobby_title = "The Merm Paladin",
+        lobby_text = {
+            "Fights up close with the Halberd, which also chops trees",
+            "Starts in a knight's plate and helm",
+            "Kills heal the whole team nearby",
+            "Auras only work in full armour, with the Halberd in hand",
+        },
     },
     winona = {
         component = "bastion_overtime",
@@ -76,5 +104,12 @@ return {
         weak_held = 0.3,
         weak_other = 0.2,
         weak_slowed = 0.1,
+        lobby_title = "The Fortress Engineer",
+        lobby_text = {
+            "Shoots the Factory Arbalest: one heavy bolt goes through several enemies and hits bosses harder",
+            "Towers near her shoot faster",
+            "Ballistas aim at whatever she hits",
+            "Her critical hits are worse for enemies that are held or slowed",
+        },
     },
 }

@@ -271,20 +271,21 @@ Hunts one player at a random time, day or night, and is not part of the waves. V
 | XP per kill `xp` | 80 |  |  |
 | Chance to drop 1 gold `gold_chance` | 100% |  |  |
 
-**Every one that comes is stronger than the last**
+**Every one you kill makes the next one stronger**
 
-Each new Butcher Mole has x1.025 the health, damage and XP of the one before, whether that one was killed or not. The time between its bites is divided by 1.025 each time, but never gets shorter than 0.4 seconds. There is no limit to the rest. Health and damage are also multiplied by the strength of the current wave, which is not in this table.
+After each Butcher Mole the team kills, the next one has x1.025 the health, damage and XP. One that leaves alive comes back just as strong. The time between its bites is divided by 1.025 with each kill, but never gets shorter than 0.4 seconds. There is no limit to the rest. Health and damage are also multiplied by the strength of the current wave, which is not in this table.
 
-| Visit | Stronger | Health | Bite damage | Burst damage | XP | Time between bites | Enraged |
+| Killed so far | Stronger | Health | Bite damage | Burst damage | XP | Time between bites | Enraged |
 |---|---|---|---|---|---|---|---|
-| 1 | x1.000 | 800 | 30 | 40 | 80 | 0.80s | 0.62s |
-| 2 | x1.025 | 820 | 31 | 41 | 82 | 0.78s | 0.60s |
-| 5 | x1.104 | 883 | 33 | 44 | 88 | 0.72s | 0.56s |
-| 10 | x1.249 | 999 | 37 | 50 | 100 | 0.64s | 0.49s |
-| 20 | x1.599 | 1,279 | 48 | 64 | 128 | 0.50s | 0.40s |
-| 30 | x2.046 | 1,637 | 61 | 82 | 164 | 0.40s | 0.40s |
-| 50 | x3.353 | 2,683 | 101 | 134 | 268 | 0.40s | 0.40s |
-| 100 | x11.526 | 9,220 | 346 | 461 | 922 | 0.40s | 0.40s |
+| 0 | x1.000 | 800 | 30 | 40 | 80 | 0.80s | 0.62s |
+| 1 | x1.025 | 820 | 31 | 41 | 82 | 0.78s | 0.60s |
+| 2 | x1.051 | 840 | 32 | 42 | 84 | 0.76s | 0.59s |
+| 5 | x1.131 | 905 | 34 | 45 | 91 | 0.71s | 0.54s |
+| 10 | x1.280 | 1,024 | 38 | 51 | 102 | 0.62s | 0.48s |
+| 20 | x1.639 | 1,311 | 49 | 66 | 131 | 0.49s | 0.40s |
+| 30 | x2.098 | 1,678 | 63 | 84 | 168 | 0.40s | 0.40s |
+| 50 | x3.437 | 2,750 | 103 | 137 | 275 | 0.40s | 0.40s |
+| 100 | x11.814 | 9,451 | 354 | 473 | 945 | 0.40s | 0.40s |
 
 ### Spider Queen
 
@@ -420,13 +421,13 @@ Waves grow in numbers (see Spawning); each monster gets only a little tougher. S
 
 `rules.ambush`
 
-A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
+A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time the team kills one, the next one is stronger. One that leaves alive comes back just as strong: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `ambush_from_wave` | 2 |  | Never comes before this wave |
-| Stronger every time `growth_per_ambush` | 2.5% |  | Health, damage and XP, on top of the time before. The time between bites gets shorter by the same factor |
-| Shortest time between bites `min_attack_cd` | 0.4s |  | However often it came, and enraged too |
+| Stronger after each kill `growth_per_kill` | 2.5% |  | Health, damage and XP of the next one, on top of the kills before. The time between bites gets shorter by the same factor |
+| Shortest time between bites `min_attack_cd` | 0.4s |  | However many were killed, and enraged too |
 | Time between rolls `check_every` | 30s |  | How often the chance below is rolled |
 | Chance per roll `ambush_chance` | 15% |  | That one comes |
 | Quiet time `quiet_time` | 120s |  | At least this long between two of them |

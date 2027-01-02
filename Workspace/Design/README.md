@@ -38,7 +38,7 @@
    - Minute-by-minute **Cycle 1–4 (Waves 1–12) + Endless Mode** spawn tables, Elite ambushes, and Siege Bosses
    - Map objective cadence (Gold/Nitra veins, Charge Shrines, Crock-Forge, Supply Pods)
 
-6. **[06 — Spriter/KTEX Asset Pipeline & Starter Pack 2024–2027 Prestige System](../Backlog/06-asset-pipeline-and-prestige-unlocks.md)**
+6. **[06 — Spriter/KTEX Asset Pipeline & Starter Pack 2024–2027 Prestige System](../Backlog/06-asset-pipeline-and-prestige-unlocks.md)** (frozen; no skin gives stats in the build)
    - Step-by-step **Spriter (`.scml`) → `krane` / `scml.exe` → `ktech` (`.tex`/`.xml`) → `anim/*.zip`** workflow (plus `kleientertainment/ds_mod_tools`)
    - Workshop-compliant **Dual-Track Prestige System** integrating **DST: Starter Packs 2024, 2025, 2026, and 2027** (**Wurt**, **Wanda**, **Wortox**, plus all **16 Character Skin Prestige Variants**) without violating Klei's `TheInventory:CheckOwnership` rules
 
@@ -64,8 +64,10 @@
    - The crossbow against bosses, Winona, ideas for her own cards, and a scoped Flintlock as the first epic card
 
 13. **[13 — Team size and the long run](13-team-and-long-run.md)** (proposal)
-14. **[14 — First epic cards](14-first-epic-cards.md)** (proposal: one for each character, with numbers and drawings)
    - How waves grow with the number of players, and more health for players and fortress with every beaten boss
+
+14. **[14 — First epic cards](14-first-epic-cards.md)** (proposal)
+   - One for each character, with numbers and drawings
 
 ---
 

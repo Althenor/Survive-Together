@@ -211,7 +211,7 @@ test("towers: hay, then wood, then stone without any card; only then the other t
     TheWorld.state.isnight = true; eq((tower:UpgradeTower(player, "bombard")), false)
 end)
 
-test("mole: every time it comes it is 2.5% stronger than the last time", function()
+test("mole: every one that is killed makes the next 2.5% stronger", function()
     local Ambush = require("ambush")
     eq(Ambush.Growth(nil), 1); eq(Ambush.Growth(0), 1)
     eq(math.abs(Ambush.Growth(1) - 1.025) < 1e-9, true); eq(math.abs(Ambush.Growth(10) - 1.025 ^ 10) < 1e-9, true)

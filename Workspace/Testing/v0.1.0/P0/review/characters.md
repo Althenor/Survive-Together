@@ -26,6 +26,8 @@ Hunger is DST's own; health and backpack can be changed further down. A rock wei
 
 Health 150, 250 after 10 nights. Hunger 150. Backpack 20 items.
 
+On the selection screen: **The Gentleman Gunslinger**. Shoots from a distance with the Flintlock Repeater. Weak at first, so he needs a team around him. His guns jam less with every team level. Grows a tougher beard every night he survives.
+
 **Only Wilson:**
 
 | Look | Name | Tier | What it does | How you get it |
@@ -46,6 +48,8 @@ Health 150, 250 after 10 nights. Hunger 150. Backpack 20 items.
 <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="64">
 
 Health 150. Hunger 150. Backpack 15 items.
+
+On the selection screen: **The Volunteer Arsonist**. Throws fire with the Fire Brigade Whistle, which can burn her too. Sets enemies ablaze, and burning ones may explode. Her explosions also hurt teammates and the Fortress. Fire hardly hurts her, but her backpack is small.
 
 **Only Willow:**
 
@@ -68,6 +72,8 @@ Health 150. Hunger 150. Backpack 15 items.
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="64">
 
 Health 250. Hunger 200. Backpack 60 items.
+
+On the selection screen: **The Hairy Strongman**. Swings the Sledgehammer, which also mines stone. Kills and a heavy backpack make him hit harder, but slow him down. Carries more than anybody else. Badly hurt at night, he may turn into a werewolf. Keep your distance.
 
 **Only Wolfgang:**
 
@@ -97,6 +103,8 @@ Health 250. Hunger 200. Backpack 60 items.
 
 Health 200. Hunger 200. Backpack 30 items.
 
+On the selection screen: **The Merm Paladin**. Fights up close with the Halberd, which also chops trees. Starts in a knight's plate and helm. Kills heal the whole team nearby. Auras only work in full armour, with the Halberd in hand.
+
 **Only Wurt:**
 
 | Look | Name | Tier | What it does | How you get it |
@@ -123,6 +131,8 @@ Health 200. Hunger 200. Backpack 30 items.
 <img src="https://dontstarve.wiki.gg/images/thumb/WinonaHead.png/64px-WinonaHead.png?3ee829" alt="head_winona" height="64">
 
 Health 150. Hunger 150. Backpack 20 items.
+
+On the selection screen: **The Fortress Engineer**. Shoots the Factory Arbalest: one heavy bolt goes through several enemies and hits bosses harder. Towers near her shoot faster. Ballistas aim at whatever she hits. Her critical hits are worse for enemies that are held or slowed.
 
 **Only Winona:**
 
@@ -267,6 +277,7 @@ At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% fa
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
 | Damage to teammates `player_damage` | 5 |  | Per hit of the claws or per explosion. Before armour and resistance |
 | Damage to the fortress `fort_damage` | 10 |  | Per hit of the claws or per explosion, to each wall, gate, tower and box, and to the Keep |
+| Light `light_radius` | 7 units |  | How far it shines; one ground tile is 4 units |
 
 ## Starting weapons
 
@@ -286,11 +297,9 @@ At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% fa
 | Wortox `wortox` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
 | Woodie `woodie` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
 | Wonkey `wonkey` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
-| Maxwell `maxwell` | <img src="https://dontstarve.wiki.gg/images/Fire_Staff.png?bd547a" alt="firestaff" height="48"> ember_staff |  |  |
 | Wathgrithr `wathgrithr` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
 | Winona `winona` | <img src="../art/factory_arbalest.png" alt="st_factory_arbalest" height="48"> factory_arbalest |  |  |
 | Wurt `wurt` | <img src="../art/halberd.png" alt="st_halberd" height="48"> halberd |  |  |
-| Wigfrid `wigfrid` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |
 | Walter `walter` | <img src="../art/bow.png" alt="st_bow" height="48"> hunters_longbow |  |  |
 | Wx78 `wx78` | <img src="../art/crossbow.png" alt="st_crossbow" height="48"> crossbow |  |  |
 | Warly `warly` | <img src="../art/knight_sword.png" alt="st_knight_sword" height="48"> iron_broadsword |  |  |

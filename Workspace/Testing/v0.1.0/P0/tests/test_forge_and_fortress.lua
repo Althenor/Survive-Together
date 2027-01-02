@@ -527,6 +527,7 @@ local function Wolf()
     p.SoundEmitter = { PlaySound = function() end }
     p.components.auto_attacker = attacker
     p.components.colouradder = { PushColour = function() end, PopColour = function() end }
+    p.Light = { on = false, SetRadius = function(self, r) self.radius = r end, SetFalloff = function() end, SetIntensity = function() end, SetColour = function() end, Enable = function(self, v) self.on = v end }
     w.wolf = require("components/bastion_werewolf")(p)
     w.wolf.random = function() return w.roll end
     p.components.bastion_werewolf = w.wolf
@@ -545,7 +546,7 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     w.hurt(0.3, 0); eq(wolf.active, false) -- dead
     w.hurt(0.3, 0.2, true); eq(wolf.active, false) -- hunger is not a hit
     w.roll = 0.25; w.hurt(0.3, 0.24); eq(wolf.active, false) -- bad luck
-    w.roll = 0.249; w.hurt(0.24, 0.2); eq(wolf.active, true); eq(p.components.locomotor.bastion_werewolf, 1.6); eq(w.wait, 30)
+    w.roll = 0.249; eq(p.Light.on, false); w.hurt(0.24, 0.2); eq(wolf.active, true); eq(p.Light.on, true); eq(p.Light.radius, 7); eq(p.components.locomotor.bastion_werewolf, 1.6); eq(w.wait, 30)
     friend.components.health = NewHealth()
     AllPlayers = { p, friend }
     w.attacker:OnUpdate(0.1)
@@ -565,7 +566,7 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     for _ = 1, 10 do w.kill() end
     eq(food, 20); eq(healed, 20)
     w.now = 30; w.later()
-    eq(wolf.active, false); eq(p.components.locomotor.bastion_werewolf, 1)
+    eq(wolf.active, false); eq(p.Light.on, false); eq(p.components.locomotor.bastion_werewolf, 1)
     w.attacker:OnUpdate(1); eq(w.shots[#w.shots].id, "sledgehammer"); eq(WeaponWork.Job(p).action, "MINE")
     eq(w.attacker:HoldWeapon("iron_broadsword"), true)
     w.roll = 0; w.hurt(0.3, 0.1); eq(wolf.active, false)
@@ -1034,7 +1035,10 @@ test("respawn: a dead player returns at the Keep after 60 seconds, not before, a
     for _ = 1, 59 do r:Tick() end
     eq(r.left, 1); eq(p.pushed.respawnfromcorpse, nil)
     r:Tick()
-    eq(p.pushed.respawnfromcorpse, true); eq(at[1], 103)
+    eq(p.pushed.respawnfromcorpse, true)
+    local spawn = require("defs/pads").FORTRESS.spawn
+    eq(at[1], 100 + spawn.dx); eq(at[2], 200 + spawn.dz)
+    eq(math.max(math.abs(spawn.dx), math.abs(spawn.dz)) > 3.55, true) -- the turrets reach 3.05 from the middle, and a player is 0.5 wide
     refill(); eq(hunger, 0.5)
     dead = false
     eq(r:Tick(), true); eq(r.left, nil); eq(r:Tick(), false)

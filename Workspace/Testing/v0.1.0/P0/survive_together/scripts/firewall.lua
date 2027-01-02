@@ -46,7 +46,7 @@ function M.Cast(player, copies, x, z, ux, uz, roll)
         end
         for _, at in ipairs({ -half, 0, half }) do Hexed.FireAt(x - uz * at, z + ux * at) end
         if procs:GetPower("friendly_fire_department") <= 0 then
-            local same = damage * TICK * factor * procs:GetDamageFactor("Magic")
+            local same = damage * TICK * factor * procs:GetDamageFactor()
             FriendlyFire.Hit(player, Inside, same, same, "unlicensed_firewall")
         end
         left = left - 1

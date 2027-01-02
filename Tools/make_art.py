@@ -1,6 +1,6 @@
 """Turn the PNG drawings in the sandbox's art/ folder into DST game files. Needs Pillow 12 or newer.
 
-  python Tools/make_art.py                   write anim/<name>.zip and images/<name>.tex + .xml
+  python Tools/make_art.py                   write anim/<name>.zip, images/<name>.tex + .xml, and the mod's own picture
   python Tools/make_art.py --preview a.png   also save a picture read back from the files just written
 """
 import argparse, io, json, math, struct, zipfile
@@ -210,6 +210,17 @@ def make(name, spec, mod):
     print(f"wrote {name}: {len(pictures)} picture{'s' if len(pictures) > 1 else ''} on a {sheet.width}x{sheet.height} sheet")
 
 
+def write_mod_icon(mod):
+    """modinfo.lua names this one; DST shows it in the list of mods."""
+    image = Image.open(BOX / "art/mod_icon.png").convert("RGBA")
+    (mod / "modicon.tex").write_bytes(tex(image))
+    edge = 0.5 / image.width
+    (mod / "modicon.xml").write_text(
+        f'<Atlas><Texture filename="modicon.tex" /><Elements><Element name="modicon.tex" u1="{edge}" u2="{1 - edge}" '
+        f'v1="{edge}" v2="{1 - edge}" /></Elements></Atlas>\n', encoding="ascii", newline="\n")
+    print("wrote the mod's picture")
+
+
 def read_tex(data):
     levels = struct.unpack_from("<I", data, 4)[0] >> 13 & 31
     w, h, _, size = struct.unpack_from("<HHHI", data, 8)
@@ -255,5 +266,6 @@ if __name__ == "__main__":
     for name, spec in art.items():
         make(name, spec, mod)
         one_view(spec)
+    write_mod_icon(mod)
     if args.preview:
         preview(art, mod, args.preview)

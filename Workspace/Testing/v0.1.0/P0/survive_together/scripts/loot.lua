@@ -85,6 +85,7 @@ function M.OnDeath(inst, roll, tier_roll, gift_roll, nugget_roll, own_roll)
         if id and tier == "unique" then TheNet:Announce("A monster dropped something unique: " .. RARITY.DROP_NAMES[id] .. "!") end
         return id
     end
+    TheWorld.st_moles_beaten = (TheWorld.st_moles_beaten or 0) + 1 -- the next one is stronger (ambush.lua)
     local nuggets = M.Nuggets(x, z, nugget_roll)
     local more = nuggets > 0 and string.format(" It also left %d gold nugget%s.", nuggets, nuggets == 1 and "" or "s") or ""
     if roll < LOOT.mole_cards then

@@ -1,10 +1,17 @@
 name = "Survive Together (Dev)"
-description = "Total conversion prototype: Vampire Survivors + DRG: Survivor + Megabonk + Thronefall Castle Defense for DST multiplayer."
+description = [[Gather by day, defend the Fortress by night, together.
+
+Your weapons attack on their own. Level up to pick new weapons, skills and fortress upgrades, build walls and towers, and beat the bosses.
+
+Host a new world with the game mode "Survive Together", without caves.]]
 author = "SurviveTogether"
 version = "0.1.0-dev"
 
 forumthread = ""
 api_version = 10
+
+icon_atlas = "modicon.xml"
+icon = "modicon.tex"
 
 dont_starve_compatible = false
 reign_of_giants_compatible = false

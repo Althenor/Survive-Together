@@ -3,7 +3,7 @@
 local world = TheWorld
 local ax, az = world.bastion_anchor_x, world.bastion_anchor_z
 local bot
-local seen, kills, damage_taken = {}, 0, 0
+local seen, kills, damage_taken, damage_cause = {}, 0, 0, nil
 
 local function say(kind, name, detail) print(string.format("BOT %s %s: %s", kind, name, tostring(detail or ""))) end
 local function check(name, ok, detail) say(ok and "PASS" or "FAIL", name, detail) end
@@ -825,6 +825,11 @@ function steps.mole()
     for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 90, { "horde_enemy" })) do e:Remove() end
     bot.Transform:SetPosition(hx, 0, hz) -- outside: it leaves everyone inside alone
     Sleep(0.3)
+    local quiet, last = GetTime(), damage_taken -- something from the fight before this may still land
+    wait_until(function()
+        if damage_taken ~= last then quiet, last = GetTime(), damage_taken end
+        return GetTime() - quiet > 1
+    end, 10)
     local mole = Ambush.Start(bot, 1)
     check("a mole starts digging", mole ~= nil)
     if mole == nil then return end
@@ -838,7 +843,7 @@ function steps.mole()
     mole.components.health:DoDelta(-50)
     check("nothing can hit it below ground", digger.state == "dig" and not in_grid() and mole.components.health.currenthealth == require("defs/enemies").ENEMIES.butcher_mole.health and mole.AnimState:IsCurrentAnimation("walk_loop"), digger.state)
     local warned = wait_until(function() return digger.state == "warn" end, 8)
-    check("it digs to the player and warns first", warned and damage_taken == before)
+    check("it digs to the player and warns first", warned and damage_taken == before, damage_taken > before and string.format("%.0f damage from %s", damage_taken - before, tostring(damage_cause)) or "")
     mole.components.health:SetMaxHealth(100000)
     wait_until(function() return digger.state == "burst" end, 3)
     local burst = damage_taken - before
@@ -860,8 +865,10 @@ function steps.mole()
     wait_until(function() return digger.state == "up" end, 8)
     check("and enraged when badly hurt", digger.enraged and digger:Rage() > 1)
     bot._bastion_draft = nil
+    local beaten = world.st_moles_beaten or 0
     mole.components.health:SetVal(0)
     Sleep(0.3)
+    check("killing it makes the next one stronger", world.st_moles_beaten == beaten + 1, world.st_moles_beaten)
     local gem = TheSim:FindEntities(hx, 0, hz, 25)
     local found
     for _, e in ipairs(gem) do if e.prefab == "xp_gem" then found = true end end
@@ -900,7 +907,7 @@ function steps.mole()
     check("and it can leave gold nuggets", left == 5 and lying == 5, lying)
     local first, later = Ambush.Start(bot, 1), Ambush.Start(bot, 1, Ambush.Growth(10))
     local u1, u2 = first.components.horde_unit, later.components.horde_unit
-    check("the eleventh mole is x1.28 stronger and worth more XP", later.components.health.maxhealth == 1024 and math.abs(u2.attack_damage / u1.attack_damage - 1.025 ^ 10) < 0.001 and u1.xp_value == 80 and u2.xp_value == 102,
+    check("after ten kills the mole is x1.28 stronger and worth more XP", later.components.health.maxhealth == 1024 and math.abs(u2.attack_damage / u1.attack_damage - 1.025 ^ 10) < 0.001 and u1.xp_value == 80 and u2.xp_value == 102,
         string.format("%d health, %.1f damage, %d XP", later.components.health.maxhealth, u2.attack_damage, u2.xp_value))
     first:Remove()
     later:Remove()
@@ -975,12 +982,18 @@ function steps.mole()
     local gems = world.components.xp_manager
     for _, g in ipairs(gems.gems) do if g:IsValid() then g:Remove() end end
     gems.gems = {}
-    for i = 1, 6 do gems:SpawnGem(hx + i, hz, 1) end
+    local six = {}
+    for i = 1, 6 do six[i] = gems:SpawnGem(hx + i, hz, 1) end
+    local function Left() -- of these six: towers may kill something meanwhile, and that leaves gems too
+        local n = 0
+        for _, g in ipairs(six) do if g:IsValid() then n = n + 1 end end
+        return n
+    end
     Sleep(1)
-    local waiting = #gems.gems
+    local waiting = Left()
     pick({ kind = "gems", id = "gem_card" })
     SPAWNING.day_cap, SPAWNING.dusk_cap = day, dusk
-    check("a card calls every gem on the ground", waiting == 6 and wait_until(function() return #gems.gems == 0 end, 4), #gems.gems .. " left")
+    check("a card calls every gem on the ground", waiting == 6 and wait_until(function() return Left() == 0 end, 4), string.format("%d of 6 left, %d others", Left(), #gems.gems - Left()))
     bot._bastion_draft, bot._bastion_drafts_waiting = nil, nil
 end
 
@@ -1878,6 +1891,24 @@ function steps.werewolf()
     check("everything in his backpack falls to the ground when he changes", pack:GetTotal() == 0 and lying() - before == 50 and math.abs(w.components.proc_engine.rage_bonus - 0.6 * w.components.bastion_berserk:GetRage()) < 0.001, string.format("%d items on the ground, %d left in it, +%.1f%% damage left, strength from kills and work %.1f", lying() - before, pack:GetTotal(), w.components.proc_engine.rage_bonus * 100, w.components.mightiness:GetCurrent()))
     check("badly hurt he becomes The Wolfman, fast and without his weapon", wolf.active and skinner.skin_name == "wolfgang_wolfman" and STRINGS.SKIN_NAMES.wolfgang_wolfman == "The Wolfman"
         and w.components.locomotor:GetRunSpeed() > speed * 1.4 and not shows(w, "st_sledgehammer"), string.format("speed %.1f to %.1f", speed, w.components.locomotor:GetRunSpeed()))
+    local function glow() -- how bright it is, in complete darkness
+        local x, _, z = w.Transform:GetWorldPosition()
+        TheSim:SetAmbientColour(0, 0, 0)
+        local out = {}
+        for i, d in ipairs({ 0, 2, 4, 6, 9 }) do out[i] = TheSim:GetLightAtPoint(x + d, 0, z) end
+        TheSim:SetAmbientColour(1, 1, 1)
+        return out
+    end
+    w.Transform:SetPosition(ax + 60, 0, az) -- far from the light of the Keep
+    Sleep(0.3)
+    local lit = glow()
+    w.Light:Enable(false)
+    Sleep(0.3)
+    local dark = glow()
+    w.Light:Enable(true)
+    w.Transform:SetPosition(ax + 4, 0, az - 4)
+    Sleep(0.2)
+    check("a faint glow around him lights up the dark", lit[1] > dark[1] + 0.1 and lit[3] > dark[3] + 0.03, string.format("at 0, 2, 4, 6 and 9 units: %.2f %.2f %.2f %.2f %.2f, without it %.2f", lit[1], lit[2], lit[3], lit[4], lit[5], dark[1]))
     local function claws() return w.AnimState:GetSymbolOverride("hand") == hash("st_werewolf_claws") end
     check("with long claws on both hands", claws(), tostring(w.AnimState:GetSymbolOverride("hand")))
     local mob = SpawnPrefab("horde_swarmer")
@@ -1932,7 +1963,7 @@ function steps.werewolf()
     hurt()
     check("without the skin he keeps his own look, with claws", wolf.active and claws() and skinner.skin_name == skin, skinner.skin_name)
     wolf:End()
-    check("and loses them again", not claws() and skinner.skin_name == skin)
+    check("and loses them again, and the glow", not w.Light:IsEnabled() and not claws() and skinner.skin_name == skin)
     w:Remove()
     friend:Remove()
 end
@@ -2381,7 +2412,8 @@ function steps.interface()
             Lobby.PatchButton(button)
             buttons[#buttons + 1] = button
             return button
-        end, 108, nil, nil, nil, function(hero) clicked = hero end, { "random" }, 12)
+        end, 108, nil, nil, nil, function(hero) clicked = hero end, { "random" }, 12, require("widgets/redux/characterdetailswidget"))
+        Lobby.PatchDetails(select_screen.selectedportrait)
         CharacterSelect._BuildCharactersList = Build
         local open, shut = {}, 0
         for _, button in ipairs(buttons) do
@@ -2395,6 +2427,12 @@ function steps.interface()
         end
         assert(table.concat(open, " ") == "wilson willow wolfgang winona wurt", "these can be picked: " .. table.concat(open, " "))
         assert(select_screen:GetCharacter() == "wurt", "a dark character took the portrait")
+        local panel = select_screen.selectedportrait
+        assert(not panel.inv.shown and not panel.sanity_status.shown, "DST's starting items or sanity are still there")
+        for who, def in pairs(Lobby.READY) do
+            panel:SetPortrait(who)
+            assert(panel.perks_title:GetString() == def.lobby_title and string.find(panel.perks:GetString(), string.sub(def.lobby_text[1], 1, 20), 1, true), "not our text for " .. who .. ": " .. panel.perks:GetString())
+        end
         return shut .. " are dark"
     end)
     local panels, titles = {}, 0
@@ -3198,6 +3236,9 @@ function steps.save_out()
     check("and picks cards for what the team reached meanwhile", table.concat(w._bastion_drafts_waiting, " ") == "gift_box catch_up catch_up" and w.st_cards_level == level + 3, table.concat(w._bastion_drafts_waiting, " "))
     GetModRPCHandler("SurviveTogether", "RequestBuild")(w)
     check("as soon as their screen is there", w._bastion_draft ~= nil and w._bastion_draft.source == "gift_box" and #w._bastion_drafts_waiting == 2)
+    local open = w._bastion_draft
+    GetModRPCHandler("SurviveTogether", "RequestBuild")(w)
+    check("a screen that says so twice changes nothing", w._bastion_draft == open and #w._bastion_drafts_waiting == 2)
     -- Dead when they left: dead when they come back, and then the usual minute
     w.components.health:DoDelta(-10000)
     Sleep(1)
@@ -3219,7 +3260,7 @@ function steps.save_out()
     -- The world
     world:AddBastionGold(333 - world.bastion_gold)
     world.bastion_level, world.bastion_xp, world.bastion_wave = 4, 5, 7
-    world.st_ambushes, world.st_made, world.st_stage = 6, { bot_made = true }, 1
+    world.st_moles_beaten, world.st_made, world.st_stage = 6, { bot_made = true }, 1
     local wall, gate, tower, keep = find_pad("WALL", 12, 5), find_pad("GATE", 0, 12), find_pad("TOWER", 11, 11), find_pad("CITADEL")
     wall.tier = 2; wall.max_hp = wall:ComputeMaxHP(2); wall.hp = wall.max_hp / 2
     gate:TakeDamage(1000000)
@@ -3250,7 +3291,7 @@ function steps.save_back()
     local state = world.net.components.bastion_state
     check("the run goes on: gold, level, wave and experience", world.bastion_gold == 333 and world.bastion_level == 4 and world.bastion_xp >= 5 and world.bastion_wave == 7 and state:GetWave() == 7 and state:GetGold() == 333,
         string.format("%d gold, level %d, wave %d", world.bastion_gold, world.bastion_level, world.bastion_wave))
-    check("what the team made, and the last stand", world.st_ambushes == 6 and world.st_made ~= nil and world.st_made.bot_made and state:GetStage() == 1)
+    check("what the team made, and the last stand", world.st_moles_beaten == 6 and world.st_made ~= nil and world.st_made.bot_made and state:GetStage() == 1)
     local portal = TheSim:FindFirstEntityWithTag("multiplayer_portal")
     check("the Fortress stands where it was, once", portal:GetDistanceSqToPoint(ax, 0, az - 5) < 0.01 and #TheSim:FindEntities(ax, 0, az, 3, { "bastion_citadel" }) == 1
         and #world.bastion_pads == 1 + #require("defs/pads").FORTRESS.pads, #world.bastion_pads .. " pieces")
@@ -3282,7 +3323,7 @@ world:StartThread(function()
     bot.entity:SetCanSleep(false)
     bot.Transform:SetPosition(ax + 4, 0, az + 4)
     bot.components.health:SetMinHealth(1) -- the bot must survive to finish the list
-    bot:ListenForEvent("healthdelta", function(_, d) if d.amount and d.amount < 0 then damage_taken = damage_taken - d.amount end end)
+    bot:ListenForEvent("healthdelta", function(_, d) if d.amount and d.amount < 0 then damage_taken, damage_cause = damage_taken - d.amount, d.cause end end)
     bot:DoPeriodicTask(0.05, function()
         for _, a in ipairs({ "atk", "dart", "slingshot" }) do if bot.AnimState:IsCurrentAnimation(a) then seen[a] = true end end
     end)

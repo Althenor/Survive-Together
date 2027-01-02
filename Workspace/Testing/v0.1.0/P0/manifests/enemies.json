@@ -283,9 +283,9 @@
     },
     "ambush": {
       "name": "Ambush",
-      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time it comes it is stronger than the last time, whether it was killed or not: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
+      "about": "A Butcher Mole tunnels after one player, rumbles under their feet, bursts out, slashes, dives and comes again. Nothing can hit it below ground. It digs into the fortress too, and every wall, gate or tower it digs under falls down. Only the Keep is safe from it, and whoever stands on top. Its strength grows with the waves, and every time the team kills one, the next one is stronger. One that leaves alive comes back just as strong: see the table at the [Butcher Mole](#butcher-mole). When badly hurt it becomes enraged: it turns redder, digs and strikes faster, and warns for a shorter time.",
       "ambush_from_wave": 2,
-      "growth_per_ambush": 0.025,
+      "growth_per_kill": 0.025,
       "min_attack_cd": 0.4,
       "check_every": 30,
       "ambush_chance": 0.15,

@@ -21,7 +21,7 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "market", "materials", "equipment", "enemies", "wave_plan", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive", "ability", "counter"}  # for the review pages, not for the game
-PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "wave_boss", "aim", "dst_hunger", "own_drop"}
+PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "wave_boss", "aim", "dst_hunger", "own_drop", "lobby_title", "lobby_text"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "silk", "houndstooth", "st_iron", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
 TIERS = ("common", "rare", "unique")  # what cards and drops can be; epic is only for the traits so far
@@ -533,7 +533,7 @@ def character_lists(d, body):
         fits = [skill(k, x) for k, x in skills.items() if x.get("needs") == school and "only" not in x]
         fits += [item(k, x) for k, x in gear.items() if "jam_less_per_level" in x and school == "Gun"]
         head = ["Look", "Name", "Tier", "What it does", "How you get it"]
-        out += [f"### {cap(who)}", "", look("head_" + who, height=64), "", f"Health {health}. Hunger {hunger}. Backpack {items}.", "", f"**Only {cap(who)}:**", ""] + table(head, own)
+        out += [f"### {cap(who)}", "", look("head_" + who, height=64), "", f"Health {health}. Hunger {hunger}. Backpack {items}.", "", f"On the selection screen: **{trait['lobby_title']}**. " + " ".join(line.rstrip(".!") + "." for line in trait["lobby_text"]), "", f"**Only {cap(who)}:**", ""] + table(head, own)
         out += [f"**For anyone, but they need the same kind of weapon as the {weapons[start]['name']} ({school}):**", ""] + table(head, fits)
     return {"characters": out + ["The sections below hold the numbers of the traits and the transformation.", ""]}
 
@@ -720,17 +720,17 @@ def wave_table(d):
 
 
 def mole_growth(d):
-    """What growth_per_ambush does to the Butcher Mole. The same sums are in scripts/ambush.lua."""
+    """What growth_per_kill does to the Butcher Mole. The same sums are in scripts/ambush.lua."""
     m, r = d["enemies"]["enemies"]["butcher_mole"], d["enemies"]["rules"]["ambush"]
-    step, rows = 1 + r["growth_per_ambush"], []
+    step, rows = 1 + r["growth_per_kill"], []
     def cd(faster): return f"{max(r['min_attack_cd'], m['attack_cd'] / faster):.2f}s"
-    for visit in (1, 2, 5, 10, 20, 30, 50, 100):
-        g = step ** (visit - 1)
-        rows.append([str(visit), f"x{g:.3f}", f"{m['health'] * g:,.0f}", f"{m['attack_damage'] * g:.0f}", f"{r['burst_damage'] * g:.0f}", f"{m['xp'] * g:.0f}", cd(g), cd(g * r["rage_speed"])])
-    return ["**Every one that comes is stronger than the last**", "",
-            f"Each new Butcher Mole has x{step:.6g} the health, damage and XP of the one before, whether that one was killed or not. The time between its bites is divided by {step:.6g} each time, but never gets shorter than {r['min_attack_cd']:.6g} seconds. There is no limit to the rest. "
+    for kills in (0, 1, 2, 5, 10, 20, 30, 50, 100):
+        g = step ** kills
+        rows.append([str(kills), f"x{g:.3f}", f"{m['health'] * g:,.0f}", f"{m['attack_damage'] * g:.0f}", f"{r['burst_damage'] * g:.0f}", f"{m['xp'] * g:.0f}", cd(g), cd(g * r["rage_speed"])])
+    return ["**Every one you kill makes the next one stronger**", "",
+            f"After each Butcher Mole the team kills, the next one has x{step:.6g} the health, damage and XP. One that leaves alive comes back just as strong. The time between its bites is divided by {step:.6g} with each kill, but never gets shorter than {r['min_attack_cd']:.6g} seconds. There is no limit to the rest. "
             "Health and damage are also multiplied by the strength of the current wave, which is not in this table.", ""] \
-        + table(["Visit", "Stronger", "Health", "Bite damage", "Burst damage", "XP", "Time between bites", "Enraged"], rows)
+        + table(["Killed so far", "Stronger", "Health", "Bite damage", "Burst damage", "XP", "Time between bites", "Enraged"], rows)
 
 
 def stall_levels(d):
@@ -775,7 +775,7 @@ def wave_plan(box, d):
            f"2. **Length.** Even with saving, {w['goal_waves'] * day / 3600:.0f} hours is long. Halving day and dusk would make it {w['goal_waves'] * (day - (DAY['Day'] + DAY['Dusk']) / 2) / 3600:.0f} hours, but also leaves half the time to gather.",
            f"3. **Numbers stop counting.** At most {alive} monsters are alive at a time. In the last stretches that many arrive within seconds, so more of them change nothing, and strength stops at x{w['max_strength']:.6g}. From about wave 30 on, new kinds of monsters and bosses have to make the waves harder, or strength has to grow further.",
            "4. **Players have to keep growing.** Weapons end at level 5 to 7 and towers at level 3, long before wave 100; only common and rare skills go on stacking. That needs more levels, more cards, or a second round of upgrades.",
-           "5. **The Butcher Mole.** " + "It grows by " + show({"kind": "percent"}, e["rules"]["ambush"]["growth_per_ambush"]) + " every time it comes, without a limit: " + ", ".join(f"x{(1 + e['rules']['ambush']['growth_per_ambush']) ** n:.1f} after {n} visits" for n in (10, 25, 50, 100)) + ".", "",
+           "5. **The Butcher Mole.** " + "It grows by " + show({"kind": "percent"}, e["rules"]["ambush"]["growth_per_kill"]) + " with every one that is killed, without a limit: " + ", ".join(f"x{(1 + e['rules']['ambush']['growth_per_kill']) ** n:.1f} after {n} kills" for n in (10, 25, 50, 100)) + ".", "",
            "# Numbers to change", "", "Starting points only. Before a monster is built, its numbers are measured against what players can deal.", ""]
 
 
@@ -904,7 +904,7 @@ def game_rules(box, d, counts, start):
         "- **New monsters:** " + ", ".join(f"{m['name']} from wave {m['appears_wave']}" for m in later) + f". Together they are {pct(waves['new_share'])} of a night at first and {pct(waves['new_share_max'])} at most.",
         "- **Bosses:** " + " and ".join(f"the {m['name']} at nightfall of wave {m['appears_wave']} ({m['health']:,} health)" for m in bosses) + f", besides the usual monsters, of which only {pct(er['bosses']['boss_others'])} come while a boss lives. A warning comes at dusk: *Horror Night*. **There is no dawn until the boss is dead:** the clock stops just before it, and monsters keep coming. He does not leave when the Keep falls either. He has {pct(er['bosses']['boss_health_more'])} more health for each further player, and every player picks a card when he dies. What each of them does and how to beat it: {L('enemies', 'enemies')}.",
         f"- **Targets:** every second spider heads for the Keep in the middle of the fortress, the others for the players. On the way they turn aside for the treasure box and the storage box. Walls and gates stop them until they break, and neither bites nor melee weapons reach through a standing wall. Arrows, shots and magic fly over it. While a player stands on top of the Keep, every monster goes for the treasure box at once, by day too. From wave {er['fires']['fire_aggro_from_wave']}, a few go for torches and campfires first.",
-        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for materials or gold, or comes back at dawn. Every time a mole comes it is {pct(er['ambush']['growth_per_ambush'])} stronger than the one before, and brings as much more XP. Besides cards or a material, it leaves 1 to {er['loot']['mole_nuggets']} gold nuggets in {pct(er['loot']['mole_nugget_chance'])} of kills. The Keep and those on top of it are safe from it.",
+        f"- **The Butcher Mole** ambushes one player, day or night, from wave {er['ambush']['ambush_from_wave']}. It also digs into the fortress: every wall, gate or tower it digs under falls down. It can be rebuilt at once for materials or gold, or comes back at dawn. Every time the team kills one, the next is {pct(er['ambush']['growth_per_kill'])} stronger and brings as much more XP; one that leaves alive comes back just as strong. Besides cards or a material, it leaves 1 to {er['loot']['mole_nuggets']} gold nuggets in {pct(er['loot']['mole_nugget_chance'])} of kills. The Keep and those on top of it are safe from it.",
         f"- **Crawling Horrors** set hay and wood on fire. A bitten hay wall is gone after {1 / er['wall_fire']['hay_burn']:.3g} seconds, a wooden one after {1 / er['wall_fire']['wood_burn']:.3g}, and the fire spreads: up to {er['wall_fire']['hay_reach']} pieces each way along hay, which lose {pct(er['wall_fire']['hay_spread'])} of their health, but only {er['wall_fire']['wood_reach']} along wood, which loses {pct(er['wall_fire']['wood_spread'])}. The Horror that lit the fire disappears, without experience, gold or drops. Stone does not burn.",
         f"- **Rain** multiplies all fire damage by {d['damage_types']['rules']['rules']['rain_fire']:.3g}, yours and the monsters': fire weapons and skills, the Bombard, burning, campfires and burning walls.",
         f"- **Suspicious Marble** put down outside the walls keeps monsters {f['rules']['suspicious_marble']['fear_radius']} units away: they run from it, attack nothing near it, and go around it. Inside the walls it does nothing. The Butcher Mole is not afraid of it.",

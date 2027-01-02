@@ -43,8 +43,8 @@ function M.FindLand(x, z, min, max, inside_too)
     end
 end
 
--- How much stronger the next one is than the first: every one that came before adds to it. For health, damage and XP
-function M.Growth(before) return (1 + RULES.growth_per_ambush) ^ (before or 0) end
+-- How much stronger the next one is than the first: every one that was killed adds to it (loot.lua counts them). For health, damage and XP
+function M.Growth(beaten) return (1 + RULES.growth_per_kill) ^ (beaten or 0) end
 
 -- Seconds between two bites. faster: how much faster than the first one, from Growth and rage together
 function M.Cooldown(seconds, faster) return math.max(RULES.min_attack_cd, seconds / faster) end

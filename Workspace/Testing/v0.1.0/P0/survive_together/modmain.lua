@@ -32,7 +32,6 @@ local WEAPON_DATA = require("defs/weapons")
 local WEAPON_DEFS = WEAPON_DATA.WEAPONS
 local CHARACTER_STARTERS = WEAPON_DATA.CHARACTER_STARTERS
 local POWERUP_DEFS = require("defs/powerups")
-local PRESTIGE = require("defs/prestige")
 local CardText = require("draft_card_text")
 local AttackFX = require("attack_fx")
 local WeaponPose = require("weapon_pose")
@@ -422,6 +421,11 @@ AddClientModRPCHandler("SurviveTogether", "UnlockState", function(packed)
     p:PushEvent("bastion_unlocks_updated")
 end)
 
+-- The answer to RequestBuild (scripts/say_ready.lua)
+AddClientModRPCHandler("SurviveTogether", "ScreenKnown", function()
+    if GLOBAL.ThePlayer then GLOBAL.ThePlayer._st_screen_known = true end
+end)
+
 AddClientModRPCHandler("SurviveTogether", "DraftState", function(is_open, packed, timeout, title)
     local p = GLOBAL.ThePlayer
     if p == nil then return end
@@ -450,7 +454,7 @@ AddModRPCHandler("SurviveTogether", "RejectDraftChoice", function(player, index)
     if card and Draft.CanReject(card) then ResolveDraft(player, index, false, true) end
 end)
 
--- A client asks once its HUD exists, because anything sent before that is lost
+-- A client asks once its HUD exists, because anything sent before that is lost. It repeats this until the answer arrives.
 AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
     if player ~= nil and player:IsValid() then
         SendBuild(player)
@@ -458,6 +462,7 @@ AddModRPCHandler("SurviveTogether", "RequestBuild", function(player)
         SendBackpack(player)
         SendStorage(player)
         player._st_hud = true
+        if (player.userid or "") ~= "" then GLOBAL.SendModRPCToClient(GLOBAL.GetClientModRPC("SurviveTogether", "ScreenKnown"), player.userid) end
         if player._bastion_draft == nil and #(player._bastion_drafts_waiting or {}) > 0 then StartPlayerDraft(player, table.remove(player._bastion_drafts_waiting, 1)) end
     end
 end)
@@ -542,6 +547,7 @@ end
 if not TheNet:IsDedicated() then
     local Lobby = require("widgets/st_lobby")
     Lobby.PatchList(require("widgets/redux/characterselect"))
+    AddClassPostConstruct("widgets/redux/characterselect", function(self) Lobby.PatchDetails(self.selectedportrait) end)
     AddClassPostConstruct("widgets/redux/characterbutton", Lobby.PatchButton)
     AddClassPostConstruct("widgets/redux/loadoutselect", function(self)
         require("widgets/st_plan").Attach(self)
@@ -590,7 +596,11 @@ if not TheNet:IsDedicated() then
             sanity:Hide()
             sanity.Show = function() end
         end
-        SendModRPCToServer(GetModRPC("SurviveTogether", "RequestBuild"))
+        local owner = self.owner
+        owner._st_screen_known = nil
+        require("say_ready")(self.inst, function()
+            SendModRPCToServer(GetModRPC("SurviveTogether", "RequestBuild"))
+        end, function() return owner._st_screen_known end)
     end)
 
     -- 1/2/3 are also DST's hotkeys for the first inventory slots. While cards are up, or just after a pick,
@@ -936,8 +946,7 @@ local function InitializeBastionArena(world)
         if #players == 0 or GameOver.IsOver() then return end
         calm = calm + AMBUSH.check_every
         if Ambush.Comes(world.bastion_wave, calm) then
-            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)), Ambush.Growth(world.st_ambushes))
-            if world._ambusher then world.st_ambushes = (world.st_ambushes or 0) + 1 end
+            world._ambusher = Ambush.Start(players[math.random(#players)], Waves.Strength(Waves.Progress(world.bastion_wave)), Ambush.Growth(world.st_moles_beaten))
         end
     end)
 end
@@ -995,7 +1004,7 @@ AddPrefabPostInit("world", function(inst)
 end)
 
 --------------------------------------------------------------------------------
--- 5. Player Initialization: Strip Survival Traps & Deferred Prestige Sidegrades
+-- 5. Player Initialization: Strip Survival Traps
 --------------------------------------------------------------------------------
 -- DST reads these for its texts, and sets the health of Wurt from them a moment after the start. Wilson's are left alone,
 -- because every character starts from them.
@@ -1055,21 +1064,16 @@ AddPlayerPostInit(function(inst)
     end
     inst:DoPeriodicTask(0.5, CheckUnlocks)
 
-    -- BUGFIX #7: Defer skinner check 1 tick so lobby skin is fully applied!
+    -- A moment later, when DST has loaded what it saved of this player
     inst:DoTaskInTime(0, function(player)
         if not player:IsValid() then return end
-        local prestige_def = PRESTIGE.ResolveEquippedPrestige(player)
-        local starter = (prestige_def and prestige_def.starter_weapon) or CHARACTER_STARTERS[player.prefab] or "iron_broadsword"
+        local starter = CHARACTER_STARTERS[player.prefab] or "iron_broadsword"
         local back = player.components.bastion_kept:Begin(starter, GLOBAL.TheWorld.bastion_level or GLOBAL.TheWorld.components.bastion_run:Level())
-        if prestige_def and prestige_def.bonuses then
-            PRESTIGE.ApplyPrestigeBonuses(player, prestige_def.bonuses)
-        end
         SendBuild(player)
 
         player:DoTaskInTime(0.6, function(p)
             if p:IsValid() and p.components.talker then
-                local tag = prestige_def and (" [" .. prestige_def.title .. " — " .. (prestige_def.sidegrade_note or "Sidegrade") .. "]") or ""
-                p.components.talker:Say(back and "I am back!" or "Survive Together" .. tag .. ": gather wood and stone, and repair the fortress before night!")
+                p.components.talker:Say(back and "I am back!" or "Survive Together: gather wood and stone, and repair the fortress before night!")
             end
         end)
     end)

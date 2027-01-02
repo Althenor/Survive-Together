@@ -27,5 +27,6 @@ return {
         proc_coeff = 1,
         player_damage = 5,
         fort_damage = 10,
+        light_radius = 7,
     },
 }

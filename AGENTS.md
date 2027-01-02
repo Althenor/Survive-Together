@@ -43,5 +43,6 @@ Steps for work that keeps coming back are in `.claude/skills/`. Read the fitting
 - `AddLevelPreInitAny` runs after the task set is chosen, so it cannot change `task_set`.
 - Without a connected client, entities on a server fall asleep: nothing moves and animations stop. Tests must call `entity:SetCanSleep(false)`.
 - The simulation runs on the server. Clients only see netvars and RPCs.
+- DST loses messages that a client sends while its player is still appearing. Repeat them until the server answers (`scripts/say_ready.lua`). The bot has no real client, so it cannot notice this.
 - DST ignores `Physics:SetVel` on our monsters. Push them with the motor velocity.
 - DST's own character rules still run next to ours: mining, for example, gives Wolfgang strength for a few seconds.

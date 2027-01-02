@@ -74,7 +74,7 @@ In a real fight the crowd catches most shots and webs cost attacks, so expect tw
 2. **Length.** Even with saving, 13 hours is long. Halving day and dusk would make it 8 hours, but also leaves half the time to gather.
 3. **Numbers stop counting.** At most 250 monsters are alive at a time. In the last stretches that many arrive within seconds, so more of them change nothing, and strength stops at x1.3. From about wave 30 on, new kinds of monsters and bosses have to make the waves harder, or strength has to grow further.
 4. **Players have to keep growing.** Weapons end at level 5 to 7 and towers at level 3, long before wave 100; only common and rare skills go on stacking. That needs more levels, more cards, or a second round of upgrades.
-5. **The Butcher Mole.** It grows by 2.5% every time it comes, without a limit: x1.3 after 10 visits, x1.9 after 25 visits, x3.4 after 50 visits, x11.8 after 100 visits.
+5. **The Butcher Mole.** It grows by 2.5% with every one that is killed, without a limit: x1.3 after 10 kills, x1.9 after 25 kills, x3.4 after 50 kills, x11.8 after 100 kills.
 
 # Numbers to change
 

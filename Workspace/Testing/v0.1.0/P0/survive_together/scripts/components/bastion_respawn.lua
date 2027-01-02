@@ -2,6 +2,7 @@
 -- Brings a dead player back at the Fortress after a fixed time. A teammate can still revive them sooner.
 
 local SURVIVAL = require("defs/player").SURVIVAL
+local SPAWN = require("defs/pads").FORTRESS.spawn -- in front of the Keep, like everybody who joins
 
 local BastionRespawn = Class(function(self, inst)
     self.inst = inst
@@ -34,7 +35,7 @@ end
 
 function BastionRespawn:Return()
     if TheWorld.bastion_anchor_x then
-        self.inst.Physics:Teleport(TheWorld.bastion_anchor_x + 3, 0, TheWorld.bastion_anchor_z + 3)
+        self.inst.Physics:Teleport(TheWorld.bastion_anchor_x + SPAWN.dx, 0, TheWorld.bastion_anchor_z + SPAWN.dz)
     end
     self.inst:PushEvent("respawnfromcorpse")
 end

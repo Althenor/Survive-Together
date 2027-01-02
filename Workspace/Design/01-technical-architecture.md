@@ -1,5 +1,7 @@
 # 01 — Technical Architecture
 
+> **Not in the build:** the Prestige idea (skins that give stats). No skin changes any number (TODO-09, closed 2027-01-02).
+
 > **Written before the playtests.** Where this differs from the [conflict tracker](../conflict-tracker.md) or the numbers in the [balance review](../Testing/v0.1.0/P0/review/README.md), those count.
 
 ## 1. Locked Target Platform: *Don't Starve Together* (`322330`)

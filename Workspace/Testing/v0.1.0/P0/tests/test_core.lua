@@ -160,10 +160,25 @@ test("insulation: every part of the fortress gets 15% more health a copy, up to 
         local bp = pad(kind, 1); local base = S[kind].hp[1]
         eq(bp.max_hp, base); bp:TakeDamage(100)
         copies = 2; bp:Maintain(0)
-        near(bp.max_hp, base * 1.3); near(bp.hp, base * 1.3 - 100)
+        local share = 1 - 100 / base
+        near(bp.max_hp, base * 1.3); near(bp.hp, base * 1.3 * share)
         bp:Maintain(0.1)
-        near(bp.hp, (kind == "WALL" or kind == "GATE" or kind == "TOWER") and math.min(base * 1.3, base * 1.43 - 100) or base * 1.3 - 100)
+        near(bp.hp, base * 1.3 * ((kind == "WALL" or kind == "GATE" or kind == "TOWER") and math.min(1, share + 0.1) or share))
     end
+    AllPlayers = had
+end)
+
+test("insulation: a damaged fortress is just as damaged after its owner leaves and comes back, or the world is loaded", function()
+    local had, copies = AllPlayers, 10
+    AllPlayers = { { IsValid = function() return true end, components = { proc_engine = { GetStacks = function(_, id) return id == "beefalo_wool_insulation" and copies or 0 end } } } }
+    local function share(bp) return math.floor(bp.hp / bp.max_hp * 1000 + 0.5) / 1000 end
+    local bp = pad("WALL", 3); bp:TakeDamage(bp.max_hp * 0.8); eq(share(bp), 0.2)
+    local record = bp:Record()
+    copies = 0; bp:Maintain(0); eq(share(bp), 0.2)
+    copies = 10; bp:Maintain(0); eq(share(bp), 0.2)
+    copies = 0 -- loading: the fortress is there before the players
+    local again = pad("WALL", 3); again:Resume(record); eq(share(again), 0.2)
+    copies = 10; again:Maintain(0); eq(share(again), 0.2)
     AllPlayers = had
 end)
 

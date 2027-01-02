@@ -232,6 +232,40 @@ test("character selection: the four ready ones come first, and there is no rando
     eq(table.concat(order, " "), "wilson willow wolfgang wurt winona wendy wx78")
 end)
 
+test("character selection: our own title, text and starting weapon, and nothing of DST's starting items or sanity", function()
+    local Lobby, CHARACTERS = require("widgets/st_lobby"), require("defs/characters")
+    local function Piece()
+        return {
+            shown = true, Hide = function(self) self.shown = false end, GetPosition = function() return { x = 100, y = 25 } end, SetPosition = function(self, x, y) self.x, self.y = x, y end,
+            SetString = function(self, s) self.text = s end, SetMultilineTruncatedString = function(self, s) self.text = s end, GetRegionSize = function() return 300, 100 end,
+        }
+    end
+    local root = { _perks_left = -175, _perks_top = -80, SetPortrait = function(self, who) self.currentcharacter = who; self.perks.text = "DST's" end }
+    for _, name in ipairs({ "inv", "perks", "perks_title", "sanity_status", "health_status", "hunger_status", "survivability", "survivability_title" }) do root[name] = Piece() end
+    root.currentcharacter = "wurt"
+    Lobby.PatchDetails(root)
+    eq(root.inv.shown, false); eq(root.sanity_status.shown, false); eq(root.survivability_title.text, "Starts with")
+    eq(root.survivability.text, "Halberd"); eq(root.perks_title.text, "The Merm Paladin") -- also for the one who was already shown
+    for who, def in pairs(CHARACTERS) do
+        root:SetPortrait(who)
+        eq(root.perks_title.text, def.lobby_title); eq(#def.lobby_text, 4)
+        eq(root.perks.text, "*" .. table.concat(def.lobby_text, "\n*")); eq(root.perks.y, -145) -- right below the title
+        for _, line in ipairs(def.lobby_text) do assert(#line <= 100, who .. ": " .. line) end -- two rows at most
+    end
+    root:SetPortrait("wendy"); eq(root.perks.text, "DST's")
+    Lobby.PatchDetails({}) -- a screen of DST's without these parts
+end)
+
+test("the screen says it is ready until the server answers, because DST loses the first messages", function()
+    local sent, known, tick, stopped = 0, nil, nil, false
+    require("say_ready")({ DoPeriodicTask = function(_, every, fn) eq(every, 1); tick = fn; return { Cancel = function() stopped = true end } end },
+        function() sent = sent + 1 end, function() return known end)
+    eq(sent, 1) -- at once: this one is usually lost
+    tick(); tick(); eq(sent, 3); eq(stopped, false)
+    known = true
+    tick(); eq(sent, 3); eq(stopped, true)
+end)
+
 test("extra cards: one in twenty heals, one in ten brings materials, in the place of a random card; big stacks come later", function()
     local Draft, seed = require("draft"), 1
     local function random() seed = (seed * 16807) % 2147483647; return seed / 2147483647 end

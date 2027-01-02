@@ -18,18 +18,15 @@ local ProcEngine = Class(function(self, inst)
     self.inst = inst
     self.powerups = {} -- [powerup_id] = stack_count
 
-    -- Base offensive stats (modified by Tomes, Powerups, Sidegrade Prestige)
+    -- Base offensive stats (changed by powerups and the Forge)
     self.might_bonus = 0.0
     self.fallen_mult = 1.0 -- below 1 while the fortress has fallen
     self.rage_bonus = 0.0 -- Wolfgang; its own multiplier, so it also lifts every other bonus
-    self.school_bonus = { Sword = 0, Bow = 0, Gun = 0, Magic = 0 }
     self.crit_chance = COMBAT.crit_chance
     self.crit_damage_bonus = COMBAT.crit_damage -- +1.0 = 2.0x on Tier 1 crit
     self.attack_speed_bonus = 0.0
     self.jam_less = 0 -- taken off the chance that a gun jams
     self.claw_bonus, self.claw_rest_less = 0, 0 -- from the Studded Collar
-    self.knockback_bonus = 0.0
-    self.luck_bonus = 0.0
     self.armor = 0 -- from the Forge; same formula as enemy armour
 
     self.mandrake_cd = 0
@@ -147,7 +144,7 @@ end
 
 function ProcEngine:GetKnockbackMultiplier()
     local stacks_boot = self:GetPower("beefalo_boot")
-    return math.max(0.2, 1.0 + self.knockback_bonus + stacks_boot * POWERUPS.beefalo_boot.knockback_per_stack)
+    return math.max(0.2, 1.0 + stacks_boot * POWERUPS.beefalo_boot.knockback_per_stack)
 end
 
 -- id: what it comes from, for its damage type. DST's ordinary fire follows DST's rules.
@@ -193,9 +190,9 @@ function ProcEngine:TryMandrakeShriek()
 end
 
 -- Everything that makes this player's hits stronger, whatever they hit
-function ProcEngine:GetDamageFactor(school)
+function ProcEngine:GetDamageFactor()
     local might = math.max(0.25, 1.0 + self.might_bonus + self:CountCoopBraceletAllies() * POWERUPS.best_friend_bracelets.coop_might_per_ally)
-    return might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult * math.max(0.25, 1.0 + (school and self.school_bonus[school] or 0))
+    return might * (1 + self.rage_bonus) * self:GetClawMultiplier() * self.fallen_mult
 end
 
 -- opts.crit: { tier, factor }, when one roll counts for several targets
@@ -220,7 +217,7 @@ function ProcEngine:DealDamage(target, opts)
     local armor = target.bastion_armor or 0
     local m_armor = 100 / (100 + math.max(0, armor - (opts.armor_pierce or 0)))
 
-    local hit = base_dmg * self:GetDamageFactor(school) * m_elem * m_crit * m_armor
+    local hit = base_dmg * self:GetDamageFactor() * m_elem * m_crit * m_armor
     local final_dmg = math.max(1, math.floor(hit * m_vuln * Damage.EnemyFactor(target, opts.weapon_id) + 0.5))
 
     target.components.health:DoDelta(-final_dmg, nil, opts.weapon_id or "bastion_weapon", false, self.inst, true)
@@ -265,14 +262,13 @@ end
 
 function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     -- Copies of the first three only raise the chance, not the damage
-    local luck_mult = 1.0 + self.luck_bonus
     local child_depth = proc_depth + 1
     local child_coeff = (child_depth >= MAX_PROC_DEPTH) and 0 or (0.25 * proc_coeff)
 
     -- 1. Volt Goat Static Socks: Chain Lightning
     local sock_stacks = self:GetPower("volt_goat_socks")
     if sock_stacks > 0 and target:IsValid() then
-        local p = math.min(1.0, POWERUPS.volt_goat_socks.base_proc_chance * sock_stacks * proc_coeff * luck_mult)
+        local p = math.min(1.0, POWERUPS.volt_goat_socks.base_proc_chance * sock_stacks * proc_coeff)
         if math.random() < p and TheWorld and TheWorld.components.spatial_grid then
             local tx, _, tz = target.Transform:GetWorldPosition()
             local nearby = TheWorld.components.spatial_grid:QueryRadius(tx, tz, POWERUPS.volt_goat_socks.chain_range)
@@ -297,7 +293,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     -- 2. Spontaneous Combustion Muffin: Ember Blast
     local muffin_stacks = self:GetPower("spontaneous_muffin")
     if muffin_stacks > 0 and target:IsValid() then
-        local p = math.min(1.0, POWERUPS.spontaneous_muffin.base_proc_chance * muffin_stacks * proc_coeff * luck_mult)
+        local p = math.min(1.0, POWERUPS.spontaneous_muffin.base_proc_chance * muffin_stacks * proc_coeff)
         if math.random() < p and TheWorld and TheWorld.components.spatial_grid then
             local tx, _, tz = target.Transform:GetWorldPosition()
             local nearby = TheWorld.components.spatial_grid:QueryRadius(tx, tz, POWERUPS.spontaneous_muffin.blast_radius)
@@ -318,7 +314,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     -- 3. Angry Bee in a Mason Jar: Sting + Slow
     local bee_stacks = self:GetPower("angry_bee_jar")
     if bee_stacks > 0 and target:IsValid() then
-        local p = math.min(1.0, POWERUPS.angry_bee_jar.base_proc_chance * bee_stacks * proc_coeff * luck_mult)
+        local p = math.min(1.0, POWERUPS.angry_bee_jar.base_proc_chance * bee_stacks * proc_coeff)
         if math.random() < p then
             self:DealDamage(target, {
                 base_damage = POWERUPS.angry_bee_jar.sting_damage,
@@ -335,7 +331,7 @@ function ProcEngine:TriggerOnHitProcs(target, proc_coeff, proc_depth)
     -- 4. Weaponized Wet Goop: Armor Vulnerability + Slow
     local goop_stacks = self:GetPower("weaponized_wet_goop")
     if goop_stacks > 0 and target:IsValid() then
-        local p = math.min(1.0, POWERUPS.weaponized_wet_goop.base_proc_chance * goop_stacks * proc_coeff * luck_mult)
+        local p = math.min(1.0, POWERUPS.weaponized_wet_goop.base_proc_chance * goop_stacks * proc_coeff)
         if math.random() < p then
             local goop = POWERUPS.weaponized_wet_goop
             target.bastion_vuln = math.min(goop.vuln_max, Damage.Vulnerability(target) + goop.vuln_bonus)

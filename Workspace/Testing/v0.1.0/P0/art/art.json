@@ -332,6 +332,13 @@
   "st_ember": { "icon": "ember.png" },
   "st_torch_bomb": { "icon": "torch_bomb.png" },
   "st_tendrils": { "icon": "other_side.png" },
+  "st_werewolf_claws": {
+    "image": "werewolf_claws.png",
+    "hand": [43, 16],
+    "symbol": "hand",
+    "frames": 20,
+    "no_icon": true
+  },
   "st_permit": { "icon": "permit.png" },
   "st_iron": { "icon": "iron.png" },
   "st_iron_bar": {

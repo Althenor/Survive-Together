@@ -3,7 +3,7 @@
 -- claws, which also hurt teammates and the fortress. Afterwards he needs a rest before it can happen again.
 -- At dawn he is himself again. Kills in this form give him back some health and hunger, and being hungry does not weaken him.
 -- Everything in his backpack falls to the ground when he changes.
--- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint.
+-- He wears The Wolfman if the player owns that skin; without it he keeps his own look with a red tint. Either way he has long claws (weapon_pose.lua).
 
 local DEF = require("defs/forms").werewolf
 local POWERUPS = require("defs/powerups")
@@ -107,7 +107,9 @@ function BastionWerewolf:End()
     self.ready_at = GetTime() + DEF.form_rest
     if self.task then self.task:Cancel() end
     self.task = nil
-    if self.own_skin then self.inst.components.skinner:SetSkinName(self.own_skin, true) end
+    self.inst.AnimState:ClearOverrideSymbol("hand")
+    local skinner = self.inst.components.skinner
+    if skinner then skinner:SetSkinName(self.own_skin or skinner.skin_name or "", true) end -- with the gloves he wore
     self.own_skin = nil
     self.inst.components.colouradder:PopColour("bastion_werewolf")
     self:Apply()

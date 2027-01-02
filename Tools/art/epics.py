@@ -22,20 +22,6 @@ def claw(s,a,b,c,w=13):
     s.fill(ribbon(L,[q+7 for q in W[:-1]]+[1.5]),INK); s.fill(ribbon(L,W[:-1]+[.4]),(214,204,178,255)); s.fill(ribbon(L,W,1),(160,146,118,255)); s.fill(ribbon(L[4:-10],[1,w*.22,w*.22,1]),(246,242,226,255))
 
 
-def paw(mirror=False):
-    """The werewolf's hand. The wrist is at 0,0 and the claws point up."""
-    s=Pen((-74,-222,74,58),201)
-    for a,b,c,w in(((-32,-66),(-54,-126),(-44,-190),13),((-11,-80),(-18,-150),(0,-212),14),((11,-80),(14,-148),(36,-204),14),((31,-66),(42,-120),(64,-168),12)): claw(s,a,b,c,w)
-    claw(s,(-34,-22),(-62,-48),(-66,-92),11)
-    arm=[(-20,-4),(22,-5),(25,24),(31,50),(16,44),(8,54),(-4,45),(-14,54),(-20,44),(-31,49),(-25,22)]
-    s.fill(arm,FUR); s.fill([(8,-5),(22,-5),(25,24),(31,50),(16,44),(8,54),(6,20)],FURD); s.outline(arm,6)
-    hand=[(-36,-14),(-44,-34),(-41,-62),(-34,-74),(-25,-68),(-17,-86),(-5,-88),(1,-78),(8,-88),(20,-84),(24,-70),(34,-74),(41,-60),(40,-30),(30,-6),(0,4),(-22,2)]
-    s.fill(hand,FUR); s.fill([(14,-82),(20,-84),(24,-70),(34,-74),(41,-60),(40,-30),(30,-6),(0,4),(16,-18),(20,-50)],FURD); s.fill([(-37,-58),(-32,-68),(-27,-58),(-31,-34),(-37,-36)],FURL); s.outline(hand,6.2)
-    for x,y in((-14,-76),(7,-76),(25,-64)): s.stroke([(x,y),(x+1,y+24)],3.4,1)
-    for x,y in((-26,-26),(-12,-38),(2,-24),(14,-40),(-16,-10),(6,-8),(-10,18),(4,30),(14,14)): s.stroke([(x,y),(x-3,y+10)],2.2,.6)
-    return s.im.resize((s.w,s.h),Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT) if mirror else s
-
-
 def sword():
     """Arming sword of a templar: short, straight and plain. Made to hold a line, not to win a duel."""
     s=Pen((-62,-232,62,84),211)
@@ -183,7 +169,7 @@ def icon_top():
     return s
 
 
-CONCEPTS = {"wolfgang_claw_left": paw, "wolfgang_claw_right": lambda: paw(True), "wurt_templar_sword": sword, "wurt_templar_shield": shield, "wilson_scoped_flintlock": scoped,
+CONCEPTS = {"wurt_templar_sword": sword, "wurt_templar_shield": shield, "wilson_scoped_flintlock": scoped,
             "winona_mountaintop": launcher, "winona_micro_missile": missile, "willow_ring_of_fire": ring,
             "card_1000_yard_stare": icon_stare, "card_no_fireplace_like_home": icon_hearth, "card_no_way_back": icon_wolf, "card_please_form_a_queue": icon_queue, "card_the_mountaintop": icon_top}
 

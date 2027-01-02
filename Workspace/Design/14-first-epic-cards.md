@@ -1,6 +1,6 @@
 # 14: The first epic card of every character
 
-**Status:** proposal, second version with the owner's changes from 2027-01-02. Nothing here is in the game, and the pictures are concepts. Numbers marked *ours* are starting points to discuss.
+**Status:** proposal, third version with the owner's changes from 2027-01-02. Nothing here is in the game, and the pictures are concepts. Numbers marked *ours* are starting points to discuss.
 
 ## The rules for all five
 
@@ -26,15 +26,14 @@
 - **Price:** closer than **60% of its range (12 units)** he deals **half** the damage. From 12 to 15 units he deals 15% less, and the last 15% disappears towards 20 units. Jams stay.
 - Buy One Bullet, Get Two Free becomes inactive and is no longer offered. Each copy he has turns into **+10% critical chance** (ours), so the epic never destroys earlier choices.
 
-**How far is it from the roof of the Keep?** The gates are 12 units away, the walls 12 to 16, and the corner towers 15.6. What that means depends on how we count the roof's 30% longer reach (20 becomes 26 units):
+**Where the weak zone ends.** The gates are 12 units from the Keep, the walls 12 to 16, and the corner towers 15.6. The owner decided: from the roof, it ends **one tile (4 units) behind the corner towers**.
 
-| Standing | Weak up to | Full damage from |
+| Standing | Half damage up to | Full damage from |
 |---|---|---|
-| On the ground | 12 units | 20 units |
-| On the roof, counted like all guns today (from the gun's own range) | 12 units, **the gates** | 20 units |
-| On the roof, counted from the longer reach | 15.6 units, **the corner towers** | 26 units |
+| On the ground | 12 units (60% of 20) | 20 units |
+| On the roof | 19.6 units, one tile behind the corner towers | 26 units (the roof adds 30% reach) |
 
-We recommend the middle row: it is how guns already work. He is then weak against everything that is inside the fortress, and strong against what is still on its way.
+So from the roof he is for what is still on its way, not for what already stands at the walls. This counts only for this card. For all other guns the roof does not widen the weak zones.
 
 ## Willow: No Fireplace Like Home
 
@@ -43,29 +42,43 @@ We recommend the middle row: it is how guns already work. He is then weak agains
 - The Fire Brigade Whistle no longer shoots. A ring of fire with a radius of **4.5 units** burns everything around her for **60 damage every 0.5 s** (ours).
 - **100% fire resistance:** no fire costs her health, neither her own nor anyone else's.
 - She takes **30% less** of all other damage. Once a night, a deadly hit becomes an explosion (**150 damage, 8 units**) and she stands up with **50% health** (ours).
-- **Price:** no reach, and teammates and the fortress take **50% more damage** from her.
-- **How much is that?** With the ring's full 60 damage, a teammate would be dead in under a second. We suggest the amounts her explosions have today, 5 to a player and 10 to a building, plus the 50%: **15 a second to a teammate and 30 a second to a wall** inside the ring. Friendly Fire Department would still switch it off.
+- **Price:** no reach, and the ring burns teammates for **15 a second** and the fortress for **30 a second** (decided). That is what her explosions do today, plus the owner's 50%. Friendly Fire Department would still switch it off.
 - Each copy of Echoing Fire Alarm widens the ring by **0.5 units** (ours).
 
 ## Wolfgang: No Way Back
 
-![Left claw](concepts/wolfgang_claw_left.png) ![Right claw](concepts/wolfgang_claw_right.png)
+![The claw, as it is in the game](../Testing/v0.1.0/P0/art/werewolf_claws.png)
 
-- From dusk to dawn he is **always** a werewolf, at any health. No chance, no 30 seconds, no rest. **Long claws on both hands** show it.
+- From dusk to dawn he is **always** a werewolf, at any health. No chance, no 30 seconds, no rest.
+- **Long claws on both hands** are already in the game for every werewolf, as the owner asked.
 - Each copy of Anger Mismanagement, Moonlight Savings Time and Full Moon Subscription turns into **+25% claw damage** (ours), because their chance and time no longer matter.
 - **Price, a deep hunger:** he gets hungry **3 times as fast**, by day too. A full stomach lasts about 7 minutes instead of 21. Ten kills as a werewolf restore 10 food, as today, so about **28 kills a minute** keep him from getting hungrier. An empty stomach costs health.
 - At night he has no weapon, tools, storage box or Forge. His claws hurt the fortress **twice as much** (20 a swipe) and teammates as before. His backpack drops at dusk (ours).
-- The claws could also be used for today's werewolf, without the epic card.
+
+**His music** (the owner's idea). While he is a werewolf, the first movement of Mozart's Symphony No. 25 plays in the background. He is called Wolfgang, after all.
+
+| When | What |
+|---|---|
+| Dusk | Starts at **5:13** of the recording and fades in over **2 seconds** |
+| 7:40 | Goes back to 5:13 and plays on. One round is 2:27 |
+| Dawn | Fades out |
+
+- Dusk and night together last 4 minutes in autumn and 5.5 in winter, so the piece starts over once or twice.
+- DST's own fight music should be silent meanwhile, or the two play over each other (ours).
+- Everyone hears DST's music on their own computer. We suggest that **only Wolfgang's player** hears this one (ours).
+- **How:** DST only plays sounds from its own kind of sound file. Klei's Mod Tools have the program that makes it, FMOD Designer. We have not tried it yet: `UNKNOWN`.
+- **The recording stays out of this public repository.** The piece is free to use, but this recording from 2020 belongs to its musicians. Before the mod is published, we need their permission or a recording with a free licence.
 
 ## Wurt: Please Form a Queue
 
 ![Templar Sword](concepts/wurt_templar_sword.png) ![Templar Shield](concepts/wurt_templar_shield.png)
 
 - Every ordinary monster within **12 units** goes for him and leaves walls, boxes and teammates alone. Bosses don't.
-- He walks at **half speed**. While he stands still, he takes **1% less damage for every second**, up to **60%** after a minute. A step resets it, an attack doesn't.
+- He walks at **half speed**. While he stands still, he takes **1% less damage for every second**, up to **60%** after a minute. A step resets it.
+- **In that stance he deals no damage:** he stands behind the shield and does not attack. The sword only strikes while he walks. This is our reading of the owner's answer.
 - A **Templar Sword and Shield** replace the Halberd. The sword is weak on purpose: **18 damage every 1.2 s**, 4.5 units (ours).
 - **The shield** deflects a hit with the same chance as his critical hits. He then takes **0 damage**, and **half of what the hit would have cost** heals a random player, him included, but never the same one twice in a row.
-- **Our advice: cap the deflect chance at 50%.** Critical chance can pass 100% in this game, and then nothing could hurt him any more.
+- **The chance to deflect is at most 50%** (decided), because critical chance can pass 100% in this game.
 - **Alone,** he is the only one to heal, so every second deflected hit heals nobody.
 - Sword and Shield should count as the Halberd for his auras, or the epic would switch those cards off (ours).
 
@@ -89,22 +102,25 @@ Median of 12 random builds, with the weapon at its top level and everything from
 | **Wilson**, 18 units away | out of reach | **306** | out of reach | **514** | out of reach | **1,077** |
 | **Willow** | 126 (610) | **296** (597) | 252 (984) | **380** (674) | 525 (1,279) | 535 (844) |
 | **Wolfgang** | 310 (638) | 334 (530) | 494 (971) | **627** (969) | 772 (1,253) | **1,261** (1,522) |
-| **Wurt** | 152 (897) | 74 (321) | 221 (1,174) | 128 (764) | 392 (1,362) | 244 (1,125) |
+| **Wurt**, while he walks | 152 (897) | 74 (321) | 221 (1,174) | 128 (764) | 392 (1,362) | 244 (1,125) |
 | **Winona** | 293 (130) | **352** (400) | 493 (177) | 472 (**494**) | 816 (417) | 800 (**645**) |
 
 - **Wilson** needs distance. Against a boss next to him he only gains with few cards, and against a crowd he loses most of his damage.
 - **Willow** gains early and against big enemies. Later she pays for the safety: with 20 cards a third less against a crowd.
 - **Wolfgang** gains most with many cards. *Today* is the average of both forms, with the largest share of werewolf time he can reach.
-- **Wurt** deals about half as much to one enemy. His gain, monsters leaving the walls alone, can't be seen here.
+- **Wurt** deals about half as much to one enemy while he walks, and **nothing while he stands still**. His gain, monsters leaving the walls alone, can't be seen here. Alone he could not win a night like this: it is a card for a team, or for a fortress with good towers.
 - **Winona** becomes good against crowds and stays as good against bosses herself. What her towers lose comes on top of that.
 - **Not measured:** the hunger, damage to friends and walls, cards that turn into something else (apart from Wilson's), and all towers.
 
-## What to decide
+## What the owner decided, 2027-01-02
 
-1. Wilson on the roof: weak up to the gates (our advice) or up to the corner towers?
-2. Willow's ring: 15 a second to teammates and 30 to walls, or the full damage?
-3. Wurt: is a 50% cap on deflecting all right?
-4. Should today's werewolf get the long claws already?
+1. Wilson on the roof: weak up to one tile behind the corner towers, for this card only.
+2. Willow's ring: 15 a second to teammates and 30 to walls, the 50% included.
+3. Wurt: deflecting stops at 50%, and he deals no damage while he stands still.
+4. Every werewolf gets the long claws now.
+5. Music for No Way Back: Mozart's Symphony No. 25, from 5:13 to 7:40, all night long.
+
+Still open: which card to build first.
 
 **Cheapest to build first:** Wilson and Wolfgang, which use what is already there. Winona needs a new projectile, Willow a new effect, and Wurt a new rule for what monsters go for.
 

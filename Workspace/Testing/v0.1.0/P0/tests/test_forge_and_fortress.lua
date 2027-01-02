@@ -574,6 +574,19 @@ test("werewolf: each hit below a quarter of his health has a 25% chance; fast, w
     GetTime = w.real
 end)
 
+test("werewolf claws: long claws on both hands, put on again with every swipe, and his own gloves afterwards", function()
+    local w, hand, skins = Wolf(), nil, {}
+    w.p.AnimState.OverrideSymbol = function(_, symbol, build) if symbol == "hand" then hand = build end end
+    w.p.AnimState.ClearOverrideSymbol = function(_, symbol) if symbol == "hand" then hand = nil end end
+    w.p.components.skinner = { skin_name = "wolfgang_wrestler", SetSkinName = function(_, name) skins[#skins + 1] = name; hand = "his gloves" end }
+    w.wolf.OwnsSkin = function() return false end
+    w.attacker:OnUpdate(3); eq(hand, nil)
+    w.hurt(0.3, 0.2); eq(hand, "st_werewolf_claws"); eq(#skins, 0)
+    hand = nil; w.attacker:OnUpdate(0.1); eq(hand, "st_werewolf_claws")
+    w.die(); eq(hand, "his gloves"); eq(skins[1], "wolfgang_wrestler"); eq(#skins, 1)
+    GetTime = w.real
+end)
+
 test("werewolf claws: three swipes half a second apart, then a second of rest that attack speed shortens", function()
     local w = Wolf()
     w.hurt(0.3, 0.2)

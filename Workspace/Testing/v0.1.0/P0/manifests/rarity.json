@@ -278,13 +278,13 @@
     "thousand_yard_stare": {
       "name": "1000 Yard Stare",
       "about": "Puts a scope on the Flintlock Repeater: 8 times the damage, 20 units of reach, always at the biggest enemy.",
-      "note": "Three times slower, one enemy per shot, and half the damage up to 60% of the range (12 units). Each copy of Buy One Bullet, Get Two Free becomes 10% critical chance instead",
+      "note": "Three times slower, one enemy per shot, and half the damage up to 60% of the range: 12 units on the ground, and from the roof of the Keep to one tile behind the corner towers. Each copy of Buy One Bullet, Get Two Free becomes 10% critical chance instead",
       "only": "wilson"
     },
     "no_fireplace_like_home": {
       "name": "No Fireplace Like Home",
       "about": "The whistle stops shooting. A ring of fire burns everything within 4.5 units of you for 60 damage every 0.5 s. Fire never hurts you. 30% less other damage taken, and once a night a deadly hit becomes an explosion and you stand up again.",
-      "note": "No reach at all, and your fire hurts teammates and the fortress 50% more",
+      "note": "No reach at all, and the ring also burns teammates for 15 a second and walls for 30",
       "only": "willow"
     },
     "double_or_nothing": {
@@ -332,8 +332,8 @@
     },
     "please_form_a_queue": {
       "name": "Please Form a Queue",
-      "about": "Every ordinary monster within 12 units goes for you. Standing still, you take 1% less damage each second, up to 60%. A Templar Sword and Shield replace the Halberd: your critical chance is also the chance to deflect a hit, and half of it heals a random player.",
-      "note": "You walk at half speed, one step resets the protection, and the sword is weak",
+      "about": "Every ordinary monster within 12 units goes for you. Standing still, you take 1% less damage each second, up to 60%. A Templar Sword and Shield replace the Halberd: your critical chance, at most 50%, is also the chance to deflect a hit, and half of it heals a random player.",
+      "note": "You do not attack while you stand still, you walk at half speed, one step resets the protection, and the sword is weak",
       "only": "wurt"
     },
     "the_mountaintop": {

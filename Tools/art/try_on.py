@@ -2,6 +2,7 @@
 
   python Tools/art/try_on.py morning_star --out <picture.png>
   python Tools/art/try_on.py halberd bascinet knight_plate --out <picture.png>
+  python Tools/art/try_on.py werewolf_claws --on wolfgang --out <picture.png>
 
 Reads the files that Tools/make_art.py packed, so run that first. Top row: standing. Bottom row: attacking.
 The picture contains Klei's art: look at it, but do not put it in the repo.
@@ -14,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import klei
 from make_art import BOX, strhash
 
-SWING, SHOOT = ("player_attacks", "atk", 3), ("player_actions_blowdart", "dart", 8)
+SWING, SHOOT, PUNCH = ("player_attacks", "atk", 3), ("player_actions_blowdart", "dart", 8), ("player_attacks", "punch", 4)
 SIZE, SCALE = 480, .68
 
 
@@ -39,19 +40,19 @@ def figure(body, worn, file, anim, number, side):
 
 def main():
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    args.add_argument("items", nargs="+"), args.add_argument("--out", type=Path, required=True), args.add_argument("--shoot", action="store_true", help="aim instead of swinging")
+    args.add_argument("items", nargs="+"), args.add_argument("--out", type=Path, required=True), args.add_argument("--shoot", action="store_true", help="aim instead of swinging"), args.add_argument("--on", default="wilson", help="the character, such as wolfgang")
     a = args.parse_args()
     specs, worn = json.loads((BOX / "art/art.json").read_text(encoding="utf-8")), {}
     for item in a.items:
         name = "st_" + item.removeprefix("st_")
         made = klei.build(zipfile.ZipFile(BOX / f"survive_together/anim/{name}.zip"))
-        if "hand" in specs[name]:
+        if "hand" in specs[name] and "symbol" not in specs[name]:
             worn["swap_object"] = (made, name)
         else:
             symbol = specs[name]["symbol"]
             worn["headbase_hat" if name == "st_houndskull" else symbol] = (made, symbol)
-    body, sheet = klei.build(klei.get("wilson")), Image.new("RGBA", (SIZE * 3, SIZE * 2))
-    for y, pose in enumerate((("player_idles", "idle_loop", 0), SHOOT if a.shoot else SWING)):
+    body, sheet = klei.build(klei.get(a.on)), Image.new("RGBA", (SIZE * 3, SIZE * 2))
+    for y, pose in enumerate((("player_idles", "idle_loop", 0), SHOOT if a.shoot else PUNCH if "hand" in worn else SWING)):
         for x, side in enumerate((8, 5, 2)):
             sheet.paste(figure(body, worn, *pose, side), (x * SIZE, y * SIZE))
     sheet.save(a.out)

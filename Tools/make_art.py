@@ -53,7 +53,7 @@ def tex(image):
 def views(spec):
     """[(picture, joint, first frame, number of frames)]. Armour has one picture per side, some of them leaning a little."""
     if "hand" in spec:
-        return [(Image.open(BOX / "art" / spec["image"]).convert("RGBA"), spec["hand"], 0, FRAMES)] + [
+        return [(Image.open(BOX / "art" / spec["image"]).convert("RGBA"), spec["hand"], 0, spec.get("frames", FRAMES))] + [
             (Image.open(BOX / "art" / v["image"]).convert("RGBA"), v["hand"], v["frame"], 1) for v in spec.get("more", [])]
     out = []
     for view in spec["views"]:
@@ -203,6 +203,7 @@ def make(name, spec, mod):
     pictures, symbol, weapon = views(spec), spec.get("symbol", name), "hand" in spec
     sheet, spots = pack([p[0] for p in pictures])
     write_anim(mod, name, anim_bin(name, symbol, *pictures[0][:2], weapon), sheet, build_bin(name, symbol, pictures, sheet, spots))
+    if "no_icon" in spec: return print(f"wrote {name}: no icon")
     small = icon(pictures[0][0], spec.get("icon_cut"), spec.get("icon_squeeze")) if weapon \
         else icon(Image.open(BOX / "art" / spec["icon"]).convert("RGBA"), turn=0)
     write_icon(mod, name, small)

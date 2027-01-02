@@ -22,6 +22,7 @@ To change a drawing, replace the PNG and run `python Tools/make_art.py` (needs P
 | `icon` | Armour only: the PNG used as the inventory icon |
 | `hand` | The point the character holds, in pixels from the top left |
 | `more` | Weapons only: extra pictures for single DST frames. The bow uses one for frame 16, where the string is pulled |
+| `frames`, `no_icon` | Hands only: how many of DST's frames the one drawing serves, and that no icon is made. `symbol` is `hand` |
 | `icon_cut` | Rows of shaft left out of the inventory icon, so the blade stays readable (optional) |
 | `scale` | Buildings only: game units per pixel, compared with DST's own art |
 | `anims` | Buildings only: each look's name, its PNG, and its `foot`: the point that stands on the ground, in pixels from the top left |
@@ -43,6 +44,7 @@ Use only drawings made for this mod, or ones whose licence allows it; note the s
 | `halberd.png` | Drawn for this mod with a script. The idea comes from the Halberd in Don't Starve: Hamlet; no Klei art is used |
 | `bow.png`, `bow_drawn.png`, `arrow.png`, `black_powder_gun.png` | Drawn for this mod with a script; used by the Hunter's Longbow and the Flintlock Repeater |
 | `crossbow.png`, `factory_arbalest.png`, `sledgehammer.png`, `morning_star.png`, `hook_gun.png`, `black_powder_revolver.png`, `fire_brigade_whistle.png`, `cleaning_oil.png`, `studded_collar.png`, `aura_*.png` | Drawn for this mod with a script; the weapons of the same name, the Forge items (only an icon) and the paladin's auras |
+| `werewolf_claws.png` | Drawn for this mod with a script; the werewolf's hand. DST shows the same drawing for both hands, so it replaces the symbol `hand` |
 | `claw_marks.png` | Drawn for this mod with a script; the werewolf's attack |
 | `kiss_heart.png`, `kiss_star.png`, `wall_spikes.png` | Drawn for this mod with a script: the effect of kissing a frog, and the Pop-Up Spikes |
 | `wall_hay_*.png`, `wall_wood_*.png`, `wall_stone_*.png`, `tower_*.png` | Drawn for this mod from simple 3D shapes by `Tools/draw_fort.py`: walls, gates, the four towers, the Ballista also in hay and wood, and their ruins. Change the shapes there, not the PNGs |

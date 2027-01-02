@@ -25,7 +25,7 @@ A picture the owner sends is a direction, not a template: take the idea and the 
 2. Add it to `DRAWINGS` in `draw.py`. Draw it to a temporary folder first: `python Tools/art/draw.py <name> --out <folder>`. Put it next to two or three of our other weapons on a dull green background, large and at icon size, and **look at the picture**. Improve it until it belongs there.
 3. Without `--out` it goes into the sandbox's `art/` folder. Add the entry in `art.json`; `hand` is the point that `draw.py` prints. For a long shaft use `icon_cut`, so the head stays readable.
 4. `python Tools/make_art.py` packs it into the game files.
-5. `python Tools/art/try_on.py <name> --out <temporary folder>/worn.png` shows it on a character from three sides, standing and attacking (`--shoot` for guns and bows). Check the size, the grip, and that the blade points at the enemy and not at the character.
+5. `python Tools/art/try_on.py <name> --out <temporary folder>/worn.png` shows it on a character from three sides, standing and attacking (`--shoot` for guns and bows, `--on wolfgang` for another character). Check the size, the grip, and that the blade points at the enemy and not at the character.
 6. Wire it in: the icon list at the top of `modmain.lua`, `icon` in the manifest, `scripts/weapon_pose.lua`, `scripts/attack_fx.lua` (also its `ANIM_FILES`).
 7. Add the source to the table in `art/README.md`, then `python Tools/build_defs.py` so the review pages show it.
 8. `python Tools/art/draw.py --check` proves that the scripts still draw exactly what is in the repo.

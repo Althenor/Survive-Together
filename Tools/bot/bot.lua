@@ -1539,6 +1539,7 @@ function steps.new_weapons()
         mob.Transform:SetPosition(ax + 4 + reach * far, 0, az - 4)
         Sleep(0.3)
         for _, e in ipairs(TheSim:FindEntities(ax, 0, az, 60, { "horde_enemy" })) do if e ~= mob then e:Remove() end end -- nobody closer
+        mob.Transform:SetPosition(ax + 4 + reach * far, 0, az - 4) -- the last shot was still pushing it
         attacker:FireWeapon(attacker:GetActiveSlot())
     end
     procs.DealDamage = Deal
@@ -1877,6 +1878,8 @@ function steps.werewolf()
     check("everything in his backpack falls to the ground when he changes", pack:GetTotal() == 0 and lying() - before == 50 and math.abs(w.components.proc_engine.rage_bonus - 0.6 * w.components.bastion_berserk:GetRage()) < 0.001, string.format("%d items on the ground, %d left in it, +%.1f%% damage left, strength from kills and work %.1f", lying() - before, pack:GetTotal(), w.components.proc_engine.rage_bonus * 100, w.components.mightiness:GetCurrent()))
     check("badly hurt he becomes The Wolfman, fast and without his weapon", wolf.active and skinner.skin_name == "wolfgang_wolfman" and STRINGS.SKIN_NAMES.wolfgang_wolfman == "The Wolfman"
         and w.components.locomotor:GetRunSpeed() > speed * 1.4 and not shows(w, "st_sledgehammer"), string.format("speed %.1f to %.1f", speed, w.components.locomotor:GetRunSpeed()))
+    local function claws() return w.AnimState:GetSymbolOverride("hand") == hash("st_werewolf_claws") end
+    check("with long claws on both hands", claws(), tostring(w.AnimState:GetSymbolOverride("hand")))
     local mob = SpawnPrefab("horde_swarmer")
     mob.components.health:SetMaxHealth(1000000)
     mob.components.horde_unit:ApplyStun(60)
@@ -1919,7 +1922,7 @@ function steps.werewolf()
     mob:Remove()
     w:StartUpdatingComponent(attacker)
     Sleep(0.3)
-    check("then he is himself again, sledgehammer in hand", skinner.skin_name == skin and shows(w, "st_sledgehammer") and math.abs(w.components.locomotor:GetRunSpeed() - speed) < 0.5)
+    check("then he is himself again, sledgehammer in hand", skinner.skin_name == skin and not claws() and shows(w, "st_sledgehammer") and math.abs(w.components.locomotor:GetRunSpeed() - speed) < 0.5)
     health:SetPercent(0.5)
     hurt()
     check("and needs a rest", not wolf.active)
@@ -1927,7 +1930,9 @@ function steps.werewolf()
     wolf.OwnsSkin = nil
     health:SetPercent(0.5)
     hurt()
-    check("without the skin he keeps his own look", wolf.active and skinner.skin_name == skin, skinner.skin_name)
+    check("without the skin he keeps his own look, with claws", wolf.active and claws() and skinner.skin_name == skin, skinner.skin_name)
+    wolf:End()
+    check("and loses them again", not claws() and skinner.skin_name == skin)
     w:Remove()
     friend:Remove()
 end

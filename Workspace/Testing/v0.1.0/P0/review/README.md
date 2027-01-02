@@ -58,7 +58,6 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Crossbow | 57.7 | 68.1 | 78.5 | 16 | Up to 5 in a line |
 | Hook Gun | 45.0 | 53.1 | 61.2 | 8 | Everything near the target |
 | Black Powder Revolver | 36.4 | 49.3 | 64.3 | 11 | Up to 1 in a line |
-| Flintlock Repeater | 34.7 | 47.0 | 61.3 | 13.5 | Up to 3 in a line |
 | Ballista Spire (tower) | 34.4 | 58.0 | 87.7 | 18 | 1 enemy |
 | Blade-Whirl Bastion (tower) | 33.3 | 56.2 | 85.0 | 6 | Everything near the target |
 | Hunter's Longbow | 30.5 | 36.0 | 41.4 | 15 | Up to 3 in a line |
@@ -73,3 +72,4 @@ One enemy; no criticals. Swings and blasts deal this to each enemy they hit.
 | Ember Fire Staff | 21.8 | 25.7 | 29.7 | 12 | Everything near the target |
 | Bombard Cannon (tower) | 21.0 | 35.4 | 53.5 | 13 | Everything near the target |
 | Arcane Moon Pylon (tower) | 20.0 | 33.8 | 51.0 | 12 | 1 enemy |
+| Flintlock Repeater | 17.3 | 23.5 | 30.6 | 13.5 | Up to 2 in a line |

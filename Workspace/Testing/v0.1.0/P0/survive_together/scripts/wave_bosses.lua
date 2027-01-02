@@ -31,7 +31,7 @@ function M.Mob(id, x, z, index, role)
     local unit = mob.components.horde_unit
     unit.role = role or Waves.Role(id, index or 1)
     unit:SetStrength(Waves.Strength(Waves.Progress(TheWorld.bastion_wave)))
-    unit.goes_for_fires = math.random() < Fires.Chance(TheWorld.bastion_wave)
+    unit.goes_for_fires = Fires.Roll(TheWorld.bastion_wave, math.random())
     return mob
 end
 

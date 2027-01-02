@@ -269,7 +269,7 @@ function HordeUnit:PickTarget()
 
     -- A few would rather put out the lights (waves of defs/enemies.lua FIRES; modmain.lua picks them)
     if self.goes_for_fires then
-        local fire, dist = Fires.Nearest(ux, uz, not is_night and DAY_AGGRO or nil)
+        local fire, dist = Fires.Nearest(ux, uz, not is_night and DAY_AGGRO or nil, self.goes_for_fires ~= true and self.goes_for_fires or nil)
         local fx, _, fz = 0, 0, 0
         if fire then fx, _, fz = fire.Transform:GetWorldPosition() end
         if fire and not Scarecrow.Near(fx, fz) then return fire, dist end

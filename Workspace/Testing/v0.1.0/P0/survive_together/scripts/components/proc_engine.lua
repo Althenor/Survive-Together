@@ -86,14 +86,16 @@ function ProcEngine:GetPower(powerup_id)
     return Rarity.Power(powerup_id, self:GetStacks(powerup_id))
 end
 
--- Shots added to every attack with a weapon of this school, their share of its damage, the degrees between them, and what each
--- one adds to the chance of a jam and takes off the damage to bosses
+-- Shots added to every attack with a weapon of this school, their share of its damage, the degrees between them, what each one
+-- adds to the chance of a jam and takes off the damage to bosses, the chance that one misses, their share of the chance to
+-- trigger on-hit skills, and how much longer each one makes the wait
 function ProcEngine:GetExtraShots(school)
     local def = SPLIT[school]
     local copies = def and self:GetPower(def.id) or 0
     if copies <= 0 then return 0 end
-    return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg, def.extra_jam, def.extra_boss_less,
-        def.miss_from_copy and copies >= def.miss_from_copy and def.miss_chance or 0
+    local extra = def.extra_shots + def.extra_per_copy * (copies - 1)
+    return extra, def.extra_damage, def.spread_deg, def.extra_jam, def.extra_boss_less,
+        def.miss_from_copy and copies >= def.miss_from_copy and def.miss_chance + def.extra_miss * extra or 0, def.extra_trigger, def.extra_slow
 end
 
 -- Wolfgang as a werewolf: everything he does hurts enemies more (1 while he is himself), then swipes in a row, and the

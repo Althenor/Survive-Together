@@ -111,7 +111,7 @@ function Run:Finish()
         if mob then
             local unit = mob.components.horde_unit
             unit:SetStrength(saved.strength)
-            unit.goes_for_fires = saved.fires == true
+            unit.goes_for_fires = saved.fires or false
             mob.components.health:SetCurrentHealth(saved.health)
         end
     end

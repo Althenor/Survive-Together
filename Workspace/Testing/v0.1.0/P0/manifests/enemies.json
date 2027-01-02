@@ -255,10 +255,11 @@
   "rules": {
     "fires": {
       "name": "Going for torches and campfires",
-      "about": "Every monster except the Butcher Mole rolls once, when it arrives. If it goes for fires, it heads for the nearest Torch Stand or Campfire and bites until nothing burns any more, and only then does what the others do. Walls stop it as usual. By day it only notices a fire close to it.",
+      "about": "Every monster except the Butcher Mole rolls once, when it arrives. If it goes for fires, it heads for the nearest Torch Stand or Campfire and bites until nothing burns any more, and only then does what the others do. Torch Stands draw more of them than Campfires: the monsters that come on top of the chance below only look for torches. Walls stop it as usual. By day it only notices a fire close to it.",
       "fire_aggro_from_wave": 2,
       "fire_aggro_per_wave": 0.01,
-      "fire_aggro_max": 0.1
+      "fire_aggro_max": 0.1,
+      "torch_aggro_mult": 2
     },
     "wall_fire": {
       "name": "Burning walls",

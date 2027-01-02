@@ -152,40 +152,54 @@ function steps.gather()
     if axe == nil then return end
     check("the weapon stays visible and in use", attacker.held == "flintlock_repeater" and shows(bot, "st_black_powder_gun"))
     local x, _, z = bot.Transform:GetWorldPosition()
-    local tree = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })[1]
-    if tree == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
-    local kind, axe_seen = tree.prefab, false
-    local felled = wait_until(function()
-        axe_seen = axe_seen or shows(bot, "swap_axe")
-        if not tree:IsValid() or tree:HasTag("stump") then return true end
-        if bot.bufferedaction == nil and bot.sg:HasStateTag("idle") then
-            bot.components.locomotor:PushAction(BufferedAction(bot, tree, ACTIONS.CHOP, axe), true)
+    local trees = TheSim:FindEntities(x, 0, z, 40, { "tree", "CHOP_workable" }, { "INLIMBO", "stump", "burnt" })
+    if trees[1] == nil then return say("INFO", "chop a tree", "no tree within 40 units") end
+    local trouble, kind, felled, axe_seen = "", nil, false, false
+    for i = 1, math.min(3, #trees) do -- a tree or its wood can lie where nobody gets to
+        local tree = trees[i]
+        kind = tree.prefab
+        local tx, _, tz = tree.Transform:GetWorldPosition()
+        for turn = 0, 7 do -- next to it: this is about the axe and the wood, not about finding a way there
+            local px, pz = tx + 2 * math.cos(turn * math.pi / 4), tz + 2 * math.sin(turn * math.pi / 4)
+            if world.Map:IsPassableAtPoint(px, 0, pz) then bot.Transform:SetPosition(px, 0, pz) break end
         end
-    end, 30)
-    check("chop a tree", felled, kind)
-    Sleep(1.5)
-    check("the axe is seen while it chops, then the weapon again", axe_seen and shows(bot, "st_black_powder_gun"))
-    local target, since, blocked = nil, 0, {}
-    wait_until(function()
-        if target and target:IsValid() and not target:HasTag("INLIMBO") and GetTime() - since > 3 then -- something stands in the way: try the next piece
-            blocked[target], target = true, nil
-            bot:ClearBufferedAction()
-            bot.components.locomotor:Stop()
-            return
-        end
-        if bot.bufferedaction ~= nil or not bot.sg:HasStateTag("idle") then return end
-        x, _, z = bot.Transform:GetWorldPosition()
-        for _, e in ipairs(TheSim:FindEntities(x, 0, z, 10, { "_inventoryitem" }, { "INLIMBO" })) do
-            if (e.prefab == "log" or e.prefab == "twigs") and not blocked[e] then -- a small twiggy tree drops no logs
-                if e ~= target then target, since = e, GetTime() end
-                bot.components.locomotor:PushAction(BufferedAction(bot, e, ACTIONS.PICKUP), true)
+        felled = wait_until(function()
+            axe_seen = axe_seen or shows(bot, "swap_axe")
+            if not tree:IsValid() or tree:HasTag("stump") then return true end
+            if bot.bufferedaction == nil and bot.sg:HasStateTag("idle") then
+                bot.components.locomotor:PushAction(BufferedAction(bot, tree, ACTIONS.CHOP, axe), true)
+            end
+        end, 15)
+        if not felled then trouble = trouble .. "; could not fell " .. kind end
+        Sleep(1.5)
+        local target, since, blocked = nil, 0, {}
+        wait_until(function()
+            if target and target:IsValid() and not target:HasTag("INLIMBO") and GetTime() - since > 3 then -- something stands in the way: try the next piece
+                local tx, _, tz = target.Transform:GetWorldPosition()
+                trouble = trouble .. string.format("; gave up on %s %.1f away, state %s, action %s, %s", target.prefab, math.sqrt(bot:GetDistanceSqToInst(target)), tostring(bot.sg.currentstate.name),
+                    tostring(bot.bufferedaction), world.Map:IsPassableAtPoint(tx, 0, tz) and "on land" or "in the water")
+                blocked[target], target = true, nil
+                bot:ClearBufferedAction()
+                bot.components.locomotor:Stop()
                 return
             end
-        end
-        return true
-    end, 15)
+            if bot.bufferedaction ~= nil or not bot.sg:HasStateTag("idle") then return end
+            x, _, z = bot.Transform:GetWorldPosition()
+            for _, e in ipairs(TheSim:FindEntities(x, 0, z, 10, { "_inventoryitem" }, { "INLIMBO" })) do
+                if (e.prefab == "log" or e.prefab == "twigs") and not blocked[e] then -- a small twiggy tree drops no logs
+                    if e ~= target then target, since = e, GetTime() end
+                    bot.components.locomotor:PushAction(BufferedAction(bot, e, ACTIONS.PICKUP), true)
+                    return
+                end
+            end
+            return true
+        end, 15)
+        if in_pack("log") + in_pack("twigs") > 0 then break end
+    end
+    check("chop a tree", felled, kind)
+    check("the axe is seen while it chops, then the weapon again", axe_seen and shows(bot, "st_black_powder_gun"))
     local wood = in_pack("log") + in_pack("twigs")
-    check("picked up wood goes to the backpack", wood > 0 and carried("log") + carried("twigs") == 0, wood .. " logs and twigs")
+    check("picked up wood goes to the backpack", wood > 0 and carried("log") + carried("twigs") == 0, wood .. " logs and twigs" .. trouble)
 end
 
 function steps.backpack()
@@ -1605,7 +1619,7 @@ function steps.new_weapons()
                 attacker:FireWeapon(attacker.slots[1])
                 if next(hit) then break end
             end
-            check("one bullet goes through three enemies and stops", hit[line[1]] and hit[line[2]] and hit[line[3]] and not hit[line[4]])
+            check("one bullet goes through two enemies and stops", hit[line[1]] and hit[line[2]] and not hit[line[3]] and not hit[line[4]])
             for _, mob in ipairs(line) do mob:Remove() end
         end
         w:Remove()
@@ -1663,7 +1677,7 @@ function steps.new_weapons()
     attacker:Hit(mole, WEAPONS.black_powder_revolver, 100)
     hits[2] = 100 * attacker:CloseRange(WEAPONS.black_powder_revolver, mole)
     procs.DealDamage = Deal
-    check("extra bullets make guns weaker against the Butcher Mole", math.abs(hits[1] / hits[2] - 0.9) < 0.001, string.format("%.1f instead of %.1f", hits[1], hits[2]))
+    check("extra bullets make guns weaker against the Butcher Mole", math.abs(hits[1] / hits[2] - 0.8) < 0.001, string.format("%.1f instead of %.1f", hits[1], hits[2]))
     mole:Remove()
     procs:AddPowerup("bonus_bullets", 2)
     local volley, loud = {}, TheWorld.QueueBastionAttack
@@ -1683,7 +1697,7 @@ function steps.new_weapons()
     attacker.random = function() return 0 end
     local hp, _, lost = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
     world.bastion_level = level
-    check("a gun can jam, and then hits nothing", lost == 1 and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
+    check("a gun can jam, and then hits nothing", lost == 2 and #shots == 1 and shots[1] == "gun_jam" and mob.components.health.currenthealth == hp)
     attacker.random = math.random
     w:Remove()
     for who, share in pairs({ wilson = 1, willow = 0.1 }) do
@@ -2979,9 +2993,12 @@ function steps.climb()
     world.QueueBastionAttack = function(self, id, ...) shots[id] = (shots[id] or 0) + 1; return Queue(self, id, ...) end
     for _, id in ipairs({ "flintlock_repeater", "iron_broadsword" }) do attacker:AddWeapon(id) end
     attacker:HoldWeapon("flintlock_repeater")
+    local random = attacker.random
+    attacker.random = function() return 1 end -- a jam on the first shot would take longer than the wait below
     local bx, _, bz = bot.Transform:GetWorldPosition()
     local mob = dummy("horde_swarmer", bx + WEAPONS.flintlock_repeater.range * 1.15, bz, 60)
     Sleep(3)
+    attacker.random = random
     local far = shots.flintlock_repeater or 0
     mob.Transform:SetPosition(ax + 3.5, 0, az)
     attacker:HoldWeapon("iron_broadsword")

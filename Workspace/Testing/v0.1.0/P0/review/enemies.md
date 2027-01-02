@@ -20,29 +20,29 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 
 At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.
 
-| Wave | Monsters every 1.8s | Numbers | Strength of each | New monsters | Go for torches and campfires | Who comes, and how strong |
+| Wave | Monsters every 1.8s | Numbers | Strength of each | New monsters | Go for Torch Stands, Campfires | Who comes, and how strong |
 |---|---|---|---|---|---|---|
 | 1 | 5 | x1.53 | x1.01 | None | None | Spider 45 health, 8 damage |
-| 2 | 7 | x2.14 | x1.02 | None | 1% | Spider 46 health, 8 damage |
-| 3 | 9 | x2.74 | x1.03 | 5% | 2% | Spider 46 health, 8 damage; Spider Warrior 93 health, 12 damage |
-| 4 | 11 | x3.35 | x1.04 | 6% | 3% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage; Crawling Horror 145 health, 15 damage |
-| 5 | 13 | x3.95 | x1.05 | 8% | 4% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage; Crawling Horror 147 health, 15 damage |
-| 6 | 15 | x4.56 | x1.06 | 9% | 5% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage; Crawling Horror 148 health, 15 damage |
-| 7 | 17 | x5.17 | x1.07 | 10% | 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage; Crawling Horror 150 health, 15 damage |
-| 8 | 19 | x5.77 | x1.08 | 11% | 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage; Crawling Horror 151 health, 15 damage |
-| 9 | 21 | x6.38 | x1.09 | 12% | 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage; Crawling Horror 152 health, 15 damage |
-| 10 | 23 | x6.98 | x1.10 | 14% | 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage; **boss: Spider Queen**, 8,000 health |
-| 11 | 25 | x7.59 | x1.11 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage; Spitter 122 health, 11 damage |
-| 12 | 27 | x8.20 | x1.12 | 15% | 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage; Spitter 123 health, 11 damage |
-| 13 | 29 | x8.80 | x1.13 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 395 health, 28 damage; Crawling Horror 158 health, 16 damage; Spitter 124 health, 11 damage |
-| 14 | 31 | x9.41 | x1.14 | 15% | 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 399 health, 28 damage; Crawling Horror 159 health, 16 damage; Spitter 125 health, 11 damage; Cave Spider 182 health, 14 damage |
-| 15 | 33 | x10.02 | x1.15 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 103 health, 14 damage; Hound 69 health, 11 damage; Clockwork Knight 402 health, 29 damage; Crawling Horror 161 health, 16 damage; Spitter 126 health, 11 damage; Cave Spider 184 health, 14 damage |
-| 16 | 35 | x10.62 | x1.16 | 15% | 10% | Spider 52 health, 9 damage; Spider Warrior 104 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 406 health, 29 damage; Crawling Horror 162 health, 16 damage; Spitter 127 health, 12 damage; Cave Spider 185 health, 14 damage; Red Hound 139 health, 19 damage; Clockwork Rook 695 health, 41 damage |
-| 17 | 37 | x11.23 | x1.17 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 105 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 409 health, 29 damage; Crawling Horror 164 health, 16 damage; Spitter 129 health, 12 damage; Cave Spider 187 health, 14 damage; Red Hound 140 health, 19 damage; Clockwork Rook 701 health, 41 damage |
-| 18 | 39 | x11.83 | x1.18 | 15% | 10% | Spider 53 health, 9 damage; Spider Warrior 106 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 413 health, 29 damage; Crawling Horror 165 health, 17 damage; Spitter 130 health, 12 damage; Cave Spider 189 health, 14 damage; Red Hound 141 health, 19 damage; Clockwork Rook 707 health, 41 damage |
-| 19 | 41 | x12.44 | x1.19 | 15% | 10% | Spider 53 health, 10 damage; Spider Warrior 107 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 416 health, 30 damage; Crawling Horror 166 health, 17 damage; Spitter 131 health, 12 damage; Cave Spider 190 health, 14 damage; Red Hound 143 health, 19 damage; Clockwork Rook 713 health, 42 damage |
-| 20 | 43 | x13.05 | x1.20 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 108 health, 14 damage; Hound 72 health, 12 damage; Clockwork Knight 420 health, 30 damage; Crawling Horror 168 health, 17 damage; Spitter 132 health, 12 damage; Cave Spider 192 health, 14 damage; Red Hound 144 health, 19 damage; Clockwork Rook 719 health, 42 damage; **boss: Varg**, 8,000 health |
-| 21 | 45 | x13.65 | x1.21 | 15% | 10% | Spider 54 health, 10 damage; Spider Warrior 109 health, 15 damage; Hound 73 health, 12 damage; Clockwork Knight 423 health, 30 damage; Crawling Horror 169 health, 17 damage; Spitter 133 health, 12 damage; Cave Spider 193 health, 15 damage; Red Hound 145 health, 19 damage; Clockwork Rook 725 health, 42 damage |
+| 2 | 7 | x2.14 | x1.02 | None | 2%, 1% | Spider 46 health, 8 damage |
+| 3 | 9 | x2.74 | x1.03 | 5% | 4%, 2% | Spider 46 health, 8 damage; Spider Warrior 93 health, 12 damage |
+| 4 | 11 | x3.35 | x1.04 | 6% | 6%, 3% | Spider 47 health, 8 damage; Spider Warrior 93 health, 12 damage; Crawling Horror 145 health, 15 damage |
+| 5 | 13 | x3.95 | x1.05 | 8% | 8%, 4% | Spider 47 health, 8 damage; Spider Warrior 94 health, 13 damage; Hound 63 health, 10 damage; Crawling Horror 147 health, 15 damage |
+| 6 | 15 | x4.56 | x1.06 | 9% | 10%, 5% | Spider 48 health, 8 damage; Spider Warrior 95 health, 13 damage; Hound 64 health, 11 damage; Crawling Horror 148 health, 15 damage |
+| 7 | 17 | x5.17 | x1.07 | 10% | 12%, 6% | Spider 48 health, 9 damage; Spider Warrior 96 health, 13 damage; Hound 64 health, 11 damage; Clockwork Knight 374 health, 27 damage; Crawling Horror 150 health, 15 damage |
+| 8 | 19 | x5.77 | x1.08 | 11% | 14%, 7% | Spider 49 health, 9 damage; Spider Warrior 97 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 378 health, 27 damage; Crawling Horror 151 health, 15 damage |
+| 9 | 21 | x6.38 | x1.09 | 12% | 16%, 8% | Spider 49 health, 9 damage; Spider Warrior 98 health, 13 damage; Hound 65 health, 11 damage; Clockwork Knight 381 health, 27 damage; Crawling Horror 152 health, 15 damage |
+| 10 | 23 | x6.98 | x1.10 | 14% | 18%, 9% | Spider 49 health, 9 damage; Spider Warrior 99 health, 13 damage; Hound 66 health, 11 damage; Clockwork Knight 385 health, 27 damage; Crawling Horror 154 health, 15 damage; **boss: Spider Queen**, 8,000 health |
+| 11 | 25 | x7.59 | x1.11 | 15% | 20%, 10% | Spider 50 health, 9 damage; Spider Warrior 100 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 388 health, 28 damage; Crawling Horror 155 health, 16 damage; Spitter 122 health, 11 damage |
+| 12 | 27 | x8.20 | x1.12 | 15% | 20%, 10% | Spider 50 health, 9 damage; Spider Warrior 101 health, 13 damage; Hound 67 health, 11 damage; Clockwork Knight 392 health, 28 damage; Crawling Horror 157 health, 16 damage; Spitter 123 health, 11 damage |
+| 13 | 29 | x8.80 | x1.13 | 15% | 20%, 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 395 health, 28 damage; Crawling Horror 158 health, 16 damage; Spitter 124 health, 11 damage |
+| 14 | 31 | x9.41 | x1.14 | 15% | 20%, 10% | Spider 51 health, 9 damage; Spider Warrior 102 health, 14 damage; Hound 68 health, 11 damage; Clockwork Knight 399 health, 28 damage; Crawling Horror 159 health, 16 damage; Spitter 125 health, 11 damage; Cave Spider 182 health, 14 damage |
+| 15 | 33 | x10.02 | x1.15 | 15% | 20%, 10% | Spider 52 health, 9 damage; Spider Warrior 103 health, 14 damage; Hound 69 health, 11 damage; Clockwork Knight 402 health, 29 damage; Crawling Horror 161 health, 16 damage; Spitter 126 health, 11 damage; Cave Spider 184 health, 14 damage |
+| 16 | 35 | x10.62 | x1.16 | 15% | 20%, 10% | Spider 52 health, 9 damage; Spider Warrior 104 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 406 health, 29 damage; Crawling Horror 162 health, 16 damage; Spitter 127 health, 12 damage; Cave Spider 185 health, 14 damage; Red Hound 139 health, 19 damage; Clockwork Rook 695 health, 41 damage |
+| 17 | 37 | x11.23 | x1.17 | 15% | 20%, 10% | Spider 53 health, 9 damage; Spider Warrior 105 health, 14 damage; Hound 70 health, 12 damage; Clockwork Knight 409 health, 29 damage; Crawling Horror 164 health, 16 damage; Spitter 129 health, 12 damage; Cave Spider 187 health, 14 damage; Red Hound 140 health, 19 damage; Clockwork Rook 701 health, 41 damage |
+| 18 | 39 | x11.83 | x1.18 | 15% | 20%, 10% | Spider 53 health, 9 damage; Spider Warrior 106 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 413 health, 29 damage; Crawling Horror 165 health, 17 damage; Spitter 130 health, 12 damage; Cave Spider 189 health, 14 damage; Red Hound 141 health, 19 damage; Clockwork Rook 707 health, 41 damage |
+| 19 | 41 | x12.44 | x1.19 | 15% | 20%, 10% | Spider 53 health, 10 damage; Spider Warrior 107 health, 14 damage; Hound 71 health, 12 damage; Clockwork Knight 416 health, 30 damage; Crawling Horror 166 health, 17 damage; Spitter 131 health, 12 damage; Cave Spider 190 health, 14 damage; Red Hound 143 health, 19 damage; Clockwork Rook 713 health, 42 damage |
+| 20 | 43 | x13.05 | x1.20 | 15% | 20%, 10% | Spider 54 health, 10 damage; Spider Warrior 108 health, 14 damage; Hound 72 health, 12 damage; Clockwork Knight 420 health, 30 damage; Crawling Horror 168 health, 17 damage; Spitter 132 health, 12 damage; Cave Spider 192 health, 14 damage; Red Hound 144 health, 19 damage; Clockwork Rook 719 health, 42 damage; **boss: Varg**, 8,000 health |
+| 21 | 45 | x13.65 | x1.21 | 15% | 20%, 10% | Spider 54 health, 10 damage; Spider Warrior 109 health, 15 damage; Hound 73 health, 12 damage; Clockwork Knight 423 health, 30 damage; Crawling Horror 169 health, 17 damage; Spitter 133 health, 12 damage; Cave Spider 193 health, 15 damage; Red Hound 145 health, 19 damage; Clockwork Rook 725 health, 42 damage |
 
 ### Spider
 
@@ -374,13 +374,14 @@ Fast, and never alone.
 
 `rules.fires`
 
-Every monster except the Butcher Mole rolls once, when it arrives. If it goes for fires, it heads for the nearest Torch Stand or Campfire and bites until nothing burns any more, and only then does what the others do. Walls stop it as usual. By day it only notices a fire close to it.
+Every monster except the Butcher Mole rolls once, when it arrives. If it goes for fires, it heads for the nearest Torch Stand or Campfire and bites until nothing burns any more, and only then does what the others do. Torch Stands draw more of them than Campfires: the monsters that come on top of the chance below only look for torches. Walls stop it as usual. By day it only notices a fire close to it.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | First wave `fire_aggro_from_wave` | 2 |  |  |
 | Chance in that wave `fire_aggro_per_wave` | 1% |  | And as much again for every wave after it |
 | Highest chance `fire_aggro_max` | 10% |  |  |
+| Torch Stands draw more `torch_aggro_mult` | 2 |  | The chance that a monster goes for Torch Stands, compared with Campfires |
 
 ### Burning walls
 

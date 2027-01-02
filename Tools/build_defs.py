@@ -711,13 +711,13 @@ def wave_table(d):
         share = min(w["new_share_max"], w["new_share"] + w["new_share_per_wave"] * (wave - first)) if wave >= first else 0
         group = spawning["night_group"] + spawning["night_group_per_wave"] * days
         fires = min(aggro["fire_aggro_max"], aggro["fire_aggro_per_wave"] * max(0, wave - aggro["fire_aggro_from_wave"] + 1))
-        rows.append([str(wave), f"{group:.0f}", f"x{group / spawning['night_group']:.2f}", f"x{strength:.2f}", f"{share * 100:.0f}%" if share else "None", f"{fires * 100:.6g}%" if fires else "None",
+        rows.append([str(wave), f"{group:.0f}", f"x{group / spawning['night_group']:.2f}", f"x{strength:.2f}", f"{share * 100:.0f}%" if share else "None", f"{min(1, fires * aggro['torch_aggro_mult']) * 100:.6g}%, {fires * 100:.6g}%" if fires else "None",
                      "; ".join(f"{m['name']} {m['health'] * strength:.0f} health, {m['attack_damage'] * strength:.0f} damage" for m in here)
                      + (f"; **boss: {bosses[wave]['name']}**, {bosses[wave]['health']:,} health" if wave in bosses else "")])
         if (share >= w["new_share_max"] or w["new_share_per_wave"] <= 0) and wave >= 21 or wave >= 60:
             break
     return ["## Night by night", "", "At nightfall, worked out from the settings further down. Numbers and strength are multiples of the first morning and are also shown at the top of the screen. After the last row the share of new monsters stays the same, the numbers keep growing, and the strength grows to its maximum.", ""] \
-        + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Go for torches and campfires", "Who comes, and how strong"], rows)
+        + table(["Wave", f"Monsters every {spawning['interval']}s", "Numbers", "Strength of each", "New monsters", "Go for Torch Stands, Campfires", "Who comes, and how strong"], rows)
 
 
 def mole_growth(d):

@@ -21,7 +21,7 @@
 
 ![The scoped Flintlock](concepts/wilson_scoped_flintlock.png)
 
-- The Flintlock Repeater deals **8 times** its damage (208 instead of 26 at level 1) and waits **3 times** as long (2.25 s instead of 0.75 s).
+- The Flintlock Repeater deals **8 times** its damage (208 instead of 26 at level 1) and waits **3 times** as long (2.25 s instead of 0.75 s). *Since then the Flintlock waits 1.5 s and hits 2 enemies (C176), so this card has to be measured again before it is built.*
 - It reaches **20 units** instead of 13.5, aims at the enemy with the most health, and hits only that one.
 - **Price:** closer than **60% of its range (12 units)** he deals **half** the damage. From 12 to 15 units he deals 15% less, and the last 15% disappears towards 20 units. Jams stay.
 - Buy One Bullet, Get Two Free becomes inactive and is no longer offered. Each copy he has turns into **+10% critical chance** (ours), so the epic never destroys earlier choices.

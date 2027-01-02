@@ -33,14 +33,14 @@ On the selection screen: **The Gentleman Gunslinger**. Shoots from a distance wi
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
 | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | [Beard of Preparation](#beard-of-preparation) | Epic | Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.5% less per team level. | Trait, from the start |
-| <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | [Flintlock Repeater](weapons.md#flintlock-repeater) | Unique | Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s. Up to 50% weaker at close range. | Starting weapon |
+| <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | [Flintlock Repeater](weapons.md#flintlock-repeater) | Unique | Shots that go through up to 2 enemies in a line. 26 damage every 1.50s. 10% of shots jam it for 2s. Up to 50% weaker at close range. | Starting weapon |
 | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="48"> | [Beard Insurance](powerups.md#beard-insurance) | Unique | A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night. | Level-up card, once |
 
 **For anyone, but they need the same kind of weapon as the Flintlock Repeater (Gun):**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | [Buy One Bullet, Get Two Free](powerups.md#buy-one-bullet-get-two-free) | Rare | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. Bosses take 10% less from your guns. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | [Buy One Bullet, Get Two Free](powerups.md#buy-one-bullet-get-two-free) | Rare | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. They fire 20% slower, the revolver 50%. Bosses take 20% less from your guns. | Level-up card, up to 4 copies |
 | <img src="../art/cleaning_oil.png" alt="st_cleaning_oil" height="48"> | [Weapon Cleaning Oil](forge.md#weapon-cleaning-oil) | Common | Takes 1% off the chance that a gun jams: most guns on 9% of shots instead of 10%. | Forge: 1 flint, 3 cutgrass, then 2 flint, 6 cutgrass, then 4 flint, 10 cutgrass |
 
 ### Willow

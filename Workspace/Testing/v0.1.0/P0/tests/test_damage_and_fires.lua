@@ -250,6 +250,9 @@ end)
 
 test("fires: from wave 2 a few monsters go for them, more each wave up to a limit, and can destroy them", function()
     near(Fires.Chance(1), 0); near(Fires.Chance(2), 0.01); near(Fires.Chance(3), 0.02); near(Fires.Chance(11), 0.1); near(Fires.Chance(50), 0.1)
+    -- Torch Stands draw twice as many as Campfires
+    eq(Fires.Roll(1, 0), false)
+    eq(Fires.Roll(11, 0.099), true); eq(Fires.Roll(11, 0.1), "torch_stand"); eq(Fires.Roll(50, 0.199), "torch_stand"); eq(Fires.Roll(50, 0.2), false)
     TheWorld.state.isnight = true
     TheWorld.bastion_anchor_x, TheWorld.bastion_anchor_z = 0, 0
     local player, torch = NewEntity(40, 0), Stand("torch_stand", 30, 0)
@@ -259,6 +262,10 @@ test("fires: from wave 2 a few monsters go for them, more each wave up to a limi
     eq((mob:PickTarget()), player)
     mob.goes_for_fires = true
     eq((mob:PickTarget()), torch)
+    local campfire = Stand("campfire", 37, 0)
+    eq((mob:PickTarget()), campfire)
+    mob.goes_for_fires = "torch_stand"; eq((mob:PickTarget()), torch)
+    campfire:Remove(); mob.goes_for_fires = true
     TheWorld.state.isnight = false; eq((mob:PickTarget()), torch)
     torch.Transform.GetWorldPosition = function() return 10, 0, 0 end; eq((mob:PickTarget()), player) -- by day, too far to care
     TheWorld.state.isnight = true

@@ -40,7 +40,7 @@ local WEAPON_ACTION = {
         end
         return string.format("An arrow that goes through up to %d enemies.", d.pierce)
     end,
-    bullet = function(d) return d.pierce > 1 and string.format("Fast shots that go through up to %d enemies in a line.", d.pierce) or "Fast shots at the nearest enemy." end,
+    bullet = function(d) return d.pierce > 1 and string.format("Shots that go through up to %d enemies in a line.", d.pierce) or "Fast shots at the nearest enemy." end,
     fireburst = function(d) return d.school == "Gun" and "A huge shot that blows up everything near its target, but takes long to reload." or "A fireball that hits everything near its target." end,
     slam = function() return "Smashes the ground and hits everything near the target." end,
 }
@@ -89,9 +89,9 @@ local POWERUP_TEXT = {
     end,
     bonus_bullets = function(d, n)
         local extra = d.extra_shots + d.extra_per_copy * (n - 1)
-        return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage and adds %s to the chance of a jam. The revolver waits %s longer. Bosses take %s less from your guns.",
-            1 + extra, Pct(d.extra_damage), Pct(d.extra_jam), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot), Pct(extra * d.extra_boss_less))
-            .. (n >= d.miss_from_copy and string.format(" %s of the time one extra shot misses.", Pct(d.miss_chance)) or "")
+        return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage and adds %s to the chance of a jam. They fire %s slower, the revolver %s. Bosses take %s less from your guns.",
+            1 + extra, Pct(d.extra_damage), Pct(d.extra_jam), Pct(extra * d.extra_slow), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot), Pct(extra * d.extra_boss_less))
+            .. (n >= d.miss_from_copy and string.format(" %s of the time one extra shot misses.", Pct(d.miss_chance + d.extra_miss * extra)) or "")
     end,
     echoing_fire_alarm = function(d, n) return string.format("Your staffs throw %d fireballs at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
     unlicensed_firewall = function(d, n)

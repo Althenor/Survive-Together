@@ -610,6 +610,11 @@ if not TheNet:IsDedicated() then
             sanity:Hide()
             sanity.Show = function() end
         end
+        local wet = self.status and self.status.moisturemeter -- the owner hid it for now: being wet hardly matters here
+        if wet then
+            wet:Hide()
+            wet.Show, wet.SetValue = function() end, function() end -- SetValue also plays its sound
+        end
         local owner = self.owner
         owner._st_screen_known = nil
         require("say_ready")(self.inst, function()

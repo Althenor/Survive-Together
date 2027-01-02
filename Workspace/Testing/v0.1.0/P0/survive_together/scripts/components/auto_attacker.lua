@@ -120,7 +120,8 @@ function AutoAttacker:CloseRange(def, enemy)
 end
 
 -- Everything one attack needs to know about its weapon
-function AutoAttacker:Hit(enemy, def, damage, origin)
+-- trigger: share of the chance to trigger on-hit skills, for extra bullets
+function AutoAttacker:Hit(enemy, def, damage, origin, trigger)
     local extra, _, _, _, boss_less = self.inst.components.proc_engine:GetExtraShots(def.school) -- many bullets are for crowds
     if def.mark_seconds then
         Overtime.Mark(enemy, def)
@@ -132,7 +133,7 @@ function AutoAttacker:Hit(enemy, def, damage, origin)
     self.inst.components.proc_engine:DealDamage(enemy, {
         base_damage = damage,
         school = def.school,
-        proc_coeff = def.proc_coeff,
+        proc_coeff = def.proc_coeff * (trigger or 1),
         bonus_crit_chance = def.bonus_crit_chance,
         knockback = def.knockback,
         origin_ent = origin,
@@ -162,7 +163,7 @@ end
 
 -- One shot along the direction (ux, uz). Returns where it ends, and the enemies it hit.
 -- aimed: the enemy it was meant for. However many stand in front of it, the last hit is kept for that one
-function AutoAttacker:Shoot(def, damage, px, pz, ux, uz, aimed)
+function AutoAttacker:Shoot(def, damage, px, pz, ux, uz, aimed, trigger)
     local hits = {}
     for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(px + ux * (def.range * 0.5), pz + uz * (def.range * 0.5), def.range * 0.55, Reach(def, px, pz))) do
         local ex, _, ez = e.Transform:GetWorldPosition()
@@ -182,7 +183,7 @@ function AutoAttacker:Shoot(def, damage, px, pz, ux, uz, aimed)
             local x, _, z = hit_ent.Transform:GetWorldPosition()
             end_x, end_z = x, z
         end
-        self:Hit(hit_ent, def, damage)
+        self:Hit(hit_ent, def, damage, nil, trigger)
         struck[i] = hit_ent
     end
     return end_x, end_z, struck
@@ -219,9 +220,9 @@ function AutoAttacker:Spin(def, damage, px, pz, tx, tz)
     TheWorld:QueueBastionAttack("spin_" .. def.id, px, pz, tx, tz)
 end
 
-function AutoAttacker:Blast(def, damage, x, z, origin, reach)
+function AutoAttacker:Blast(def, damage, x, z, origin, reach, trigger)
     if Damage.IsFire(def.id) then Hexed.FireAt(x, z) end
-    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius, reach)) do self:Hit(e, def, damage, origin) end
+    for _, e in ipairs(TheWorld.components.spatial_grid:QueryRadius(x, z, def.aoe_radius, reach)) do self:Hit(e, def, damage, origin, trigger) end
 end
 
 -- Where the extra shots of a gun or staff go: a gun fans them out, magic looks for other enemies first
@@ -278,7 +279,10 @@ end
 function AutoAttacker:WaitAfter(slot)
     local def, proc = WEAPON_DEFS[slot.id], self.inst.components.proc_engine
     local wait = CardText.WeaponTime(def, slot.level, proc and proc:GetAttackSpeedBonus())
-    if def.slow_per_extra_shot and proc then wait = wait * (1 + def.slow_per_extra_shot * proc:GetExtraShots(def.school)) end
+    if proc then
+        local extra, _, _, _, _, _, _, slow = proc:GetExtraShots(def.school)
+        wait = wait * (1 + extra * (def.slow_per_extra_shot or slow or 0))
+    end
     return wait
 end
 
@@ -354,14 +358,14 @@ function AutoAttacker:FireWeapon(slot, form)
     WeaponPose.Attack(self.inst, def.id, tx, tz)
     self:Show(def, px, pz, end_x, end_z)
 
-    local n, share, spread, _, _, miss_chance = proc:GetExtraShots(def.school)
+    local n, share, spread, _, _, miss_chance, trigger = proc:GetExtraShots(def.school)
     if n > 0 and def.pattern ~= "cleave" and def.pattern ~= "slam" then
         local missed = (miss_chance or 0) > 0 and self.random() < miss_chance and math.floor(self.random() * n) + 1 -- one extra shot, never the first
         for i, at in ipairs(self:ExtraTargets(def, n, spread, px, pz, ux, uz, dist, nearest)) do
             local x, z = at.x, at.z
             if i == missed then -- it flies past everything
                 x, z = px + (at.ux or ux) * def.range, pz + (at.uz or uz) * def.range
-            elseif def.aoe_radius then self:Blast(def, dmg * share, x, z) else x, z = self:Shoot(def, dmg * share, px, pz, at.ux, at.uz) end
+            elseif def.aoe_radius then self:Blast(def, dmg * share, x, z, nil, nil, trigger) else x, z = self:Shoot(def, dmg * share, px, pz, at.ux, at.uz, nil, trigger) end
             self:Show(def, px, pz, x, z)
         end
     end

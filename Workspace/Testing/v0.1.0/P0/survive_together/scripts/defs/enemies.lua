@@ -282,7 +282,12 @@ return {
         stone_damage = 25,
         stone_keep_damage = 50,
     },
-    FIRES = { fire_aggro_from_wave = 2, fire_aggro_per_wave = 0.01, fire_aggro_max = 0.1 },
+    FIRES = {
+        fire_aggro_from_wave = 2,
+        fire_aggro_per_wave = 0.01,
+        fire_aggro_max = 0.1,
+        torch_aggro_mult = 2,
+    },
     BAIT = {
         bait_seconds = 5,
         bait_eaters = 3,

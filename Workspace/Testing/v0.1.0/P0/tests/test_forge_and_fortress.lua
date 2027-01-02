@@ -339,9 +339,9 @@ test("guns: one shot in ten jams them, cleaning oil makes it less, and other wea
     attacker.random = function() return roll end
     local function wait() return string.format("%.3f", slot.cooldown) end
     attacker:OnUpdate(1)
-    eq(#mobs[1].hits, 0); eq(shots[1].id, "gun_jam"); eq(#shots, 1); eq(wait(), "1.550") -- the normal wait and a second more
+    eq(#mobs[1].hits, 0); eq(shots[1].id, "gun_jam"); eq(#shots, 1); eq(wait(), "2.550") -- the normal wait and two seconds more
     roll = 0.2
-    attacker:OnUpdate(2); eq(#mobs[1].hits, 1); eq(wait(), "0.550")
+    attacker:OnUpdate(3); eq(#mobs[1].hits, 1); eq(wait(), "0.550")
     local gear = require("components/bastion_gear")(p)
     for level, jams in ipairs({ 0.09, 0.08, 0.07 }) do
         gear:Apply(require("defs/gear").GEAR.cleaning_oil)
@@ -357,25 +357,25 @@ test("guns: one shot in ten jams them, cleaning oil makes it less, and other wea
     end
 end)
 
-test("the Flintlock's bullets go through three enemies in a line, the revolver's stop at the first", function()
-    for id, want in pairs({ flintlock_repeater = { 1, 1, 1, 0, 0 }, black_powder_revolver = { 1, 0, 0, 0, 0 } }) do
+test("the Flintlock's bullets go through two enemies in a line, the revolver's stop at the first", function()
+    for id, want in pairs({ flintlock_repeater = { 1, 1, 0, 0, 0 }, black_powder_revolver = { 1, 0, 0, 0, 0 } }) do
         local _, mobs, shots, attacker = Range(id, { { 3, 0 }, { 5, 0 }, { 7, 1 }, { 9, 0 }, { 5, 4 } })
         attacker:FireWeapon(attacker.slots[1])
         for i, hits in ipairs(want) do eq(#mobs[i].hits, hits) end
-        eq(shots[1].x, id == "flintlock_repeater" and 7 or 3) -- where the shot ends
+        eq(shots[1].x, id == "flintlock_repeater" and 5 or 3) -- where the shot ends
     end
 end)
 
-test("extra bullets slow the Black Powder Revolver down, and no other gun", function()
+test("extra bullets slow every gun down, the Black Powder Revolver more than the others", function()
     local function has(text, part) if not string.find(text, part, 1, true) then error(text) end end
-    for id, waits in pairs({ black_powder_revolver = { 0.55, 0.825, 0.9625, 1.1, 1.2375 }, flintlock_repeater = { 0.75, 0.75, 0.75, 0.75, 0.75 } }) do
+    for id, waits in pairs({ black_powder_revolver = { 0.55, 0.825, 0.9625, 1.1, 1.2375 }, flintlock_repeater = { 1.5, 1.8, 1.95, 2.1, 2.25 }, hook_gun = { 4, 4.8, 5.2, 5.6, 6 } }) do
         local _, _, _, attacker, procs = Range(id, { { 5, 0 } })
         for copies, want in ipairs(waits) do
             eq(string.format("%.4f", attacker:WaitAfter(attacker.slots[1])), string.format("%.4f", want))
             procs:AddPowerup("bonus_bullets")
         end
     end
-    has(CardText.Describe("powerup", "bonus_bullets", 0).body, "waits 50% longer"); has(CardText.Describe("powerup", "bonus_bullets", 3).body, "waits 125% longer")
+    has(CardText.Describe("powerup", "bonus_bullets", 0).body, "fire 20% slower, the revolver 50%"); has(CardText.Describe("powerup", "bonus_bullets", 3).body, "fire 50% slower, the revolver 125%")
 end)
 
 test("extra bullets: each one adds 1% to the chance of a jam, for every gun", function()
@@ -408,7 +408,7 @@ test("guns: half damage next to the shooter, more with distance, all of it at fu
     -- Every enemy counts with its own distance: along a bullet, and in a blast
     local _, mobs, _, attacker = Range("flintlock_repeater", { { 2, 0 }, { 5, 0 }, { 9, 0 } })
     attacker:FireWeapon(attacker.slots[1])
-    for i, share in ipairs({ 0.5, 0.75, 0.85 }) do eq(mobs[i].hits[1], 26 * share) end
+    for i, share in ipairs({ 0.5, 0.75 }) do eq(mobs[i].hits[1], 26 * share) end
     _, mobs, _, attacker = Range("hook_gun", { { 1.5, 0 }, { 3, 0 }, { 5, 0 } })
     attacker:FireWeapon(attacker.slots[1])
     for i, share in ipairs({ 0.5, 0.75, 0.85 }) do eq(mobs[i].hits[1], 180 * share) end
@@ -416,20 +416,20 @@ test("guns: half damage next to the shooter, more with distance, all of it at fu
     eq(CardText.Describe("weapon", "crossbow", 0).body:find("close range", 1, true), nil)
 end)
 
-test("extra bullets: each one takes 5% off what guns deal to bosses, the first bullet too; staffs and other monsters do not care", function()
+test("extra bullets: each one takes 10% off what guns deal to bosses, the first bullet too; staffs and other monsters do not care", function()
     for id, def in pairs(require("defs/weapons").WEAPONS) do
         for who, boss in pairs({ butcher_mole = true, epic = true, clockwork_knight = false, swarmer = false }) do
             local _, mobs, _, attacker, procs = Range(id, { { def.range, 0 } })
             if who == "epic" then mobs[1].HasTag = function(_, tag) return tag == "epic" end else mobs[1].components.horde_unit = { id = who } end
-            for copies, less in ipairs({ 0, 0.10, 0.15, 0.20, 0.25, 0.25 }) do
+            for copies, less in ipairs({ 0, 0.20, 0.30, 0.40, 0.50, 0.50 }) do
                 attacker:Hit(mobs[1], def, 100)
                 eq(string.format("%.3f", mobs[1].hits[copies]), string.format("%.3f", 100 * (1 - (boss and def.school == "Gun" and less or 0)) * (1 + (boss and def.boss_damage or 0))))
                 procs:AddPowerup("bonus_bullets"); procs:AddPowerup("echoing_fire_alarm")
             end
         end
     end
-    eq(CardText.Describe("powerup", "bonus_bullets", 0).body:find("Bosses take 10% less", 1, true) ~= nil, true)
-    eq(CardText.Describe("powerup", "bonus_bullets", 3).body:find("Bosses take 25% less", 1, true) ~= nil, true)
+    eq(CardText.Describe("powerup", "bonus_bullets", 0).body:find("Bosses take 20% less", 1, true) ~= nil, true)
+    eq(CardText.Describe("powerup", "bonus_bullets", 3).body:find("Bosses take 50% less", 1, true) ~= nil, true)
 end)
 
 test("extra bullets: three shots at first, up to six, the extra ones weaker and to both sides", function()
@@ -445,7 +445,7 @@ test("extra bullets: three shots at first, up to six, the extra ones weaker and 
     eq(procs:GetExtraShots("Bow"), 0); eq(procs:GetExtraShots("Magic"), 0); eq(procs:GetExtraShots("Sword"), 0)
 end)
 
-test("extra bullets: from the third copy on, one in ten volleys loses one extra bullet, never the first", function()
+test("extra bullets: from the third copy on, one of them can miss, more often with more of them, but never the first", function()
     local function fire(copies, rolls, weapon)
         local a, b = 10 * math.cos(math.rad(12)), 10 * math.sin(math.rad(12))
         if weapon == "hook_gun" then a, b = 5, 0 end
@@ -457,15 +457,31 @@ test("extra bullets: from the third copy on, one in ten volleys loses one extra 
         return #mobs[1].hits, #mobs[2].hits, #mobs[3].hits, #shots
     end
     local function same(want, ...) eq(table.concat({ ... }, " "), want) end
-    same("1 1 1 5", fire(3, { 0.99, 0.10 }))         -- the first number is the jam, then the miss, then which one
-    same("1 0 1 5", fire(3, { 0.99, 0.09, 0 }))      -- it is still seen flying
+    same("1 1 1 5", fire(3, { 0.99, 0.14 }))         -- the first number is the jam, then the miss, then which one
+    same("1 0 1 5", fire(3, { 0.99, 0.1399, 0 }))      -- it is still seen flying
     same("1 1 0 5", fire(3, { 0.99, 0.09, 0.3 }))
     same("1 1 1 5", fire(3, { 0.99, 0.09, 0.99 }))   -- a bullet that would have hit nobody
     same("1 1 1 4", fire(2, { 0.99, 0, 0 }))         -- two copies never miss
-    same("1 1 0 6", fire(4, { 0.99, 0, 0.3 }))
+    same("1 1 0 6", fire(4, { 0.99, 0.1499, 0.3 }))
+    same("1 1 1 6", fire(4, { 0.99, 0.1501, 0.3 }))
     same("4 4 4 5", fire(3, { 0.99, 0, 0 }, "hook_gun")) -- five blasts, one of them without damage
-    local function text(copies) return CardText.Describe("powerup", "bonus_bullets", copies).body:find("10% of the time one extra shot misses", 1, true) ~= nil end
-    eq(text(1), false); eq(text(2), true); eq(text(3), true)
+    local function text(copies) return CardText.Describe("powerup", "bonus_bullets", copies).body:match("(%d+)%% of the time one extra shot misses") end
+    eq(text(1), nil); eq(text(2), "14"); eq(text(3), "15")
+end)
+
+test("extra bullets trigger on-hit skills half as often as the first one; a gun's extra blasts too, and fireballs fully", function()
+    local function shares(id, card)
+        local _, _, _, attacker, procs = Range(id, { { 5, 0 } })
+        local base, out = require("defs/weapons").WEAPONS[id].proc_coeff, {}
+        function procs:DealDamage(_, opts) out[#out + 1] = opts.proc_coeff / base end
+        procs:AddPowerup(card)
+        local Shoot = attacker.ExtraTargets -- all of them at the same enemy
+        function attacker:ExtraTargets(...) local t = Shoot(self, ...); for _, at in ipairs(t) do at.x, at.z, at.ux, at.uz = 5, 0, 1, 0 end return t end
+        attacker:FireWeapon(attacker.slots[1])
+        return table.concat(out, " ")
+    end
+    eq(shares("flintlock_repeater", "bonus_bullets"), "1 0.5 0.5"); eq(shares("black_powder_revolver", "bonus_bullets"), "1 0.5 0.5")
+    eq(shares("hook_gun", "bonus_bullets"), "1 0.5 0.5"); eq(shares("fire_brigade_whistle", "echoing_fire_alarm"), "1 1")
 end)
 
 test("extra fireballs: two at first, up to six, each to another enemy; alone, next to the same one", function()

@@ -29,7 +29,7 @@ test("cards: a weapon shows new, then its next level with the damage it will rea
     eq(c.status, "New. Click its icon to use it.")
     has(c.body, "26 damage")
     c = CardText.Describe("weapon", "flintlock_repeater", 1, false)
-    eq(c.status, "Level 1 to 2 (was 26 every 0.75s)")
+    eq(c.status, "Level 1 to 2 (was 26 every 1.50s)")
     has(c.body, "31 damage")
 end)
 

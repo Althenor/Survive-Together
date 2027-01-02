@@ -9,7 +9,7 @@
       "SLOTS_FULL_MIGHT": 0.1,
       "NEW_WEAPON_CHANCE": 0.25,
       "JAM_CHANCE": 0.1,
-      "JAM_SECONDS": 1
+      "JAM_SECONDS": 2
     },
     "close_range": {
       "name": "Guns at close range",
@@ -174,10 +174,10 @@
       "pattern": "bullet",
       "color": [ 1, 0.85, 0.35, 1 ],
       "base_damage": 26,
-      "base_cd": 0.75,
+      "base_cd": 1.5,
       "min_cd": 0.12,
       "range": 13.5,
-      "pierce": 3,
+      "pierce": 2,
       "knockback": 5.5,
       "proc_coeff": 1,
       "only": "wilson",

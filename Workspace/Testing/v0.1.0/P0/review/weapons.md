@@ -42,7 +42,7 @@ On top of the Keep guns reach further, but the distances above stay the same. To
 | Consolation bonus `SLOTS_FULL_MIGHT` | 10% |  | Damage instead of a weapon, once every slot is fully upgraded |
 | Chance of a new weapon `NEW_WEAPON_CHANCE` | 25% |  | On the first card, while a slot is free. Otherwise the card upgrades a weapon the player has |
 | Chance that a gun jams `JAM_CHANCE` | 10% |  | For every shot with a gun. A jammed shot does nothing |
-| A jam takes `JAM_SECONDS` | 1s |  | On top of the normal time between shots. Attack speed does not shorten it |
+| A jam takes `JAM_SECONDS` | 2s |  | On top of the normal time between shots. Attack speed does not shorten it |
 
 ### Guns at close range
 
@@ -242,15 +242,15 @@ A heavy bolt at the enemy with the most health, through up to 5 in its way. Ball
 
 <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="110">
 
-Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s. Up to 50% weaker at close range.
+Shots that go through up to 2 enemies in a line. 26 damage every 1.50s. 10% of shots jam it for 2s. Up to 50% weaker at close range.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Damage `base_damage` | 26 |  | Per hit, before bonuses |
-| Time between attacks `base_cd` | 0.75s |  | Before attack speed bonuses |
+| Time between attacks `base_cd` | 1.5s |  | Before attack speed bonuses |
 | Fastest possible `min_cd` | 0.12s |  | Attack speed cannot go below this |
 | Range `range` | 13.5 units |  | One ground tile is 4 units |
-| Enemies hit per shot `pierce` | 3 |  | The shot stops after this many |
+| Enemies hit per shot `pierce` | 2 |  | The shot stops after this many |
 | Knockback `knockback` | 5.5 |  | Push strength; 22 is the most the game applies |
 | Powerup trigger share `proc_coeff` | 100% |  | Multiplies the chance of on-hit powerups |
 | Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
@@ -261,7 +261,7 @@ Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10%
 
 <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="110">
 
-Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of shots jam it for 1s. Up to 50% weaker at close range.
+Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of shots jam it for 2s. Up to 50% weaker at close range.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -269,7 +269,7 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of
 | Time between attacks `base_cd` | 0.55s |  | Before attack speed bonuses |
 | Attack speed per level `speed_per_level` | 15% |  | Added for each level after the first, together with all other attack speed |
 | Fastest possible `min_cd` | 0.1s |  | Attack speed cannot go below this |
-| Slower with split shots `slow_per_extra_shot` | 25% |  | Longer wait between shots, for each extra bullet of Buy One Bullet, Get Two Free |
+| Slower with split shots `slow_per_extra_shot` | 25% |  | Longer wait between shots, for each extra bullet of Buy One Bullet, Get Two Free. Instead of the card's own number |
 | Jams more `extra_jam_chance` | 10% |  | Added to the chance that a gun jams, for this gun only |
 | Range `range` | 11 units |  | One ground tile is 4 units |
 | Enemies hit per shot `pierce` | 1 |  | The shot stops after this many |
@@ -283,7 +283,7 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of
 
 <img src="../art/hook_gun.png" alt="st_hook_gun" height="110">
 
-A huge shot that blows up everything near its target, but takes long to reload. 180 damage every 4.00s. 10% of shots jam it for 1s. Up to 50% weaker at close range.
+A huge shot that blows up everything near its target, but takes long to reload. 180 damage every 4.00s. 10% of shots jam it for 2s. Up to 50% weaker at close range.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

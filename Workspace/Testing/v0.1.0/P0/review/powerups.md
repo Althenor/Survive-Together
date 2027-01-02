@@ -231,17 +231,20 @@ Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 
 <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64">
 
-Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. Bosses take 10% less from your guns.
+Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. They fire 20% slower, the revolver 50%. Bosses take 20% less from your guns.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
 | Extra shots `extra_shots` | 2 |  | On top of the normal one, with the first copy |
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
-| Damage of an extra shot `extra_damage` | 20% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills |
+| Damage of an extra shot `extra_damage` | 20% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills (see the trigger share, if there is one) |
+| Trigger share of an extra shot `extra_trigger` | 50% |  | Its chance to trigger on-hit skills, as a share of the first shot's. What it triggers has its full effect |
+| Slower per extra shot `extra_slow` | 10% |  | Longer wait between attacks, for each extra shot. A gun with a setting of its own for that uses its own instead |
 | Jams more per extra shot `extra_jam` | 1% |  | Added to the chance that the gun jams, for each extra shot. A jam stops all of them |
-| Weaker against bosses, per extra shot `extra_boss_less` | 5% |  | Off the damage to bosses, of every shot, the first one too. Bosses are marked on the enemies page; DST's own giants count as well |
+| Weaker against bosses, per extra shot `extra_boss_less` | 10% |  | Off the damage to bosses, of every shot, the first one too. Bosses are marked on the enemies page; DST's own giants count as well |
 | Can miss from copy `miss_from_copy` | 3 |  | With fewer copies no shot misses by itself |
 | Chance that one misses `miss_chance` | 10% |  | Each time the gun fires, one of the extra shots may fly past everything and deal nothing. Never the first one |
+| Misses more per extra shot `extra_miss` | 1% |  | Added to the chance that one misses, for each extra shot |
 | Spread `spread_deg` | 12 |  | Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few |
 | Most copies `max_copies` | 4 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 
@@ -257,7 +260,7 @@ Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage.
 |---|---|---|---|
 | Extra shots `extra_shots` | 1 |  | On top of the normal one, with the first copy |
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
-| Damage of an extra shot `extra_damage` | 40% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills |
+| Damage of an extra shot `extra_damage` | 40% |  | Of what the first shot would deal there. Each shot rolls its own critical hit, and can trigger on-hit skills (see the trigger share, if there is one) |
 | Spread `spread_deg` | 14 |  | Degrees between two shots. Extra fireballs go for other enemies first, and only spread out when there are too few |
 | Most copies `max_copies` | 5 |  | How many copies one player can have; of a fortress upgrade, the whole team. With a limit, no copy counts double |
 

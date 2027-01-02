@@ -40,4 +40,5 @@ Each round passed G0 and G1 when it was pushed. Numbers as they were then; the c
 | `c35d6f4` | Sales stall: levels 2 to 6 for gold, berries from level 1, key B, a table of what each level sells. 133 tests, 344 bot steps |
 | `681c1b7` | Sales stall: watermelon from level 2, carrots from level 4. Extra bullets deal 20% instead of 35% and make guns jam more. 134 tests, 344 bot steps |
 | `5931136` | Wilson's guns jam 0.5% less per team level; Morning Clean-Up Crew brings in gems at dawn. 135 tests, 348 bot steps |
-| `NEXT` | Review page for characters: everything that belongs to each one, with pictures. No change to the game. 135 tests; the bot was not run |
+| `60c22a8` | Review page for characters: everything that belongs to each one, with pictures. No change to the game. 135 tests; the bot was not run |
+| `NEXT` | Guns are weaker at close range: half damage next to the shooter, all of it at full range. Extra bullets weaken guns against bosses. Willow's burning enemies may explode. Epic tier for the traits, and health, hunger and backpack on the characters page. 139 tests, 353 bot steps |

@@ -16,7 +16,7 @@ Every skill, effect and multiplier in the mod, one page per manifest, with a pic
 - [Enemies](enemies.md): Monsters come in growing numbers and get only a little stronger, all day long and not in steps. New monsters join at night along the way. By day only spiders come. At night every second spider is a besieger, who heads for the Fortress.
 - [Wave plan](wave_plan.md): **A proposal: apart from the monsters marked "in the game", nothing on this page exists yet.** The goal is to survive 100 waves. This is which monsters and bosses could come when, so that every stretch asks for something new. All of them are in Don't Starve Together already, so their art and sounds can be used.
 - [Player rules](player.md): These apply to every character.
-- [Rarity](rarity.md): How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
+- [Rarity](rarity.md): How common, rare, unique and epic work, and the tier of every material, weapon, skill, fortress upgrade, Forge item, piece of armour and character trait. This is the only place where tiers and chances are set.
 - [Damage types and resistances](damage_types.md): One system for everything that hurts: each attack has one damage type, and characters, armour, monsters and walls each resist some types and are weak to others.
 - [Status effects](effects.md): One set of rules for what an attack leaves behind, starting with burning and knockback. Others can join later without new rules.
 - [Character balance](character-balance.md): The best cards for each character, and how the characters compare. Made by `python Tools/balance.py`; run it again after changing numbers.
@@ -39,6 +39,7 @@ These are multiplied, in this order:
 | Damage bonuses | 1 + all of them added together | Honed Edge, Best-Friend Bracelets, full weapon slots |
 | Strength | up to x1.6 | Wolfgang's passive |
 | Werewolf | 1 + his claw bonuses added together | Only while changed: Overdue Manicure, Who's a Good Boy?, Paws for Applause, Studded Collar |
+| Close range | x0.5 next to you, x1 at full range | Guns only: [Weapons](weapons.md#guns-at-close-range) |
 | Fallen fortress | x0.75 | Only while the Keep is destroyed |
 | Critical hit | 1 + 100% per critical level | 10% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |
 | Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |

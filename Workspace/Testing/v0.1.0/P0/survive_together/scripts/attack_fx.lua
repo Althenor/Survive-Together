@@ -2,7 +2,8 @@
 -- Client-only attack visuals: a shot that flies from attacker to target, or a slash. Damage is already dealt by the server.
 
 local Lookout = require("lookout")
-local FIREWALL = require("defs/powerups").unlicensed_firewall
+local POWERUPS = require("defs/powerups")
+local FIREWALL = POWERUPS.unlicensed_firewall
 local GUNSHOT = { bank = "slingshotammo", build = "slingshotammo", anim = "spin_loop", hit = "used", scale = 0.7, hit_scale = 0.6 }
 local DART = { bank = "blow_dart", build = "blow_dart", anim = "dart_pipe", ground = true, scale = 1.3 }
 
@@ -13,12 +14,17 @@ local function With(base, extra)
     return out
 end
 
+-- radius: how far the damage reaches, so that what players see is what gets hurt
+local function Explosion(radius, volume)
+    return { explosion = radius, volume = volume, build = "explode" }
+end
+
 -- Keyed by weapon id (defs/weapons.lua), tower branch (components/bastion_pad.lua) or Willow's passive
 local FX = {
     flintlock_repeater = With(GUNSHOT, { colour = { 1.0, 0.85, 0.35 } }),
     hunters_longbow    = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.3, delay = 0.1 }, -- leaves when the string does
     ember_staff        = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.1 },
-    willow_blast       = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 1.6 },
+    willow_blast       = Explosion(require("defs/characters").willow.blast_radius, 0.5), -- quieter: several can go off at once
     -- sweep: the hand-held art to swing
     iron_broadsword    = { slash = true, sweep = "st_knight_sword", scale = 1.8, colour = { 0.85, 0.92, 1.0 } },
     sledgehammer       = { sweep = "st_sledgehammer", slam = true, bank = "cannonball_rock", build = "cannonball_rock", hit = "used", hit_scale = 1.3 },
@@ -37,8 +43,8 @@ local FX = {
     keep     = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.4 },
     bombard  = { bank = "cannonball_rock", build = "cannonball_rock", anim = "spin_loop", hit = "used", scale = 1.0, hit_scale = 1.0 },
     pylon    = With(GUNSHOT, { colour = { 0.45, 0.70, 1.0 }, scale = 0.9 }),
-    gunpowder_torches = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.8 },
-    explosive_rubble = { bank = "fireball_fx", build = "fireball_2_fx", anim = "idle_loop", hit = "blast", scale = 0.7, hit_scale = 2.4 },
+    gunpowder_torches = Explosion(POWERUPS.gunpowder_torches.torch_blast_squares + 0.5, 1),
+    explosive_rubble = Explosion(POWERUPS.explosive_rubble.rubble_radius, 1),
     commitment_issues = { bank = "st_arrow", build = "st_arrow", anim = "arrow", ground = true, upright = true, scale = 1.1, delay = 0.3 }, -- once the arrow has landed
     holy_smackdown = { smite = true }, -- a golden ring and a flash of light
     staff_burn = { slam = true, bank = "fireball_fx", build = "fireball_2_fx", hit = "blast", hit_scale = 0.6 }, -- a flare at the player
@@ -55,7 +61,7 @@ local SHOT_SPEED = 45      -- units per second
 local MAX_FLIGHT = 0.22    -- keeps the shot close to the moment the damage lands
 local SHOT_HEIGHT = 1.0
 
-local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura" } }
+local M = { FX = FX, ANIM_FILES = { "slingshotammo", "blow_dart", "fireball_2_fx", "cannonball_rock", "lavaarena_shadow_lunge_fx", "nightmaresword", "st_knight_sword", "st_halberd", "swap_spear_wathgrithr", "swap_ham_bat", "st_morning_star", "st_kiss", "st_spikes", "st_arrow", "st_sledgehammer", "st_claw_marks", "campfire_fire", "bearger_ring_fx", "crow", "robin_winter_build", "smoke_puff_small", "st_aura", "explode" } }
 
 -- Unnecessary Spin: the same blade, once more and all the way around, right after the swing
 for id, def in pairs(require("defs/weapons").WEAPONS) do
@@ -242,7 +248,64 @@ local function PlayFlames(ax, az, bx, bz)
     end)
 end
 
--- A golden ring that spreads over the ground, in a light that fades with it
+-- DST's gunpowder explosion, a ring of fire that runs along the ground to the edge of the damage, flames thrown
+-- outwards, a flash of light, and smoke that stays for a moment
+local BLAST_TIME, BLAST_FLAMES = 0.7, 7
+local BLAST_WIDTH, RING_RADIUS = 3.7, 9.8 -- of DST's art at scale 1, in units
+
+local function PlayExplosion(x, z, radius, volume)
+    local blast = NewFX("explode", "explode", "small", false, 1.6 * radius / BLAST_WIDTH)
+    blast.entity:AddLight()
+    blast.entity:AddSoundEmitter()
+    blast.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    blast.AnimState:SetFinalOffset(2)
+    blast.Transform:SetPosition(x, 0.1, z)
+    blast.Light:SetFalloff(0.6)
+    blast.Light:SetColour(1.0, 0.62, 0.25)
+    blast.Light:Enable(true)
+    blast.SoundEmitter:PlaySound("dontstarve/common/blackpowder_explo", nil, volume)
+
+    local ring = NewFX("bearger_ring_fx", "bearger_ring_fx", "idle", false, radius / RING_RADIUS)
+    ring.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
+    ring.AnimState:SetLayer(LAYER_BACKGROUND)
+    ring.AnimState:SetSortOrder(3)
+    ring.AnimState:SetAddColour(1.0, 0.2, 0, 0)
+    ring.AnimState:SetBloomEffectHandle("shaders/anim.ksh")
+    ring.Transform:SetPosition(x, 0.1, z)
+
+    local smoke = NewFX("small_puff", "smoke_puff_small", "puff", false, 0.6 * radius)
+    smoke.AnimState:SetMultColour(0.2, 0.18, 0.17, 0.7)
+    smoke.Transform:SetPosition(x, 0.5 * radius, z)
+
+    local flames, turn, elapsed = {}, math.random() * 2 * math.pi, 0
+    for i = 1, BLAST_FLAMES do
+        flames[i] = NewFX("campfire_fire", "campfire_fire", "level2", true, 1)
+        flames[i].AnimState:SetTime(math.random() * 0.5)
+    end
+    local function Place()
+        local t = elapsed / BLAST_TIME
+        blast.Light:SetRadius(2.5 * radius * (1 - t) + 0.1)
+        blast.Light:SetIntensity(0.9 * (1 - t))
+        for i, fx in ipairs(flames) do
+            local angle = turn + 2 * math.pi * i / BLAST_FLAMES
+            local way = radius * (0.7 + 0.25 * (i % 2)) * (1 - (1 - t) ^ 2) -- fast at first
+            local s = math.max(0.03, 1.5 * (1 - t))
+            fx.Transform:SetPosition(x + math.cos(angle) * way, 1.6 * math.sin(math.pi * t), z + math.sin(angle) * way)
+            fx.Transform:SetScale(s, s, s)
+        end
+    end
+    Place()
+    blast:DoPeriodicTask(0, function()
+        elapsed = elapsed + FRAMES
+        if elapsed < BLAST_TIME then return Place() end
+        for _, fx in ipairs(flames) do fx:Remove() end
+        ring:Remove()
+        smoke:Remove()
+        blast:Remove()
+    end)
+end
+
+-- A click, and a puff of smoke instead of a shot
 local function PlayJam(x, z)
     local puff = NewFX("small_puff", "smoke_puff_small", "puff", false, 0.9)
     puff.entity:AddSoundEmitter()
@@ -273,6 +336,7 @@ local function PlayHeal(x, z, anim)
     end)
 end
 
+-- A golden ring that spreads over the ground, in a light that fades with it
 local SMITE_TIME = 0.6
 
 local function PlaySmite(x, z)
@@ -323,6 +387,7 @@ function M.Play(id, sx, sz, tx, tz, now)
     if spec.kiss then return PlayKiss(sx, sz) end
     if spec.spikes then return PlaySpikes(sx, sz, tx, tz) end
     if spec.claws then return PlayClaws(sx, sz, tx, tz) end
+    if spec.explosion then return PlayExplosion(sx, sz, spec.explosion, spec.volume) end
     if spec.jam then return PlayJam(sx, sz) end
     if spec.smite then return PlaySmite(sx, sz) end
     if spec.heal then return PlayHeal(sx, sz, spec.heal) end

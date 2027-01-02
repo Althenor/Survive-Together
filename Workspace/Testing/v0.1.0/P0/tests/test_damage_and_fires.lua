@@ -102,11 +102,88 @@ test("burning: a share of the hit every second, never added up, over after its t
     local spider = Monster("swarmer", 0, 0, 6)
     spider.components.bastion_burning:Ignite(10, p); spider.run()
     spider.run() -- in the game the death event puts it out at once
-    eq(spider.components.health:IsDead(), true); eq(#kills, 1); eq(kills[1], 1); eq(spider.run, nil) -- depth 1: Willow's trait ignores it
+    eq(spider.components.health:IsDead(), true); eq(#kills, 1); eq(kills[1], 1); eq(spider.run, nil) -- depth 1: not a direct hit
     eq(Monster("clockwork_knight").components.bastion_burning:Ignite(10), false)
     local mole = Monster("butcher_mole")
     mole.components.bastion_burning:Ignite(10); eq(burn_out(mole), EFFECTS.burning_seconds)
     mole.components.horde_unit.burrower = { below = true }; eq(mole.components.bastion_burning:Ignite(10), false)
+end)
+
+-- Willow, a crowd in a row, and what her explosions do to others
+local function Firestarter()
+    local w, mobs, drawn = Player("willow", 0, -20), {}, {}
+    for i = 1, 3 do mobs[i] = Monster("swarmer", i, 0, 100000) end
+    TheWorld.components.spatial_grid = { QueryRadius = function(_, x, z, r)
+        local found = {}
+        for _, m in ipairs(mobs) do local mx, _, mz = m.Transform:GetWorldPosition(); if (mx - x) ^ 2 + (mz - z) ^ 2 <= r * r then found[#found + 1] = m end end
+        return found
+    end }
+    TheWorld.QueueBastionAttack = function(_, id) drawn[#drawn + 1] = id end
+    w.components.bastion_firestarter = require("components/bastion_firestarter")(w)
+    w.components.proc_engine.crit_chance = 0
+    return w, mobs, drawn
+end
+
+test("willow: her fire sets enemies ablaze more often, whatever fire it is; others and blades keep their own chance", function()
+    local WILLOW = require("defs/characters").willow
+    local w, wilson = Player("willow"), Player("wilson")
+    for _, id in ipairs({ "ember_staff", "fire_brigade_whistle", "hook_gun", "spontaneous_muffin", "willow_blast" }) do
+        near(Damage.BurnChance(id, w), WILLOW.ignite_chance); near(Damage.BurnChance(id, wilson), EFFECTS.BURN_ON_HIT[id])
+    end
+    eq(Damage.BurnChance("unlicensed_firewall", w), 1); eq(Damage.BurnChance("halberd", w), nil); eq(Damage.BurnChance("black_powder_revolver", w), nil)
+    eq(Damage.TryBurn(Monster("hound"), "ember_staff", 100, w, WILLOW.ignite_chance - 0.01), true)
+    eq(Damage.TryBurn(Monster("hound"), "ember_staff", 100, w, WILLOW.ignite_chance), false)
+    eq(Damage.TryBurn(Player("wilson"), "willow_blast", 0, w, EFFECTS.BURN_ON_HIT.willow_blast), false) -- teammates burn as before
+end)
+
+test("willow: a burning enemy may explode every second, for half the hit that lit it, without a chain reaction", function()
+    local WILLOW = require("defs/characters").willow
+    local w, mobs, drawn = Firestarter()
+    local real, rolls = math.random, 0
+    math.random = function() return 0.999 end -- nothing catches fire by chance
+    w.components.bastion_firestarter.random = function() rolls = rolls + 1; return WILLOW.explode_chance end
+    eq(Damage.TryBurn(mobs[1], "ember_staff", 500, w, 0, 100), true)
+    burn_out(mobs[1]); eq(rolls, EFFECTS.burning_seconds); eq(#drawn, 0) -- bad luck each second
+    w.components.bastion_firestarter.random = function() return WILLOW.explode_chance - 0.01 end
+    eq(Damage.TryBurn(mobs[1], "ember_staff", 500, w, 0, 100), true)
+    local before = mobs[2].components.health.lost
+    mobs[1].run(); eq(#drawn, 0)
+    math.random = function() return 0 end -- now the explosion lights the others
+    w.components.proc_engine.RollOvercrit = function() return 0, 1 end
+    mobs[1].run(); eq(#drawn, 1); eq(drawn[1], "willow_blast")
+    near(mobs[2].components.health.lost - before, 100 * WILLOW.blast_share * Damage.EnemyFactor(mobs[2], "willow_blast"))
+    eq(mobs[2].components.bastion_burning:IsBurning(), true)
+    burn_out(mobs[2]); burn_out(mobs[3]); eq(#drawn, 1) -- they burn, but do not explode
+    for i = #drawn, 1, -1 do drawn[i] = nil end
+    burn_out(mobs[1]) -- each explosion lights it again, but only the first fire can explode
+    eq(Damage.TryBurn(mobs[1], "ember_staff", 500, w, 0, 100), true)
+    for i = #drawn, 1, -1 do drawn[i] = nil end
+    for _ = 1, 2 * EFFECTS.burning_seconds + 4 do mobs[1].run() end
+    eq(#drawn, EFFECTS.burning_seconds); eq(mobs[1].components.bastion_burning:IsBurning(), true)
+    math.random = real
+    local wilson, mob = Player("wilson"), Monster("hound") -- somebody else's fire never explodes
+    eq(Damage.TryBurn(mob, "ember_staff", 100, wilson, 0, 100), true); eq(mob.components.bastion_burning.blast, nil); burn_out(mob)
+end)
+
+test("willow: explosions hurt teammates and the fortress, not her, until she has the Friendly Fire Department", function()
+    local WILLOW = require("defs/characters").willow
+    local w, mobs = Firestarter()
+    local friend, far, wall, gate = Player("wilson", 1, 2), Player("wilson", 1, 9), Pad(NewEntity(2, 0)), NewEntity(2, 0)
+    w.Transform:SetPosition(1, 0, 1)
+    AllPlayers = { w, friend, far }
+    wall:Setup(1, "WALL", nil, 3); gate.components.bastion_pad = wall; TheWorld.bastion_pads = { gate }
+    local real = math.random
+    math.random = function() return 0.999 end
+    w.components.bastion_firestarter.random = function() return 0 end
+    local hp = wall.hp
+    eq(w.components.bastion_firestarter:TryExplode(mobs[1], 50), true)
+    near(friend.components.health.lost, WILLOW.player_damage); eq(far.components.health.lost, 0); eq(w.components.health.lost, 0); eq(wall.hp < hp, true)
+    hp = wall.hp
+    w.components.proc_engine:AddPowerup("friendly_fire_department")
+    local burnt = mobs[1].components.health.lost
+    w.components.bastion_firestarter:TryExplode(mobs[1], 50)
+    near(friend.components.health.lost, WILLOW.player_damage); eq(wall.hp, hp); eq(mobs[1].components.health.lost > burnt, true)
+    math.random = real
 end)
 
 test("burning: players lose 2 a second, Willow a tenth of that, and nobody dies of it", function()

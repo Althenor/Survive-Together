@@ -68,7 +68,7 @@ end)
 test("attack fx: every weapon and tower has a visual, and its anim file is loaded", function()
     local files = {}
     for _, f in ipairs(AttackFX.ANIM_FILES) do files[f] = true end
-    local ids = { "willow_blast", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "gun_jam", "staff_burn", "lay_on_fins", "generous_tithe", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
+    local ids = { "willow_blast", "gunpowder_torches", "explosive_rubble", "unlicensed_firewall", "werewolf", "commitment_issues", "holy_smackdown", "gun_jam", "staff_burn", "lay_on_fins", "generous_tithe", "courier_pigeons", "spin_halberd", "spin_sledgehammer", "ballista", "bombard", "pylon", "sawkeep" }
     for id in pairs(WEAPON_DATA.WEAPONS) do ids[#ids + 1] = id end
     for _, id in ipairs(ids) do
         local spec = AttackFX.FX[id]
@@ -146,9 +146,10 @@ test("hud: the weapon in use and everything that works with it is in colour, the
     eq(why("weapon", "halberd", "battle_spear", true), "Not in use. Click to hold it.")
     eq(why("weapon", "sledgehammer", nil, true), "On hold: a werewolf only uses his claws")
     eq(why("powerup", "volt_goat_socks", "halberd"), nil); eq(why("powerup", "volt_goat_socks", nil), nil)
-    eq(why("passive", "willow", "iron_broadsword"), "Inactive: needs a Magic weapon")
-    eq(why("passive", "willow", "ember_staff"), nil); eq(why("passive", "willow", "black_powder_revolver"), "Inactive: needs a Magic weapon")
+    eq(why("passive", "willow", "iron_broadsword"), "Inactive: needs a weapon that deals fire damage"); eq(why("passive", "willow", "hook_gun"), nil)
+    eq(why("passive", "willow", "ember_staff"), nil); eq(why("passive", "willow", "black_powder_revolver"), "Inactive: needs a weapon that deals fire damage")
     eq(why("passive", "wilson", "halberd"), nil)
+    for _, id in ipairs({ "wilson", "willow", "wolfgang", "werewolf", "wurt" }) do eq(CardText.Describe("passive", id, 1).tag, "Epic: your default trait") end
     eq(why("powerup", "beard_insurance", "halberd", true), "Inactive: no beard yet"); eq(why("powerup", "overdue_manicure", "halberd", true), "Waits until you are a werewolf"); eq(why("powerup", "overdue_manicure", "halberd", false), nil)
     eq(CardText.WhyInactive({ kind = "powerup", id = "generous_tithe", inactive = true }, "halberd"), "Inactive: wear the helm and plate")
     eq(why("powerup", "generous_tithe", "black_powder_revolver"), "Inactive: needs the Halberd in hand"); eq(why("powerup", "generous_tithe", "halberd"), nil)

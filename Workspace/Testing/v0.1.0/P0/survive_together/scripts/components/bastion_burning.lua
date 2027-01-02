@@ -18,8 +18,10 @@ end)
 function Burning:IsBurning() return self.ticks > 0 end
 
 -- Burning again only starts the time over. Of two fires the hotter one counts. dps: for monsters; players have their own number.
+-- blast: the damage of the explosion that Willow's fire can end in, or nil. Only as long as that fire itself would burn:
+-- what lights the enemy again in the meantime, such as the explosion, does not make the danger last longer.
 -- Returns true when this is what set them on fire.
-function Burning:Ignite(dps, source)
+function Burning:Ignite(dps, source, blast)
     local health, unit = self.inst.components.health, self.inst.components.horde_unit
     if health == nil or health:IsDead() or (unit and unit.burrower and unit.burrower.below) then return false end
     local ticks = math.floor(RULES.burning_seconds * (unit and Damage.BurnFactor(unit.id) or 1) / TICK + 0.5)
@@ -27,6 +29,8 @@ function Burning:Ignite(dps, source)
     local new = not self:IsBurning()
     self.ticks, self.dps = ticks, math.max(new and 0 or self.dps, dps)
     self.source = source or not new and self.source or nil
+    if new then self.age, self.blast, self.blaster = 0, nil, nil end
+    if blast and blast >= (self.blast or 0) then self.blast, self.blaster, self.blast_ticks = blast, source, ticks end
     if new then
         self._on:set(true)
         if not TheNet:IsDedicated() then self:Draw() end
@@ -38,7 +42,15 @@ end
 function Burning:Tick()
     local health, unit = self.inst.components.health, self.inst.components.horde_unit
     if health:IsDead() then return self:Stop() end
-    self.ticks = self.ticks - 1
+    self.ticks, self.age = self.ticks - 1, self.age + TICK
+    if self.blast then
+        self.blast_ticks = self.blast_ticks - 1
+        if self.age % 1 == 0 and self.blaster:IsValid() then
+            self.blaster.components.bastion_firestarter:TryExplode(self.inst, self.blast)
+            if health:IsDead() then return self:Stop() end
+        end
+        if self.blast_ticks <= 0 then self.blast, self.blaster = nil, nil end
+    end
     if unit then
         local damage = self.dps * TICK * Damage.EnemyFactor(self.inst, "burning") * (1 + Damage.Vulnerability(self.inst))
         local source = self.source and self.source:IsValid() and self.source or nil
@@ -56,7 +68,7 @@ end
 
 function Burning:Stop()
     if self.task then self.task:Cancel() end
-    self.task, self.ticks, self.dps, self.source = nil, 0, 0, nil
+    self.task, self.ticks, self.dps, self.source, self.blast, self.blaster = nil, 0, 0, nil, nil, nil
     self._on:set(false)
     if not TheNet:IsDedicated() then self:Draw() end
 end

@@ -1182,21 +1182,53 @@ function steps.cards()
         and bot.components.auto_attacker:GetLevel("morning_star") == had and procs:GetStacks("volt_goat_socks") == socks, seen .. " times in 60 level-ups")
 end
 
+-- The review page shows DST's own health and hunger
+function steps.stats()
+    local wrong = {}
+    for who, def in pairs(require("defs/characters")) do
+        local w = SpawnPrefab(who)
+        w.entity:SetCanSleep(false)
+        Sleep(0.2) -- DST sets the hunger of Wurt a moment later
+        local health, hunger = w.components.health.maxhealth, w.components.hunger
+        local a_day = hunger.hungerrate * hunger.burnrate * hunger.burnratemodifiers:Get() * TUNING.TOTAL_DAY_TIME
+        if health ~= def.dst_health or hunger.max ~= def.dst_hunger or math.abs(a_day - 75) > 0.5 then
+            wrong[#wrong + 1] = string.format("%s: %d health, %d hunger, %.1f used a day", who, health, hunger.max, a_day)
+        end
+        w:Remove()
+    end
+    check("the characters have the health and hunger on the review page", #wrong == 0, table.concat(wrong, "; "))
+end
+
+-- Willow's fire: burning enemies explode, which also hurts teammates until she has a card against it
 function steps.firestarter()
-    local w = SpawnPrefab("willow")
-    w.entity:SetCanSleep(false)
-    w.Transform:SetPosition(ax + 4, 0, az - 4)
-    local mobs = {}
+    local w, friend, mobs = SpawnPrefab("willow"), SpawnPrefab("wilson"), {}
+    for _, p in ipairs({ w, friend }) do p.entity:SetCanSleep(false) end
+    w.Transform:SetPosition(ax + 30, 0, az)
+    friend.Transform:SetPosition(ax + 38, 0, az + 1.5)
     for i = 1, 2 do
         mobs[i] = SpawnPrefab("horde_swarmer")
-        mobs[i].components.health:SetMaxHealth(5000) -- so that a tower cannot kill it first
-        mobs[i].Transform:SetPosition(ax + 6 + i * 0.5, 0, az - 4)
+        mobs[i].entity:SetCanSleep(false)
+        mobs[i].components.health:SetMaxHealth(1000000)
+        mobs[i].components.horde_unit:ApplyStun(60)
+        mobs[i].Transform:SetPosition(ax + 36 + i, 0, az)
     end
     Sleep(0.5)
-    local full = mobs[2].components.health.currenthealth
-    w.components.proc_engine:DealDamage(mobs[1], { base_damage = 100000, school = "Magic" })
-    check("Willow's fire kills explode", not mobs[2]:IsValid() or mobs[2].components.health.currenthealth < full)
-    w:Remove()
+    for _, p in ipairs({ w, friend }) do p:StopUpdatingComponent(p.components.auto_attacker) end
+    local blasts, harm, trait = 0, 0, w.components.bastion_firestarter
+    mobs[2]:ListenForEvent("healthdelta", function(_, d) if d.cause == "willow_blast" then blasts = blasts + 1 end end)
+    friend:ListenForEvent("healthdelta", function(_, d) if d.cause == "willow_blast" then harm = harm - d.amount end end)
+    trait.random = function() return 0 end
+    local function light() require("damage").TryBurn(mobs[1], "fire_brigade_whistle", 100, w, 0, 100) end
+    light()
+    Sleep(4)
+    check("enemies burning from Willow's fire explode, once a second", blasts == 3, blasts .. " times")
+    check("the explosions hurt teammates", harm > 0, string.format("%.0f health", harm))
+    w.components.proc_engine:AddPowerup("friendly_fire_department")
+    blasts, harm = 0, 0
+    light()
+    Sleep(4)
+    check("with the Friendly Fire Department only enemies", blasts == 3 and harm == 0, string.format("%d blasts, %.0f health", blasts, harm))
+    for _, e in ipairs({ w, friend, mobs[1], mobs[2] }) do e:Remove() end
 end
 
 -- Weapons are not items: whatever happens to the inventory or the player, they stay, and the held one stays visible
@@ -1417,6 +1449,21 @@ function steps.new_weapons()
     local real, shots = world.QueueBastionAttack, {}
     world.QueueBastionAttack = function(self, id, ...) shots[#shots + 1] = id return real(self, id, ...) end
     attacker.random = function() return 1 end -- no jams yet
+    -- Guns are weak up close
+    attacker:HoldWeapon("black_powder_revolver")
+    local Deal, dealt = procs.DealDamage, {}
+    procs.DealDamage = function(self, target, hit) if target == mob then dealt[#dealt + 1] = hit.base_damage end return Deal(self, target, hit) end
+    local reach = WEAPONS.black_powder_revolver.range
+    for _, far in ipairs({ 0.1, 0.35, 0.6, 0.99 }) do
+        mob.Transform:SetPosition(ax + 4 + reach * far, 0, az - 4)
+        Sleep(0.3)
+        attacker:FireWeapon(attacker:GetActiveSlot())
+    end
+    procs.DealDamage = Deal
+    mob.Transform:SetPosition(ax + 8, 0, az - 4)
+    Sleep(0.3)
+    check("a gun deals half its damage next to you and all of it at full range", #dealt == 4 and math.abs(dealt[1] / dealt[4] - 0.5) < 0.02 and dealt[1] < dealt[2] and dealt[2] < dealt[3] and dealt[3] < dealt[4],
+        table.concat(dealt, ", "))
     for _, slot in ipairs(attacker.slots) do
         attacker:HoldWeapon(slot.id)
         local before = mob.components.health.currenthealth
@@ -1430,6 +1477,16 @@ function steps.new_weapons()
     procs:AddPowerup("bonus_bullets")
     attacker:FireWeapon(attacker.slots[1])
     check("a gun with extra bullets fires three", #shots == 3, #shots)
+    local mole, hits = SpawnPrefab("horde_butcher_mole"), {}
+    mole.components.health:SetMaxHealth(1000000)
+    mole.components.horde_unit:ApplyStun(60)
+    mole.Transform:SetPosition(ax + 8, 0, az - 4)
+    procs.DealDamage = function(_, target, hit) hits[#hits + 1] = hit.base_damage end
+    attacker:Hit(mole, WEAPONS.black_powder_revolver, 100)
+    hits[2] = 100 * attacker:CloseRange(WEAPONS.black_powder_revolver, mole)
+    procs.DealDamage = Deal
+    check("extra bullets make guns weaker against the Butcher Mole", math.abs(hits[1] / hits[2] - 0.9) < 0.001, string.format("%.1f instead of %.1f", hits[1], hits[2]))
+    mole:Remove()
     shots = {}
     attacker.random = function() return 0 end
     local hp, _, lost = mob.components.health.currenthealth, attacker:FireWeapon(attacker.slots[1])
@@ -1925,8 +1982,9 @@ function steps.new_skills()
     check("Curiosity Trade-In: a horn for a set of cards, once a day", traded and bot._bastion_draft == nil and storage.counts.minotaurhorn == horns + 1)
     world:PushEvent("ms_setphase", "night"); Sleep(0.5)
     world:PushEvent("ms_setphase", "day"); Sleep(0.5)
+    horns = storage.counts.minotaurhorn -- a monster may have dropped another one meanwhile
     rpc("CraftGear", "curiosity_trade_in")
-    check("and again after dawn", bot._bastion_draft ~= nil and storage.counts.minotaurhorn == horns)
+    check("and again after dawn", bot._bastion_draft ~= nil and storage.counts.minotaurhorn == horns - 1, string.format("%d horns, then %d", horns, storage.counts.minotaurhorn))
     while bot._bastion_draft do rpc("PickDraftChoice", 1) end
 end
 

@@ -21,10 +21,11 @@ from bench_lua import active_sandbox, lua51
 
 NAMES = ["weapons", "powerups", "forge", "characters", "fortress", "market", "materials", "equipment", "enemies", "wave_plan", "player", "rarity", "damage_types", "effects"]
 DOC_ONLY = {"about", "issue", "active", "passive"}  # for the review pages, not for the game
-PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit"}
+PLAIN = {"name", "chance_only", "icon", "color", "colour", "school", "pattern", "rarity", "flavor", "group", "gathers", "gives", "places", "component", "level_names", "only", "outfit", "skin", "slot", "dst_protection", "dst_effect", "dst_damage", "used_as", "role", "stacks", "note", "drops", "coop_only", "needs", "who", "after", "bonus_cards", "needs_weapon", "needs_outfit", "boss", "dst_health", "dst_hunger"}
 MATERIALS = ["log", "rocks", "flint", "twigs", "cutgrass", "fruit_or_mushroom", "berries", "carrot", "petals", "gold", "goldnugget", "marble", "moonrocknugget", "gears", "minotaurhorn", "any_unique"]
 STACKS = (1, 2, 3)
-TIERS = ("common", "rare", "unique")
+TIERS = ("common", "rare", "unique")  # what cards and drops can be; epic is only for the traits so far
+EPIC = "epic"
 TYPES = ("blade", "blunt", "piercing", "fire", "arcane")  # of damage
 HEAVIEST = 10  # top of the weight scale
 
@@ -78,7 +79,7 @@ def problem(field, value, weapons):
     if field["kind"] == "weapon":
         return None if value in weapons else f"no weapon called {value}"
     if field["kind"] == "tier":
-        return None if value in TIERS else f"{value} is not common, rare or unique"
+        return None if value in (*TIERS, EPIC) else f"{value} is not common, rare, unique or epic"
     if field["kind"] == "damage_type":
         two = value.split(" and ")
         return None if set(two) <= set(TYPES) and len(set(two)) == len(two) <= 2 else f"{value} is not one or two of {', '.join(TYPES)}"
@@ -109,12 +110,16 @@ def validate(data, fields):
     errors += [f"forge.json {id_} gives: {g['gives']} is neither a tool nor in the armour list of equipment.json"
                for id_, g in data["forge"]["gear"].items() if "gives" in g and g["gives"] not in {**data["weapons"]["tools"], **data["equipment"]["armour"]}]
     errors += [f"enemies.json {id_}: appears_wave and mix belong together" for id_, m in data["enemies"]["enemies"].items() if ("appears_wave" in m) != ("mix" in m)]
+    zones = data["weapons"]["rules"]["close_range"]
+    if not zones["zone_1_to"] <= zones["zone_2_to"] <= zones["zone_3_to"] < 1:
+        errors.append("weapons.json close_range: each zone must end after the one before it, and the last one before 100%")
     skills = data["powerups"]["powerups"]
     errors += [f"powerups.json {id_} after: there is no {x['after']}" for id_, x in skills.items() if x.get("after", id_) not in skills]
     errors += [f"powerups.json {id_} needs_weapon: there is no {x['needs_weapon']}" for id_, x in skills.items() if x.get("needs_weapon", "halberd") not in weapons]
     errors += [f"powerups.json {id_} only: there is no {x['only']}" for id_, x in skills.items() if "only" in x and x["only"] not in data["characters"]["passives"]]
     for group, (_, items) in tier_groups(data).items():
         listed = data["rarity"][group]
+        errors += [f"rarity.json {group}: {id_} cannot be {x['tier']}" for id_, x in listed.items() if (x["tier"] == EPIC) != (group == "trait_tiers")]
         errors += [f"rarity.json {group}: {id_} has no tier" for id_ in items if id_ not in listed]
         errors += [f"rarity.json {group}: {id_} does not exist" for id_, x in listed.items() if id_ not in items]
     for file, find in (("damage_types", damage_groups), ("effects", effect_groups)):
@@ -138,6 +143,7 @@ def tier_groups(d):
         "fortress_tiers": ("Fortress upgrades", {k: v for k, v in pw.items() if "group" in v}),
         "forge_tiers": ("Forge", d["forge"]["gear"]),
         "armour_tiers": ("Armour", d["equipment"]["armour"]),
+        "trait_tiers": ("Character traits", {**d["characters"]["passives"], **d["characters"]["forms"]}),
     }
 
 
@@ -201,7 +207,7 @@ def lua_modules(d):
             g["levels"] = len(g["costs"])  # absent means it never runs out
     fort, enemies, player = d["fortress"], d["enemies"], d["player"]["rules"]
     return {
-        "weapons": {**rules(d["weapons"]["rules"]["rules"]), "WEAPONS": {k: {**w, "max_level": d["rarity"]["stacking"]["weapon_levels"][d["rarity"]["weapon_tiers"][k]["tier"] + "_level"]} for k, w in clean(d["weapons"]["weapons"]).items()}, "TOOLS": clean(d["weapons"]["tools"]),
+        "weapons": {**rules(d["weapons"]["rules"]["rules"]), "CLOSE_RANGE": rules(d["weapons"]["rules"]["close_range"]), "WEAPONS": {k: {**w, "max_level": d["rarity"]["stacking"]["weapon_levels"][d["rarity"]["weapon_tiers"][k]["tier"] + "_level"]} for k, w in clean(d["weapons"]["weapons"]).items()}, "TOOLS": clean(d["weapons"]["tools"]),
                     "CHARACTER_STARTERS": rules(d["characters"]["starters"]["starters"])},
         "powerups": clean(d["powerups"]["powerups"]),
         "gear": {"GEAR": gear, "ORDER": list(gear)},
@@ -241,7 +247,7 @@ def rarity_module(d):
     dropped = {k: x["tier"] for k, x in r["material_tiers"].items() if x.get("drops")}
     tier = lambda *gs: {k: x["tier"] for g in gs for k, x in r[g].items()}
     return {"ODDS": odds, "OWNED_CHANCE": copies["owned_chance"], "MASTERY_EVERY": copies["mastery_every"],
-            "TIER": {"weapon": tier("weapon_tiers"), "powerup": tier("skill_tiers", "fortress_tiers"), "gear": tier("forge_tiers")},
+            "TIER": {"weapon": tier("weapon_tiers"), "powerup": tier("skill_tiers", "fortress_tiers"), "gear": tier("forge_tiers"), "passive": tier("trait_tiers")},
             "DROPS": {t: sorted(k for k, v in dropped.items() if v == t) for t in TIERS},
             "DROP_NAMES": {k: names[k]["name"] for k in dropped},
             "UNIQUE_MATERIALS": sorted(k for k, v in d["rarity"]["material_tiers"].items() if v["tier"] == "unique")}
@@ -476,6 +482,20 @@ def jump(page, name):
     return f"[{cap(name)}]({page}.md#{re.sub(r'[^a-z0-9 _-]', '', name.lower()).replace(' ', '-')})"
 
 
+HUNGER_PER_DAY = 75  # DST's own (tuning.lua), the same for these four
+
+
+def stats(d, who):
+    """Health, hunger and backpack of a character, as they start."""
+    trait, p, slow = d["characters"]["passives"][who], d["player"]["rules"], d["materials"]["rules"]["rules"]["max_slowdown"]
+    pct = lambda v: f"{v * 100:.6g}%"
+    health, hunger = trait["dst_health"], trait["dst_hunger"]
+    grown = f", {health + trait['max_health_per_level'] * trait['levels']} after {trait['levels']} nights" if "max_health_per_level" in trait else ""
+    own = "backpack_times" in trait
+    return [f"{health}{grown}", str(hunger), f"{hunger / HUNGER_PER_DAY:.1f} days".replace(".0 ", " "), f"{p['gathering']['backpack_size'] * trait.get('backpack_times', 1)} items",
+            f"{pct(trait['slow_at_full'] if own else slow)} slower" + (f", and +{pct(trait['damage_at_full'])} damage" if own else "")]
+
+
 def character_lists(d, body):
     """Opens the characters page: everything that belongs to each character, and what else fits their starting weapon."""
     c, r, weapons, skills, gear = d["characters"], d["rarity"], d["weapons"]["weapons"], d["powerups"]["powerups"], d["forge"]["gear"]
@@ -488,11 +508,15 @@ def character_lists(d, body):
     def item(id_, x):
         return [look(id_, x), jump("forge", x["name"]), tier("forge_tiers", id_), body("gear", id_), "Forge: " + ", then ".join(show({"kind": "cost"}, cost) for cost in x["costs"])]
     out = ["## Everything by character", "", "The names lead to the numbers. \"What it does\" is the text on the card, for the first copy or level. Each character can also get everything that isn't tied to somebody: see [Powerups](powerups.md), [Weapons](weapons.md) and [Forge](forge.md).", ""]
+    fallen = d["player"]["rules"]["fallen"]["hunger"]
+    out += table(["", "Character", "Health", "Hunger", "A full stomach lasts", "Backpack", "Full of rocks"], [[look("head_" + who), cap(who), *stats(d, who)] for who in c["passives"]])
+    out += [f"Health and hunger are DST's own. Everybody uses up {HUNGER_PER_DAY} hunger a day, {fallen:.6g} times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).", ""]
     for who, trait in c["passives"].items():
+        health, hunger, _, items, _ = stats(d, who)
         start = c["starters"]["starters"][who]
         school = weapons[start]["school"]
-        own = [[look(who, trait), f"[{trait['name']}](#{jump('', trait['name']).split('#')[1]}", "", body("passive", who), "Trait, from the start"]]
-        own += [[look(k, x), f"[{x['name']}](#{jump('', x['name']).split('#')[1]}", "", body("passive", k), "Trait, from the start"] for k, x in c["forms"].items() if x["who"] == who]
+        own = [[look(who, trait), f"[{trait['name']}](#{jump('', trait['name']).split('#')[1]}", tier("trait_tiers", who), body("passive", who), "Trait, from the start"]]
+        own += [[look(k, x), f"[{x['name']}](#{jump('', x['name']).split('#')[1]}", tier("trait_tiers", k), body("passive", k), "Trait, from the start"] for k, x in c["forms"].items() if x["who"] == who]
         own += [[look(k, x), jump("weapons", x["name"]), tier("weapon_tiers", k), body("weapon", k), "Starting weapon" if k == start else "Level-up card"] for k, x in weapons.items() if x.get("only") == who]
         for piece in trait.get("outfit", []):
             x = d["equipment"]["armour"][piece]
@@ -501,9 +525,23 @@ def character_lists(d, body):
         fits = [skill(k, x) for k, x in skills.items() if x.get("needs") == school and "only" not in x]
         fits += [item(k, x) for k, x in gear.items() if "jam_less_per_level" in x and school == "Gun"]
         head = ["Look", "Name", "Tier", "What it does", "How you get it"]
-        out += [f"### {cap(who)}", "", look("head_" + who, height=64), "", f"**Only {cap(who)}:**", ""] + table(head, own)
+        out += [f"### {cap(who)}", "", look("head_" + who, height=64), "", f"Health {health}. Hunger {hunger}. Backpack {items}.", "", f"**Only {cap(who)}:**", ""] + table(head, own)
         out += [f"**For anyone, but they need the same kind of weapon as the {weapons[start]['name']} ({school}):**", ""] + table(head, fits)
     return {"characters": out + ["The sections below hold the numbers of the traits and the transformation.", ""]}
+
+
+def close_range(d):
+    """Opens the weapons page: how far away each gun gets its damage back."""
+    z, guns = d["weapons"]["rules"]["close_range"], {k: w for k, w in d["weapons"]["weapons"].items() if w["school"] == "Gun"}
+    ends = [z[f"zone_{i}_to"] for i in (1, 2, 3)]
+    blades = [w["range"] for w in d["weapons"]["weapons"].values() if w["school"] == "Sword"]
+    pct = lambda v: f"{v * 100:.6g}%"
+    cut = [f"{pct(1 - z[f'zone_{i}_less'])} of the damage" for i in (1, 2, 3)]
+    return {"guns": ["## Guns at close range", "", f"Guns are weak up close. The distance is from the shooter to each enemy that is hit, in units; one ground tile is 4 units, and sword-type weapons reach {min(blades):.6g} to {max(blades):.6g}.", ""]
+            + table(["", "Gun", *cut, f"{pct(1 - z['zone_3_less'])}, rising evenly to 100%"],
+                    [["**Share of its range**", "", f"up to {pct(ends[0])}", f"{pct(ends[0])} to {pct(ends[1])}", f"{pct(ends[1])} to {pct(ends[2])}", f"{pct(ends[2])} to 100%"]]
+                    + [[look(k, w), w["name"], f"up to {w['range'] * ends[0]:.1f}", f"{w['range'] * ends[0]:.1f} to {w['range'] * ends[1]:.1f}", f"{w['range'] * ends[1]:.1f} to {w['range'] * ends[2]:.1f}", f"{w['range'] * ends[2]:.1f} to {w['range']:.6g}"] for k, w in guns.items()])
+            + ["On top of the Keep guns reach further, but the distances above stay the same. To change them, see [the settings](#guns-at-close-range-1).", ""]}
 
 
 def tier_lists(d, body):
@@ -515,15 +553,16 @@ def tier_lists(d, body):
     pct = lambda v: show({"kind": "percent"}, v)
     name = lambda group, id_, x: cap(kinds[group][1][id_]["name"])
 
-    out = ["## The three tiers", ""] + table(["Tier", "Colour", "What it is", "Stacks?"], [[x["name"], x["colour"], x["role"], x["stacks"]] for x in r["tiers"].values()])
+    out = ["## The tiers", ""] + table(["Tier", "Colour", "What it is", "Stacks?"], [[x["name"], x["colour"], x["role"], x["stacks"]] for x in r["tiers"].values()])
     out += ["## Chances at a glance", ""] + table(["Where", *(r["tiers"][t]["name"] for t in TIERS)], [
-        ["Level-up card", *(pct(cards[f"{t}_card"]) for t in TIERS)],
+        ["Level-up card", *(pct(cards[f"{t}_card"]) for t in TIERS)],  # epic has no column: nothing epic can be drawn
         ["Gift box card", *(pct(gift[f"{t}_card"]) for t in TIERS)],
         ["Butcher Mole, when it gives cards", *(pct(mole[f"{t}_card"]) for t in TIERS)],
         ["Any other monster, per kill", *(pct(drops[f"{t}_drop"]) for t in TIERS)],
         ["Butcher Mole, when it drops a material", *(pct(mole_drop[f"{t}_drop"]) for t in TIERS)]])
-    out += ["## Everything at a glance", ""] + table(["", *(r["tiers"][t]["name"] for t in TIERS)], [
-        [title, *(", ".join(name(g, k, x) for k, x in r[g].items() if x["tier"] == t) or "None yet" for t in TIERS)] for g, (title, _) in kinds.items()])
+    out += ["Nothing epic can be drawn or dropped yet.", ""]
+    out += ["## Everything at a glance", ""] + table(["", *(r["tiers"][t]["name"] for t in (*TIERS, EPIC))], [
+        [title, *(", ".join(name(g, k, x) for k, x in r[g].items() if x["tier"] == t) or ("None yet" if t != EPIC and g != "trait_tiers" else "") for t in (*TIERS, EPIC))] for g, (title, _) in kinds.items()])
     out += ["## How a skill or fortress card is chosen", "",
             "1. The card rolls its tier with the chances above.",
             f"2. If you already have something of that tier, there is a {pct(copies['owned_chance'])} chance to be offered another copy of it. For fortress upgrades the whole team's copies count. This step is skipped for unique ones.",
@@ -552,20 +591,26 @@ def tier_lists(d, body):
         "skill_tiers": (["What one copy does"], lambda k, x, i: [body("powerup", k)]),
         "fortress_tiers": (["What one copy does"], lambda k, x, i: [body("powerup", k)]),
         "forge_tiers": (["Price"], lambda k, x, i: [" then ".join(show({"kind": "cost"}, c) for c in i["costs"])]),
+        "trait_tiers": (["Who has it", "What it does"], lambda k, x, i: [cap(i.get("who", k)), body("passive", k)]),
         "armour_tiers": (["Less damage taken", "In the mod"], lambda k, x, i: [f"{100 - 10000 / (100 + i['worn_armor']):.0f}%", "Worn from the start" if k in wearers else "Sold in the Forge" if k in sold else "Not yet"]),
     }
     about = {"material_tiers": "Monsters only drop materials that have a use, or will get one with the new towers. The others can still be found in the world.",
              "weapon_tiers": "Weapons stack by levelling up. Damage per second is for one enemy, without bonuses.",
              "skill_tiers": "The numbers are on the [powerups page](powerups.md).", "fortress_tiers": "They work for the whole team.",
              "forge_tiers": "No luck here: the tier decides the price. A rare item also costs a rare material, a unique one a unique material.",
+             "trait_tiers": "Every character starts with their own, and nobody else can get it. The numbers are on the [characters page](characters.md).",
              "armour_tiers": "Pieces marked \"Not yet\" cannot be had so far; their tier is for later."}
     for group, (title, items) in kinds.items():
         heads, cells = more[group]
-        count = ", ".join(f"{sum(x['tier'] == t for x in r[group].values())} {t}" for t in TIERS)
+        count = ", ".join(f"{sum(x['tier'] == t for x in r[group].values())} {t}" for t in (*TIERS, EPIC) if any(x["tier"] == t for x in r[group].values()))
         rows = [[f"{name(group, id_, x)} `{group}.{id_}.tier`", look(id_, items.get(id_)), x["tier"].capitalize(), "", *cells(id_, x, items.get(id_)),
                  x.get("note", "")]
-                for id_, x in sorted(r[group].items(), key=lambda kv: TIERS.index(kv[1]["tier"]))]
+                for id_, x in sorted(r[group].items(), key=lambda kv: (*TIERS, EPIC).index(kv[1]["tier"]))]
         lists[group] = [f"## {title}", "", f"{count}. {about[group]}", ""] + table(["Item", "Look", "Tier", "Change to", *heads, "Note"], rows)
+    lists["epic_ideas"] = ["## Proposal: epic cards", "", "**Not in the game.** Ideas to choose from. Each one changes a core rule and has a price. Once some are approved, they get numbers, are measured, and then built.", ""]
+    lists["epic_ideas"] += table(["Card", "For", "What changes", "The price"], [[f"**{x['name']}**", cap(x.get("only", "anyone")), x["about"], x["note"]] for x in r["epic_ideas"].values()])
+    lists["epic_ideas"] += ["Proposed rules:", "", "- **Chance:** 0.5% of skill cards at a level-up, and 2% from the Butcher Mole. That is about 1 in 7 players over 30 level-ups. Never from gift boxes.",
+                            "- **One per player** in a run, next to their trait. Like every card, it can be turned down with a right click.", ""]
     return lists
 
 
@@ -706,7 +751,7 @@ GROUP_TITLE = {"new_monsters": "New monsters", "bosses": "Bosses", "tools": "Too
 
 
 GALLERY = {"weapons": ["weapons", "tools"], "powerups": ["powerups"], "forge": ["gear"], "enemies": ["enemies"]}  # pages that open with all their pictures
-INTRO = {"market": "stall levels", "wave_plan": "wave plan", "rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects", "characters": "characters"}  # lists that open a page
+INTRO = {"market": "stall levels", "wave_plan": "wave plan", "rarity": "rarity", "fortress": "fortress", "enemies": "night by night", "damage_types": "damage types", "effects": "effects", "characters": "characters", "weapons": "guns"}  # lists that open a page
 
 
 def page(name, manifest, fields, body, lists, every=0):
@@ -724,7 +769,7 @@ def page(name, manifest, fields, body, lists, every=0):
             out += [f"## {GROUP_TITLE[group]}", ""]
         for id_, item in items.items():
             title = item["name"][0].upper() + item["name"][1:]
-            extras = [str(item[k]) for k in ("rarity", "school", "group") if k in item] + ([f"only {cap(item['only'])}"] if "only" in item else [])
+            extras = [str(item[k]) for k in ("rarity", "school", "group") if k in item] + (["boss"] if item.get("boss") else []) + ([f"only {cap(item['only'])}"] if "only" in item else []) + (["Epic"] if group in ("passives", "forms") else [])
             out += [f"### {title}", "", f"`{group}.{id_}`" + (f" ({', '.join(extras)})" if extras else ""), ""]
             picture = look(id_, item, 110 if item.get("icon", "st_").startswith("st_") else 64)
             if group == "passives":
@@ -878,6 +923,7 @@ def overview(d, body):
             "| Damage bonuses | 1 + all of them added together | Honed Edge, Best-Friend Bracelets, full weapon slots |",
             f"| Strength | up to x{1 + wolf['damage_at_full']:.6g} | Wolfgang's passive |",
             "| Werewolf | 1 + his claw bonuses added together | Only while changed: Overdue Manicure, Who's a Good Boy?, Paws for Applause, Studded Collar |",
+            f"| Close range | x{1 - w['rules']['close_range']['zone_1_less']:.6g} next to you, x1 at full range | Guns only: [Weapons](weapons.md#guns-at-close-range) |",
             f"| Fallen fortress | x{p['fallen']['damage']:.6g} | Only while the Keep is destroyed |",
             f"| Critical hit | 1 + {p['combat']['crit_damage'] * 100:.6g}% per critical level | {p['combat']['crit_chance'] * 100:.6g}% base chance, Magnifying Glass, Maxwell Dice, Bracelets, Longbow |",
             "| Weakened enemy | 1 + extra damage taken | Weaponized Wet Goop |", "",
@@ -903,7 +949,7 @@ def outputs(box, data, fields):
     read_pictures(box)
     SAME_LOOK.update({k: w["icon"] for k, w in data["weapons"]["weapons"].items()})
     body, counts, start = card_texts(box, files)
-    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **character_lists(data, body), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
+    lists = {"fortress": fortress_list(data, counts, start), "materials": material_list(data), **equipment_lists(data), **character_lists(data, body), **close_range(data), **tier_lists(data, body), **damage_lists(data), **effect_lists(data), "night by night": wave_table(data), "stall levels": stall_levels(data), "wave plan": wave_plan(box, data)}
     files["review/README.md"] = overview(data, body)
     files["review/game-rules.md"] = game_rules(box, data, counts, start)
     for name, manifest in data.items():

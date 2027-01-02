@@ -9,7 +9,6 @@ local WeaponWork = require("weapon_work")
 local AutoAttacker = require("components/auto_attacker")
 local BastionBeard = require("components/bastion_beard")
 local BastionBerserk = require("components/bastion_berserk")
-local BastionFirestarter = require("components/bastion_firestarter")
 local BastionGear = require("components/bastion_gear")
 local BastionRespawn = require("components/bastion_respawn")
 local BastionUnlocks = require("components/bastion_unlocks")
@@ -292,7 +291,7 @@ end)
 -- A player at 0,0 and enemies at the given places. hits[i]: the damage each attack dealt to enemy i.
 local function Range(id, places)
     local p, mobs, shots = GivePack(NewEntity(0, 0)), {}, {}
-    for i, at in ipairs(places) do mobs[i] = NewEntity(at[1], at[2]); mobs[i].hits = {} end
+    for i, at in ipairs(places) do mobs[i] = NewEntity(at[1], at[2]); mobs[i].hits = {}; mobs[i].HasTag = function() return false end end
     local grid = {}
     function grid:QueryRadius(x, z, r)
         local found = {}
@@ -372,14 +371,57 @@ test("extra bullets: each one adds 1% to the chance of a jam, for every gun", fu
     eq(CardText.Describe("powerup", "bonus_bullets", 0).body:find("20% of the damage and adds 1%", 1, true) ~= nil, true)
 end)
 
+test("guns: half damage next to the shooter, more with distance, all of it at full range; other weapons do not care", function()
+    local WEAPONS, guns = require("defs/weapons").WEAPONS, 0
+    local steps = { { 0, 0.5 }, { 0.199, 0.5 }, { 0.201, 0.75 }, { 0.499, 0.75 }, { 0.501, 0.85 }, { 0.749, 0.85 }, { 0.75, 0.85 }, { 0.8, 0.88 }, { 0.875, 0.925 }, { 0.95, 0.97 }, { 1, 1 }, { 1.3, 1 } }
+    for id, def in pairs(WEAPONS) do
+        if def.school == "Gun" then guns = guns + 1 end
+        for _, s in ipairs(steps) do
+            local _, mobs, _, attacker = Range(id, { { 0, def.range * s[1] } })
+            attacker:Hit(mobs[1], def, 100)
+            eq(string.format("%.3f", mobs[1].hits[1]), string.format("%.3f", def.school == "Gun" and 100 * s[2] or 100))
+        end
+        local _, mobs, _, attacker = Range(id, { { def.range * 0.6, 0 } }) -- on top of the Keep it reaches further, the zones stay
+        local raised = setmetatable({ range = def.range * 1.3 }, { __index = def })
+        attacker:Hit(mobs[1], raised, 100); eq(string.format("%.3f", mobs[1].hits[1]), def.school == "Gun" and "85.000" or "100.000")
+    end
+    eq(guns >= 3, true)
+    -- Every enemy counts with its own distance: along a bullet, and in a blast
+    local _, mobs, _, attacker = Range("flintlock_repeater", { { 2, 0 }, { 5, 0 }, { 9, 0 } })
+    attacker:FireWeapon(attacker.slots[1])
+    for i, share in ipairs({ 0.5, 0.75, 0.85 }) do eq(mobs[i].hits[1], 26 * share) end
+    _, mobs, _, attacker = Range("hook_gun", { { 1.5, 0 }, { 3, 0 }, { 5, 0 } })
+    attacker:FireWeapon(attacker.slots[1])
+    for i, share in ipairs({ 0.5, 0.75, 0.85 }) do eq(mobs[i].hits[1], 180 * share) end
+    eq(CardText.Describe("weapon", "hook_gun", 0).body:find("50% weaker at close range", 1, true) ~= nil, true)
+    eq(CardText.Describe("weapon", "crossbow", 0).body:find("close range", 1, true), nil)
+end)
+
+test("extra bullets: each one takes 5% off what guns deal to bosses, the first bullet too; staffs and other monsters do not care", function()
+    for id, def in pairs(require("defs/weapons").WEAPONS) do
+        for who, boss in pairs({ butcher_mole = true, epic = true, clockwork_knight = false, swarmer = false }) do
+            local _, mobs, _, attacker, procs = Range(id, { { def.range, 0 } })
+            if who == "epic" then mobs[1].HasTag = function(_, tag) return tag == "epic" end else mobs[1].components.horde_unit = { id = who } end
+            for copies, less in ipairs({ 0, 0.10, 0.15, 0.20, 0.25, 0.25 }) do
+                attacker:Hit(mobs[1], def, 100)
+                eq(string.format("%.3f", mobs[1].hits[copies]), string.format("%.3f", 100 * (1 - (boss and def.school == "Gun" and less or 0))))
+                procs:AddPowerup("bonus_bullets"); procs:AddPowerup("echoing_fire_alarm")
+            end
+        end
+    end
+    eq(CardText.Describe("powerup", "bonus_bullets", 0).body:find("Bosses take 10% less", 1, true) ~= nil, true)
+    eq(CardText.Describe("powerup", "bonus_bullets", 3).body:find("Bosses take 25% less", 1, true) ~= nil, true)
+end)
+
 test("extra bullets: three shots at first, up to six, the extra ones weaker and to both sides", function()
     local _, mobs, shots, attacker, procs = Range("flintlock_repeater", { { 10, 0 }, { 10 * math.cos(math.rad(12)), 10 * math.sin(math.rad(12)) }, { 10 * math.cos(math.rad(12)), -10 * math.sin(math.rad(12)) } })
     attacker:FireWeapon(attacker.slots[1])
-    eq(#shots, 1); eq(mobs[1].hits[1], 26); eq(#mobs[2].hits, 0)
+    local full = 26 * 0.85 -- ten units away is the middle of its range
+    eq(#shots, 1); eq(mobs[1].hits[1], full); eq(#mobs[2].hits, 0)
     procs:AddPowerup("bonus_bullets")
     attacker:FireWeapon(attacker.slots[1])
-    eq(#shots, 4); eq(mobs[1].hits[2], 26); eq(#mobs[1].hits, 2)
-    eq(mobs[2].hits[1], 26 * 0.2); eq(mobs[3].hits[1], 26 * 0.2)
+    eq(#shots, 4); eq(mobs[1].hits[2], full); eq(#mobs[1].hits, 2)
+    for i = 2, 3 do eq(string.format("%.6f", mobs[i].hits[1]), string.format("%.6f", full * 0.2)) end
     for copies, want in ipairs({ 3, 4, 5, 6, 6 }) do eq(1 + procs:GetExtraShots("Gun"), want) procs:AddPowerup("bonus_bullets") end
     eq(procs:GetExtraShots("Bow"), 0); eq(procs:GetExtraShots("Magic"), 0); eq(procs:GetExtraShots("Sword"), 0)
 end)
@@ -817,7 +859,7 @@ test("cards: nobody is offered a skill they cannot use", function()
     for _, id in ipairs({ "aura_of_personal_space", "more_the_mermier", "lay_on_fins", "generous_tithe", "divine_snooze_button" }) do eq(suits(id, "wurt"), true); eq(suits(id, "willow"), false) end
     eq(suits("holy_smackdown", "wurt"), true); eq(suits("holy_smackdown", "wilson"), false)
     eq(suits("unnecessary_spin", "wilson", { Gun = true }), false); eq(suits("unnecessary_spin", "wilson", { Gun = true, Sword = true }), true)
-    eq(suits("friendly_fire_department", "willow", { Magic = true }), false); eq(suits("friendly_fire_department", "willow", { Magic = true }, { unlicensed_firewall = 1 }), true)
+    eq(suits("friendly_fire_department", "willow", { Magic = true }), true); eq(suits("friendly_fire_department", "wilson", { Magic = true }), false) -- her explosions need it from the start
     eq(suits("courier_pigeons", "wilson"), true)
     local keep = NewEntity(0, 0); keep.components.bastion_pad = { pad_type = "CITADEL", tier = 3 }
     TheWorld.bastion_pads = { keep }
@@ -1018,25 +1060,6 @@ test("wilson: each night survived adds health and armour, ten times at most, non
     on.death(); eq(health.maxhealth, 150); eq(shaved, 1)
     dead = false
     b:Grow(); eq(b.level, 1); eq(health.maxhealth, 160)
-end)
-
-test("willow: a fire kill hurts the neighbours once, without a chain reaction; other kills do nothing", function()
-    local p, mobs, blasts = NewEntity(0, 0), {}, 0
-    for i = 1, 3 do
-        local e, hp = NewEntity(i, 0), 5
-        e.components.health = { IsDead = function() return hp <= 0 end, DoDelta = function(_, d) hp = hp + d end }
-        mobs[i] = e
-    end
-    TheWorld.components.spatial_grid = { QueryRadius = function() return mobs end }
-    TheWorld.QueueBastionAttack = function() blasts = blasts + 1 end
-    local procs = ProcEngine(p)
-    p.components.proc_engine = procs
-    local f = BastionFirestarter(p)
-    p.PushEvent = function(_, name, data) if name == "bastion_kill" then f:OnKill(data) end end
-    procs:DealDamage(mobs[1], { base_damage = 100, school = "Sword" })
-    eq(blasts, 0); eq(mobs[2].components.health:IsDead(), false)
-    procs:DealDamage(mobs[2], { base_damage = 100, school = "Magic" })
-    eq(mobs[3].components.health:IsDead(), true); eq(blasts, 1)
 end)
 
 test("wolfgang: every kill adds damage and a little weight, and calming down takes him back to normal, not below", function()

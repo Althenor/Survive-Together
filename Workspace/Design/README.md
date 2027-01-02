@@ -52,7 +52,7 @@
    - **DST Co-op Architecture:** Role synergy, Revive Beacons + shockwaves, shared XP / personal Draft rolls, and Tactical Ping Wheel
 
 9. **[09 — Rarity](09-rarity.md)**
-   - Common, rare and unique, each with its own chance, and stacking that pays off in the long run
+   - Common, rare and unique, each with its own chance, and stacking that pays off in the long run. Epic, for the characters' traits; epic cards are a proposal on the [rarity page](../Testing/v0.1.0/P0/review/rarity.md#proposal-epic-cards)
 
 10. **[10 — Skill ideas](10-skill-ideas.md)** (first eight built, the rest a proposal)
    - New skills per weapon type and character, fortress upgrades, and uses for unique materials

@@ -137,7 +137,7 @@ Walks slowly and bites rarely, but players close to it walk slower until it is d
 
 ### Butcher Mole
 
-`enemies.butcher_mole`
+`enemies.butcher_mole` (boss)
 
 <img src="https://dontstarve.wiki.gg/images/Moleworm.png?2334f1" alt="mole" height="110">
 

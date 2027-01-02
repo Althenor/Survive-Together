@@ -2,17 +2,18 @@
 
 <!-- GENERATED from manifests/rarity.json. Only the "Change to" column is yours to edit. -->
 
-How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.
+How common, rare, unique and epic work, and the tier of every material, weapon, skill, fortress upgrade, Forge item, piece of armour and character trait. This is the only place where tiers and chances are set.
 
 To change a number, write the new one under "Change to" and run `python Tools/build_defs.py --apply`.
 
-## The three tiers
+## The tiers
 
 | Tier | Colour | What it is | Stacks? |
 |---|---|---|---|
 | Common | Grey | Small bonuses that always help. The base of every build | Yes, without a limit |
 | Rare | Violet | Stronger, but tied to a condition, such as a chance on hit | Yes. A few stop at 3 to 5 copies |
 | Unique | Gold | Changes how you play. Strong at once, but never grows | No, one copy only |
+| Epic | Turquoise | Changes a core rule of the game, and how you play. Incredibly rare | No. Every character starts with their own: the trait. No cards yet, see the proposal |
 
 ## Chances at a glance
 
@@ -24,16 +25,19 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 | Any other monster, per kill | 2.5% | 0.4% | 0.1% |
 | Butcher Mole, when it drops a material | 0% | 80% | 20% |
 
+Nothing epic can be drawn or dropped yet.
+
 ## Everything at a glance
 
-|  | Common | Rare | Unique |
-|---|---|---|---|
-| Materials | Rocks, Cut Stone, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gold Nugget, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |
-| Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |
-| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |
-| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Bombard Cannon Plans, Arcane Moon Pylon Plans, Blade-Whirl Bastion Plans, Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Gunpowder-Filled Torches, Morning Clean-Up Crew, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |
-| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe, Torch Stand, Campfire | Marble Suit, Curiosity Trade-In | Houndskull Helmet |
-| Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |
+|  | Common | Rare | Unique | Epic |
+|---|---|---|---|---|
+| Materials | Rocks, Cut Stone, Nitre, Flint, Boards, Log, Driftwood Piece, Charcoal, Pig Skin, Bone Shards, Manure, Twigs, Rope, Hound's Tooth, Tentacle Spots, Pine Cone, Cut Grass, Cut Reeds, Papyrus, Silk, Beefalo Wool, Beard Hair, Stinger, Ashes | Marble, Moon Rock, Gold Nugget, Gears, Living Log, Steel Wool, Electrical Doodad | Deerclops Eyeball, Scales, Guardian's Horn, Iridescent Gem |  |
+| Weapons | Iron Broadsword, Hunter's Longbow, Ember Fire Staff | Battle Spear, Ham Bat, Morning Star, Black Powder Revolver, Crossbow, Hook Gun | Halberd, Flintlock Repeater, Sledgehammer, Fire Brigade Whistle |  |
+| Skills | Beefalo Boot of Yeeting, Comically Large Magnifying Glass, Angry Bee in a Mason Jar, Coward's Running Shoes, Light-Fingered Magpie, Overcaffeinated Jellybeans, Overdue Manicure, Generous Tithe, Off the Leash | Loaded Maxwell Dice, Volt Goat Static Socks, Spontaneous Combustion Muffin, Weaponized Wet Goop, Buy One Bullet, Get Two Free, Echoing Fire Alarm, Unlicensed Firewall, Unnecessary Spin, Arrow with Commitment Issues, Anger Mismanagement, Moonlight Savings Time, Holy Smackdown, Aura of Personal Space, The More the Mermier, Lay on Fins, Who's a Good Boy?, Paws for Applause | Screaming Mandrake in a Pocket, Matching Best-Friend Bracelets, Impatient War Horn, Beard Insurance, Friendly Fire Department, Full Moon Subscription, Divine Snooze Button |  |
+| Fortress upgrades | Unionized Catapult Wrench, Trampoline Battlements, Beefalo-Wool Insulation, Pointier Ammunition, Nosy Lookout | Bombard Cannon Plans, Arcane Moon Pylon Plans, Blade-Whirl Bastion Plans, Illegal Gate Spikes, Night-Shift Masons, Frozen Cannon Grease, Gunpowder-Filled Torches, Morning Clean-Up Crew, Sales Stall, Pop-Up Spikes | Explosive Rubble, Cosy Hearth, Courier Pigeons |  |
+| Forge | Armour Padding, Stone Helmet, Football Helmet, Log Suit, Honed Edge, Quickdraw Rig, Weapon Cleaning Oil, Studded Collar, Healing Salve, Axe, Pickaxe, Torch Stand, Campfire | Marble Suit, Curiosity Trade-In | Houndskull Helmet |  |
+| Armour | Grass Suit, Log Suit, Beekeeper Hat, Hardwood Hat, Cookie Cutter Cap, Football Helmet, Scrappy Chapauldron | Night Armor, Marble Suit, Snurtle Shell Armor, W.A.R.B.I.S. Armor, Brambleshade Armor, Bramble Husk, Gilded Knight's Chest Plate, Eye Mask, Battle Helm, Commander's Helm, W.A.R.B.I.S. Head Gear, Shelmet, Gilded Knight's Helmet | Knight's Plate, Bascinet, Houndskull Helmet, Thulecite Suit, Scalemail, Bone Armor, Dreadstone Armor, Void Robe, Brightshade Armor, Bee Queen Crown, Bone Helm, Brightshade Helm, Void Cowl, Dreadstone Helm, Thulecite Crown |  |
+| Character traits |  |  |  | Beard of Preparation, Firestarter, Berserk, Werewolf, Paladin's Oath |
 
 ## How a skill or fortress card is chosen
 
@@ -224,7 +228,7 @@ Weapons stack by levelling up. Common ones go further.
 | Volt Goat Static Socks `skill_tiers.volt_goat_socks.tier` | <img src="https://dontstarve.wiki.gg/images/Stockings.png?b9ade0" alt="hermithouse_laundry_socks" height="48"> | Rare |  | Hits have up to a 14% chance to zap 3 nearby enemies for 18. |  |
 | Spontaneous Combustion Muffin `skill_tiers.spontaneous_muffin.tier` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | Rare |  | Hits have up to a 16% chance to explode for 28 damage. |  |
 | Weaponized Wet Goop `skill_tiers.weaponized_wet_goop.tier` | <img src="https://dontstarve.wiki.gg/images/Wet_Goop.png?b4ce7e" alt="wetgoop" height="48"> | Rare |  | Hits have up to a 15% chance to slow an enemy and make it take 25% more damage, for 4s. |  |
-| Buy One Bullet, Get Two Free `skill_tiers.bonus_bullets.tier` | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | Rare |  | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. | Up to 4 copies. Only offered when you have a gun |
+| Buy One Bullet, Get Two Free `skill_tiers.bonus_bullets.tier` | <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | Rare |  | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. Bosses take 10% less from your guns. | Up to 4 copies. Only offered when you have a gun |
 | Echoing Fire Alarm `skill_tiers.echoing_fire_alarm.tier` | <img src="https://dontstarve.wiki.gg/images/Ethereal_Ember.png?83aca1" alt="willow_ember" height="48"> | Rare |  | Your staffs throw 2 fireballs at once. Each extra one deals 40% of the damage. | Up to 5 copies. Only offered when you have a magic weapon |
 | Unlicensed Firewall `skill_tiers.unlicensed_firewall.tier` | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | Rare |  | Magic attacks have a 5% chance to raise a wall of fire: 25 damage a second. It also burns teammates and the fort! | Up to 4 copies. Only offered when you have a magic weapon |
 | Unnecessary Spin `skill_tiers.unnecessary_spin.tier` | <img src="https://dontstarve.wiki.gg/images/Unbalanced_Top.png?850df2" alt="trinket_19" height="48"> | Rare |  | Every 5th attack with a sword-type weapon also hits everything around you for 60% of its damage. | Up to 4 copies. Only offered when you have a sword-type weapon |
@@ -241,7 +245,7 @@ Weapons stack by levelling up. Common ones go further.
 | Matching Best-Friend Bracelets `skill_tiers.best_friend_bracelets.tier` | <img src="https://dontstarve.wiki.gg/images/Life_Giving_Amulet.png?4edda4" alt="amulet" height="48"> | Unique |  | +20% damage and +10% crit chance for each teammate who also has these. | Only offered when you play with others |
 | Impatient War Horn `skill_tiers.impatient_war_horn.tier` | <img src="https://dontstarve.wiki.gg/images/Beefalo_Horn.png?3c485e" alt="horn" height="48"> | Unique |  | Each kill makes you attack 10% faster for 4s, up to 5 kills in a row. |  |
 | Beard Insurance `skill_tiers.beard_insurance.tier` | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="48"> | Unique |  | A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night. | Wilson only |
-| Friendly Fire Department `skill_tiers.friendly_fire_department.tier` | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="48"> | Unique |  | Your walls of fire no longer burn teammates or the fort. | Willow only, once she has the Unlicensed Firewall |
+| Friendly Fire Department `skill_tiers.friendly_fire_department.tier` | <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="48"> | Unique |  | Your explosions and walls of fire no longer hurt teammates or the fort. | Willow only |
 | Full Moon Subscription `skill_tiers.full_moon_subscription.tier` | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="48"> | Unique |  | You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s. | Wolfgang only |
 | Divine Snooze Button `skill_tiers.divine_snooze_button.tier` | <img src="https://dontstarve.wiki.gg/images/Night_Light.png?457474" alt="nightlight" height="48"> | Unique |  | In the paladin set, a hit below 30% health: nothing hurts you or teammates nearby for 4s. Once every 60s. | Wurt only, works in the full paladin set |
 
@@ -334,3 +338,36 @@ Weapons stack by levelling up. Common ones go further.
 | Void Cowl `armour_tiers.voidclothhat.tier` | <img src="https://dontstarve.wiki.gg/images/Void_Cowl.png?b39874" alt="voidclothhat" height="48"> | Unique |  | 12% | Not yet |  |
 | Dreadstone Helm `armour_tiers.dreadstonehat.tier` | <img src="https://dontstarve.wiki.gg/images/Dreadstone_Helm.png?da4dc0" alt="dreadstonehat" height="48"> | Unique |  | 13% | Not yet |  |
 | Thulecite Crown `armour_tiers.ruinshat.tier` | <img src="https://dontstarve.wiki.gg/images/Thulecite_Crown.png?752966" alt="ruinshat" height="48"> | Unique |  | 13% | Not yet |  |
+
+## Character traits
+
+5 epic. Every character starts with their own, and nobody else can get it. The numbers are on the [characters page](characters.md).
+
+| Item | Look | Tier | Change to | Who has it | What it does | Note |
+|---|---|---|---|---|---|---|
+| Beard of Preparation `trait_tiers.wilson.tier` | <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | Epic |  | Wilson | Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.5% less per team level. |  |
+| Firestarter `trait_tiers.willow.tier` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | Epic |  | Willow | Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has a 10% chance to explode for 50% of the hit's damage, which hurts teammates and the fort too. Fire hurts you 90% less. |  |
+| Berserk `trait_tiers.wolfgang.tier` | <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | Epic |  | Wolfgang | Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt. |  |
+| Werewolf `trait_tiers.werewolf.tier` | <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | Epic |  | Wolfgang | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort. |  |
+| Paladin's Oath `trait_tiers.wurt.tier` | <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | Epic |  | Wurt | Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire. |  |
+
+## Proposal: epic cards
+
+**Not in the game.** Ideas to choose from. Each one changes a core rule and has a price. Once some are approved, they get numbers, are measured, and then built.
+
+| Card | For | What changes | The price |
+|---|---|---|---|
+| **Double or Nothing** | Anyone | Each level-up shows one card instead of three, but you get it twice. | No choice, and unique cards still come only once |
+| **Stand Your Ground** | Anyone | While you stand still, your damage doubles every 2 seconds, up to x8. One step and it starts again. | You do not attack at all while you walk |
+| **Two-Handed Nonsense** | Anyone | Your two best weapons attack at the same time. | Each attacks 30% slower, and you cannot use tools any more |
+| **Walking Tower** | Anyone | The nearest tower packs up, sits on your back and shoots while you walk. | You are 30% slower, its corner of the fortress stays empty, and if you die it is gone until dawn |
+| **Blood Bank** | Anyone | Attacks cost health instead of time: three times as fast, 1 health each. Every kill gives back 2. | Food, frogs and healing cards no longer heal you |
+| **Point Blank Diploma** | Wilson | Turns the close-range rule of guns around: double damage next to you, half at full range. | Your guns reach only half as far |
+| **Phoenix Complex** | Willow | Once a night, death is an explosion across the screen, and you stand up again with half your health. | You always burn a little, and hay and wooden walls you touch catch fire |
+| **No Way Back** | Wolfgang | You are a werewolf from dusk to dawn, every night. | Nothing in your hands and no storage at night, and your claws hurt the fortress twice as much |
+| **Merm Court** | Wurt | Four merm guards fight for you, stand under your auras and come back at dawn. | Your Halberd no longer attacks. You lead, you do not fight |
+
+Proposed rules:
+
+- **Chance:** 0.5% of skill cards at a level-up, and 2% from the Butcher Mole. That is about 1 in 7 players over 30 level-ups. Never from gift boxes.
+- **One per player** in a run, next to their trait. Like every card, it can be turned down with a right click.

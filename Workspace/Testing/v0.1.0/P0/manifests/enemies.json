@@ -80,6 +80,7 @@
     "butcher_mole": {
       "name": "Butcher Mole",
       "role": "ambusher",
+      "boss": true,
       "about": "Hunts one player at a random time, day or night, and is not part of the waves. Very dangerous: standing still next to it kills most characters in seconds. Killing it is rewarded, see Loot. How it hunts is under Ambush.",
       "health": 800,
       "attack_damage": 30,

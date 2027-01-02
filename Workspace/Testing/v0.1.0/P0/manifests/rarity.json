@@ -1,6 +1,6 @@
 {
   "title": "Rarity",
-  "about": "How common, rare and unique work, and the tier of every material, weapon, skill, fortress upgrade, Forge item and piece of armour. This is the only place where tiers and chances are set.",
+  "about": "How common, rare, unique and epic work, and the tier of every material, weapon, skill, fortress upgrade, Forge item, piece of armour and character trait. This is the only place where tiers and chances are set.",
   "tiers": {
     "common": {
       "name": "Common",
@@ -19,6 +19,12 @@
       "colour": "Gold",
       "role": "Changes how you play. Strong at once, but never grows",
       "stacks": "No, one copy only"
+    },
+    "epic": {
+      "name": "Epic",
+      "colour": "Turquoise",
+      "role": "Changes a core rule of the game, and how you play. Incredibly rare",
+      "stacks": "No. Every character starts with their own: the trait. No cards yet, see the proposal"
     }
   },
   "chances": {
@@ -151,7 +157,7 @@
       "note": "Up to 4 copies. Only offered when you have a bow or crossbow"
     },
     "beard_insurance": { "tier": "unique", "note": "Wilson only" },
-    "friendly_fire_department": { "tier": "unique", "note": "Willow only, once she has the Unlicensed Firewall" },
+    "friendly_fire_department": { "tier": "unique", "note": "Willow only" },
     "full_moon_subscription": { "tier": "unique", "note": "Wolfgang only" },
     "anger_mismanagement": { "tier": "rare", "note": "Wolfgang only, up to 3 copies" },
     "overdue_manicure": { "tier": "common", "note": "Wolfgang only" },
@@ -240,5 +246,73 @@
     "slurtlehat": { "tier": "rare" },
     "ruinshat": { "tier": "unique" },
     "yoth_knighthat": { "tier": "rare" }
+  },
+  "trait_tiers": {
+    "wilson": {
+      "tier": "epic"
+    },
+    "willow": {
+      "tier": "epic"
+    },
+    "wolfgang": {
+      "tier": "epic"
+    },
+    "werewolf": {
+      "tier": "epic"
+    },
+    "wurt": {
+      "tier": "epic"
+    }
+  },
+  "epic_ideas": {
+    "double_or_nothing": {
+      "name": "Double or Nothing",
+      "about": "Each level-up shows one card instead of three, but you get it twice.",
+      "note": "No choice, and unique cards still come only once"
+    },
+    "stand_your_ground": {
+      "name": "Stand Your Ground",
+      "about": "While you stand still, your damage doubles every 2 seconds, up to x8. One step and it starts again.",
+      "note": "You do not attack at all while you walk"
+    },
+    "two_handed_nonsense": {
+      "name": "Two-Handed Nonsense",
+      "about": "Your two best weapons attack at the same time.",
+      "note": "Each attacks 30% slower, and you cannot use tools any more"
+    },
+    "walking_tower": {
+      "name": "Walking Tower",
+      "about": "The nearest tower packs up, sits on your back and shoots while you walk.",
+      "note": "You are 30% slower, its corner of the fortress stays empty, and if you die it is gone until dawn"
+    },
+    "blood_bank": {
+      "name": "Blood Bank",
+      "about": "Attacks cost health instead of time: three times as fast, 1 health each. Every kill gives back 2.",
+      "note": "Food, frogs and healing cards no longer heal you"
+    },
+    "point_blank_diploma": {
+      "name": "Point Blank Diploma",
+      "about": "Turns the close-range rule of guns around: double damage next to you, half at full range.",
+      "note": "Your guns reach only half as far",
+      "only": "wilson"
+    },
+    "phoenix_complex": {
+      "name": "Phoenix Complex",
+      "about": "Once a night, death is an explosion across the screen, and you stand up again with half your health.",
+      "note": "You always burn a little, and hay and wooden walls you touch catch fire",
+      "only": "willow"
+    },
+    "no_way_back": {
+      "name": "No Way Back",
+      "about": "You are a werewolf from dusk to dawn, every night.",
+      "note": "Nothing in your hands and no storage at night, and your claws hurt the fortress twice as much",
+      "only": "wolfgang"
+    },
+    "merm_court": {
+      "name": "Merm Court",
+      "about": "Four merm guards fight for you, stand under your auras and come back at dawn.",
+      "note": "Your Halberd no longer attacks. You lead, you do not fight",
+      "only": "wurt"
+    }
   }
 }

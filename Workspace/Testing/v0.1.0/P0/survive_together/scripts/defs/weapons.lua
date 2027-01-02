@@ -6,6 +6,14 @@ return {
     NEW_WEAPON_CHANCE = 0.25,
     JAM_CHANCE = 0.1,
     JAM_SECONDS = 1,
+    CLOSE_RANGE = {
+        zone_1_to = 0.2,
+        zone_1_less = 0.5,
+        zone_2_to = 0.5,
+        zone_2_less = 0.25,
+        zone_3_to = 0.75,
+        zone_3_less = 0.15,
+    },
     WEAPONS = {
         iron_broadsword = {
             id = "iron_broadsword",

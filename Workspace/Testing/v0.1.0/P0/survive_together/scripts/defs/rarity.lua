@@ -96,6 +96,7 @@ return {
             houndskull = "unique",
             curiosity_trade_in = "rare",
         },
+        passive = { wilson = "epic", willow = "epic", wolfgang = "epic", werewolf = "epic", wurt = "epic" },
     },
     DROPS = {
         common = { "cutgrass", "log", "rocks" },

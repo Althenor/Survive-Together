@@ -18,7 +18,6 @@ STAGES = (5, 10, 20)  # where the characters are compared with their own weapons
 WAVE, CROWD = 11, 40  # monsters as strong and as mixed as in this wave; this many around the player at all times
 CROWD_SECONDS, BOSS_SECONDS = 15, 20  # of one simulated fight
 BITE_EVERY = 2  # seconds between the hits a wounded Wolfgang takes: how long he waits for the werewolf
-HEALTH = {"wilson": 150, "willow": 150, "wolfgang": 200, "wurt": 150}  # DST's own (tuning.lua)
 NAME = {"wilson": "Wilson", "willow": "Willow", "wolfgang": "Wolfgang", "wurt": "Wurt"}
 WOLF = "wolfgang, werewolf"
 WIKI = "https://dontstarve.wiki.gg/images/thumb/{0}_Head.png/50px-{0}_Head.png?{1}"  # linked, not copied: the art is Klei's
@@ -70,7 +69,7 @@ def fight(who, weapon, build, seeds, maxed=True, form=None, trait=True, loaded=T
     """Average damage and kills per second in the crowd, and damage per second to one tough monster."""
     gear = {k: len(g["costs"]) for k, g in D["forge"]["gear"].items() if "might_per_level" in g or "attack_speed_per_level" in g or "armor_per_level" in g or "max_health_per_level" in g or "jam_less_per_level" in g or "claw_damage_per_level" in g}
     pieces = list(D["characters"]["passives"][who].get("outfit", []) if not maxed or any("needs_outfit" in D["powerups"]["powerups"][k] for k in build) else armour(who))
-    o = {"who": who if trait else "nobody", "health": HEALTH[who], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
+    o = {"who": who if trait else "nobody", "health": D["characters"]["passives"][who]["dst_health"], "weapon": weapon, "level": top_level(weapon) if maxed else 1, "powerups": build,
          "gear": gear if maxed else {}, "traits_grown": maxed, "loaded": loaded and maxed and not form, "size": CROWD,
          "pieces": pieces, "armour": sum(D["equipment"]["armour"][x]["worn_armor"] for x in pieces)}
     if form:
@@ -199,7 +198,7 @@ def toughness(r):
 
 
 def start_toughness(who):
-    return HEALTH[who] * (100 + sum(D["equipment"]["armour"][x]["worn_armor"] for x in D["characters"]["passives"][who].get("outfit", []))) / 100
+    return D["characters"]["passives"][who]["dst_health"] * (100 + sum(D["equipment"]["armour"][x]["worn_armor"] for x in D["characters"]["passives"][who].get("outfit", []))) / 100
 
 
 def same_as_wave(kills):
@@ -313,10 +312,10 @@ def write(stage, strongest, other, start, wolf_start, without, plain, guarded, d
         out.append(f"| {weapon_name(w)}{' (starting weapon)' if 'only' in D['weapons']['weapons'][w] else ''} | " + " | ".join(cells) + " |")
     out += ["", "## How it was worked out", "",
             f"- **Crowd:** {CROWD} monsters on all sides at all times, as strong and as mixed as in wave {WAVE}. They walk up, bite, get knocked back, and a killed one is replaced at once. Only damage a monster still had health for counts, so very strong builds level off: the monsters cannot reach them any faster.",
-            "- **Tough enemy:** one monster two steps away that does not die. So close, all shots of a split gun hit it. Nothing that needs kills works here: Wolfgang's strength from kills, the Impatient War Horn, and Willow's explosions.",
+            "- **Tough enemy:** one monster two steps away that does not die. So close, all shots of a split gun hit it, but guns are at their weakest. It counts as a boss. Nothing that needs kills works here: Wolfgang's strength from kills and the Impatient War Horn.",
             "- **Wolfgang's backpack:** except at the start, he fights with 60 rocks in it, which alone gives him his full strength. Playing for the werewolf he has dropped them.",
             f"- **Werewolf:** he takes a hit every {BITE_EVERY} seconds while he waits for the change.",
-            f"- **Best build:** the highest crowd damage times tough-enemy damage. From {mid} cards on, one card goes to Beard Insurance, and to Friendly Fire Department if Willow has the Unlicensed Firewall. They add safety, not damage.",
+            f"- **Best build:** the highest crowd damage times tough-enemy damage. From {mid} cards on, one card goes to Beard Insurance, and for Willow to Friendly Fire Department. They add safety, not damage.",
             "- **Left out:** towers, teammates and the Best-Friend Bracelets, dodging, food and the daily frog. When the Ember Fire Staff burns its user, the lost attack counts here but the lost health does not. The player stands still, so a real player with a short-range weapon does better by walking towards the monsters.",
             "- **Luck:** these players always get the card they want. Real ones get three random cards, so they end up well below this.",
             "- **Accuracy:** the results vary by a few percent, so treat differences below 5% as equal.", ""]

@@ -84,8 +84,8 @@ local POWERUP_TEXT = {
     end,
     bonus_bullets = function(d, n)
         local extra = d.extra_shots + d.extra_per_copy * (n - 1)
-        return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage and adds %s to the chance of a jam. The revolver waits %s longer.",
-            1 + extra, Pct(d.extra_damage), Pct(d.extra_jam), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot))
+        return string.format("Your guns fire %d shots at once. Each extra one deals %s of the damage and adds %s to the chance of a jam. The revolver waits %s longer. Bosses take %s less from your guns.",
+            1 + extra, Pct(d.extra_damage), Pct(d.extra_jam), Pct(extra * WEAPONS.black_powder_revolver.slow_per_extra_shot), Pct(extra * d.extra_boss_less))
     end,
     echoing_fire_alarm = function(d, n) return string.format("Your staffs throw %d fireballs at once. Each extra one deals %s of the damage.", 1 + d.extra_shots + d.extra_per_copy * (n - 1), Pct(d.extra_damage)) end,
     unlicensed_firewall = function(d, n)
@@ -96,7 +96,7 @@ local POWERUP_TEXT = {
         return string.format("After its last hit, your arrow jumps to %d more %s for %s of the damage.", d.jumps_per_copy * n, d.jumps_per_copy * n == 1 and "enemy" or "enemies", Pct(d.jump_damage))
     end,
     beard_insurance = function(d) return string.format("A deadly hit costs you your beard, not your life: you survive with %s health. The beard grows back night by night.", Pct(d.survive_health)) end,
-    friendly_fire_department = function() return "Your walls of fire no longer burn teammates or the fort." end,
+    friendly_fire_department = function() return "Your explosions and walls of fire no longer hurt teammates or the fort." end,
     full_moon_subscription = function(d)
         return string.format("You can turn into a werewolf below %s health instead of %s. Each kill as one adds %.1fs, up to %ds.",
             Pct(d.below_health), Pct(FORMS.werewolf.below_health), d.seconds_per_kill, d.most_extra_seconds)
@@ -172,7 +172,8 @@ local PASSIVE_TEXT = {
             d.max_health_per_level, Pct(1 - 100 / (100 + d.armor_per_level)), d.levels, d.jam_less_per_team_level * 100)
     end,
     willow = function(d)
-        return string.format("Enemies you kill with fire explode for %s of the hit's damage. Fire hurts you %s less.", Pct(d.blast_share), Pct(RESISTS.CHARACTERS.willow.fire))
+        return string.format("Your fire has a %s chance to set enemies ablaze. Each second, a burning one has a %s chance to explode for %s of the hit's damage, which hurts teammates and the fort too. Fire hurts you %s less.",
+            Pct(d.ignite_chance), Pct(d.explode_chance), Pct(d.blast_share), Pct(RESISTS.CHARACTERS.willow.fire))
     end,
     wolfgang = function(d)
         return string.format("Kills and a heavy backpack, %s the size, make you stronger but slower: up to +%s damage, %s slower. Kills fade after %d seconds. Badly hurt: werewolf form.",
@@ -228,7 +229,7 @@ function M.Describe(kind, id, owned, slots_full, current)
     if kind == "passive" and (CHARACTERS[id] or FORMS[id]) then
         local d = CHARACTERS[id] or FORMS[id]
         return {
-            icon = d.icon, title = d.name, tag = "Your default trait", colour = d.colour, body = PASSIVE_TEXT[id](d),
+            icon = d.icon, title = d.name, tag = Rarity.NAME[Rarity.Of("passive", id)] .. ": your default trait", colour = Rarity.COLOUR[Rarity.Of("passive", id)], body = PASSIVE_TEXT[id](d),
             status = d.levels and string.format("Level %d of %d", owned, d.levels) or d.form_rest and string.format("Then %ds of rest", d.form_rest) or "Always on",
         }
     end
@@ -280,7 +281,7 @@ function M.Describe(kind, id, owned, slots_full, current)
         if d.bonus_crit_chance then
             card.body = card.body .. string.format(" +%s crit chance.", Pct(d.bonus_crit_chance))
         end
-        if d.school == "Gun" then card.body = card.body .. string.format(" %s of shots jam it for %ds.", Pct(WEAPON_DATA.JAM_CHANCE + (d.extra_jam_chance or 0)), WEAPON_DATA.JAM_SECONDS) end
+        if d.school == "Gun" then card.body = card.body .. string.format(" %s of shots jam it for %ds.", Pct(WEAPON_DATA.JAM_CHANCE + (d.extra_jam_chance or 0)), WEAPON_DATA.JAM_SECONDS) .. string.format(" Up to %s weaker at close range.", Pct(WEAPON_DATA.CLOSE_RANGE.zone_1_less)) end
         if d.burn_chance then card.body = card.body .. string.format(" %s of attacks fail: you catch fire, and the next one takes %ds longer.", Pct(d.burn_chance), d.burn_seconds) end
         if d.chop_power then card.body = card.body .. string.format(" It also chops trees, %s faster with an axe.", Pct(d.axe_bonus)) end
         if d.mine_power then card.body = card.body .. string.format(" It also mines rocks, %s faster with a pickaxe.", Pct(d.pickaxe_bonus)) end
@@ -308,7 +309,7 @@ function M.Describe(kind, id, owned, slots_full, current)
 end
 
 -- The school of weapon that something needs to work. Everything else works with any weapon, and one is always held.
-local NEEDS = { passive = { willow = "Magic" }, gear = { cleaning_oil = "Gun" } }
+local NEEDS = { gear = { cleaning_oil = "Gun" } }
 
 -- What the server reports as doing nothing right now (SendBuild in modmain.lua)
 local INACTIVE = {
@@ -324,6 +325,7 @@ function M.WhyInactive(entry, held)
         return entry.id ~= held and "Not in use. Click to hold it." or nil
     end
     local form = entry.kind == "passive" and FORMS[entry.id]
+    if entry.kind == "passive" and entry.id == "willow" then return not Damage.IsFire(held) and "Inactive: needs a weapon that deals fire damage" or nil end
     if form then return entry.inactive and string.format("Waits for a hit at night, below %s health", Pct(form.below_health)) or nil end
     if entry.inactive then return INACTIVE[entry.id] or entry.kind == "powerup" and POWERUPS[entry.id].needs_outfit and "Inactive: wear the helm and plate" or "Inactive" end
     local weapon = entry.kind == "powerup" and POWERUPS[entry.id].needs_weapon

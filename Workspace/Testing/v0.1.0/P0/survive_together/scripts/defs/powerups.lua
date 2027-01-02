@@ -129,6 +129,7 @@ return {
         extra_per_copy = 1,
         extra_damage = 0.2,
         extra_jam = 0.01,
+        extra_boss_less = 0.05,
         spread_deg = 12,
         max_copies = 4,
     },
@@ -196,7 +197,6 @@ return {
         flavor = "Finally, a permit.",
         only = "willow",
         needs = "Magic",
-        after = "unlicensed_firewall",
     },
     full_moon_subscription = {
         id = "full_moon_subscription",

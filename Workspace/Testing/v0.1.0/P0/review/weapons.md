@@ -18,6 +18,19 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="64"> | <img src="https://dontstarve.wiki.gg/images/Axe.png?e4d46a" alt="axe" height="64"> | <img src="https://dontstarve.wiki.gg/images/Pickaxe.png?322f3c" alt="pickaxe" height="64"> |  |  |  |
 | Fire Brigade Whistle (ours) | Axe | Pickaxe |  |  |  |
 
+## Guns at close range
+
+Guns are weak up close. The distance is from the shooter to each enemy that is hit, in units; one ground tile is 4 units, and sword-type weapons reach 4 to 6.5.
+
+|  | Gun | 50% of the damage | 75% of the damage | 85% of the damage | 85%, rising evenly to 100% |
+|---|---|---|---|---|---|
+| **Share of its range** |  | up to 20% | 20% to 50% | 50% to 75% | 75% to 100% |
+| <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | Flintlock Repeater | up to 2.7 | 2.7 to 6.8 | 6.8 to 10.1 | 10.1 to 13.5 |
+| <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="48"> | Black Powder Revolver | up to 2.2 | 2.2 to 5.5 | 5.5 to 8.2 | 8.2 to 11 |
+| <img src="../art/hook_gun.png" alt="st_hook_gun" height="48"> | Hook Gun | up to 1.6 | 1.6 to 4.0 | 4.0 to 6.0 | 6.0 to 8 |
+
+On top of the Keep guns reach further, but the distances above stay the same. To change them, see [the settings](#guns-at-close-range-1).
+
 ### All weapons
 
 `rules.rules`
@@ -30,6 +43,21 @@ Pictures marked (ours) were drawn for this mod. The others are DST's own art, sh
 | Chance of a new weapon `NEW_WEAPON_CHANCE` | 25% |  | On the first card, while a slot is free. Otherwise the card upgrades a weapon the player has |
 | Chance that a gun jams `JAM_CHANCE` | 10% |  | For every shot with a gun. A jammed shot does nothing |
 | A jam takes `JAM_SECONDS` | 1s |  | On top of the normal time between shots. Attack speed does not shorten it |
+
+### Guns at close range
+
+`rules.close_range`
+
+Every gun is weaker against enemies close to the shooter. This belongs to the kind of weapon, so a new gun gets it too. Each enemy counts with its own distance, also when a bullet goes through several or a blast hits a group.
+
+| Setting | Value | Change to | What it does |
+|---|---|---|---|
+| Right next to you, up to `zone_1_to` | 20% |  | Of the gun's range |
+| Less damage there `zone_1_less` | 50% |  |  |
+| Close, up to `zone_2_to` | 50% |  | Of the gun's range |
+| Less damage when close `zone_2_less` | 25% |  |  |
+| Middle, up to `zone_3_to` | 75% |  | Of the gun's range |
+| Less damage in the middle `zone_3_less` | 15% |  | From there on it shrinks evenly, to nothing at the gun's full range |
 
 ## Weapons
 
@@ -192,7 +220,7 @@ An arrow that goes through up to 5 enemies. 62 damage every 1.90s. +10% crit cha
 
 <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="110">
 
-Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s.
+Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s. Up to 50% weaker at close range.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -211,7 +239,7 @@ Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10%
 
 <img src="../art/black_powder_revolver.png" alt="st_black_powder_revolver" height="110">
 
-Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of shots jam it for 1s.
+Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of shots jam it for 1s. Up to 50% weaker at close range.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -233,7 +261,7 @@ Fast shots at the nearest enemy. 20 damage every 0.55s. +10% crit chance. 20% of
 
 <img src="../art/hook_gun.png" alt="st_hook_gun" height="110">
 
-A huge shot that blows up everything near its target, but takes long to reload. 180 damage every 4.00s. 10% of shots jam it for 1s.
+A huge shot that blows up everything near its target, but takes long to reload. 180 damage every 4.00s. 10% of shots jam it for 1s. Up to 50% weaker at close range.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|

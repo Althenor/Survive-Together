@@ -71,7 +71,7 @@ How hard each weapon pushes stays on the weapons page. The stronger of two pushe
 | Fire Brigade Whistle `burning_sources.fire_brigade_whistle.burn_on_hit` | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> | 20% |  | up to +6% |  |
 | Hook Gun `burning_sources.hook_gun.burn_on_hit` | <img src="../art/hook_gun.png" alt="st_hook_gun" height="48"> | 20% |  | up to +6% |  |
 | Spontaneous Combustion Muffin `burning_sources.spontaneous_muffin.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Powdercake.png?51199b" alt="powcake" height="48"> | 20% |  | up to +6% |  |
-| Firestarter (Willow's explosions) `burning_sources.willow.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 20% |  | up to +6% |  |
+| Firestarter (Willow's explosions) `burning_sources.willow.burn_on_hit` | <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | 20% |  | up to +6% | For teammates. Willow's own fire sets monsters on fire more often, see Firestarter |
 | Bombard Cannon `burning_sources.bombard.burn_on_hit` | <img src="../art/preview/tower_bombard.png" alt="tower_bombard" height="48"> | 30% |  | up to +9% |  |
 | Unlicensed Firewall `burning_sources.unlicensed_firewall.burn_on_hit` | <img src="../art/flame_wall.png" alt="st_flame_wall" height="48"> | 100% |  | up to +30% |  |
 

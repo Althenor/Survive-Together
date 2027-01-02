@@ -78,6 +78,7 @@ return {
         butcher_mole = {
             name = "Butcher Mole",
             role = "ambusher",
+            boss = true,
             health = 800,
             attack_damage = 30,
             attack_cd = 0.8,

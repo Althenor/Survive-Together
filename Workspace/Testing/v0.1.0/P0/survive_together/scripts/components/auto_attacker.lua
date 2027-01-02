@@ -12,6 +12,7 @@ local FriendlyFire = require("friendly_fire")
 local Walls = require("walls")
 local Lookout = require("lookout")
 local Firewall = require("firewall")
+local Damage = require("damage")
 local CHARACTERS = require("defs/characters")
 local SPIN, JUMP = require("defs/powerups").unnecessary_spin, require("defs/powerups").commitment_issues
 
@@ -100,8 +101,24 @@ local function Turn(ux, uz, degrees)
     return ux * math.cos(a) - uz * math.sin(a), ux * math.sin(a) + uz * math.cos(a)
 end
 
+-- The share of its damage a gun keeps at this distance from the shooter. Other weapons keep all of it.
+-- Counted from the gun's own range, so the longer reach on top of the Keep does not widen the weak zones.
+local CLOSE = WEAPON_DATA.CLOSE_RANGE
+function AutoAttacker:CloseRange(def, enemy)
+    if def.school ~= "Gun" then return 1 end
+    local px, _, pz = self.inst.Transform:GetWorldPosition()
+    local x, _, z = enemy.Transform:GetWorldPosition()
+    local far = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2) / WEAPON_DEFS[def.id].range
+    if far <= CLOSE.zone_1_to then return 1 - CLOSE.zone_1_less end
+    if far <= CLOSE.zone_2_to then return 1 - CLOSE.zone_2_less end
+    if far <= CLOSE.zone_3_to then return 1 - CLOSE.zone_3_less end
+    return 1 - CLOSE.zone_3_less * math.max(0, 1 - far) / (1 - CLOSE.zone_3_to)
+end
+
 -- Everything one attack needs to know about its weapon
 function AutoAttacker:Hit(enemy, def, damage, origin)
+    local extra, _, _, _, boss_less = self.inst.components.proc_engine:GetExtraShots(def.school) -- many bullets are for crowds
+    damage = damage * self:CloseRange(def, enemy) * (boss_less and Damage.IsBoss(enemy) and math.max(0, 1 - extra * boss_less) or 1)
     self.inst.components.proc_engine:DealDamage(enemy, {
         base_damage = damage,
         school = def.school,

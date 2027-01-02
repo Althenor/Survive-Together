@@ -1,14 +1,14 @@
 -- scripts/rarity.lua
--- Common, rare and unique: what tier something has, what its copies are worth, and how a tier is rolled.
--- The numbers and the tier of every item are in defs/rarity.lua.
+-- Common, rare, unique and epic: what tier something has, what its copies are worth, and how a tier is rolled.
+-- The numbers and the tier of every item are in defs/rarity.lua. Epic is only for the characters' traits so far, so it is never rolled.
 
 local DATA = require("defs/rarity")
 local POWERUPS = require("defs/powerups")
 
 local M = {
     ORDER = { "common", "rare", "unique" },
-    NAME = { common = "Common", rare = "Rare", unique = "Unique" },
-    COLOUR = { common = { 0.62, 0.66, 0.62, 1 }, rare = { 0.80, 0.45, 0.95, 1 }, unique = { 1.00, 0.62, 0.12, 1 } },
+    NAME = { common = "Common", rare = "Rare", unique = "Unique", epic = "Epic" },
+    COLOUR = { common = { 0.62, 0.66, 0.62, 1 }, rare = { 0.80, 0.45, 0.95, 1 }, unique = { 1.00, 0.62, 0.12, 1 }, epic = { 0.25, 0.85, 0.85, 1 } },
 }
 
 -- kind: "weapon", "powerup" or "gear"

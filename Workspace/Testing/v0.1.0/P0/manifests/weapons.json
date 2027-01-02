@@ -10,6 +10,16 @@
       "NEW_WEAPON_CHANCE": 0.25,
       "JAM_CHANCE": 0.1,
       "JAM_SECONDS": 1
+    },
+    "close_range": {
+      "name": "Guns at close range",
+      "about": "Every gun is weaker against enemies close to the shooter. This belongs to the kind of weapon, so a new gun gets it too. Each enemy counts with its own distance, also when a bullet goes through several or a blast hits a group.",
+      "zone_1_to": 0.2,
+      "zone_1_less": 0.5,
+      "zone_2_to": 0.5,
+      "zone_2_less": 0.25,
+      "zone_3_to": 0.75,
+      "zone_3_less": 0.15
     }
   },
   "weapons": {

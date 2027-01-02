@@ -10,36 +10,49 @@ To change a number, write the new one under "Change to" and run `python Tools/bu
 
 The names lead to the numbers. "What it does" is the text on the card, for the first copy or level. Each character can also get everything that isn't tied to somebody: see [Powerups](powerups.md), [Weapons](weapons.md) and [Forge](forge.md).
 
+|  | Character | Health | Hunger | A full stomach lasts | Backpack | Full of rocks |
+|---|---|---|---|---|---|---|
+| <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> | Wilson | 150, 250 after 10 nights | 150 | 2 days | 30 items | 40% slower |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> | Willow | 150 | 150 | 2 days | 30 items | 40% slower |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> | Wolfgang | 200 | 200 | 2.7 days | 60 items | 15% slower, and +60% damage |
+| <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> | Wurt | 150 | 200 | 2.7 days | 30 items | 40% slower |
+
+Health and hunger are DST's own. Everybody uses up 75 hunger a day, 1.5 times as much while the Fortress is destroyed. Lighter materials slow you down less: see [Materials](materials.md).
+
 ### Wilson
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="64">
+
+Health 150, 250 after 10 nights. Hunger 150. Backpack 30 items.
 
 **Only Wilson:**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | [Beard of Preparation](#beard-of-preparation) |  | Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.5% less per team level. | Trait, from the start |
-| <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | [Flintlock Repeater](weapons.md#flintlock-repeater) | Unique | Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s. | Starting weapon |
+| <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="48"> | [Beard of Preparation](#beard-of-preparation) | Epic | Every night you survive grows your beard: +10 health and 2% less damage taken, up to 10 times. Dying resets it. Your guns jam 0.5% less per team level. | Trait, from the start |
+| <img src="../art/black_powder_gun.png" alt="st_black_powder_gun" height="48"> | [Flintlock Repeater](weapons.md#flintlock-repeater) | Unique | Fast shots that go through up to 3 enemies in a line. 26 damage every 0.75s. 10% of shots jam it for 1s. Up to 50% weaker at close range. | Starting weapon |
 | <img src="https://dontstarve.wiki.gg/images/Razor.png?daafd5" alt="razor" height="48"> | [Beard Insurance](powerups.md#beard-insurance) | Unique | A deadly hit costs you your beard, not your life: you survive with 30% health. The beard grows back night by night. | Level-up card, once |
 
 **For anyone, but they need the same kind of weapon as the Flintlock Repeater (Gun):**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | [Buy One Bullet, Get Two Free](powerups.md#buy-one-bullet-get-two-free) | Rare | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. | Level-up card, up to 4 copies |
+| <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="48"> | [Buy One Bullet, Get Two Free](powerups.md#buy-one-bullet-get-two-free) | Rare | Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. Bosses take 10% less from your guns. | Level-up card, up to 4 copies |
 | <img src="../art/cleaning_oil.png" alt="st_cleaning_oil" height="48"> | [Weapon Cleaning Oil](forge.md#weapon-cleaning-oil) | Common | Takes 1% off the chance that a gun jams: most guns on 9% of shots instead of 10%. | Forge: 1 flint, 3 cutgrass, then 2 flint, 6 cutgrass, then 4 flint, 10 cutgrass |
 
 ### Willow
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="64">
 
+Health 150. Hunger 150. Backpack 30 items.
+
 **Only Willow:**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | [Firestarter](#firestarter) |  | Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 90% less. | Trait, from the start |
+| <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="48"> | [Firestarter](#firestarter) | Epic | Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has a 10% chance to explode for 50% of the hit's damage, which hurts teammates and the fort too. Fire hurts you 90% less. | Trait, from the start |
 | <img src="../art/fire_brigade_whistle.png" alt="st_fire_brigade_whistle" height="48"> | [Fire Brigade Whistle](weapons.md#fire-brigade-whistle) | Unique | A fireball that hits everything near its target. 27 damage every 1.10s. | Starting weapon |
-| <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="48"> | [Friendly Fire Department](powerups.md#friendly-fire-department) | Unique | Your walls of fire no longer burn teammates or the fort. | Level-up card, once, after Unlicensed Firewall |
+| <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="48"> | [Friendly Fire Department](powerups.md#friendly-fire-department) | Unique | Your explosions and walls of fire no longer hurt teammates or the fort. | Level-up card, once |
 
 **For anyone, but they need the same kind of weapon as the Fire Brigade Whistle (Magic):**
 
@@ -52,12 +65,14 @@ The names lead to the numbers. "What it does" is the text on the card, for the f
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="64">
 
+Health 200. Hunger 200. Backpack 60 items.
+
 **Only Wolfgang:**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | [Berserk](#berserk) |  | Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt. | Trait, from the start |
-| <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | [Werewolf](#werewolf) |  | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort. | Trait, from the start |
+| <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="48"> | [Berserk](#berserk) | Epic | Kills and a heavy backpack, twice the size, make you stronger but slower: up to +60% damage, 15% slower. Kills fade after 4 seconds. Badly hurt: werewolf form. You take 20% less from blunt. | Trait, from the start |
+| <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="48"> | [Werewolf](#werewolf) | Epic | At night, each hit below 25% health: 25% chance to be a werewolf for 30s. 60% faster, 3 swipes all around, 1s rest. Every 10 kills heal you for 15. Drops your backpack, hurts teammates and the fort. | Trait, from the start |
 | <img src="../art/sledgehammer.png" alt="st_sledgehammer" height="48"> | [Sledgehammer](weapons.md#sledgehammer) | Unique | Smashes the ground and hits everything near the target. 54 damage every 2.00s. It also mines rocks, 100% faster with a pickaxe. | Starting weapon |
 | <img src="https://dontstarve.wiki.gg/images/Moon_Shard.png?50cae4" alt="moonglass" height="48"> | [Full Moon Subscription](powerups.md#full-moon-subscription) | Unique | You can turn into a werewolf below 40% health instead of 25%. Each kill as one adds 0.5s, up to 15s. | Level-up card, once |
 | <img src="https://dontstarve.wiki.gg/images/Spicy_Chili.png?ec866b" alt="hotchili" height="48"> | [Anger Mismanagement](powerups.md#anger-mismanagement) | Rare | Each hit while you are badly hurt has a 50% chance to turn you into a werewolf, instead of 25%. | Level-up card, up to 3 copies |
@@ -78,11 +93,13 @@ The names lead to the numbers. "What it does" is the text on the card, for the f
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="64">
 
+Health 150. Hunger 200. Backpack 30 items.
+
 **Only Wurt:**
 
 | Look | Name | Tier | What it does | How you get it |
 |---|---|---|---|---|
-| <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | [Paladin's Oath](#paladins-oath) |  | Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire. | Trait, from the start |
+| <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | [Paladin's Oath](#paladins-oath) | Epic | Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm stop 25% of the damage you take. You take 20% less from arcane, 20% more from fire. | Trait, from the start |
 | <img src="../art/halberd.png" alt="st_halberd" height="48"> | [Halberd](weapons.md#halberd) | Unique | Slashes every enemy in front of you. 40 damage every 1.60s. It also chops trees, 100% faster with an axe. | Starting weapon |
 | <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="48"> | [Knight's Plate](equipment.md) | Unique | 17% less damage taken, worn alone. | Worn from the start |
 | <img src="../art/bascinet_front.png" alt="st_bascinet" height="48"> | [Bascinet](equipment.md) | Unique | 12% less damage taken, worn alone. | Worn from the start |
@@ -105,7 +122,7 @@ The sections below hold the numbers of the traits and the transformation.
 
 ### Beard of Preparation
 
-`passives.wilson`
+`passives.wilson` (Epic)
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wilson_Head.png/64px-Wilson_Head.png?e312e4" alt="head_wilson" height="48"> <img src="https://dontstarve.wiki.gg/images/Beard_Hair.png?c137ff" alt="beardhair" height="64">
 
@@ -120,20 +137,24 @@ Every night you survive grows your beard: +10 health and 2% less damage taken, u
 
 ### Firestarter
 
-`passives.willow`
+`passives.willow` (Epic)
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Willow_Head.png/64px-Willow_Head.png?9d8150" alt="head_willow" height="48"> <img src="https://dontstarve.wiki.gg/images/Willow%27s_Lighter.png?eca738" alt="lighter" height="64">
 
-Enemies you kill with fire explode for 35% of the hit's damage. Fire hurts you 90% less.
+Your fire has a 35% chance to set enemies ablaze. Each second, a burning one has a 10% chance to explode for 50% of the hit's damage, which hurts teammates and the fort too. Fire hurts you 90% less.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
-| Blast radius `blast_radius` | 2.6 units |  | Around the enemy |
-| Blast damage `blast_share` | 35% |  | Share of the killing hit's damage |
+| Sets enemies on fire `ignite_chance` | 35% |  | Chance for every hit that deals fire damage, if it has no higher one of its own |
+| Burning enemies explode `explode_chance` | 10% |  | Chance in every second that an enemy burns from the character's hit. What an explosion sets on fire does not explode |
+| Blast radius `blast_radius` | 3 units |  | Around the enemy |
+| Blast damage `blast_share` | 50% |  | Share of the damage of the hit that set the enemy on fire |
+| Damage to teammates `player_damage` | 5 |  | Claws: per hit. Fire: per second. 0 switches it off |
+| Damage to the fortress `fort_damage` | 10 |  | Claws: per hit. Fire: per second, to each wall, gate, tower or the Fortress. 0 switches it off |
 
 ### Berserk
 
-`passives.wolfgang`
+`passives.wolfgang` (Epic)
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wolfgang_Head.png/64px-Wolfgang_Head.png?614698" alt="head_wolfgang" height="48"> <img src="https://dontstarve.wiki.gg/images/Dumbbell.png?2d6d41" alt="dumbbell" height="64">
 
@@ -151,7 +172,7 @@ Kills and a heavy backpack, twice the size, make you stronger but slower: up to 
 
 ### Paladin's Oath
 
-`passives.wurt`
+`passives.wurt` (Epic)
 
 <img src="https://dontstarve.wiki.gg/images/thumb/Wurt_Head.png/64px-Wurt_Head.png?27e9f4" alt="head_wurt" height="48"> <img src="../art/knight_plate_front.png" alt="st_knight_plate" height="110">
 
@@ -167,7 +188,7 @@ Every 10 kills heal you and teammates nearby for 10. Your chest plate and helm s
 
 ### Werewolf
 
-`forms.werewolf` (Sword)
+`forms.werewolf` (Sword, Epic)
 
 <img src="https://dontstarve.wiki.gg/images/Hound%27s_Tooth.png?287ed1" alt="houndstooth" height="64">
 

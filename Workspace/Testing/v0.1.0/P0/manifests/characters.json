@@ -6,6 +6,8 @@
       "component": "bastion_beard",
       "levels": 10,
       "name": "Beard of Preparation",
+      "dst_health": 150,
+      "dst_hunger": 150,
       "armor_per_level": 2.5,
       "max_health_per_level": 10,
       "jam_less_per_team_level": 0.005,
@@ -16,8 +18,14 @@
     "willow": {
       "component": "bastion_firestarter",
       "name": "Firestarter",
-      "blast_radius": 2.6,
-      "blast_share": 0.35,
+      "dst_health": 150,
+      "dst_hunger": 150,
+      "ignite_chance": 0.35,
+      "explode_chance": 0.1,
+      "blast_radius": 3,
+      "blast_share": 0.5,
+      "player_damage": 5,
+      "fort_damage": 10,
       "icon": "lighter",
       "colour": [ 1, 0.45, 0.15, 1 ],
       "skin": "willow_survivor"
@@ -28,6 +36,8 @@
       "component": "bastion_berserk",
       "damage_at_full": 0.6,
       "name": "Berserk",
+      "dst_health": 200,
+      "dst_hunger": 200,
       "fade_per_second": 5,
       "gain_per_kill": 4,
       "rest": 50,
@@ -44,6 +54,8 @@
       "outfit": [ "st_knight_plate", "st_bascinet" ],
       "skin": "wurt_shadow",
       "name": "Paladin's Oath",
+      "dst_health": 150,
+      "dst_hunger": 200,
       "icon": "st_knight_plate",
       "colour": [ 1, 0.84, 0.3, 1 ]
     }

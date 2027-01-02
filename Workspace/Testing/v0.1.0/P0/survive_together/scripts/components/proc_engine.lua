@@ -67,12 +67,13 @@ function ProcEngine:GetPower(powerup_id)
     return Rarity.Power(powerup_id, self:GetStacks(powerup_id))
 end
 
--- Shots added to every attack with a weapon of this school, their share of its damage, and the degrees between them
+-- Shots added to every attack with a weapon of this school, their share of its damage, the degrees between them, and what each
+-- one adds to the chance of a jam and takes off the damage to bosses
 function ProcEngine:GetExtraShots(school)
     local def = SPLIT[school]
     local copies = def and self:GetPower(def.id) or 0
     if copies <= 0 then return 0 end
-    return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg, def.extra_jam
+    return def.extra_shots + def.extra_per_copy * (copies - 1), def.extra_damage, def.spread_deg, def.extra_jam, def.extra_boss_less
 end
 
 -- Wolfgang as a werewolf: everything he does hurts enemies more (1 while he is himself), then swipes in a row, and the
@@ -211,7 +212,7 @@ function ProcEngine:DealDamage(target, opts)
     if target.components.health:IsDead() then
         self:Killed(target, school, base_dmg, proc_depth)
     else
-        Damage.TryBurn(target, opts.weapon_id, hit, self.inst)
+        Damage.TryBurn(target, opts.weapon_id, hit, self.inst, nil, base_dmg)
     end
 
     -- Visual hit-flash juice

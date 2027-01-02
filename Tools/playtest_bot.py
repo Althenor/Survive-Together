@@ -22,13 +22,13 @@ SERVER = "dontstarve_dedicated_server_nullrenderer_x64.exe"
 MOD = "survive_together"
 LIMIT = 150  # seconds for one part
 PARTS = {
-    "fort": "fortress fort_art doors ring boxes game_over",
+    "fort": "fortress fort_art doors ring boxes",
     "gather": "climb towers gather backpack tool_fight eat craft upgrade",
     "fight": "upgrade fight siege dawn",
     "waves": "waves mole",
     "crowd": "crowd keep_weapons win",
-    "characters": "cards firestarter berserk paladin damage_types",
-    "new": "new_weapons firewall werewolf knockback",
+    "characters": "cards stats firestarter berserk paladin damage_types",
+    "new": "new_weapons firewall werewolf knockback game_over",
     "skills": "new_skills fort_upgrades",
     "screens": "dst_skills interface frog fires marble bait wall_fire wild respawn",
 }

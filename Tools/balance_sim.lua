@@ -120,25 +120,26 @@ local function Crowd(kinds, size)
     end
 end
 
--- One monster that cannot die, two steps away. It resists nothing, so it stands for all of them.
-local function Dummy()
-    local m = Entity(2, 0)
+-- One monster that cannot die, two steps away or as far as asked. It resists nothing, so it stands for all of them.
+local function Dummy(away)
+    local m = Entity(away or 2, 0)
     m.components.health = { IsDead = function() return false end, DoDelta = function(_, d) rt.damage = rt.damage - d end }
     local function nothing() end
     m.components.horde_unit = { TriggerHitFlash = nothing, ApplyKnockback = nothing, ApplyStun = nothing, ApplySlow = nothing }
     m.components.bastion_burning = Burning(m)
+    m.HasTag = function(_, tag) return tag == "epic" end -- it counts as a boss
     return { m }, function() end
 end
 
 -- loaded: Wolfgang carries a full backpack of rocks
--- o: who, health, weapon, level, powerups = { id = copies }, gear = { id = level }, armour, traits_grown, form, kinds (nil: one tough monster), size, seconds, seed
+-- o: who, health, weapon, level, powerups = { id = copies }, gear = { id = level }, armour, traits_grown, form, kinds (nil: one tough monster), away (how far it stands), size, seconds, seed
 function Fight(o)
     math.randomseed(o.seed)
     now, tasks, rt.damage, rt.kills, rt.taken, rt.healed, rt.falls = 0, {}, 0, 0, 0, 0, 0
     NewWorld()
     TheWorld.state.isnight = true -- only then can Wolfgang change
     local mobs, Move
-    if o.kinds then mobs, Move = Crowd(o.kinds, o.size) else mobs, Move = Dummy() end
+    if o.kinds then mobs, Move = Crowd(o.kinds, o.size) else mobs, Move = Dummy(o.away) end
     local grid = {}
     function grid:QueryRadius(x, z, r)
         local found, r2 = {}, r * r

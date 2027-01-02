@@ -47,7 +47,7 @@
     "fire_brigade_whistle": { "burn_on_hit": 0.2 },
     "hook_gun": { "burn_on_hit": 0.2 },
     "spontaneous_muffin": { "burn_on_hit": 0.2 },
-    "willow": { "burn_on_hit": 0.2 },
+    "willow": { "burn_on_hit": 0.2, "note": "For teammates. Willow's own fire sets monsters on fire more often, see Firestarter" },
     "bombard": { "burn_on_hit": 0.3 },
     "unlicensed_firewall": { "burn_on_hit": 1 }
   },

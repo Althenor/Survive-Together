@@ -216,7 +216,7 @@ Each kill makes you attack 10% faster for 4s, up to 5 kills in a row.
 
 <img src="https://dontstarve.wiki.gg/images/Gold_Rounds.png?439eba" alt="slingshotammo_gold" height="64">
 
-Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer.
+Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 1% to the chance of a jam. The revolver waits 50% longer. Bosses take 10% less from your guns.
 
 | Setting | Value | Change to | What it does |
 |---|---|---|---|
@@ -224,6 +224,7 @@ Your guns fire 3 shots at once. Each extra one deals 20% of the damage and adds 
 | Extra shots per further copy `extra_per_copy` | 1 |  | Added by each copy after the first |
 | Damage of an extra shot `extra_damage` | 20% |  | Share of the weapon's damage. The first shot always deals all of it |
 | Jams more per extra shot `extra_jam` | 1% |  | Added to the chance that a gun jams, for each extra shot |
+| Weaker against bosses, per extra shot `extra_boss_less` | 5% |  | Taken off every shot that hits a boss, the first one too. Bosses are the monsters marked as one on the enemies page, and DST's own giants |
 | Spread `spread_deg` | 12 |  | Degrees between two shots of a gun. Extra fireballs fly to other enemies instead |
 | Most copies `max_copies` | 4 |  | How many copies one player can have. These never count double |
 
@@ -310,7 +311,7 @@ A deadly hit costs you your beard, not your life: you survive with 30% health. T
 
 <img src="https://dontstarve.wiki.gg/images/Watering_Can.png?b8551d" alt="wateringcan" height="64">
 
-Your walls of fire no longer burn teammates or the fort.
+Your explosions and walls of fire no longer hurt teammates or the fort.
 
 It has no settings of its own.
 
